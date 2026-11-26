@@ -113,7 +113,11 @@ export function AddTaskSheet({
   const [draft, setDraft] = useState<RepeatDraft>(() =>
     defaultRepeat !== undefined ? toDraft(defaultRepeat ?? null, now) : emptyDraft(now),
   )
-  const [day, setDay] = useState(defaultDueDate)
+  // The day picked here, or undefined while none has been: the view's own day is
+  // then read afresh each render, so a box left open past midnight on Today adds
+  // to the new today rather than to the day it was opened on (DUE-3).
+  const [picked, setDay] = useState<LocalDay | null | undefined>(undefined)
+  const day = picked === undefined ? defaultDueDate : picked
   const [time, setTime] = useState<LocalTime | null>(null)
   const [listId, setListId] = useState<ListId | null>(defaultListId)
   const [goalId, setGoalId] = useState<GoalId | null>(defaultGoalId)

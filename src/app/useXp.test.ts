@@ -128,7 +128,7 @@ describe('useXp', () => {
 
 describe('useLevel', () => {
   function levelOf(repository: XpRepository, tasks: readonly Task[] | null, points = [{ taskId: 't', day: '2026-09-17', points: 30 }]) {
-    return renderHook(() => useLevel(useXp(repository), tasks, points, null))
+    return renderHook(() => useLevel(useXp(repository), tasks, points))
   }
 
   it('reads the level off where XP stands and the points earned since it began (LVL-3, LVL-9)', () => {

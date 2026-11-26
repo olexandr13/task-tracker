@@ -26,7 +26,7 @@ import { createNote } from './note'
 const NOW = new Date(2026, 10, 3, 10, 0)
 const EARLIER = new Date(2026, 9, 20, 9, 0)
 
-const NOTHING: AssistantData = { tasks: [], lists: [], goals: [], journal: [], activities: [], notes: [], rests: null }
+const NOTHING: AssistantData = { tasks: [], lists: [], goals: [], journal: [], activities: [], notes: [] }
 
 function brief(data: Partial<AssistantData>): string {
   return assistantBrief({ ...NOTHING, ...data }, NOW)

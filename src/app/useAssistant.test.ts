@@ -11,7 +11,7 @@ import { useAssistant } from './useAssistant'
 afterEach(cleanup)
 
 const NOW = new Date(2026, 10, 3, 10, 0)
-const DATA: AssistantData = { tasks: [], lists: [], goals: [], journal: [], activities: [], notes: [], rests: null }
+const DATA: AssistantData = { tasks: [], lists: [], goals: [], journal: [], activities: [], notes: [] }
 const BEFORE: AssistantMessage[] = [
   { role: 'user', text: 'What next?', at: '2026-11-03T08:00:00.000Z' },
   { role: 'model', text: '- Walk', at: '2026-11-03T08:00:01.000Z' },

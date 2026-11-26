@@ -20,6 +20,7 @@ import { SkipIcon } from './components/SkipIcon'
 import { SunIcon } from './components/SunIcon'
 import { SunriseIcon } from './components/SunriseIcon'
 import { describeShortDate } from './dueLabels'
+import { describeRestSpentHint } from './habitLabels'
 import { describeSkipCostHint } from './rewardLabels'
 import type { SkipOutcome } from './taskActions'
 
@@ -39,18 +40,40 @@ export interface SkipChoice {
   to: LocalDay
   /**
    * The points skipping takes, said beside the choice before it is made
-   * (HAB-34). Left out, or 0, where it costs nothing — a task that is not a
-   * habit, one with no reward — or while Rewards is off (FEAT-3).
+   * (HAB-34). Left out, or 0, where it costs nothing — a rest pays for it
+   * (HAB-36), a task that is not a habit, one with no reward — or while Rewards
+   * is off (FEAT-3).
    */
   cost?: number
   /**
-   * What is said where the skip was pressed if it is turned down for want of a
-   * rest (HAB-38); left out where it cannot be — a task that is not a habit, or
-   * rests not limited.
+   * The rests the habit has, where the skip would spend one of them instead of
+   * points (HAB-36). Left out where it would spend none.
+   */
+  rests?: number
+  /**
+   * What is said where the skip was pressed if it is turned down (HAB-38): no
+   * rest left and no reward to pay with. Left out where it cannot be — a task
+   * that is not a habit, or rests not limited.
    */
   noRest?: string
   /** Skips, or says it was turned down: the choice then answers in place rather than closing. */
   onSkip: () => SkipOutcome
+}
+
+/**
+ * What a skip does besides moving the task on, for its tooltip and a screen
+ * reader (HAB-35): what it costs, or the rest it spends; null where neither.
+ */
+export function describeSkipEffect({ cost, rests }: Pick<SkipChoice, 'cost' | 'rests'>): string | null {
+  if (cost !== undefined && cost > 0) return describeSkipCostHint(cost)
+  return rests === undefined ? null : describeRestSpentHint(rests)
+}
+
+/** A skip's tooltip: where it moves the task, and what it costs or spends — `Skip to Sep 17 · It costs 6 points`. */
+export function describeSkipHint(skip: Pick<SkipChoice, 'to' | 'cost' | 'rests'>, now: Date): string {
+  const effect = describeSkipEffect(skip)
+  const to = `Skip to ${describeShortDate(skip.to, now)}`
+  return effect === null ? to : `${to} · ${effect}`
 }
 
 interface DateChoicesOptions {
@@ -154,10 +177,7 @@ export function dateChoices({
             {
               label: 'Skip occurrence',
               icon: <SkipIcon />,
-              hint:
-                skip.cost !== undefined && skip.cost > 0
-                  ? `Skip to ${describeShortDate(skip.to, now)} · ${describeSkipCostHint(skip.cost)}`
-                  : `Skip to ${describeShortDate(skip.to, now)}`,
+              hint: describeSkipHint(skip, now),
               onSelect: skip.onSkip,
             },
           ]

@@ -13,26 +13,27 @@ import {
   isTimeGoalReached,
   pickableDays,
   restsOf,
+  restsToSpend,
   sessionSeconds,
   skipOccurrence,
-  skipPenalty,
+  skipCost as costOfSkip,
   wholeMinutes,
   type List,
   type LocalDay,
   type LocalTime,
   type Task,
 } from '../../core'
-import { noDayNote, restsToday, type SkipChoice } from '../dateChoices'
+import { describeSkipEffect, describeSkipHint, noDayNote, restsToday, type SkipChoice } from '../dateChoices'
 import type { RepeatDraft } from '../repeatDraft'
 import { useRefusal } from '../useRefusal'
 import { describeTimeProgress } from '../durationLabels'
-import { describeDueDate, describePutOff, describeShortDate, describeTimeOfDay } from '../dueLabels'
+import { describeDueDate, describePutOff, describeTimeOfDay } from '../dueLabels'
 import { describeRepeatBriefly } from '../repeatLabels'
 import { useFeatureOn } from '../features'
 import { useKnownGoals } from '../goals'
 import { describeNoRest } from '../habitLabels'
 import { useRestLimit } from '../habitRests'
-import { describeReward, describeRewardHint, describeSkipCost, describeSkipCostHint } from '../rewardLabels'
+import { describeReward, describeRewardHint, describeSkipCost } from '../rewardLabels'
 import {
   controlOff,
   deleteAction,
@@ -130,14 +131,19 @@ export function TaskSheet({
   const pickable = pickableDays(task, now)
   const skipTo = canSkipOccurrence(task, now) ? dueDay(skipOccurrence(task, now), now) : null
   // What skipping a habit costs, said on its Skip before it is pressed (HAB-34) —
-  // nothing while Rewards is off, which shows no points anywhere (FEAT-3).
-  const skipCost = rewardsOn ? skipPenalty(task) : 0
-  // What a skip turned down for want of a rest says (HAB-38): only a habit, and only while rests are limited.
+  // nothing while a rest pays for it (HAB-36), and nothing said while Rewards is
+  // off, which shows no points anywhere (FEAT-3) — or the rest it would spend.
   const rests = useRestLimit()
+  const skipCost = rewardsOn ? costOfSkip(task, rests, now) : 0
+  const restsLeft = restsToSpend(task, rests, now) ?? undefined
+  // What a skip turned down says (HAB-38): only a habit, and only while rests are limited.
   const noRest =
     skipTo !== null && rests !== null && isHabit(task) ? describeNoRest(restsOf(task, rests, now).nextIn) : undefined
   const skip: SkipChoice | undefined =
-    skipTo === null ? undefined : { to: skipTo, cost: skipCost, noRest, onSkip: () => actions.skip(task.id) }
+    skipTo === null
+      ? undefined
+      : { to: skipTo, cost: skipCost, rests: restsLeft, noRest, onSkip: () => actions.skip(task.id) }
+  const skipEffect = skip === undefined ? null : describeSkipEffect(skip)
   // The foot's Skip turned down: it shakes, and the words go over the row it is in.
   const restRefusal = useRefusal()
   // Today passed over and not done after all: the foot's Skip reads as pressed and takes it back (HAB-31).
@@ -389,8 +395,8 @@ export function TaskSheet({
                   if (actions.skip(task.id) === 'noRest') restRefusal.refuse()
                 }}
                 aria-pressed={false}
-                aria-label={skipCost > 0 ? `Skip "${task.title}". ${describeSkipCostHint(skipCost)}` : `Skip "${task.title}"`}
-                title={`Skip to ${describeShortDate(skipTo, now)}${skipCost > 0 ? ` · ${describeSkipCostHint(skipCost)}` : ''}`}
+                aria-label={skipEffect === null ? `Skip "${task.title}"` : `Skip "${task.title}". ${skipEffect}`}
+                title={skip === undefined ? undefined : describeSkipHint(skip, now)}
                 className={`${rowControlLabel} min-h-12 md:min-h-11 ${controlOff}${restRefusal.refused ? ' refusal-shake' : ''}`}
               >
                 <SkipIcon />

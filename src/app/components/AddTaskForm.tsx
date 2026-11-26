@@ -39,7 +39,11 @@ export function AddTaskForm({
   const phone = usePhoneLayout()
   const [title, setTitle] = useState('')
   const [draft, setDraft] = useState(() => defaultRepeat !== undefined ? toDraft(defaultRepeat ?? null, now) : emptyDraft(now))
-  const [day, setDay] = useState(defaultDueDate)
+  // The day picked here, or undefined while none has been: the view's own day is
+  // then read afresh each render, so a box left open past midnight on Today adds
+  // to the new today rather than to the day it was opened on (DUE-3).
+  const [picked, setDay] = useState<LocalDay | null | undefined>(undefined)
+  const day = picked === undefined ? defaultDueDate : picked
   const [time, setTime] = useState<LocalTime | null>(null)
   const repeat = toRepeat(draft)
 
@@ -78,7 +82,7 @@ export function AddTaskForm({
     setTitle('')
     // Back to the default state: daily for habits, once for tasks.
     setDraft(defaultRepeat !== undefined ? toDraft(defaultRepeat ?? null, now) : emptyDraft(now))
-    setDay(defaultDueDate)
+    setDay(undefined)
     setTime(null)
   }
 

@@ -13,7 +13,6 @@ import {
   restsOf,
   type HabitDayState,
   type HabitRate,
-  type HabitRests,
   type List,
   type LocalDay,
   type LocalTime,
@@ -130,8 +129,6 @@ export function HabitList({
   // one grid is open — it names shades that otherwise are not on the page.
   const [openOverrides, setOpenOverrides] = useState<ReadonlyMap<TaskId, boolean>>(() => new Map())
   const [appliedDefault, setAppliedDefault] = useState(showDetails)
-  // A skip no rest paid for leaves today to do (HAB-40), so the count reads the limit too (HAB-41).
-  const rests = useRestLimit()
   if (appliedDefault !== showDetails) {
     setAppliedDefault(showDetails)
     setOpenOverrides(new Map())
@@ -158,7 +155,7 @@ export function HabitList({
   }
 
   const anyOpen = habits.some((habit) => isOpen(habit.id))
-  const today = habitsToday(habits, now, rests)
+  const today = habitsToday(habits, now)
   const allDone = today.due > 0 && today.done === today.due
 
   return (
@@ -268,10 +265,10 @@ function HabitCard({
   const ready = timeReady ? 'time' : subtasksReady ? 'subtasks' : undefined
   const { refused, refuse } = useRefusal()
   const blocked = !done && hasOpenSubtasks(habit, now)
-  // While rests are limited, a skip no rest paid for is a miss (HAB-40), and the card says how many it has (HAB-39).
+  // While rests are limited, the card says how many it has (HAB-39).
   const rests = useRestLimit()
   const standing = rests === null ? null : restsOf(habit, rests, now)
-  const { currentStreak, bestStreak } = habitStats(habit, now, rests)
+  const { currentStreak, bestStreak } = habitStats(habit, now)
   const [isEditing, setIsEditing] = useState(false)
   const [draft, setDraft] = useState(() => toDraft(habit.repeat, now))
   const [editedTitle, setEditedTitle] = useState<string | null>(null)
@@ -461,7 +458,7 @@ function HabitCard({
           <h2 className="text-base font-medium break-words md:text-sm">{habit.title}</h2>
           {/* In the title's own column, under the words, where the card's glance sits. */}
           {refused && <CompletionRefusal />}
-          {!isOpen && <Glance habit={habit} streak={currentStreak} rests={rests} left={standing?.left ?? null} now={now} />}
+          {!isOpen && <Glance habit={habit} streak={currentStreak} left={standing?.left ?? null} now={now} />}
         </div>
 
         {/*
@@ -521,7 +518,7 @@ function HabitCard({
           )}
           {RATE_WINDOWS.map(([days, label]) => (
             <Stat key={days} label={label}>
-              <Rate rate={habitRate(habit, days, now, rests)} />
+              <Rate rate={habitRate(habit, days, now)} />
             </Stat>
           ))}
         </dl>
@@ -565,18 +562,16 @@ function HabitCard({
 function Glance({
   habit,
   streak,
-  rests,
   left,
   now,
 }: {
   habit: Task
   streak: number
-  rests: HabitRests
-  /** The rests it has to spend, or null while every skip is a rest. */
+  /** The rests it has to spend, or null while rests are not limited. */
   left: number | null
   now: Date
 }) {
-  const days = habitLastDays(habit, GLANCE_DAYS, now, rests)
+  const days = habitLastDays(habit, GLANCE_DAYS, now)
   const kept = days.filter((day) => day.state === 'done').length
 
   return (

@@ -133,6 +133,7 @@ export function DueChoices({
         : {
             to: skip.to,
             cost: skip.cost,
+            rests: skip.rests,
             noRest: skip.noRest,
             onSkip: () => {
               const outcome = skip.onSkip()

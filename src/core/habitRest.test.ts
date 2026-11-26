@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { offsetDay, type LocalDay } from './day'
 import { skipOccurrence, unskipToday } from './due'
-import { canRest, isOutOfRests, REST_EVERY, REST_MAX, REST_START, restsOf, type RestLimit } from './habitRest'
+import { isOutOfRests, REST_EVERY, REST_MAX, REST_START, restsOf, restsToSpend, spendsRest, type RestLimit } from './habitRest'
 import type { Repeat } from './repeat'
 import { createTask, type Task } from './task'
 
@@ -75,7 +75,6 @@ describe('restsOf: spending them (HAB-36)', () => {
 
     expect(standing).toMatchObject({ left: 0, nextIn: 4 })
     expect([...standing.covered]).toEqual(['2026-09-15'])
-    expect([...standing.uncovered]).toEqual([])
   })
 
   it('gives it back when the skip is taken back', () => {
@@ -86,14 +85,14 @@ describe('restsOf: spending them (HAB-36)', () => {
     expect(restsOf(unskipToday(skipped, WED_16), LIMITED, WED_16).left).toBe(1)
   })
 
-  it('leaves a skip with no rest to pay for it uncovered, and ends the run there (HAB-40)', () => {
+  it('leaves a skip with no rest to pay for it uncovered, paid in points, and the run as it was (HAB-40)', () => {
     // Skipped Mon 14 and Tue 15: the one rest pays for Monday alone.
     const task = habit('2026-09-12', ['2026-09-12', '2026-09-13', '2026-09-16'], ['2026-09-14', '2026-09-15'])
     const standing = restsOf(task, LIMITED, WED_16)
 
     expect([...standing.covered]).toEqual(['2026-09-14'])
-    expect([...standing.uncovered]).toEqual(['2026-09-15'])
-    expect(standing).toMatchObject({ left: 0, nextIn: 6 })
+    // Sat 12, Sun 13 and Wed 16 done in a row across the two skips.
+    expect(standing).toMatchObject({ left: 0, nextIn: 4 })
   })
 
   it('counts only the skips from the day the limit was switched on', () => {
@@ -102,7 +101,6 @@ describe('restsOf: spending them (HAB-36)', () => {
     const standing = restsOf(task, { since: '2026-09-14' }, WED_16)
 
     expect([...standing.covered]).toEqual(['2026-09-15'])
-    expect([...standing.uncovered]).toEqual([])
     expect(standing.left).toBe(0)
   })
 
@@ -113,43 +111,45 @@ describe('restsOf: spending them (HAB-36)', () => {
   })
 })
 
-describe('canRest (HAB-36, HAB-38)', () => {
-  it('lets a habit skip while it has a rest', () => {
+describe('spendsRest, restsToSpend, isOutOfRests (HAB-36, HAB-40)', () => {
+  it('spends a rest on a habit that has one', () => {
     const task = habit('2026-09-14', ['2026-09-14', '2026-09-15'])
 
-    expect(canRest(task, LIMITED, WED_16)).toBe(true)
+    expect(spendsRest(task, LIMITED, WED_16)).toBe(true)
+    expect(restsToSpend(task, LIMITED, WED_16)).toBe(1)
     expect(isOutOfRests(task, LIMITED, WED_16)).toBe(false)
   })
 
-  it('turns the skip down once none is left', () => {
+  it('spends none once none is left', () => {
     // Monday's skip spent the one rest.
     const task = habit('2026-09-13', ['2026-09-13', '2026-09-15'], ['2026-09-14'])
 
-    expect(canRest(task, LIMITED, WED_16)).toBe(false)
+    expect(spendsRest(task, LIMITED, WED_16)).toBe(false)
+    expect(restsToSpend(task, LIMITED, WED_16)).toBeNull()
     expect(isOutOfRests(task, LIMITED, WED_16)).toBe(true)
   })
 
-  it('lets any habit skip while the limit is off', () => {
-    const task = habit('2026-09-13', ['2026-09-13', '2026-09-15'], ['2026-09-14'])
+  it('spends none, and is never out, while the limit is off', () => {
+    const task = habit('2026-09-14', ['2026-09-14', '2026-09-15'])
 
-    expect(canRest(task, null, WED_16)).toBe(true)
+    expect(spendsRest(task, null, WED_16)).toBe(false)
     expect(isOutOfRests(task, null, WED_16)).toBe(false)
   })
 
-  it('leaves a task that is not a habit its unlimited skips (RPT-34)', () => {
+  it('spends none on a task that is not a habit, which skips as often as it likes (RPT-34)', () => {
     const weekly = {
       ...createTask('water the plants', { kind: 'weekly', weekdays: [3] }, new Date(2026, 8, 1, 8, 0)),
       skippedDays: ['2026-09-02', '2026-09-09'],
     }
 
-    expect(canRest(weekly, LIMITED, WED_16)).toBe(true)
+    expect(spendsRest(weekly, LIMITED, WED_16)).toBe(false)
     expect(isOutOfRests(weekly, LIMITED, WED_16)).toBe(false)
   })
 
   it('offers nothing where there is nothing to skip', () => {
     const resting = habit('2026-09-14', ['2026-09-14'], ['2026-09-16'])
 
-    expect(canRest(resting, null, WED_16)).toBe(false)
+    expect(spendsRest(resting, LIMITED, WED_16)).toBe(false)
     expect(isOutOfRests(resting, LIMITED, WED_16)).toBe(false)
   })
 })

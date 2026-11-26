@@ -2120,7 +2120,7 @@ describe('a skip from the row\u2019s menu while rests are limited (HAB-38)', () 
     expect(skip).toHaveBeenCalledWith(habit.id)
     expect(screen.queryByRole('menu')).toBeNull()
     expect(screen.getByRole('alert').textContent).toBe(
-      'No rests left. This habit earns one for every 7 days in a row — 6 more to go.',
+      'No rests left, and this habit has no reward to pay for a skip with. It earns a rest for every 7 days in a row — 6 more to go.',
     )
   })
 })

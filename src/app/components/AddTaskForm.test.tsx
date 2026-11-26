@@ -51,6 +51,17 @@ describe('AddTaskForm', () => {
     expect(scheduleButton()).toHaveProperty('ariaLabel', 'Schedule: Today')
   })
 
+  it('follows the list’s own day when it turns, so a box left open past midnight adds to the new today (LIST-6)', async () => {
+    const user = userEvent.setup()
+    const onAdd = vi.fn()
+    const { rerender } = render(<AddTaskForm now={WED_16} defaultDueDate="2026-09-16" onAdd={onAdd} onOpenSheet={vi.fn()} />)
+
+    rerender(<AddTaskForm now={new Date(2026, 8, 17, 9, 0)} defaultDueDate="2026-09-17" onAdd={onAdd} onOpenSheet={vi.fn()} />)
+    await user.type(box(), 'file taxes{Enter}')
+
+    expect(onAdd).toHaveBeenCalledWith('file taxes', null, '2026-09-17', null)
+  })
+
   it('adds with the day chosen, then goes back to the list’s own day for the next task (DUE-4)', async () => {
     const { user, onAdd } = setupForm('2026-09-16')
 

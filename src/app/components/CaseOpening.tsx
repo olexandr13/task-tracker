@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { caseQuarter, type CaseBlock, type CaseKindId, type CaseOpen, type CaseQuarter } from '../../core'
-import { CASE_READY, SOURCE_LABEL, describeCaseBlock, describeCasePoints, describeOpenCase, describeOpened, describeOutOf, describeSound } from '../caseLabels'
+import { CASE_READY, SOURCE_LABEL, describeCaseBlock, describeOpenCase, describeOpened, describeOutOf, describeSound } from '../caseLabels'
 import { buildReel, reelTicks, type Reel } from '../caseReel'
 import {
   hushCase,
@@ -73,11 +73,6 @@ function buzz(pattern: number | number[]): void {
   }
 }
 
-/** Eases a count out, quick to start and slow to land, so the last few points are felt. */
-function easeOut(through: number): number {
-  return 1 - Math.pow(1 - through, 3)
-}
-
 interface CaseOpeningProps {
   /** Why there is nothing to open, or null while a key is waiting. */
   blocked: CaseBlock | null
@@ -122,7 +117,7 @@ interface CaseOpeningProps {
  * drops away and a screen comes on behind it; a reel of cards runs past a
  * marker, ticking, and slows to a crawl; a beat with the marker on one card —
  * and that card comes out of the screen onto a starburst in its own colour,
- * throwing sparks (`CaseBurst`), while the points count up.
+ * throwing sparks (`CaseBurst`), its points ticked off as it lands.
  *
  * What the opening gives is drawn and written by `onOpen` before the first
  * frame (CHST-16), and the reel is built round it (`buildReel`), so nothing here
@@ -153,7 +148,6 @@ export function CaseOpening({
   const [reel, setReel] = useState<Reel | null>(() => (script !== null && !opensQuick ? buildReel(script, Math.random, caseKind) : null))
   /** How many cards have crossed the marker so far, which flicks it each time. */
   const [ticks, setTicks] = useState(0)
-  const [counted, setCounted] = useState(opensQuick && script !== null ? script.points : 0)
   const [refused, setRefused] = useState(false)
   /** Whether this opening skipped the show: no reel, nothing thrown, nothing shaken. */
   const [quick, setQuick] = useState(opensQuick)
@@ -206,7 +200,10 @@ export function CaseOpening({
     if (sound) play()
   }
 
-  /** The counting at the end, which is the only part whose length says anything. */
+  /**
+   * The tally ticked off once the card is out, which is the only part whose
+   * length says anything. Heard, not written: the card shows the number.
+   */
   function count(opening: CaseOpen): void {
     const ms = CASE_COUNT_MS[caseQuarter(opening.points, opening.jackpot)]
     const steps = Math.max(1, Math.min(opening.points, 32))
@@ -214,7 +211,6 @@ export function CaseOpening({
     for (let step = 1; step <= steps; step++) {
       const through = step / steps
       after(CASE_COUNT_AT + ms * through, () => {
-        setCounted(Math.round(opening.points * easeOut(through)))
         noise(() => {
           playTick(through)
         })
@@ -310,7 +306,6 @@ export function CaseOpening({
     setTicks(0)
     setBursting(false)
     setQuick(fast)
-    setCounted(fast ? opening.points : 0)
     setReel(built)
     if (fast) {
       setStage('open')
@@ -466,13 +461,9 @@ export function CaseOpening({
         className={`flex min-h-16 flex-col items-center justify-start text-center ${leaving ? 'case-fade-away' : ''}`}
       >
         {landed && tone !== null ? (
-          <>
-            <p key={`n${String(bursts)}`} className={`case-number case-type text-5xl font-bold tabular-nums ${tone.points}`}>
-              {describeCasePoints(counted)}
-            </p>
-            {/* The card's colour has already shown how big it was; this says it to a screen reader. */}
-            <p className="sr-only">{describeOutOf(result.points, result.jackpot)}</p>
-          </>
+          // The card already shows what it gave, and its colour how big that was:
+          // nothing is written again under it. This says it to a screen reader.
+          <p className="sr-only">{describeOutOf(result.points, result.jackpot)}</p>
         ) : blocked === 'opened' && openedPoints !== null ? (
           <>
             <p className={`text-2xl font-semibold tabular-nums ${(openedQuarter === null ? CASE_UNKNOWN_TONE : CASE_TONES[openedQuarter]).points}`}>

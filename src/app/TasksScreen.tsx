@@ -16,7 +16,7 @@ import {
   pinFocusedFirst,
   sameTag,
   secondsSpent,
-  skipPenalty,
+  skipCost,
   sortForDisplay,
   summarizeGoals,
   summarizeLists,
@@ -242,6 +242,17 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
   const notes = useNotes(storage.notes, storageProblem.report)
   // Suggestions from Gemini, on a key kept on this device alone (AI-1, AI-2).
   const assistant = useAssistant(geminiAssistantSource, deviceStorage.assistant)
+  // Which parts of the app are in use, switched on Settings (FEAT-1): the
+  // account's, so a feature turned off at the laptop is off at the phone.
+  const features = useFeatures(storage.features, storageProblem.report)
+  const featuresOff = features.off
+  const on = featuresOn(featuresOff)
+  // The limit on habits' rests (HAB-36), the account's. It goes with Habits, as
+  // the warm-up does (FEAT-9): switched off, nothing says what a rest is, so
+  // nothing is held back for want of one. Ahead of the tasks: a skip a rest
+  // pays for costs no points (HAB-36).
+  const habitRests = useHabitRests(storage.habitSettings, storageProblem.report)
+  const restLimit = on.habits ? habitRests.rests : null
   const {
     tasks,
     heldSince,
@@ -296,6 +307,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
     activities.addSessions,
     activities.resizeSessions,
     xp.recordTasks,
+    restLimit,
   )
   const lists = useLists(storage.lists, storageProblem.report)
   // What tasks are done for, each with how far it has got (GOAL-1).
@@ -305,23 +317,12 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
   // The Balance page's categories, each bound to tags (BAL-1).
   const categories = useCategories(storage.categories, storageProblem.report, xp.record)
   const backup = useBackup(storage.backup)
-  // Which parts of the app are in use, switched on Settings (FEAT-1): the
-  // account's, so a feature turned off at the laptop is off at the phone.
-  const features = useFeatures(storage.features, storageProblem.report)
-  const featuresOff = features.off
-  const on = featuresOn(featuresOff)
-  // The limit on habits' rests (HAB-36), the account's. It goes with Habits, as
-  // the warm-up does (FEAT-9): switched off, nothing says what a rest is, so
-  // nothing is held back for want of one.
-  const habitRests = useHabitRests(storage.habitSettings, storageProblem.report)
-  const restLimit = on.habits ? habitRests.rests : null
-  // Where XP stands, once the tasks, the points and the limit on rests are in
-  // (LVL-3), and the toast when it moves while the app is open (LVL-11).
+  // Where XP stands, once the tasks and the points are in (LVL-3), and the
+  // toast when it moves while the app is open (LVL-11).
   const level = useLevel(
     xp,
     isLoading || tasksNotLoaded ? null : tasks,
     rewards.isLoading || rewards.loadFailed ? null : rewards.entries,
-    habitRests.isLoading ? undefined : restLimit,
   )
   const levelChange = useLevelChange(on.levels && level !== null ? level.level.level : null)
   // The view the address names, and the one shown: a page switched off is not
@@ -671,15 +672,17 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
   /**
    * A habit skipped costs twice its reward (HAB-34), and the toast says how much,
    * with the way back: undoing takes the skip back and the points with it. A skip
-   * that costs nothing — no reward, or not a habit — says nothing, and neither
+   * that costs nothing — a rest paid for it (HAB-36), no reward, or not a habit —
+   * says nothing, and neither
    * does one while Rewards is switched off, which still costs (FEAT-5) but shows
    * no points anywhere (FEAT-3). A skip turned down for want of a rest (HAB-38)
    * changed nothing, so there is nothing to undo: the control pressed says why.
+   * The cost is weighed before the skip, while the rest it would spend is there.
    */
   function handleSkip(id: TaskId): SkipOutcome {
     const task = tasks.find((candidate) => candidate.id === id)
-    const cost = task !== undefined && canSkipOccurrence(task, now) ? skipPenalty(task) : 0
-    const outcome = skip(id, restLimit)
+    const cost = task !== undefined && canSkipOccurrence(task, now) ? skipCost(task, restLimit, now) : 0
+    const outcome = skip(id)
     if (outcome === 'skipped' && task !== undefined && cost > 0 && on.rewards) {
       undo.show({ kind: 'skip', taskId: id, title: task.title, points: cost })
     }
@@ -904,7 +907,6 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
         journal: on.journal ? journal.entries : [],
         activities: on.activity ? activities.entries : [],
         notes: on.notes ? notes.notes : [],
-        rests: restLimit,
       },
       question,
       now,

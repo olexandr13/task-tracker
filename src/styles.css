@@ -1154,23 +1154,6 @@ body {
   }
 }
 
-/* The number: in with a spring, glowing in its card's colour. */
-.case-number {
-  filter: drop-shadow(0 0 18px color-mix(in srgb, currentColor 55%, transparent));
-  animation: case-number 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both;
-}
-
-@keyframes case-number {
-  0% {
-    opacity: 0;
-    transform: translateY(10px) scale(0.5);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 /* "Press to open", pulsing gently while a key is waiting. */
 .case-ready {
   animation: case-ready 2.2s ease-in-out infinite;
@@ -1344,7 +1327,6 @@ body {
   .case-spot-arriving .case-spot-glow,
   .case-shake,
   .case-refusal-shake,
-  .case-number,
   .case-ready {
     animation: none;
   }

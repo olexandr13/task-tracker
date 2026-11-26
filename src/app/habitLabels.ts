@@ -48,16 +48,27 @@ export function describeNextRest({ left, nextIn }: RestStanding): string {
   return left >= REST_MAX ? 'as many as it holds' : `next in ${describeDays(nextIn)}`
 }
 
-/** What a skip turned down for want of a rest says, where it was pressed (HAB-38). */
+/**
+ * What a skip that spends a rest says it does, for its tooltip and a screen
+ * reader (HAB-35): `It uses 1 of 2 rests`, or `It uses the last rest`.
+ */
+export function describeRestSpentHint(left: number): string {
+  return left === 1 ? 'It uses the last rest' : `It uses 1 of ${String(left)} rests`
+}
+
+/**
+ * What a skip turned down where it was pressed says (HAB-38): no rest left, and
+ * no reward to pay for the skip with instead.
+ */
 export function describeNoRest(nextIn: number): string {
-  return `No rests left. This habit earns one for every ${String(REST_EVERY)} days in a row — ${String(nextIn)} more to go.`
+  return `No rests left, and this habit has no reward to pay for a skip with. It earns a rest for every ${String(REST_EVERY)} days in a row — ${String(nextIn)} more to go.`
 }
 
 /** The switch under Habits on Settings that limits rests (HAB-36). */
 export const LIMIT_RESTS_LABEL = 'Limit rests'
 
 /** What turning it on does, in one sentence under its name. */
-export const LIMIT_RESTS_DESCRIPTION = `When on, "Skip" uses up one of the habit's rests: each habit starts with ${String(REST_START)}, earns 1 more for every ${String(REST_EVERY)} days done in a row, and holds up to ${String(REST_MAX)}.`
+export const LIMIT_RESTS_DESCRIPTION = `When on, "Skip" uses up one of the habit's rests instead of points: each habit starts with ${String(REST_START)}, earns 1 more for every ${String(REST_EVERY)} days done in a row, and holds up to ${String(REST_MAX)}. With none left, a skip costs twice the habit's reward.`
 
 /** "84%", or a dash while there is nothing yet to rate. */
 export function describeRate(rate: HabitRate): string {

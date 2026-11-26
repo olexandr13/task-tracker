@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { skipOccurrence, unskipToday } from './due'
 import { setDoneOnDay } from './habit'
-import { hasPenaltyChanges, penaltyChanges, skipPenalty, skipPenaltyId, type PenaltyChanges } from './penalty'
+import {
+  chargedSkipDays,
+  hasPenaltyChanges,
+  isSkipRefused,
+  penaltyChanges,
+  skipCost,
+  skipPenalty,
+  skipPenaltyId,
+  type PenaltyChanges,
+} from './penalty'
 import { isSkipPenalty } from './redemption'
 import type { Repeat } from './repeat'
 import { setReward } from './reward'
@@ -155,5 +164,54 @@ describe('penaltyChanges, what is not a skip (HAB-34)', () => {
     const ahead = { ...task, skippedDays: ['2026-09-16'] }
 
     expect(changeOf(task, ahead)).toEqual(NOTHING)
+  })
+})
+
+describe('a skip while rests are limited (HAB-36, HAB-40)', () => {
+  /** Limited from before the habit began on Monday, which starts it with one rest. */
+  const LIMITED = { since: '2026-09-01' }
+  /** Done Monday, skipped Tuesday: the one rest it starts with spent on Tuesday. */
+  const spent = (reward: number | null) => setDoneOnDay(skipOccurrence(habit(reward), TUE_15), '2026-09-14', true, WED_16)
+
+  it('costs nothing while a rest pays for it, and twice the reward once none is left', () => {
+    expect(skipCost(habit(3), LIMITED, TUE_15)).toBe(0)
+    expect(skipCost(spent(3), LIMITED, WED_16)).toBe(6)
+    // Off, every skip costs, as ever.
+    expect(skipCost(habit(3), null, TUE_15)).toBe(6)
+  })
+
+  it('charges nothing for a skip a rest paid for', () => {
+    const task = habit(3)
+
+    expect(penaltyChanges([task], [skipOccurrence(task, TUE_15)], TUE_15, LIMITED)).toEqual(NOTHING)
+  })
+
+  it('charges a skip with no rest left, and gives it back when it is taken back', () => {
+    const task = spent(3)
+    const skipped = skipOccurrence(task, WED_16)
+    const id = skipPenaltyId({ taskId: task.id, day: '2026-09-16' })
+
+    expect(chargedSkipDays(skipped, LIMITED, WED_16)).toEqual(['2026-09-16'])
+    expect(penaltyChanges([task], [skipped], WED_16, LIMITED).charged).toEqual([
+      { id, points: 6, note: 'stretch', redeemedAt: WED_16.toISOString(), skip: { taskId: task.id, day: '2026-09-16' } },
+    ])
+    expect(penaltyChanges([skipped], [unskipToday(skipped, WED_16)], WED_16, LIMITED)).toEqual({ charged: [], refunded: [id] })
+  })
+
+  it('gives back a skip paid in points once a rest comes to pay for it — the earlier skip done after all', () => {
+    const skipped = skipOccurrence(spent(3), WED_16)
+    const tuesdayDone = setDoneOnDay(skipped, '2026-09-15', true, WED_16)
+
+    expect(penaltyChanges([skipped], [tuesdayDone], WED_16, LIMITED)).toEqual({
+      charged: [],
+      refunded: [skipPenaltyId({ taskId: skipped.id, day: '2026-09-16' })],
+    })
+  })
+
+  it('turns a skip down only where no rest is left and there is no reward to pay with (HAB-38)', () => {
+    expect(isSkipRefused(spent(null), LIMITED, WED_16)).toBe(true)
+    expect(isSkipRefused(spent(3), LIMITED, WED_16)).toBe(false)
+    expect(isSkipRefused(habit(null), LIMITED, TUE_15)).toBe(false)
+    expect(isSkipRefused(spent(null), null, WED_16)).toBe(false)
   })
 })

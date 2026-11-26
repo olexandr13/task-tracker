@@ -25,7 +25,6 @@ import { BONUS_PERIODS, isPeriodCleared } from './bonus'
 import { offsetDay, startOfLocalDay, toLocalDay, type LocalDay } from './day'
 import { isOverdue } from './due'
 import { habitLastDays, habitRestDays, isHabit } from './habit'
-import type { HabitRests } from './habitRest'
 import { JOURNAL_GOAL, JOURNAL_SECTIONS, journalLines, type JournalEntry } from './journal'
 import { sameRepeat } from './repeat'
 import { completionDays, type RewardEntry } from './reward'
@@ -386,8 +385,7 @@ function existedAt(task: Task, moment: Date): boolean {
  *
  * - **Missed habit days** (LVL-12): a habit's day since it started, while it
  *   was there, that went by neither done nor rested costs twice what the day is
- *   worth (`habitDayXp`). A skip no rest was left to pay for (HAB-40) reads as
- *   missed, and costs what the skip did not.
+ *   worth (`habitDayXp`).
  * - **A day with nothing finished** (LVL-13) costs `XP_IDLE`.
  * - **Overdue tasks** (LVL-14): every task overdue at the day's end, habits
  *   aside, costs `XP_OVERDUE`, and no more than `XP_OVERDUE_A_DAY` in all.
@@ -397,7 +395,6 @@ function existedAt(task: Task, moment: Date): boolean {
 export function settleXp(
   tasks: readonly Task[],
   progress: XpProgress,
-  rests: HabitRests = null,
   now: Date = new Date(),
 ): { readonly xp: number; readonly settledThrough: LocalDay } | null {
   const today = toLocalDay(now)
@@ -411,10 +408,9 @@ export function settleXp(
 
   for (const task of tasks) {
     if (!isHabit(task)) continue
-    const skipped = new Set(task.skippedDays)
-    for (const { day, state } of habitLastDays(task, span, now, rests)) {
+    for (const { day, state } of habitLastDays(task, span, now)) {
       if (day < first || day > yesterday || state !== 'missed' || !existedAt(task, endOfDay(day))) continue
-      xp -= habitDayXp(task) * (skipped.has(day) ? XP_MISS_FACTOR - 1 : XP_MISS_FACTOR)
+      xp -= habitDayXp(task) * XP_MISS_FACTOR
     }
   }
 

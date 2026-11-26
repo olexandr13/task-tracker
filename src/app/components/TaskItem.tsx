@@ -22,9 +22,10 @@ import {
   listOf,
   pickableDays,
   restsOf,
+  restsToSpend,
   sessionSeconds,
   skipOccurrence,
-  skipPenalty,
+  skipCost as costOfSkip,
   sortGoals,
   sortLists,
   wholeMinutes,
@@ -406,13 +407,18 @@ export function TaskItem({
   const served = goalOf(task, goals)
   // Where skipping the occurrence in play would move the task on to, while it has one to skip.
   const skipTo = canSkipOccurrence(task, now) ? dueDay(skipOccurrence(task, now), now) : null
-  // What skipping a habit costs, said beside the skip before it is chosen (HAB-34).
-  const skipCost = rewardsOn ? skipPenalty(task) : 0
-  // What a skip turned down for want of a rest says (HAB-38): only a habit, and only while rests are limited.
+  // What skipping a habit costs, said beside the skip before it is chosen (HAB-34):
+  // nothing while a rest pays for it (HAB-36), which it says instead.
   const rests = useRestLimit()
+  const skipCost = rewardsOn ? costOfSkip(task, rests, now) : 0
+  const restsLeft = restsToSpend(task, rests, now) ?? undefined
+  // What a skip turned down says (HAB-38): only a habit, and only while rests are limited.
   const noRest =
     skipTo !== null && rests !== null && isHabit(task) ? describeNoRest(restsOf(task, rests, now).nextIn) : undefined
-  const skip = skipTo === null ? undefined : { to: skipTo, cost: skipCost, noRest, onSkip: () => actions.skip(task.id) }
+  const skip =
+    skipTo === null
+      ? undefined
+      : { to: skipTo, cost: skipCost, rests: restsLeft, noRest, onSkip: () => actions.skip(task.id) }
   // The menu closes as a choice is made, so a skip it turned down is answered on the row itself;
   // the date panels say it under their own row of choices.
   const menuSkip =

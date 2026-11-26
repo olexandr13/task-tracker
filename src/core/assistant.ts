@@ -29,7 +29,6 @@ import { noteFirstLine, sortNotes, type Note } from './note'
 import { isComplete, timesPutOff, type Task } from './task'
 import { liveTasks } from './trash'
 import type { ActivityEntry } from './activity'
-import type { HabitRests } from './habitRest'
 
 /** Everything the assistant may read. A part switched off on Settings comes empty (AI-5). */
 export interface AssistantData {
@@ -39,7 +38,6 @@ export interface AssistantData {
   readonly journal: readonly JournalEntry[]
   readonly activities: readonly ActivityEntry[]
   readonly notes: readonly Note[]
-  readonly rests: HabitRests
 }
 
 /** Who said it: the owner, or the model. */
@@ -132,7 +130,7 @@ export function assistantBrief(data: AssistantData, now: Date = new Date()): str
   const sections = [
     `Now: ${weekday(today)} ${today}, ${toLocalTime(now)}.`,
     section('Open tasks', openTaskLines(live, data, now)),
-    section('Habits', habitLines(live, data.rests, now)),
+    section('Habits', habitLines(live, now)),
     section('Goals', goalLines(live, data.goals, now)),
     section(`Finished in the last ${String(ASSISTANT_LOOKBACK_DAYS)} days`, doneLines(live, now)),
     section('Journal', journalLines(data.journal)),
@@ -215,11 +213,11 @@ const HABIT_DAY_MARKS: Readonly<Record<HabitDayState, string>> = {
   future: '-',
 }
 
-function habitLines(live: readonly Task[], rests: HabitRests, now: Date): string[] {
+function habitLines(live: readonly Task[], now: Date): string[] {
   return live.filter(isHabit).map((habit) => {
-    const { currentStreak, bestStreak } = habitStats(habit, now, rests)
-    const rate = habitRate(habit, 30, now, rests)
-    const days = habitLastDays(habit, ASSISTANT_HABIT_DAYS, now, rests)
+    const { currentStreak, bestStreak } = habitStats(habit, now)
+    const rate = habitRate(habit, 30, now)
+    const days = habitLastDays(habit, ASSISTANT_HABIT_DAYS, now)
       .map(({ day, state }) => `${day.slice(5)} ${HABIT_DAY_MARKS[state]}`)
       .join(', ')
     return `- ${habit.title} (streak ${String(currentStreak)}, best ${String(bestStreak)}; ${String(rate.percent)}% of the last 30 days; last ${String(ASSISTANT_HABIT_DAYS)} days: ${days})`

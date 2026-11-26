@@ -2,14 +2,13 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import {
   addTag,
   appendTask,
-  canRest,
-  canSkipOccurrence,
   changeTimeEntry,
   clearGoal,
   clearList,
   completeTask,
   createTask,
   deleteTag,
+  isSkipRefused,
   deleteTask,
   duplicateTask,
   forgetRestsAhead,
@@ -151,6 +150,12 @@ export function useTasks(
   onSessionsResized: (sessions: readonly LoggedSession[]) => void = ignoreSessions,
   /** Told of every change made here, the list before and after it, for XP (LVL-1). */
   onChange: (before: readonly Task[], after: readonly Task[], now: Date) => void = ignoreChange,
+  /**
+   * The account's limit on habits' rests (HAB-36), null while it is off: a skip
+   * a rest pays for costs no points, and one with none left is paid for in
+   * points instead (HAB-40).
+   */
+  rests: HabitRests = null,
 ) {
   const [tasks, setTasks] = useState<Task[]>([])
   const [status, setStatus] = useState<'loading' | 'loaded' | 'failed'>('loading')
@@ -172,10 +177,12 @@ export function useTasks(
   const sessionsLoggedTo = useRef(onSessionsLogged)
   const sessionsResizedTo = useRef(onSessionsResized)
   const changeTo = useRef(onChange)
+  const restLimit = useRef(rests)
   useLayoutEffect(() => {
     sessionsLoggedTo.current = onSessionsLogged
     sessionsResizedTo.current = onSessionsResized
     changeTo.current = onChange
+    restLimit.current = rests
   })
 
   useEffect(() => {
@@ -257,7 +264,7 @@ export function useTasks(
       // The moment of the change, which says whose day the bonus is for.
       const now = new Date()
       record(rewards, withPeriodBonuses(rewardChanges(before, next), before, next, bonuses, earned, now), onProblem)
-      charge(rewards, penaltyChanges(before, next, now), onProblem)
+      charge(rewards, penaltyChanges(before, next, now, restLimit.current), onProblem)
       changeTo.current(before, next, now)
       const logged = sessionsLogged(before, next)
       if (logged.length > 0) sessionsLoggedTo.current(logged)
@@ -394,19 +401,20 @@ export function useTasks(
 
   /**
    * Passes over a repeating task's occurrence, so it is due on the rule's next
-   * day. It earns nothing, and on a habit costs twice its reward (HAB-34).
+   * day. It earns nothing, and on a habit costs twice its reward (HAB-34) —
+   * or, while rests are limited, spends one of its rests and costs nothing.
    *
-   * While `rests` limits them, a habit with no rest left is not skipped at all
+   * A habit with no rest left and no reward to pay with is not skipped at all
    * (HAB-38): nothing changes, and the outcome says why, for the control that
    * was pressed to say so. Asked of the list as the last change left it, so a
    * skip right after another, or after the day was taken back, is weighed
    * against what is true now.
    */
   const skip = useCallback(
-    (id: TaskId, rests: HabitRests = null): SkipOutcome => {
+    (id: TaskId): SkipOutcome => {
       const now = new Date()
       const task = latest.current.find((candidate) => candidate.id === id)
-      if (task !== undefined && canSkipOccurrence(task, now) && !canRest(task, rests, now)) return 'noRest'
+      if (task !== undefined && isSkipRefused(task, restLimit.current, now)) return 'noRest'
       apply((current) => current.map((candidate) => (candidate.id === id ? skipOccurrence(candidate, now) : candidate)))
       return 'skipped'
     },

@@ -16,6 +16,7 @@ import {
   skipPenaltyId,
   BONUS_IDS,
   NO_BONUSES,
+  type HabitRests,
   type PeriodBonuses,
   type Redemption,
   type RedemptionId,
@@ -203,7 +204,7 @@ describe('useTasks, what a skip costs (HAB-34)', () => {
   })
 })
 
-describe('useTasks, a skip while rests are limited (HAB-38)', () => {
+describe('useTasks, a skip while rests are limited (HAB-36, HAB-38, HAB-40)', () => {
   /** Started Mon 14; Tue 15 skipped, spending the one rest it starts with. */
   const spent = (): Task => ({
     ...createTask('stretch', { kind: 'daily' }, new Date(2026, 8, 14, 8, 0)),
@@ -212,12 +213,48 @@ describe('useTasks, a skip while rests are limited (HAB-38)', () => {
   })
   const LIMITED = { since: '2026-09-01' }
 
-  it('turns a habit with no rest left down, changing and charging nothing', () => {
-    const task = setReward(spent(), 3)
-    const { result, charged } = setUp([task])
+  function setUpLimited(saved: Task[], rests: HabitRests = LIMITED) {
+    const tasks = fakeTaskRepository()
+    const rewards = fakeRewardRepository()
+    const { result } = renderHook(() =>
+      useTasks(tasks.repository, rewards.repository, undefined, NO_BONUSES, [], undefined, undefined, undefined, rests),
+    )
+    tasks.arrive(saved)
+    return { result, charged: rewards.charged }
+  }
+
+  it('skips a habit that has a rest to spend, charging nothing', () => {
+    const task = setReward(createTask('stretch', { kind: 'daily' }, new Date(2026, 8, 14, 8, 0)), 3)
+    const { result, charged } = setUpLimited([task])
 
     let outcome = ''
-    act(() => { outcome = result.current.skip(task.id, LIMITED) })
+    act(() => { outcome = result.current.skip(task.id) })
+
+    expect(outcome).toBe('skipped')
+    expect(result.current.tasks[0].skippedDays).toEqual(['2026-09-17'])
+    expect(charged).toEqual([])
+  })
+
+  it('skips a habit with no rest left for twice its reward', () => {
+    const task = setReward(spent(), 3)
+    const { result, charged } = setUpLimited([task])
+
+    let outcome = ''
+    act(() => { outcome = result.current.skip(task.id) })
+
+    expect(outcome).toBe('skipped')
+    expect(result.current.tasks[0].skippedDays).toEqual(['2026-09-15', '2026-09-17'])
+    expect(charged.map(({ id, points }) => ({ id, points }))).toEqual([
+      { id: skipPenaltyId({ taskId: task.id, day: '2026-09-17' }), points: 6 },
+    ])
+  })
+
+  it('turns down a habit with no rest left and no reward to pay with, changing and charging nothing', () => {
+    const task = spent()
+    const { result, charged } = setUpLimited([task])
+
+    let outcome = ''
+    act(() => { outcome = result.current.skip(task.id) })
 
     expect(outcome).toBe('noRest')
     expect(result.current.tasks[0].skippedDays).toEqual(['2026-09-15'])
@@ -226,24 +263,13 @@ describe('useTasks, a skip while rests are limited (HAB-38)', () => {
 
   it('skips it while the limit is off, as ever', () => {
     const task = spent()
-    const { result } = setUp([task])
+    const { result } = setUpLimited([task], null)
 
     let outcome = ''
     act(() => { outcome = result.current.skip(task.id) })
 
     expect(outcome).toBe('skipped')
     expect(result.current.tasks[0].skippedDays).toEqual(['2026-09-15', '2026-09-17'])
-  })
-
-  it('skips a habit that has a rest to spend', () => {
-    const task = createTask('stretch', { kind: 'daily' }, new Date(2026, 8, 14, 8, 0))
-    const { result } = setUp([task])
-
-    let outcome = ''
-    act(() => { outcome = result.current.skip(task.id, LIMITED) })
-
-    expect(outcome).toBe('skipped')
-    expect(result.current.tasks[0].skippedDays).toEqual(['2026-09-17'])
   })
 })
 

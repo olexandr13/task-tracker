@@ -298,7 +298,7 @@ describe('what the page says', () => {
 
     expect(open).toHaveBeenCalledExactlyOnceWith('daily')
     expect(document.querySelector('.case-stage')).toBeTruthy()
-    expect(within(screen.getByRole('status')).getByText('+2')).toBeTruthy()
+    expect(document.querySelector('.case-spot-card')?.textContent).toContain('+2')
   })
 
   it('brings the cabinet into view when a case is pressed, below the fold on a phone (CHST-13)', async () => {
@@ -373,7 +373,7 @@ describe('what the page says', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Open the Payday case/ }))
     expect(document.querySelector('.case-stage')).toBeTruthy()
-    expect(within(screen.getByRole('status')).getByText('+2')).toBeTruthy()
+    expect(document.querySelector('.case-spot-card')?.textContent).toContain('+2')
 
     act(() => {
       vi.advanceTimersByTime(CASE_RESULT_HOLD_MS - 1)
@@ -569,7 +569,7 @@ describe('practice', () => {
     const { user } = setup({}, { practising: true })
 
     await user.click(screen.getByRole('button', { name: /Open the Payday case/ }))
-    expect(within(screen.getByRole('status')).getByText(/^\+\d+$/)).toBeTruthy()
+    expect(screen.getByText(/^\+\d+$/)).toBeTruthy()
 
     await user.click(screen.getByRole('button', { name: 'Turn practice off' }))
 

@@ -4,11 +4,12 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useState } from 'react'
 import {
-  canRest,
   completeTask,
   createSubtask,
   createTask,
+  isSkipRefused,
   logTime,
+  setReward,
   setTimeGoal,
   skipOccurrence,
   type HabitRests,
@@ -243,7 +244,7 @@ describe('limited rests (HAB-36 to HAB-40)', () => {
     function skip(id: string): SkipOutcome {
       onSkip(id)
       const habit = habits.find((candidate) => candidate.id === id)
-      if (habit !== undefined && !canRest(habit, rests, WED_16)) return 'noRest'
+      if (habit !== undefined && isSkipRefused(habit, rests, WED_16)) return 'noRest'
       setHabits((latest) => latest.map((candidate) => (candidate.id === id ? skipOccurrence(candidate, WED_16) : candidate)))
       return 'skipped'
     }
@@ -268,7 +269,7 @@ describe('limited rests (HAB-36 to HAB-40)', () => {
     return { user: userEvent.setup(), onSkip }
   }
 
-  const NO_REST = 'No rests left. This habit earns one for every 7 days in a row — 6 more to go.'
+  const NO_REST = 'No rests left, and this habit has no reward to pay for a skip with. It earns a rest for every 7 days in a row — 6 more to go.'
 
   it('turns the sheet\u2019s Skip down with no rest left, saying why and changing nothing (HAB-38)', async () => {
     const { user, onSkip } = setUpPage([spent()])
@@ -294,12 +295,14 @@ describe('limited rests (HAB-36 to HAB-40)', () => {
     expect(screen.getByRole('button', { name: 'Skip occurrence' })).toBeTruthy()
   })
 
-  it('skips a habit that has a rest to spend', async () => {
-    const habit = { ...spent(), skippedDays: [] }
+  it('skips a habit that has a rest to spend, saying so and costing nothing (HAB-35)', async () => {
+    const habit = setReward({ ...spent(), skippedDays: [] }, 3)
     const { user } = setUpPage([habit])
 
     await user.click(screen.getByRole('button', { name: 'Edit "stretch"' }))
-    await user.click(screen.getByRole('button', { name: 'Skip "stretch"' }))
+    const button = screen.getByRole('button', { name: 'Skip "stretch". It uses the last rest' })
+    expect(button.textContent).toBe('Skip')
+    await user.click(button)
 
     expect(screen.queryByRole('alert')).toBeNull()
     expect(screen.getByRole('button', { name: 'Skipped "stretch" today' })).toBeTruthy()
@@ -315,7 +318,19 @@ describe('limited rests (HAB-36 to HAB-40)', () => {
     expect(within(rests).getByRole('definition').textContent).toBe('0next in 6 days')
   })
 
-  it('reads a skip no rest paid for as missed (HAB-40)', async () => {
+  it('skips a habit with no rest left for twice its reward, saying so on the Skip (HAB-40)', async () => {
+    const { user } = setUpPage([setReward(spent(), 3)])
+
+    await user.click(screen.getByRole('button', { name: 'Edit "stretch"' }))
+    const button = screen.getByRole('button', { name: 'Skip "stretch". It costs 6 points' })
+    expect(button.textContent).toBe('Skip−6')
+    await user.click(button)
+
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Skipped "stretch" today' })).toBeTruthy()
+  })
+
+  it('reads a skip no rest paid for as skipped all the same (HAB-40)', async () => {
     // Started Sat 12: Sun 13 spends the one rest, Tue 15 has none to spend.
     const habit = {
       ...createTask('stretch', { kind: 'daily' }, new Date(2026, 8, 12, 8, 0)),
@@ -328,7 +343,7 @@ describe('limited rests (HAB-36 to HAB-40)', () => {
 
     // By title: the grid is a year of buttons, which a search by role would read one by one.
     expect(screen.getByTitle('Sun, Sep 13 · Skipped')).toBeTruthy()
-    expect(screen.getByTitle('Tue, Sep 15 · Missed')).toBeTruthy()
+    expect(screen.getByTitle('Tue, Sep 15 · Skipped')).toBeTruthy()
   })
 
   it('says nothing of rests while the limit is off, every skip a rest as before', async () => {

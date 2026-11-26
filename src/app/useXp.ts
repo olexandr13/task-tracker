@@ -11,7 +11,6 @@ import {
   taskXp,
   toLocalDay,
   totalXp,
-  type HabitRests,
   type LevelStanding,
   type RewardEntry,
   type Task,
@@ -107,9 +106,9 @@ export function useXp(repository: XpRepository, onProblem: ReportProblem = ignor
 
   /** Counts the days gone by not counted yet, against where XP stands as saved (LVL-12 to LVL-14). */
   const settle = useCallback(
-    (tasks: readonly Task[], rests: HabitRests) => {
+    (tasks: readonly Task[]) => {
       const now = new Date()
-      repository.settle((stored) => settleXp(tasks, stored, rests, now)).catch(failed)
+      repository.settle((stored) => settleXp(tasks, stored, now)).catch(failed)
     },
     [repository, failed],
   )
@@ -128,8 +127,7 @@ export function useXp(repository: XpRepository, onProblem: ReportProblem = ignor
 export type XpState = ReturnType<typeof useXp>
 
 /**
- * Where XP stands (LVL-3), once the tasks, the points and the limit on rests
- * have loaded — null until then — and the days gone by counted against them,
+ * Where XP stands (LVL-3), once the tasks and the points have loaded — null until then — and the days gone by counted against them,
  * whenever there is a day not counted yet. Nothing is counted before they are
  * known: a day counted against a list not loaded yet would find nothing done on
  * it, and never look again. XP lost below zero is let go of once the points
@@ -139,7 +137,6 @@ export function useLevel(
   xp: XpState,
   tasks: readonly Task[] | null,
   points: readonly RewardEntry[] | null,
-  rests: HabitRests | undefined,
 ): XpStanding | null {
   const today = toLocalDay(new Date())
   const { settle, lift, progress } = xp
@@ -150,9 +147,9 @@ export function useLevel(
     (progress.settledThrough === null || progress.settledThrough < yesterday)
 
   useEffect(() => {
-    if (!waiting || tasks === null || rests === undefined) return
-    settle(tasks, rests)
-  }, [settle, waiting, tasks, rests])
+    if (!waiting || tasks === null) return
+    settle(tasks)
+  }, [settle, waiting, tasks])
 
   const least = progress === null || points === null ? null : leastXp(progress, points)
   const below = least !== null && progress !== null && progress.xp < least

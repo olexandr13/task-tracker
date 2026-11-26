@@ -294,19 +294,19 @@ describe('settleXp', () => {
   it('costs a missed habit day twice what the day is worth, and a day with nothing finished 10, up to yesterday (LVL-12, LVL-13)', () => {
     const task = setDoneOnDay(habit(1), '2026-09-15', true, THU_17)
     // Monday and Wednesday missed, 2 × 3 each; and nothing at all finished on either.
-    expect(settleXp([task], begun, null, THU_17)).toEqual({ xp: -12 - 20, settledThrough: '2026-09-16' })
+    expect(settleXp([task], begun, THU_17)).toEqual({ xp: -12 - 20, settledThrough: '2026-09-16' })
   })
 
   it('counts nothing on a day rested on, nor anything after the last day counted', () => {
     const skipped = skipOccurrence(habit(1), MON_14)
-    expect(settleXp([skipped], begun, null, TUE_15)).toEqual({ xp: -10, settledThrough: '2026-09-14' })
+    expect(settleXp([skipped], begun, TUE_15)).toEqual({ xp: -10, settledThrough: '2026-09-14' })
     // Tuesday alone, the day after the last counted: missed, and nothing finished.
-    expect(settleXp([skipped], { ...begun, settledThrough: '2026-09-14' }, null, WED_16)).toEqual({ xp: -16, settledThrough: '2026-09-15' })
+    expect(settleXp([skipped], { ...begun, settledThrough: '2026-09-14' }, WED_16)).toEqual({ xp: -16, settledThrough: '2026-09-15' })
   })
 
   it('counts nothing before XP began, nor today', () => {
-    expect(settleXp([habit(1)], startXp('2026-09-16'), null, WED_16)).toBeNull()
-    expect(settleXp([habit(1)], { ...begun, settledThrough: '2026-09-15' }, null, WED_16)).toBeNull()
+    expect(settleXp([habit(1)], startXp('2026-09-16'), WED_16)).toBeNull()
+    expect(settleXp([habit(1)], { ...begun, settledThrough: '2026-09-15' }, WED_16)).toBeNull()
   })
 
   it('costs nothing for a habit after it went to the trash', () => {
@@ -314,26 +314,26 @@ describe('settleXp', () => {
     const other = completeTask(createTask('call mum', null, MON_14), MON_14)
     const done = setDoneOnDay(completeTask(createTask('walk', DAILY, MON_14), TUE_15), '2026-09-16', true, THU_17)
     // Monday alone for the deleted one (twice 3), and Monday for the walk, worth 2 with no points.
-    expect(settleXp([deleted, other, done], begun, null, THU_17)?.xp).toBe(-6 - 4)
+    expect(settleXp([deleted, other, done], begun, THU_17)?.xp).toBe(-6 - 4)
   })
 
   it('costs 1 for every task overdue at the end of a day, habits aside, and no more than 10 a day (LVL-14)', () => {
     const late = setDueDate(createTask('taxes', null, MON_14), '2026-09-14')
     const finished = completeTask(createTask('call mum', null, MON_14), TUE_15)
     // Tuesday ends with the taxes overdue: 1, and something finished.
-    expect(settleXp([late, finished], { ...begun, settledThrough: '2026-09-14' }, null, WED_16)).toEqual({
+    expect(settleXp([late, finished], { ...begun, settledThrough: '2026-09-14' }, WED_16)).toEqual({
       xp: -1,
       settledThrough: '2026-09-15',
     })
 
     const many = Array.from({ length: 14 }, () => setDueDate(createTask('chore', null, MON_14), '2026-09-14'))
-    expect(settleXp([...many, finished], { ...begun, settledThrough: '2026-09-14' }, null, WED_16)?.xp).toBe(-10)
+    expect(settleXp([...many, finished], { ...begun, settledThrough: '2026-09-14' }, WED_16)?.xp).toBe(-10)
   })
 
   it('counts a task finished later as overdue on the days it was still to do', () => {
     const late = completeTask(setDueDate(createTask('taxes', null, MON_14), '2026-09-14'), WED_16)
     const finished = completeTask(createTask('call mum', null, MON_14), TUE_15)
-    expect(settleXp([late, finished], { ...begun, settledThrough: '2026-09-14' }, null, THU_17)).toEqual({
+    expect(settleXp([late, finished], { ...begun, settledThrough: '2026-09-14' }, THU_17)).toEqual({
       xp: -1,
       settledThrough: '2026-09-16',
     })

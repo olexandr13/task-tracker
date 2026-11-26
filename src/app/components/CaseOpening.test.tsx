@@ -110,7 +110,7 @@ describe('a case with no key behind it', () => {
 })
 
 describe('opening it', () => {
-  it('shows what it gave, and says out of how much (CHST-14)', () => {
+  it('shows what it gave on the card alone, and says out of how much (CHST-14)', () => {
     asksFor(false)
     vi.useFakeTimers()
     setup()
@@ -128,7 +128,9 @@ describe('opening it', () => {
     act(() => {
       vi.advanceTimersByTime(CASE_COUNT_AT + CASE_COUNT_MS[3])
     })
-    expect(said().getByText('+14')).toBeTruthy()
+    expect(document.querySelector('.case-spot-card')?.textContent).toContain('+14')
+    // Written once, on the card: nothing under the cabinet says it again.
+    expect(said().queryByText('+14')).toBeNull()
   })
 
   it('unlocks the crate, turns the screen on and runs the reel before the card comes out (CHST-14)', () => {
@@ -206,7 +208,7 @@ describe('opening it', () => {
     await userEvent.setup().click(lid())
 
     expect(screen.getByText('14 of a possible 20')).toBeTruthy()
-    expect(said().getByText('+14')).toBeTruthy()
+    expect(document.querySelector('.case-spot-card')?.textContent).toContain('+14')
   })
 
   it('throws nothing and flashes nothing where less motion is asked for (CHST-18)', async () => {
