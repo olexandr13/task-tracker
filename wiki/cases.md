@@ -175,10 +175,10 @@ slowing to a crawl — are as much the feature as the points are.
   drift up and — over half the jackpot — **shards** in the card's colour tumble and fall; the top
   quarter
   throws several times as much, its starburst runs through every colour, and the cabinet shakes.
-  The points **spring in** and count up, slowing as they land — the number alone: the card has
-  already shown how big it is, so nothing is written under it; a screen reader is told it as *14
-  of a possible 20*. Only what follows the card coming out — how much is thrown, how long the
-  counting takes — grows with a bigger opening. Everything
+  What it gave is written **on the card alone**, never again under the cabinet: the card shows
+  the number and its colour how big it is. As it lands, a tally **ticks** it off, slowing as it
+  goes; a screen reader is told it as *14 of a possible 20*. Only what follows the card coming
+  out — how much is thrown, how long the tally takes — grows with a bigger opening. Everything
   before it, the reel's run included, is **the same length whatever is inside**, so the wait itself
   never says what is coming. The look is two things at once on purpose: the reel is a modern game's,
   quick and clean, and everything round it is the 1960s left out in the weather.
@@ -204,9 +204,9 @@ slowing to a crawl — are as much the feature as the points are.
   (CHST-28). An unfinished Today says nothing under Cases. A case that can still be opened is
   **never dimmed out of reach**: a dimmed crate cannot say why it is dim. An opened one is dimmed
   because the day has already had it, and the line under it says when the next one of that kind appears.
-- **CHST-18** Asked for **less motion**, the card is out **at once**, with the number already on
-  screen: no breathing, no dust, no unlocking, no reel, no flash or rings, nothing thrown, no
-  counting. The card and its light are still there; they simply do not arrive. The wait goes with the movement, there being
+- **CHST-18** Asked for **less motion**, the card is out **at once**, its number already on
+  it: no breathing, no dust, no unlocking, no reel, no flash or rings, nothing thrown, no
+  tally. The card and its light are still there; they simply do not arrive. The wait goes with the movement, there being
   nothing to watch it for. The result stays about two seconds, long enough to be read, and then the
   cabinet **fades out** rather than switching off (CHST-25).
 - **CHST-19** Cases **makes a noise**, and it is meant to sound like heavy things in a big room
@@ -217,7 +217,7 @@ slowing to a crawl — are as much the feature as the points are.
   last of it, and a **click for every card** that crosses the marker; a heavy catch as the reel
   stops and a breath drawn in through the beat; and as the card comes out a **boom**, a rush of air
   and a swept **chord** that is taller and longer for a higher quarter, with **bells** rising from
-  the second quarter up and, for the top quarter, a second hit and a long shimmer. The counting clicks over
+  the second quarter up and, for the top quarter, a second hit and a long shimmer. The tally clicks over
   like a counter's wheels. As the cabinet goes, the switch snaps and the tube winds down. Turning the sound off in the middle of the show stops it there and then. A **speaker button in the
   corner of the cabinet** turns it off and on, and says which it will do. It starts **on**, which
   nothing else in the app does: pressing a case is as plain a yes as a control gets, and silence is

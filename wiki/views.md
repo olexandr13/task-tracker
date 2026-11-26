@@ -36,7 +36,8 @@ requirements were written with, so older references to them still mean what they
   Today. Ticked off, the day it was finished is the only day it has, so one **done today** is in
   Today under **Done** (LIST-4) — as it counts in today's bar (PROG-5) — and gone from it tomorrow.
 - **LIST-6** A task added in Today is **due today**, unless another day or a repeat rule is chosen
-  for it before Enter.
+  for it before Enter. Today is the day Enter is pressed: a box or sheet left open past midnight
+  adds to the new day, not to the one it was opened on.
 - **LIST-7** Otherwise Today shows what Tasks shows: the same rows, overdue floating to the top
   under their **Overdue** heading (TASK-68), urgent next, and done sinking to the bottom (TASK-17),
   latest finished first (TASK-70) — in one run under **Done** (TASK-69), where Tasks divides them by

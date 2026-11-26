@@ -76,8 +76,9 @@ thing every account keeps.
   - **Levels** — the toast when the level changes (LVL-11).
   - **Habits** — its settings under its switch on Settings: how the habit cards start out and
     whether rests are limited (HAB-23, HAB-36, FEAT-10). A limit left on does nothing meanwhile, as
-    the warm-up does nothing (FEAT-9): no skip is turned down for want of a rest, and every skip reads
-    as a rest. It is kept, and holds again once Habits is back.
+    the warm-up does nothing (FEAT-9): no skip spends a rest or is turned down for want of one, and
+    every skip costs points as it does with the limit off. It is kept, and holds again once Habits is
+    back.
   - **Progress bars** and **Daily quote** — each from the rail beside Today, Tomorrow, Week and Month (UI-2); with both
     off there is no rail, and the list takes its width. The quote service is not asked while the
     quote is off.

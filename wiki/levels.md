@@ -68,8 +68,8 @@ is, being still in play. Two devices open at once count each day once.
   point with no time goal and no checklist is worth 3. **Skipping** a habit's day (HAB-31) costs its
   worth, and taking the skip back — or doing the day after all (RPT-36) — gives it back. **Missing** a
   habit's day — a day gone by neither done nor skipped, since the habit started and while it was not
-  in the trash — costs **twice** its worth. A skip no rest was left to pay for reads as missed
-  (HAB-40), and costs what the skip did not. A missed day **marked done afterwards** (HAB-16) gives
+  in the trash — costs **twice** its worth. A skip is a skip whether a rest or points paid for it
+  (HAB-40). A missed day **marked done afterwards** (HAB-16) gives
   its miss back, and taking that tick back costs it again.
 - **LVL-13** **A day with nothing finished** — no one-off, occurrence or habit's day done for it —
   costs **10**. A task marked done for that day afterwards gives it back, and taking that back costs it
