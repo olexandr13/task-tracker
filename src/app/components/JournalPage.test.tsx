@@ -2,7 +2,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { changeJournalText, createJournalEntry, type JournalEntry } from '../../core'
 import {
   DEFAULT_JOURNAL_LAYOUT,
@@ -14,7 +14,37 @@ import { JournalPage } from './JournalPage'
 
 /* The journal page. JRN ids refer to wiki/journal.md. */
 
-afterEach(cleanup)
+/** What jsdom has no editing commands for: emphasis put on the selection, as a browser's own command would. */
+const WRAPS: Readonly<Record<string, string>> = { bold: 'b', italic: 'i', strikeThrough: 'strike' }
+const commands = vi.fn<(command: string) => void>()
+
+beforeEach(() => {
+  Object.defineProperty(document, 'execCommand', {
+    configurable: true,
+    value(command: string) {
+      commands(command)
+      const tag = WRAPS[command]
+      const selection = window.getSelection()
+      if (tag === undefined || selection === null || selection.rangeCount === 0 || selection.isCollapsed) return false
+      selection.getRangeAt(0).surroundContents(document.createElement(tag))
+      return true
+    },
+  })
+})
+
+afterEach(() => {
+  cleanup()
+  commands.mockReset()
+  Reflect.deleteProperty(document, 'execCommand')
+})
+
+/** Selects all of a line's words, as dragging across them would. */
+function selectAll(box: HTMLElement) {
+  const range = document.createRange()
+  range.selectNodeContents(box)
+  window.getSelection()?.removeAllRanges()
+  window.getSelection()?.addRange(range)
+}
 
 // Saturday 10 October 2026, nine in the evening.
 const NOW = new Date(2026, 9, 10, 21, 0)
@@ -61,7 +91,7 @@ describe('JournalPage', () => {
       expect(section(name).getByRole('img', { name: '0 of 3 written' })).toBeDefined()
     }
     expect(section('Good things today').getByRole('textbox', { name: 'Add a good thing' })).toBeDefined()
-    expect(section('Thoughts').getByRole('textbox', { name: 'Add a thought' })).toHaveProperty('placeholder', 'Anything else on your mind')
+    expect(section('Thoughts').getByRole('textbox', { name: 'Add a thought' }).getAttribute('aria-placeholder')).toBe('Anything else on your mind')
   })
 
   it('writes a line on Enter and leaves the caret waiting for the next (JRN-2)', async () => {
@@ -72,8 +102,8 @@ describe('JournalPage', () => {
     await user.click(waiting)
     await user.keyboard('Ran 5 km{Enter}Fixed the bike{Enter}')
 
-    expect(section('Achievements').getByRole('textbox', { name: 'Achievement 1' })).toHaveProperty('value', 'Ran 5 km')
-    expect(section('Achievements').getByRole('textbox', { name: 'Achievement 2' })).toHaveProperty('value', 'Fixed the bike')
+    expect(section('Achievements').getByRole('textbox', { name: 'Achievement 1' }).textContent).toBe('Ran 5 km')
+    expect(section('Achievements').getByRole('textbox', { name: 'Achievement 2' }).textContent).toBe('Fixed the bike')
     expect(document.activeElement).toBe(waiting)
     expect(section('Achievements').getByRole('img', { name: '2 of 3 written' })).toBeDefined()
   })
@@ -97,11 +127,11 @@ describe('JournalPage', () => {
     const line = section('Good things today').getByRole('textbox', { name: 'Good thing 1' })
     await user.click(line)
     await user.keyboard(' again{Escape}')
-    expect(line).toHaveProperty('value', 'Sun came out')
+    expect(line.textContent).toBe('Sun came out')
 
     await user.click(line)
-    await user.keyboard(' again{Enter}')
-    expect(section('Good things today').getByRole('textbox', { name: 'Good thing 1' })).toHaveProperty('value', 'Sun came out again')
+    await user.keyboard('{End} again{Enter}')
+    expect(section('Good things today').getByRole('textbox', { name: 'Good thing 1' }).textContent).toBe('Sun came out again')
   })
 
   it('deletes a line emptied, or by its ×, saying which (JRN-5)', async () => {
@@ -129,7 +159,7 @@ describe('JournalPage', () => {
     await user.click(waiting)
     await user.keyboard('{Backspace}{Backspace}')
     expect(document.activeElement).toBe(waiting)
-    expect(section('Good things today').getByRole('textbox', { name: 'Good thing 1' })).toHaveProperty('value', 'Sun came out')
+    expect(section('Good things today').getByRole('textbox', { name: 'Good thing 1' }).textContent).toBe('Sun came out')
 
     await user.click(section('Good things today').getByRole('textbox', { name: 'Good thing 1' }))
     await user.keyboard('{Enter}')
@@ -197,7 +227,7 @@ describe('JournalPage', () => {
     expect(section('Insights').getByRole('textbox', { name: 'Add an insight' })).toBeDefined()
 
     await user.click(heading)
-    expect(section('Good things today').getByRole('textbox', { name: 'Good thing 1' })).toHaveProperty('value', 'Sun came out')
+    expect(section('Good things today').getByRole('textbox', { name: 'Good thing 1' }).textContent).toBe('Sun came out')
   })
 
   it('opens with the sections folded as they were left (JRN-12)', () => {
@@ -205,5 +235,75 @@ describe('JournalPage', () => {
 
     expect(section('Thoughts').queryByRole('textbox')).toBeNull()
     expect(section('Thoughts').getByRole('button', { name: 'Thoughts' }).getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('reads a line formatted as it was written, never its markers, and names it plainly (JRN-13)', () => {
+    const coffee = createJournalEntry('good', '**Coffee** with *Anna*, ~~late~~', TODAY, NOW)
+    render(<Journal initial={[coffee]} />)
+
+    const line = section('Good things today').getByRole('textbox', { name: 'Good thing 1' })
+    expect(line.textContent).toBe('Coffee with Anna, late')
+    expect(line.querySelector('strong')?.textContent).toBe('Coffee')
+    expect(line.querySelector('em')?.textContent).toBe('Anna')
+    expect(line.querySelector('s')?.textContent).toBe('late')
+    expect(screen.getByRole('button', { name: 'Delete “Coffee with Anna, late”' })).toBeDefined()
+  })
+
+  it('shows a day gone by formatted as it was written (JRN-6, JRN-13)', async () => {
+    const yesterday = createJournalEntry('achievements', 'Ran **5 km**', '2026-10-09', NOW)
+    const user = userEvent.setup()
+    render(<Journal initial={[yesterday]} />)
+
+    await user.click(screen.getByRole('button', { name: 'Show the last 7 days' }))
+    expect(within(screen.getByRole('region', { name: 'Yesterday' })).getByText('5 km').tagName).toBe('STRONG')
+  })
+
+  it('puts bold, italic and strikethrough on with the keys, keeping them in the line written (JRN-13)', async () => {
+    const user = userEvent.setup()
+    render(<Journal />)
+
+    const waiting = section('Achievements').getByRole('textbox', { name: 'Add an achievement' })
+    await user.click(waiting)
+    await user.keyboard('Ran 5 km')
+    selectAll(waiting)
+    await user.keyboard('{Meta>}b{/Meta}')
+    expect(commands).toHaveBeenLastCalledWith('bold')
+    await user.keyboard('{Control>}i{/Control}')
+    expect(commands).toHaveBeenLastCalledWith('italic')
+    await user.keyboard('{Meta>}{Shift>}x{/Shift}{/Meta}')
+    expect(commands).toHaveBeenLastCalledWith('strikeThrough')
+    await user.keyboard('{Enter}')
+
+    const written = section('Achievements').getByRole('textbox', { name: 'Achievement 1' })
+    expect(written.textContent).toBe('Ran 5 km')
+    expect(written.querySelector('s strong em')?.textContent).toBe('Ran 5 km')
+  })
+
+  it('shows the formatting buttons over a section while one of its lines is written (JRN-13)', async () => {
+    const sunny = createJournalEntry('good', 'Sun came out', TODAY, NOW)
+    const user = userEvent.setup()
+    render(<Journal initial={[sunny]} />)
+
+    expect(screen.queryByRole('toolbar')).toBeNull()
+
+    const line = section('Good things today').getByRole('textbox', { name: 'Good thing 1' })
+    await user.click(line)
+    const tools = section('Good things today').getByRole('toolbar', { name: 'Formatting “Good things today”' })
+    expect(within(tools).getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
+      'Bold',
+      'Italic',
+      'Strikethrough',
+    ])
+
+    selectAll(line)
+    await user.click(within(tools).getByRole('button', { name: 'Strikethrough' }))
+    expect(commands).toHaveBeenLastCalledWith('strikeThrough')
+    expect(document.activeElement).toBe(line)
+
+    await user.click(section('Insights').getByRole('textbox', { name: 'Add an insight' }))
+    expect(section('Good things today').queryByRole('toolbar')).toBeNull()
+    expect(section('Good things today').getByRole('textbox', { name: 'Good thing 1' }).querySelector('s')?.textContent).toBe(
+      'Sun came out',
+    )
   })
 })

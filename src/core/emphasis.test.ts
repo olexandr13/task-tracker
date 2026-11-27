@@ -1,16 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { parseEmphasis, writeEmphasis, type EmphasisSpan } from './emphasis'
+import { parseEmphasis, plainEmphasis, writeEmphasis, type EmphasisSpan } from './emphasis'
 
 function plain(text: string): EmphasisSpan {
-  return { text, bold: false, italic: false }
+  return { text, bold: false, italic: false, strike: false }
 }
 
 function bold(text: string): EmphasisSpan {
-  return { text, bold: true, italic: false }
+  return { text, bold: true, italic: false, strike: false }
 }
 
 function italic(text: string): EmphasisSpan {
-  return { text, bold: false, italic: true }
+  return { text, bold: false, italic: true, strike: false }
+}
+
+function struck(text: string): EmphasisSpan {
+  return { text, bold: false, italic: false, strike: true }
 }
 
 describe('parseEmphasis', () => {
@@ -35,13 +39,13 @@ describe('parseEmphasis', () => {
   })
 
   it('reads three markers as both at once', () => {
-    expect(parseEmphasis('***this***')).toEqual([{ text: 'this', bold: true, italic: true }])
+    expect(parseEmphasis('***this***')).toEqual([{ text: 'this', bold: true, italic: true, strike: false }])
   })
 
   it('keeps the emphasis it is already inside when one nests in another', () => {
     expect(parseEmphasis('**bold with *a word* in it**')).toEqual([
       bold('bold with '),
-      { text: 'a word', bold: true, italic: true },
+      { text: 'a word', bold: true, italic: true, strike: false },
       bold(' in it'),
     ])
   })
@@ -69,6 +73,29 @@ describe('parseEmphasis', () => {
   it('reads emphasis that runs across a line break', () => {
     expect(parseEmphasis('**one\ntwo**')).toEqual([bold('one\ntwo')])
   })
+
+  it('reads a pair of tildes as struck through', () => {
+    expect(parseEmphasis('was ~~done~~ late')).toEqual([plain('was '), struck('done'), plain(' late')])
+  })
+
+  it('reads struck through on top of bold and italic', () => {
+    expect(parseEmphasis('~~***all***~~')).toEqual([{ text: 'all', bold: true, italic: true, strike: true }])
+    expect(parseEmphasis('**~~both~~**')).toEqual([{ text: 'both', bold: true, italic: false, strike: true }])
+  })
+
+  it('leaves a single tilde, or three, as the characters they are', () => {
+    expect(parseEmphasis('~5 min, ~a~ and ~~~b~~~')).toEqual([plain('~5 min, ~a~ and ~~~b~~~')])
+  })
+
+  it('reads a tilde typed rather than meant as that character', () => {
+    expect(parseEmphasis('\\~\\~not\\~\\~')).toEqual([plain('~~not~~')])
+  })
+})
+
+describe('plainEmphasis', () => {
+  it('says what the description says, markers off', () => {
+    expect(plainEmphasis('make **this** *bold* ~~now~~ 2 \\* 3')).toBe('make this bold now 2 * 3')
+  })
 })
 
 describe('writeEmphasis', () => {
@@ -86,7 +113,7 @@ describe('writeEmphasis', () => {
 
   it('wraps an italic run in one marker, and one that is both in three', () => {
     expect(writeEmphasis([italic('this')])).toBe('*this*')
-    expect(writeEmphasis([{ text: 'this', bold: true, italic: true }])).toBe('***this***')
+    expect(writeEmphasis([{ text: 'this', bold: true, italic: true, strike: false }])).toBe('***this***')
   })
 
   it('leaves the space at the ends of a run outside the markers', () => {
@@ -108,6 +135,12 @@ describe('writeEmphasis', () => {
   it('marks up markers that were typed, so they read back as typed', () => {
     expect(writeEmphasis([plain('2 * 3')])).toBe('2 \\* 3')
     expect(writeEmphasis([plain('a \\ b')])).toBe('a \\\\ b')
+    expect(writeEmphasis([plain('~5 min')])).toBe('\\~5 min')
+  })
+
+  it('wraps a struck run in two tildes, outside any other markers', () => {
+    expect(writeEmphasis([struck('gone')])).toBe('~~gone~~')
+    expect(writeEmphasis([{ text: 'all', bold: true, italic: true, strike: true }])).toBe('~~***all***~~')
   })
 })
 
@@ -119,6 +152,7 @@ describe('the two together', () => {
     'stars 2 * 3 and a slash \\ in the text',
     '**bold with *a word* in it**',
     '**bold** then **bold again**',
+    '~~struck~~ and ~~***all three***~~ and ~5 min',
   ]
 
   it.each(descriptions)('reads back the same words: %s', (description) => {

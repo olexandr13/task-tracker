@@ -16,6 +16,7 @@
  */
 
 import { offsetDay, toLocalDay, type LocalDay } from './day'
+import { plainEmphasis } from './emphasis'
 
 /** The things a day is written up by, in the order the page asks for them. */
 export const JOURNAL_SECTIONS = ['insights', 'good', 'achievements', 'gratitude', 'improve', 'thoughts'] as const
@@ -29,7 +30,11 @@ export interface JournalEntry {
   /** The local day it is written about. */
   readonly day: LocalDay
   readonly section: JournalSection
-  /** What was written, on one line: `Coffee with Anna on the terrace`. */
+  /**
+   * What was written, on one line: `Coffee with **Anna** on the terrace`. Bold,
+   * italic and struck through are written into it as a description's are
+   * (./emphasis, JRN-13).
+   */
   readonly text: string
   /** ISO 8601: when it was first written, which is its place among its section's lines. */
   readonly writtenAt: string
@@ -38,7 +43,7 @@ export interface JournalEntry {
 /** How many lines each section asks for (JRN-3): something to aim at, not a limit. */
 export const JOURNAL_GOAL = 3
 
-/** As long as a line can be: a sentence or two, not an essay. */
+/** As long as a line can be, in what it reads rather than its markers: a sentence or two, not an essay. */
 export const MAX_JOURNAL_TEXT_LENGTH = 200
 
 /** How many days before today the journal keeps (JRN-8). */
@@ -62,10 +67,18 @@ function squeezed(text: string): string {
   return text.trim().replace(/\s+/gu, ' ')
 }
 
-/** Whether `text` can be a line: something other than space, short enough, once squeezed. */
+/**
+ * Whether `text` can be a line: something other than space, short enough, once
+ * squeezed — counted in what it reads, so bold words are no shorter a line.
+ */
 export function isJournalText(text: string): boolean {
-  const line = squeezed(text)
-  return line.length > 0 && line.length <= MAX_JOURNAL_TEXT_LENGTH
+  const line = plainEmphasis(squeezed(text))
+  return line.trim().length > 0 && line.length <= MAX_JOURNAL_TEXT_LENGTH
+}
+
+/** What a line reads, its markers off: where it is named rather than shown — a toast, a button. */
+export function journalPlainText(entry: JournalEntry): string {
+  return plainEmphasis(entry.text)
 }
 
 /** The stored form of a line: on one line, its spaces squeezed. Throws on one that cannot be a line. */

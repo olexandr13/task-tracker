@@ -11,6 +11,7 @@ import {
 import { suggestTags, type TagSuggestion } from '../../core'
 import {
   caretPosition,
+  EMPHASIS_COMMANDS,
   emphasisCommand,
   fillBox,
   placeCaretAtEnd,
@@ -222,7 +223,7 @@ export function TaskDescription({ description, title, tags, knownTags, onChange,
       // The browser would do this itself in an editable element, but not
       // everywhere and not without Ctrl+B opening a sidebar behind it.
       event.preventDefault()
-      document.execCommand(command)
+      document.execCommand(EMPHASIS_COMMANDS[command])
       handleInput()
       return
     }

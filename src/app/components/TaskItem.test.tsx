@@ -1120,6 +1120,9 @@ describe('the menu a right-click opens on a task row', () => {
       await openMenu(user)
 
       expect(icons()).toEqual(['Skip occurrence'])
+      // Alone in its row, it says in words what it does rather than leaving an icon to be guessed (DUE-14).
+      const skip = screen.getByRole('menuitem', { name: 'Skip occurrence' })
+      expect(skip.textContent).toBe(`Skip to ${describeShortDate(TOMORROW, NOW)}`)
     })
 
     it('offers a habit resting today the rest back, pressed, in the skip\'s place (HAB-31, DUE-27)', async () => {

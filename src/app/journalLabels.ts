@@ -1,6 +1,7 @@
 import {
   JOURNAL_GOAL,
   JOURNAL_HISTORY_DAYS,
+  journalPlainText,
   offsetDay,
   startOfLocalDay,
   toLocalDay,
@@ -22,6 +23,8 @@ export const JOURNAL_INTRO = [
   `Aim for ${String(JOURNAL_GOAL)} of each. Fewer is fine, and so is more: a new line is always waiting under the last one.`,
   'Type on a line and press Enter to go on to the next. Clicking away keeps what you typed.',
   'Press a line to change it. Empty it, or press its "×", to delete it.',
+  'While you write, use the "B", "I" and "S" buttons beside a section’s name for bold, italic and strikethrough. Select words first to format them, or press a button and keep typing.',
+  'The keys work too: Cmd+B or Ctrl+B for bold, Cmd+I or Ctrl+I for italic, and Cmd+Shift+X or Ctrl+Shift+X for strikethrough.',
   'Press a section’s name to fold it away, and again to bring it back. Drag a section by its name to move it up or down. Both are kept on this device.',
   `The journal keeps today and the ${String(JOURNAL_HISTORY_DAYS)} days before it, and deletes older days. Press "Show the last ${String(JOURNAL_HISTORY_DAYS)} days" to read them.`,
 ] as const
@@ -125,6 +128,7 @@ const SHORT_LINE = 40
 
 /** What the undo toast says of a line deleted (JRN-5): `Deleted “Coffee with Anna”`. */
 export function describeLineDeleted(entry: JournalEntry): string {
-  const text = entry.text.length <= SHORT_LINE ? entry.text : `${entry.text.slice(0, SHORT_LINE - 1).trimEnd()}…`
+  const line = journalPlainText(entry)
+  const text = line.length <= SHORT_LINE ? line : `${line.slice(0, SHORT_LINE - 1).trimEnd()}…`
   return `Deleted “${text}”`
 }

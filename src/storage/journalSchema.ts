@@ -9,6 +9,10 @@ import { isRecord } from './plainData'
  * - 1: the section, what was written, and when. The `insights` section came
  *   later within it, and so did `improve` and `thoughts`: each only adds a
  *   section a line may be in, so every day saved before it reads as it was.
+ *   What was written came to carry bold, italic and struck through as Markdown
+ *   (JRN-13) within it too: a line saved before reads as its characters did
+ *   unless it held `*` or `~~` around words — a week's lines at most, the
+ *   journal keeping no more (JRN-8).
  */
 export const JOURNAL_SCHEMA_VERSION = 1
 

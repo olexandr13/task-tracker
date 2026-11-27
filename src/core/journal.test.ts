@@ -9,6 +9,7 @@ import {
   isJournalText,
   journalHistory,
   journalLines,
+  journalPlainText,
   MAX_JOURNAL_TEXT_LENGTH,
   normalizeJournalText,
   type JournalEntry,
@@ -41,6 +42,18 @@ describe('a line (JRN-2)', () => {
   it('is no longer than a sentence or two', () => {
     expect(isJournalText('x'.repeat(MAX_JOURNAL_TEXT_LENGTH))).toBe(true)
     expect(isJournalText('x'.repeat(MAX_JOURNAL_TEXT_LENGTH + 1))).toBe(false)
+  })
+})
+
+describe('formatting a line (JRN-13)', () => {
+  it('keeps bold, italic and struck through as markers, counting only what it reads', () => {
+    const marked = `**${'x'.repeat(MAX_JOURNAL_TEXT_LENGTH - 10)}** ~~*${'y'.repeat(9)}*~~`
+    expect(isJournalText(marked)).toBe(true)
+    expect(normalizeJournalText('  **Sun**   came *out*  ')).toBe('**Sun** came *out*')
+  })
+
+  it('is named without its markers', () => {
+    expect(journalPlainText(line({ text: 'Coffee with **Anna** ~~late~~' }))).toBe('Coffee with Anna late')
   })
 
   it('belongs to one of the sections', () => {

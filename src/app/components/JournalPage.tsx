@@ -32,6 +32,7 @@ import {
   NOTHING_IN_HISTORY,
 } from '../journalLabels'
 import { ChevronIcon } from './ChevronIcon'
+import { FormattedLine } from './FormattedText'
 import { InfoButton } from './InfoButton'
 import { JournalSection } from './JournalSection'
 
@@ -176,7 +177,9 @@ function JournalHistory({ days, order, now }: { days: readonly JournalDay[]; ord
           </h4>
           <ol className="flex list-decimal flex-col gap-0.5 pl-9 text-sm break-words text-neutral-700 marker:text-neutral-400 dark:text-neutral-200 dark:marker:text-neutral-500">
             {sections[section].map((entry) => (
-              <li key={entry.id}>{entry.text}</li>
+              <li key={entry.id}>
+                <FormattedLine text={entry.text} />
+              </li>
             ))}
           </ol>
         </div>

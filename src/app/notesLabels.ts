@@ -12,7 +12,7 @@ export const NOTES_INTRO = [
   'Write down anything you want to keep: ideas, lists, things to remember.',
   'Press "New note" to start one. Click away from it, or press "Done", to save it.',
   'Press a note to change it. Press "Esc" while writing to drop the changes.',
-  'Use the "B" and "I" buttons for bold and italic, and the list buttons for bullets and numbers.',
+  'Use the "B", "I" and "S" buttons for bold, italic and strikethrough, and the list buttons for bullets and numbers.',
   'You can also type "- " or "1. " at the start of a line to start a list.',
   'Press a note’s "×", or empty it, to delete it. You can undo that for a few seconds.',
 ] as const
@@ -78,13 +78,21 @@ export function describeNoteTime(updatedAt: string, now: Date): string {
 export const FORMAT_LABELS = {
   bold: 'Bold',
   italic: 'Italic',
+  strike: 'Strikethrough',
   bullets: 'Bulleted list',
   numbers: 'Numbered list',
 } as const
 
 export type FormatCommand = keyof typeof FORMAT_LABELS
 
-/** The shortcut beside a button's name, as the keyboard it is pressed on spells it: `⌘B` on a Mac, `Ctrl+B` elsewhere. */
+/** The key each kind of emphasis is put on with, besides Cmd or Ctrl (TASK-32). */
+export const EMPHASIS_SHORTCUTS = { bold: 'B', italic: 'I', strike: 'Shift+X' } as const
+
+/**
+ * The shortcut beside a button's name, as the keyboard it is pressed on spells
+ * it: `⌘B` and `⇧⌘X` on a Mac, `Ctrl+B` and `Ctrl+Shift+X` elsewhere.
+ */
 export function describeShortcut(key: string, mac: boolean): string {
-  return mac ? `⌘${key}` : `Ctrl+${key}`
+  if (!mac) return `Ctrl+${key}`
+  return key.startsWith('Shift+') ? `⇧⌘${key.slice('Shift+'.length)}` : `⌘${key}`
 }

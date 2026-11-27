@@ -229,7 +229,8 @@ changes shape.
   (STORE-51), so reading the journal costs a record a day. A day is only ever changed **line by
   line**: writing or changing one writes its field, deleting one deletes it, and nothing else on the
   day is touched, so two devices writing about one day keep both. A line holds its section, what was
-  written and when; a day whose last line was deleted is read as a day with nothing written. A day
+  written — its bold, italic and struck-through words as Markdown, as a description holds them
+  (TASK-34, JRN-13) — and when; a day whose last line was deleted is read as a day with nothing written. A day
   the journal no longer keeps (JRN-8) is **deleted whole**, so the account never holds more than a
   week or so of them. It has **its own version**; a day the app cannot read is ignored with a warning
   and left as it is (STORE-7), until it too is older than a week. It is readable and writable by the
@@ -240,7 +241,7 @@ changes shape.
 - **STORE-62** The notes (NOTE-1) are kept in the account as **one record per note**, as the lists
   and the wishlist are, so writing one writes that note alone and two devices writing different
   notes keep both; when two change the same note, the later change wins. A note holds what is
-  written — its bold, italic and lists as Markdown, as a description holds them (TASK-34, TASK-49) —
+  written — its bold, italic, strikethrough and lists as Markdown, as a description holds them (TASK-34, TASK-49) —
   when it was first written and when it last changed. Deleting one deletes its record; the undo puts
   it back (NOTE-6). It has **its own version**; a note the app cannot read is ignored with a warning
   and left as it is (STORE-7). It is readable and writable by the account alone (STORE-17), opens

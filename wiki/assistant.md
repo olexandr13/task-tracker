@@ -73,8 +73,8 @@ the question goes straight from the browser to Google.
 
 ## The conversation
 
-- **AI-6** An answer is drawn as a note is (NOTE-8): `- ` bullets, `1. ` numbers, **bold** and
-  *italic*, never their markers. The model is asked for nothing else; what it sends anyway is put
+- **AI-6** An answer is drawn as a note is (NOTE-8): `- ` bullets, `1. ` numbers, **bold**,
+  *italic* and ~~struck through~~, never their markers. The model is asked for nothing else; what it sends anyway is put
   right as it arrives — `* ` and `•` bullets read as bullets, a heading as a bold line — and runs of
   blank lines close up to one.
 - **AI-7** The **conversation is kept on this device** (STORE-69) and shown whenever the page is

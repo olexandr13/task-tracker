@@ -8,6 +8,8 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   adding a task, then the list — in the middle, and on Today, Tomorrow, Week and Month a **rail**
   down the right of it holding the progress bars, with today's quote below them (UI-2). On a wide screen the work and the rail sit under a
   strip of **pinned tabs** (UI-75), which starts level with the sidebar's mark.
+- **UI-89** The page grows with the screen up to a limit — wider on a big monitor — and the extra
+  width goes to the work: the sidebar and the rail keep their size, so a task's title has room.
 - **UI-2** The rail belongs to the views named after a period — Today, Tomorrow, Week and Month —
   not to the app. Those views ask where the day, the week and the month stand, which is what the
   bars answer, and the quote comes with them. Tasks, the Inbox, each list's and each tag's tasks do

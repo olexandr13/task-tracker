@@ -20,8 +20,9 @@ about the day and what it taught, so an evening ends on what went right, and on 
 
 ## Writing it
 
-- **JRN-2** A **line** is one thing, of up to 200 characters, its spaces — line breaks
-  pasted in too — squeezed to one. A line too long for the card **wraps**, growing taller to show it whole. Under a section's lines one more is always **waiting** for the
+- **JRN-2** A **line** is one thing, of up to 200 characters — counted in what it reads, its
+  formatting (JRN-13) taking none of them — its spaces, line breaks pasted in too, squeezed to one.
+  Typing stops at the 200th. A line too long for the card **wraps**, growing taller to show it whole. Under a section's lines one more is always **waiting** for the
   next, its placeholder saying what goes there — *Something you realized or learned*, *Something good that
   happened*, *Something you got done*, *Something you’re grateful for*, *Something to do differently next time*, *Anything else on your mind*. **Enter** writes what was typed and leaves the caret on the
   waiting line for the one after, so three can be written straight down; clicking away keeps what was
@@ -36,12 +37,27 @@ about the day and what it taught, so an evening ends on what went right, and on 
 - **JRN-4** A line written **reads as text and is changed in place**: pressing it puts the caret in
   it. What is typed is kept as the caret leaves — by a click elsewhere, **Enter** or **↓**, which
   move to the line below, or **↑**, which moves to the line above — in a line that wraps, ↑ and ↓ go
-  through its rows first, and move to another line from its first or last character. **Backspace** in an
+  through its rows first, and move to another line from its first or last character, the caret
+  landing at the end of the line above or the start of the line below. **Backspace** in an
   empty line stays there. **Escape** puts the line back as
   it was. A line keeps its place among the others however it is changed.
 - **JRN-5** A line is **deleted** by its **×** — on a wide screen shown on the line pointed at or
   being written, on a phone always there (UI-47) — or by **emptying it** and leaving it. Either way the few seconds' **Undo** a deleted task has (UI-38) names it:
   `Deleted “Coffee with Anna”`.
+
+## Formatting
+
+- **JRN-13** A line can be **bold**, *italic*, ~~struck through~~, or any of them at once, on all of
+  it or on a few words, as a description can (TASK-32 to TASK-36) — but no lists: it is one line,
+  and one starting `- ` is a line starting with a dash. While a line of a section is being written,
+  **B**, **I** and **S** buttons show in that section's heading, beside its dots, and go again
+  as the caret leaves the section. A press works on the words selected, or on what is typed next,
+  is **pressed** while the caret is in words it has put on, and **never takes the caret out of the
+  line**, so on a phone the keyboard stays up (NOTE-7). The keys do the same: **Cmd/Ctrl+B**,
+  **Cmd/Ctrl+I** and **Cmd/Ctrl+Shift+X**, the buttons naming them when pointed at — `Bold (⌘B)`.
+  A line **reads formatted** wherever it is shown, while it is written, at rest and in the days gone
+  by (JRN-6), never with the markers it is saved as (TASK-33, TASK-34); where it is only named — its
+  ×, the Undo (JRN-5) — it is named in plain words. Pasted text arrives as plain text, on one line.
 
 ## Arranging the page
 
@@ -94,13 +110,17 @@ about the day and what it taught, so an evening ends on what went right, and on 
 **Where it lives:** `src/core/journal.ts` (a line, the sections, the goal, which days are kept, the
 history), `src/app/useJournal.ts` (holding it, and letting the old days go),
 `src/app/components/JournalPage.tsx` (the page and the history),
-`src/app/components/JournalSection.tsx` (a section's lines, the waiting line, the dots),
+`src/app/components/JournalSection.tsx` (a section's lines, the waiting line, the dots, the
+formatting buttons), `src/core/emphasis.ts` and `src/app/descriptionBox.ts` (bold, italic and
+struck through, written down and read back), `src/app/components/FormatTool.tsx`,
+`src/app/components/FormattedText.tsx`,
 `src/app/journalLabels.ts` (wording), `src/storage/journalLayoutRepository.ts` and
 `src/storage/journalLayoutSchema.ts` (the order and folds kept on this device),
 `src/app/components/JournalIcon.tsx`, `src/app/useUndoToast.ts`,
 `src/app/TasksScreen.tsx`, `src/app/view.ts`, `src/app/components/SideNav.tsx`,
 `src/app/components/ReflectPage.tsx`; saving: [Storage](storage.md).
-**Tested in:** `src/core/journal.test.ts`, `src/app/useJournal.test.ts`,
+**Tested in:** `src/core/journal.test.ts`, `src/core/emphasis.test.ts`, `src/app/descriptionBox.test.ts`,
+`src/app/useJournal.test.ts`,
 `src/app/components/JournalPage.test.tsx`, `src/storage/journalSchema.test.ts`,
 `src/storage/journalLayoutSchema.test.ts`,
 `src/storage/backupFile.test.ts`, `src/storage/backupRepository.test.ts`, `src/app/features.test.ts`,

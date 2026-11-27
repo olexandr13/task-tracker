@@ -217,16 +217,23 @@ export function ContextMenu({ place, label, items, fromKeyboard = false, onClose
 /** One entry of the menu: an item, one with items under it, a group of them, or a row of icons. */
 function MenuEntry({ entry, onClose }: { entry: ContextMenuEntry; onClose: () => void }) {
   if ('icons' in entry) {
+    // A row of one, such as a habit's skip alone (DUE-14), has the room to say what it does in words,
+    // so it does: an icon by itself on the far side of an empty row says nothing.
+    const [only] = entry.icons
     return (
       <div role="group" aria-label={entry.group} className={group}>
         <p aria-hidden="true" className={heading}>
           {entry.group}
         </p>
-        <PanelIconRow>
-          {entry.icons.map((choice, at) => (
-            <MenuIcon key={at} {...choice} onClose={onClose} />
-          ))}
-        </PanelIconRow>
+        {entry.icons.length === 1 && only !== undefined ? (
+          <MenuIconNamed {...only} onClose={onClose} />
+        ) : (
+          <PanelIconRow>
+            {entry.icons.map((choice, at) => (
+              <MenuIcon key={at} {...choice} onClose={onClose} />
+            ))}
+          </PanelIconRow>
+        )}
       </div>
     )
   }
@@ -298,6 +305,34 @@ function MenuItem({
       )}
       <span className="min-w-0 truncate">{label}</span>
       {mark}
+    </button>
+  )
+}
+
+/**
+ * An icon choice alone in its row, drawn as an item: the glyph, and the words its
+ * tooltip would say — `Skip to Nov 28 · It uses 1 of 2 rests` — wrapping rather
+ * than cut off. Named by its label all the same, as it is in a row of icons.
+ */
+function MenuIconNamed({ label, hint, icon, onSelect, checked, onClose }: ContextMenuIcon & { onClose: () => void }) {
+  return (
+    <button
+      type="button"
+      role={checked === undefined ? 'menuitem' : 'menuitemradio'}
+      aria-checked={checked}
+      aria-label={label}
+      onClick={() => {
+        onClose()
+        onSelect()
+      }}
+      className={`${item} whitespace-normal ${checked === true ? panelOptionOn : itemOff}`}
+    >
+      <span aria-hidden="true" className={checked === true ? itemIcon : `${itemIcon} ${itemIconOff}`}>
+        {icon}
+      </span>
+      <span aria-hidden="true" className="min-w-0">
+        {hint ?? label}
+      </span>
     </button>
   )
 }

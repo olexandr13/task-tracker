@@ -96,19 +96,20 @@ renamed, it is described, it is completed, it is moved, it is duplicated, it is 
 
 ## Emphasis
 
-- **TASK-32** Text in a description can be bold, italic, or both. Cmd/Ctrl+B and Cmd/Ctrl+I put
-  that on the selected words, and the same press on words that already carry it takes it off. The
-  words change as the key is pressed — there is nothing to confirm and nothing to leave first.
+- **TASK-32** Text in a description can be bold, italic, struck through, or any of them at once.
+  Cmd/Ctrl+B, Cmd/Ctrl+I and Cmd/Ctrl+Shift+X put that on the selected words — Shift, so Cmd/Ctrl+X
+  is still Cut — and the same press on words that already carry it takes it off. The words change
+  as the key is pressed — there is nothing to confirm and nothing to leave first.
 - **TASK-33** Markers are never on screen. The box shows the words already bold, exactly as the
   resting text does. How a description is written down is not something to read.
 - **TASK-34** A description is still one piece of plain text. Emphasis is saved into it as Markdown
-  — `**bold**`, `*italic*` — so what is saved keeps its shape and a description stays readable
+  — `**bold**`, `*italic*`, `~~struck through~~` — so what is saved keeps its shape and a description stays readable
   anywhere, but that is a fact about the file rather than about the screen.
-- **TASK-35** Asterisks typed as themselves stay themselves, in the box and after saving: `2 * 3`
-  is arithmetic. Typing `**bold**` by hand gives those characters, not bold — the shortcut is how
-  emphasis is put on.
+- **TASK-35** Asterisks and tildes typed as themselves stay themselves, in the box and after
+  saving: `2 * 3` is arithmetic and `~5 min` is about five minutes. Typing `**bold**` by hand gives
+  those characters, not bold — the shortcut is how emphasis is put on.
 - **TASK-36** Text pasted in arrives as text. Another app's fonts, sizes and colours are not part
-  of a description; bold and italic are all one carries.
+  of a description; bold, italic and struck through are all one carries.
 
 ## Lists
 
@@ -332,7 +333,7 @@ renamed, it is described, it is completed, it is moved, it is duplicated, it is 
 divided into, and the days a repeating task was done on before — `pastCompletions`, `doneWork`, TASK-75), `src/app/view.ts` (`doneSpans` and `foldedSpans`: which spans each view divides them into, and which it folds away),
 `src/app/completionLabels.ts` (their headings and what an opened span says), `src/core/history.ts`
 (what is left to load, and whether a span holds all of its tasks), `src/app/useUnheldHistory.ts`
-(asking whether a view has work not loaded), `src/core/due.ts` and `src/core/day.ts` (due dates), `src/core/emphasis.ts` (bold and italic, written
+(asking whether a view has work not loaded), `src/core/due.ts` and `src/core/day.ts` (due dates), `src/core/emphasis.ts` (bold, italic and struck through, written
 down and read back), `src/core/descriptionLists.ts` (lists, the same), `src/app/components/AddTaskForm.tsx`,
 `src/app/components/AddTaskSheet.tsx` (the detailed add sheet),
 `src/app/letterShortcut.ts` and `src/app/useLetterShortcut.ts` (`N` and `H` open the sheet),

@@ -1,34 +1,23 @@
-import { useEffect, useRef, useState, type ClipboardEvent, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react'
-import { emphasisCommand, fillBox, placeCaretAtEnd, readBox, startListIfTyped } from '../descriptionBox'
-import { describeShortcut, FORMAT_LABELS, NOTE_DONE, NOTE_PLACEHOLDER, type FormatCommand } from '../notesLabels'
+import { useEffect, useRef, useState, type ClipboardEvent, type FocusEvent, type KeyboardEvent } from 'react'
+import { EMPHASIS_COMMANDS, emphasisCommand, fillBox, formatsAtSelection as formatsAt, sameFormats, placeCaretAtEnd, readBox, startListIfTyped } from '../descriptionBox'
+import { NOTE_DONE, NOTE_PLACEHOLDER, type FormatCommand } from '../notesLabels'
 import { BulletListIcon } from './BulletListIcon'
+import { EmphasisGlyph, FormatTool as Tool } from './FormatTool'
 import { formattedLists } from './FormattedText'
 import { NumberedListIcon } from './NumberedListIcon'
 
 /** The browser's own editing command behind each button, so what it makes is what Enter and Backspace know how to carry on. */
 const COMMANDS: Readonly<Record<FormatCommand, string>> = {
-  bold: 'bold',
-  italic: 'italic',
+  ...EMPHASIS_COMMANDS,
   bullets: 'insertUnorderedList',
   numbers: 'insertOrderedList',
 }
 
-/** The key that does the same as a button, where one does (TASK-32). */
-const SHORTCUTS: Readonly<Partial<Record<FormatCommand, string>>> = { bold: 'B', italic: 'I' }
-
 /** A phone's text a size that does not zoom the page on focus (UI-47); a wide screen's the list's. */
 export const noteText = 'text-base text-neutral-800 md:text-sm dark:text-neutral-100'
 
-const tool =
-  'grid size-9 shrink-0 place-items-center rounded-lg text-base leading-none transition-colors md:size-7 md:text-sm'
-const toolOff =
-  'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100'
-const toolOn = 'bg-blue-600/10 text-blue-600 hover:bg-blue-600/15 dark:bg-blue-400/15 dark:text-blue-300'
 const done =
   'ml-auto flex h-9 items-center rounded-lg px-3 text-sm font-medium text-blue-600 transition-colors hover:bg-blue-600/10 md:h-7 md:px-2.5 dark:text-blue-400 dark:hover:bg-blue-400/10'
-
-/** Whether shortcuts are spelled with ⌘ here. */
-const onMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/u.test(navigator.userAgent)
 
 interface NoteEditorProps {
   /** What the note says as the box opens: nothing, for a new one. */
@@ -207,12 +196,11 @@ export function NoteEditor({ text, label, onCommit, onCancel }: NoteEditorProps)
   return (
     <div ref={wrapper} onBlur={handleBlur} className="flex flex-col gap-2">
       <div role="toolbar" aria-label="Formatting" className="-mx-1.5 flex items-center gap-0.5 md:-mx-1">
-        <Tool command="bold" pressed={formats.has('bold')} onPress={format}>
-          <span className="font-bold">B</span>
-        </Tool>
-        <Tool command="italic" pressed={formats.has('italic')} onPress={format}>
-          <span className="font-serif italic">I</span>
-        </Tool>
+        {(['bold', 'italic', 'strike'] as const).map((command) => (
+          <Tool key={command} command={command} pressed={formats.has(command)} onPress={format}>
+            <EmphasisGlyph command={command} />
+          </Tool>
+        ))}
         <span aria-hidden="true" className="mx-1 h-5 w-px bg-neutral-200 md:h-4 dark:bg-neutral-700" />
         <Tool command="bullets" pressed={formats.has('bullets')} onPress={format}>
           <BulletListIcon className="size-5 md:size-4" />
@@ -247,50 +235,7 @@ export function NoteEditor({ text, label, onCommit, onCancel }: NoteEditorProps)
   )
 }
 
-interface ToolProps {
-  command: FormatCommand
-  pressed: boolean
-  onPress: (command: FormatCommand) => void
-  children: ReactNode
-}
-
-/**
- * One formatting button. A press never takes the caret out of the box — on a
- * phone it would put the keyboard away as well — and it says the key that
- * does the same, where there is one.
- */
-function Tool({ command, pressed, onPress, children }: ToolProps) {
-  const shortcut = SHORTCUTS[command]
-  const name = FORMAT_LABELS[command]
-
-  return (
-    <button
-      type="button"
-      aria-label={name}
-      aria-pressed={pressed}
-      title={shortcut === undefined ? name : `${name} (${describeShortcut(shortcut, onMac)})`}
-      onMouseDown={(event) => { event.preventDefault() }}
-      onClick={() => { onPress(command) }}
-      className={`${tool} ${pressed ? toolOn : toolOff}`}
-    >
-      {children}
-    </button>
-  )
-}
-
-/** What is on at the selection, as far as the browser can say: not every browser — nor jsdom — answers. */
+/** What is on at the selection, every button's command asked. */
 function formatsAtSelection(): Set<FormatCommand> {
-  const on = new Set<FormatCommand>()
-  for (const command of Object.keys(COMMANDS) as FormatCommand[]) {
-    try {
-      if (document.queryCommandState(COMMANDS[command])) on.add(command)
-    } catch {
-      // Nothing known is nothing on.
-    }
-  }
-  return on
-}
-
-function sameFormats(a: ReadonlySet<FormatCommand>, b: ReadonlySet<FormatCommand>): boolean {
-  return a.size === b.size && [...a].every((format) => b.has(format))
+  return formatsAt(COMMANDS)
 }

@@ -2,6 +2,7 @@ import {
   listMarker,
   listStartedBy,
   parseDescription,
+  parseEmphasis,
   typedTag,
   writeEmphasis,
   type DescriptionBlock,
@@ -30,28 +31,98 @@ export function fillBox(element: HTMLElement, description: string): void {
   element.replaceChildren(...parseDescription(description).flatMap(asBlock))
 }
 
+/**
+ * Puts one line — a journal's (JRN-13) — into the box: its words, formatted,
+ * with no element around them, so nothing in it reads as a list or a second line.
+ */
+export function fillLine(element: HTMLElement, line: string): void {
+  element.replaceChildren(...parseEmphasis(line).map(asElement))
+}
+
 /** Reads the box back out as a description. */
 export function readBox(element: HTMLElement): string {
   const spans: EmphasisSpan[] = []
-  collect(element, false, false, spans)
+  collect(element, PLAIN, spans)
 
   return writeEmphasis(spans)
 }
 
-/** The keys that put emphasis on: Cmd/Ctrl+B and Cmd/Ctrl+I, and nothing else that happens to be held down. */
+/** The emphasis a key or a button puts on. */
+export type EmphasisCommand = 'bold' | 'italic' | 'strike'
+
+/** The browser's own editing command for each, so what it makes is what the box reads back. */
+export const EMPHASIS_COMMANDS: Readonly<Record<EmphasisCommand, string>> = {
+  bold: 'bold',
+  italic: 'italic',
+  strike: 'strikeThrough',
+}
+
+/**
+ * The keys that put emphasis on: Cmd/Ctrl+B, Cmd/Ctrl+I and Cmd/Ctrl+Shift+X,
+ * and nothing else that happens to be held down. Shift is what keeps the last
+ * from being Cut.
+ */
 export function emphasisCommand(event: {
   readonly key: string
   readonly metaKey: boolean
   readonly ctrlKey: boolean
   readonly altKey: boolean
-}): 'bold' | 'italic' | null {
+  readonly shiftKey?: boolean
+}): EmphasisCommand | null {
   if (!(event.metaKey || event.ctrlKey) || event.altKey) return null
 
   const key = event.key.toLowerCase()
   if (key === 'b') return 'bold'
   if (key === 'i') return 'italic'
+  if (key === 'x' && event.shiftKey === true) return 'strike'
 
   return null
+}
+
+/** Whether nothing of the box comes before the caret, or after it: where ↑ and ↓ leave a line. */
+export function caretAtEdge(box: HTMLElement, edge: 'start' | 'end'): boolean {
+  const selection = window.getSelection()
+  if (selection === null || selection.rangeCount === 0 || !selection.isCollapsed) return false
+
+  const caret = selection.getRangeAt(0)
+  if (!box.contains(caret.startContainer)) return false
+
+  const rest = document.createRange()
+  rest.selectNodeContents(box)
+  if (edge === 'start') rest.setEnd(caret.startContainer, caret.startOffset)
+  else rest.setStart(caret.startContainer, caret.startOffset)
+
+  return rest.toString() === ''
+}
+
+/** Puts the caret at the start, as moving down onto a line does. */
+export function placeCaretAtStart(element: HTMLElement): void {
+  const range = document.createRange()
+  range.selectNodeContents(element)
+  range.collapse(true)
+
+  const selection = window.getSelection()
+  selection?.removeAllRanges()
+  selection?.addRange(range)
+}
+
+/** What is on at the selection, as far as the browser can say: not every browser — nor jsdom — answers. */
+export function formatsAtSelection<Command extends string>(
+  commands: Readonly<Record<Command, string>>,
+): Set<Command> {
+  const on = new Set<Command>()
+  for (const command of Object.keys(commands) as Command[]) {
+    try {
+      if (document.queryCommandState(commands[command])) on.add(command)
+    } catch {
+      // Nothing known is nothing on.
+    }
+  }
+  return on
+}
+
+export function sameFormats<Command>(a: ReadonlySet<Command>, b: ReadonlySet<Command>): boolean {
+  return a.size === b.size && [...a].every((format) => b.has(format))
 }
 
 /** Puts the caret at the end, as clicking into a title does. */
@@ -187,7 +258,7 @@ function textBefore(box: HTMLElement, caret: Range): string {
   // Read the way the box is read, so a `<br>` ends a line here as it does there.
   const spans: EmphasisSpan[] = []
   for (const node of before.cloneContents().childNodes) {
-    collect(node, false, false, spans)
+    collect(node, PLAIN, spans)
   }
   const text = spans.map((span) => span.text).join('')
 
@@ -225,11 +296,14 @@ function asElement(span: EmphasisSpan): Node {
   if (span.bold) {
     node = wrap('strong', node)
   }
+  if (span.strike) {
+    node = wrap('s', node)
+  }
 
   return node
 }
 
-function wrap(tag: 'em' | 'strong', node: Node): HTMLElement {
+function wrap(tag: 'em' | 'strong' | 's', node: Node): HTMLElement {
   const element = document.createElement(tag)
   element.append(node)
 
@@ -241,9 +315,9 @@ function wrap(tag: 'em' | 'strong', node: Node): HTMLElement {
  * — `<b>` or `<strong>`, a styled element, a line in its own `<div>` — so this
  * reads what the element means rather than which one it is.
  */
-function collect(node: Node, bold: boolean, italic: boolean, into: EmphasisSpan[]): void {
+function collect(node: Node, emphasis: Emphasis, into: EmphasisSpan[]): void {
   if (node.nodeType === Node.TEXT_NODE) {
-    into.push({ text: node.nodeValue ?? '', bold, italic })
+    into.push({ text: node.nodeValue ?? '', ...emphasis })
     return
   }
 
@@ -253,25 +327,38 @@ function collect(node: Node, bold: boolean, italic: boolean, into: EmphasisSpan[
     // A browser ends a line with a `<br>` that is only there to give the line a
     // height. One with nothing after it breaks nothing.
     if (node.nextSibling !== null) {
-      into.push({ text: '\n', bold, italic })
+      into.push({ text: '\n', ...emphasis })
     }
     return
   }
 
   const list = listKind(node)
   if (list !== null) {
-    collectList(node, list, bold, italic, into)
+    collectList(node, list, emphasis, into)
     return
   }
 
   if (startsALine(node) && breaksLine(node, into)) {
-    into.push({ text: '\n', bold, italic })
+    into.push({ text: '\n', ...emphasis })
   }
 
-  const nowBold = bold || isBold(node)
-  const nowItalic = italic || isItalic(node)
+  const inside = within(emphasis, node)
   for (const child of node.childNodes) {
-    collect(child, nowBold, nowItalic, into)
+    collect(child, inside, into)
+  }
+}
+
+/** How a stretch reads, whatever it says. */
+type Emphasis = Omit<EmphasisSpan, 'text'>
+
+const PLAIN: Emphasis = { bold: false, italic: false, strike: false }
+
+/** The emphasis inside an element: what it was in, and what the element adds. */
+function within(emphasis: Emphasis, element: HTMLElement): Emphasis {
+  return {
+    bold: emphasis.bold || isBold(element),
+    italic: emphasis.italic || isItalic(element),
+    strike: emphasis.strike || isStruck(element),
   }
 }
 
@@ -280,26 +367,25 @@ function collect(node: Node, bold: boolean, italic: boolean, into: EmphasisSpan[
  * Numbers are counted here rather than read off the screen: the browser draws
  * them, and they are whatever place an item is in.
  */
-function collectList(list: HTMLElement, kind: ListKind, bold: boolean, italic: boolean, into: EmphasisSpan[]): void {
+function collectList(list: HTMLElement, kind: ListKind, emphasis: Emphasis, into: EmphasisSpan[]): void {
   let position = 0
 
   for (const child of list.childNodes) {
     if (!(child instanceof HTMLElement) || child.tagName !== 'LI') {
-      collect(child, bold, italic, into)
+      collect(child, emphasis, into)
       continue
     }
 
     position++
     // The line break and the marker are never emphasis, whatever the item is in.
     if (position === 1 ? breaksLine(list, into) : into.length > 0) {
-      into.push({ text: '\n', bold: false, italic: false })
+      into.push({ text: '\n', ...PLAIN })
     }
-    into.push({ text: listMarker(kind, position), bold: false, italic: false })
+    into.push({ text: listMarker(kind, position), ...PLAIN })
 
-    const itemBold = bold || isBold(child)
-    const itemItalic = italic || isItalic(child)
+    const item = within(emphasis, child)
     for (const part of child.childNodes) {
-      collect(part, itemBold, itemItalic, into)
+      collect(part, item, into)
     }
   }
 
@@ -307,7 +393,7 @@ function collectList(list: HTMLElement, kind: ListKind, bold: boolean, italic: b
   // still on a line of its own. An element of its own brings its break with it.
   const next = list.nextSibling
   if (next !== null && !(next instanceof HTMLElement && (startsALine(next) || listKind(next) !== null))) {
-    into.push({ text: '\n', bold: false, italic: false })
+    into.push({ text: '\n', ...PLAIN })
   }
 }
 
@@ -344,4 +430,14 @@ function isBold(element: HTMLElement): boolean {
 
 function isItalic(element: HTMLElement): boolean {
   return element.tagName === 'I' || element.tagName === 'EM' || element.style.fontStyle === 'italic'
+}
+
+function isStruck(element: HTMLElement): boolean {
+  return (
+    element.tagName === 'S' ||
+    element.tagName === 'STRIKE' ||
+    element.tagName === 'DEL' ||
+    element.style.textDecorationLine.includes('line-through') ||
+    element.style.textDecoration.includes('line-through')
+  )
 }

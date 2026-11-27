@@ -41,14 +41,15 @@ bulleted and numbered lists — with buttons for each, so it can be laid out on 
 
 ## Formatting
 
-- **NOTE-7** A note can be **bold**, *italic*, and hold **bulleted** and **numbered lists**, exactly
-  as a description can (TASK-32 to TASK-36, TASK-44 to TASK-49): Cmd/Ctrl+B and Cmd/Ctrl+I, `- ` or
+- **NOTE-7** A note can be **bold**, *italic*, ~~struck through~~, and hold **bulleted** and
+  **numbered lists**, exactly as a description can (TASK-32 to TASK-36, TASK-44 to TASK-49):
+  Cmd/Ctrl+B, Cmd/Ctrl+I and Cmd/Ctrl+Shift+X, `- ` or
   `1. ` typed at the start of a line, Enter carrying a list on and ending it, pasted text arriving as
-  text. Over the box is a row of **buttons** doing the same — **B**, **I**, **Bulleted list** and
+  text. Over the box is a row of **buttons** doing the same — **B**, **I**, **S**, **Bulleted list** and
   **Numbered list** — and then **Done**. A button is **pressed** while what it does is at the caret:
   **B** over bold words, **Bulleted list** inside a bulleted list. A press works on the words
   selected, or what is typed next, and **never takes the caret out of the box**, so on a phone the
-  keyboard stays up. Pointed at, **B** and **I** name their keys as the keyboard spells them —
+  keyboard stays up. Pointed at, **B**, **I** and **S** name their keys as the keyboard spells them —
   `Bold (⌘B)` on a Mac, `Bold (Ctrl+B)` elsewhere.
 - **NOTE-8** A note **reads as it was written**, at rest as in the box: bold words bold and lists
   with their bullets and numbers, never the markers they are saved as (TASK-33, TASK-48).

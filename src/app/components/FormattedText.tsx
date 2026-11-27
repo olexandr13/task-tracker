@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from 'react'
-import { parseDescription, type EmphasisSpan } from '../../core'
+import { parseDescription, parseEmphasis, type EmphasisSpan } from '../../core'
 
 /**
  * Lists read the same at rest as in the box that writes them: the bullet or
@@ -33,16 +33,29 @@ export function FormattedText({ text }: { text: string }) {
 }
 
 /**
+ * One line written with emphasis — a journal's (JRN-13) — as it reads, with no
+ * lists in it: a line starting `- ` is just a line starting with a dash.
+ */
+export function FormattedLine({ text }: { text: string }) {
+  return emphasised(parseEmphasis(text))
+}
+
+/**
  * One line's words. `<strong>` and `<em>` rather than styled spans: bold here
  * means these words matter more, which is something a screen reader should
  * hear too.
  */
 function emphasised(line: readonly EmphasisSpan[]): ReactNode[] {
-  return line.map((span, index) => {
-    const text = span.italic ? <em className="italic">{span.text}</em> : span.text
+  return line.map((span, index) => <Emphasised key={index} span={span} />)
+}
 
-    return span.bold
-      ? <strong key={index} className="font-semibold">{text}</strong>
-      : <Fragment key={index}>{text}</Fragment>
-  })
+/**
+ * One run's words as it reads (TASK-32, JRN-13). Struck through is `<s>`: words
+ * no longer so, which is a thing a screen reader can say as well.
+ */
+export function Emphasised({ span }: { span: EmphasisSpan }) {
+  const italic = span.italic ? <em className="italic">{span.text}</em> : span.text
+  const bold = span.bold ? <strong className="font-semibold">{italic}</strong> : italic
+
+  return span.strike ? <s>{bold}</s> : <>{bold}</>
 }

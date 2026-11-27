@@ -1028,11 +1028,11 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
     <FeaturesContext value={featuresOff}>
     <GoalsContext value={goals.goals}>
     <HabitRestsContext value={restLimit}>
-      {/* On a phone the page keeps clear of the notch and the rounded corners (UI-61), and its
+      {/* A big screen gives the page more width, most of it to the work (UI-89). On a phone the page keeps clear of the notch and the rounded corners (UI-61), and its
           end scrolls clear of the bar — and of the Plus, where there is one — so nothing is left
           under them (UI-4). */}
       <main
-        className={`mx-auto flex min-h-dvh w-full max-w-6xl flex-col pt-[max(1.5rem,calc(env(safe-area-inset-top)+0.75rem))] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] md:px-4 md:pt-6 md:pb-8 ${
+        className={`mx-auto flex min-h-dvh w-full max-w-[88rem] flex-col pt-[max(1.5rem,calc(env(safe-area-inset-top)+0.75rem))] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] md:px-4 md:pt-6 md:pb-8 ${
           hasPlus ? 'pb-[calc(10rem+env(safe-area-inset-bottom))]' : 'pb-[calc(6rem+env(safe-area-inset-bottom))]'
         }`}
       >

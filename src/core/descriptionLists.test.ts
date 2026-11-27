@@ -3,11 +3,11 @@ import type { EmphasisSpan } from './emphasis'
 import { listMarker, listStartedBy, parseDescription } from './descriptionLists'
 
 function plain(text: string): EmphasisSpan {
-  return { text, bold: false, italic: false }
+  return { text, bold: false, italic: false, strike: false }
 }
 
 function bold(text: string): EmphasisSpan {
-  return { text, bold: true, italic: false }
+  return { text, bold: true, italic: false, strike: false }
 }
 
 describe('parseDescription', () => {
