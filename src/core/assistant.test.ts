@@ -5,6 +5,7 @@ import {
   assistantBrief,
   assistantInstructions,
   ASSISTANT_INSTRUCTIONS,
+  assistantTurnText,
   MAX_ASSISTANT_MESSAGES,
   MAX_ASSISTANT_OPEN_TASKS,
   MAX_ASSISTANT_QUESTION_LENGTH,
@@ -28,8 +29,13 @@ const EARLIER = new Date(2026, 9, 20, 9, 0)
 
 const NOTHING: AssistantData = { tasks: [], lists: [], goals: [], journal: [], activities: [], notes: [] }
 
+/** The brief without the ids tasks are named by (AI-15), which are their own random ids. */
 function brief(data: Partial<AssistantData>): string {
-  return assistantBrief({ ...NOTHING, ...data }, NOW)
+  return withoutRefs(assistantBrief({ ...NOTHING, ...data }, NOW))
+}
+
+function withoutRefs(text: string): string {
+  return text.replace(/\[[0-9a-f-]{8,}\] /gu, '')
 }
 
 function journalLine(overrides: Partial<JournalEntry>): JournalEntry {
@@ -174,7 +180,7 @@ describe('what the assistant is told (AI-4)', () => {
     expect(text.startsWith(ASSISTANT_INSTRUCTIONS)).toBe(true)
     expect(text).toContain("The owner's data:\n\nNow: Tuesday 2026-11-03, 10:00.")
     expect(ASSISTANT_INSTRUCTIONS).toContain('Answer whatever the owner asks')
-    expect(ASSISTANT_INSTRUCTIONS).toContain('Do not use headings')
+    expect(ASSISTANT_INSTRUCTIONS).toContain("Answer in the language of the owner's last message")
   })
 })
 
@@ -213,5 +219,39 @@ describe('the answer as the page draws it (AI-6)', () => {
 
   it('leaves bold, italic and numbers as they are, and closes up blank lines', () => {
     expect(tidyAssistantAnswer('**Start** with *one*\n\n\n\n1. Walk\r\n2. Read  ')).toBe('**Start** with *one*\n\n1. Walk\n2. Read')
+  })
+})
+
+describe('tasks named for the tools (AI-15)', () => {
+  it('names each open, habit and finished task by its id in brackets', () => {
+    const open = { ...createTask('Call the bank', null, EARLIER), id: 'aaaaaaaa-1111-4000-8000-000000000001' }
+    const habit = { ...createTask('Stretch', { kind: 'daily' }, EARLIER), id: 'bbbbbbbb-2222-4000-8000-000000000002' }
+    const done = { ...completeTask(createTask('Pay rent', null, EARLIER), NOW), id: 'cccccccc-3333-4000-8000-000000000003' }
+    const text = assistantBrief({ ...NOTHING, tasks: [open, habit, done] }, NOW)
+
+    expect(text).toContain('- [aaaaaaaa] Call the bank')
+    expect(text).toContain('- [bbbbbbbb] Stretch (streak')
+    expect(text).toContain('- 2026-11-03 10:00: [cccccccc] Pay rent')
+  })
+
+  it('tells the model it may change tasks, and how', () => {
+    expect(assistantInstructions(NOTHING, NOW)).toContain('update_task, create_task and delete_task')
+  })
+
+  it('keeps an answer with what it changed, and reminds the model of it in later turns', () => {
+    const task = createTask('Call the bank', null, EARLIER)
+    const edits = { edits: [{ kind: 'urgent' as const, taskId: task.id, title: task.title, value: 'yes' }], before: [task], after: [{ ...task, urgent: true }], undoneAt: null }
+    const [, answer] = answerAssistant(askAssistant([], 'Make it urgent', NOW), 'Done.', NOW, edits)
+
+    expect(answer).toEqual({ role: 'model', text: 'Done.', at: NOW.toISOString(), edits })
+    if (answer === undefined) throw new Error('No answer')
+    expect(assistantTurnText(answer)).toBe(`Done.\n\n[Tasks changed in this turn:\n- urgent [${task.id.slice(0, 8)}] Call the bank: yes]`)
+    expect(assistantTurnText({ role: 'user', text: 'Hi', at: NOW.toISOString() })).toBe('Hi')
+  })
+
+  it('lists tasks set aside apart from the open ones, so they are not suggested (TASK-76)', () => {
+    const aside = { ...createTask('Learn the banjo', null, EARLIER), inactive: true }
+    const text = brief({ tasks: [aside, createTask('Call the bank', null, EARLIER)] })
+    expect(text).toContain('Open tasks:\n- Call the bank\n\nSet aside as inactive (TASK-76): kept, not to be suggested:\n- Learn the banjo')
   })
 })

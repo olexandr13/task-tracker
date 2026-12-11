@@ -71,7 +71,7 @@ thing every account keeps.
     one on every row being a gap), the points spelled out on a row, and **Reward +1** on
     Procrastination's win card (JUST-9).
   - **Cases** — its card on Rewards (RWD-30), the dot saying a key is
-    waiting (CHST-22), the notice when the Drop arrives (CHST-29), the notice when the Haul is here on Monday (CHST-30), and its settings under its
+    waiting (CHST-22), and its settings under its
     switch on Settings, counting tasks without points (FEAT-10), and practice where a build offers it (CHST-21).
   - **Levels** — the toast when the level changes (LVL-11).
   - **Habits** — its settings under its switch on Settings: how the habit cards start out and

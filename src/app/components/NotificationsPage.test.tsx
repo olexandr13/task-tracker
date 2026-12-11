@@ -10,7 +10,7 @@ import { NotificationsPage } from './NotificationsPage'
 afterEach(cleanup)
 
 const REMINDER: StandingNotice = { kind: 'reminder', taskId: 'a', title: 'write', at: new Date(2026, 9, 12, 14, 0) }
-const DROP: StandingNotice = { kind: 'drop' }
+const GOAL: StandingNotice = { kind: 'goal', taskId: 'b', title: 'read' }
 
 function page(props: Partial<Parameters<typeof NotificationsPage>[0]> = {}) {
   return render(
@@ -71,10 +71,10 @@ describe('NotificationsPage', () => {
   })
 
   it('lists each notice in its own words (NOTIF-3)', () => {
-    page({ notices: [DROP, REMINDER] })
+    page({ notices: [GOAL, REMINDER] })
 
     expect(screen.getAllByRole('listitem').map((row) => row.textContent)).toEqual([
-      'The Drop is here.Open Cases×',
+      'Time goal reached for “read”Open task×',
       'Due at 14:00 · “write”Open task×',
     ])
   })
@@ -82,12 +82,12 @@ describe('NotificationsPage', () => {
   it('opens and dismisses the notice its row stands for (NOTIF-4)', async () => {
     const onOpen = vi.fn()
     const onDismiss = vi.fn()
-    page({ notices: [DROP, REMINDER], onOpen, onDismiss })
+    page({ notices: [GOAL, REMINDER], onOpen, onDismiss })
 
-    await userEvent.click(screen.getByRole('button', { name: 'Open task' }))
+    await userEvent.click(screen.getAllByRole('button', { name: 'Open task' })[1])
     expect(onOpen).toHaveBeenCalledExactlyOnceWith(REMINDER)
 
-    await userEvent.click(screen.getByRole('button', { name: 'Dismiss: The Drop is here.' }))
-    expect(onDismiss).toHaveBeenCalledExactlyOnceWith(DROP)
+    await userEvent.click(screen.getByRole('button', { name: 'Dismiss: Time goal reached for “read”' }))
+    expect(onDismiss).toHaveBeenCalledExactlyOnceWith(GOAL)
   })
 })

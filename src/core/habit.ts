@@ -231,6 +231,8 @@ export function habitsToday(habits: readonly Task[], now: Date = new Date()): Ha
   let due = 0
 
   for (const habit of habits) {
+    // Set aside, a habit asks nothing of the day (TASK-76).
+    if (habit.inactive) continue
     const [{ state }] = habitLastDays(habit, 1, now)
     if (state === 'done') {
       done += 1

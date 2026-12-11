@@ -391,7 +391,10 @@ function HabitCard({
   // behind reads as the place it would land rather than the card itself.
   const surface = isDragging
     ? 'border-dashed border-neutral-300 opacity-50 dark:border-neutral-700'
-    : 'border-neutral-200 dark:border-neutral-800'
+    : habit.inactive
+      ? // Set aside: kept on the page, half there, asking nothing of today (TASK-78).
+        'border-neutral-200 opacity-50 dark:border-neutral-800'
+      : 'border-neutral-200 dark:border-neutral-800'
 
   return (
     <li

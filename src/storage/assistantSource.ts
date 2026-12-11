@@ -1,4 +1,13 @@
-import type { AssistantMessage } from '../core'
+import type { AssistantCall, AssistantCallResult, AssistantMessage, AssistantTool } from '../core'
+
+/**
+ * The tools the model may call while answering (AI-15), and how its calls are
+ * made: `run` takes a round of calls and says what each came to, in order.
+ */
+export interface AssistantTools {
+  readonly tools: readonly AssistantTool[]
+  readonly run: (calls: readonly AssistantCall[]) => readonly AssistantCallResult[]
+}
 
 /**
  * Where the assistant's answers come from (AI-1).
@@ -11,9 +20,16 @@ export interface AssistantSource {
   /**
    * The model's next turn in `messages`, which end on the owner's question,
    * told what it is for and what it knows by `instructions` and asked with
-   * `apiKey`. Rejects with an `AssistantError` saying why it could not be had.
+   * `apiKey`. Given `tools`, the model may call them as it answers, each round
+   * of calls made by `tools.run` before it goes on. Rejects with an
+   * `AssistantError` saying why it could not be had — calls already made stay made.
    */
-  ask(apiKey: string, instructions: string, messages: readonly Pick<AssistantMessage, 'role' | 'text'>[]): Promise<string>
+  ask(
+    apiKey: string,
+    instructions: string,
+    messages: readonly Pick<AssistantMessage, 'role' | 'text'>[],
+    tools?: AssistantTools,
+  ): Promise<string>
 }
 
 /**

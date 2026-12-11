@@ -413,12 +413,11 @@ changes shape.
   from the browser, as the tasks from before there were accounts are (STORE-19) — so a nudge turned
   on here stays on.
 - **STORE-49** What **Cases** keeps here — whether it makes a noise on this device, which
-  opening it is still glowing from (by which quarter of the jackpot it came to), and whether it has
-  already said here that the Haul is here (CHST-19, CHST-24, CHST-30) — is kept the same way again,
+  opening it is still glowing from (by which quarter of the jackpot it came to) (CHST-19, CHST-24)
+  — is kept the same way again,
   under a version of its own, apart from
   what Cases counts, which is the account's (STORE-48). These are what only the
-  device can answer: the room you are in is not the account you are in; a notice given on the laptop
-  is no reason to withhold it on the phone; and the ledger says what today's case gave without
+  device can answer: the room you are in is not the account you are in; and the ledger says what today's case gave without
   saying which colour it gave it in. A case standing exactly as it arrives — a noise, nothing
   opened, nothing said — keeps **no record at all**, and one the app cannot read is read as a case
   arriving, the worst of it being one noise and one notice more than was wanted. A record from before
@@ -450,14 +449,19 @@ changes shape.
   still loading keep **nothing**, so a reload after signing out shows no one's tasks. A page too
   long to be worth keeping, or one the browser refuses, keeps nothing either. It has a version of
   its own, and one the app cannot read is no page: the reload waits, as it did before.
-- **STORE-69** What the **assistant** keeps — the Gemini API key (AI-2) and the conversation, each
-  turn with when it was said (AI-7, AI-11) — is kept in this browser's `localStorage`, under a version of its
+- **STORE-69** What the **assistant** keeps — the Gemini API key (AI-2) and the chats, the latest
+  30, each with an id of its own and each turn with when it was said, which chat is on screen and
+  when it was opened (AI-7, AI-11, AI-14), and on an answer that changed tasks what it changed,
+  each task before and after in the shape a task is saved in, under the tasks' own version, so
+  it is upgraded as tasks are (AI-15, AI-16) — is kept in this browser's `localStorage`, under a version of its
   own, and **nowhere else**: not in the account, not synced, not in the backup. The key is the
   owner's own, for a service outside the app, so each device is given it by hand, and it is never in
-  the app's code or in any committed file. A device with no key and no conversation keeps no record
-  at all. A key that cannot be read is no key, and is given again; a conversation that cannot be
-  read is let go of on its own, the key beside it kept. A record from when only the last answer was
-  kept becomes a conversation of that question and its answer.
+  the app's code or in any committed file. A device with no key and no chats keeps no record
+  at all. A key that cannot be read is no key, and is given again; a chat that cannot be
+  read is let go of on its own, the key and the other chats kept. A record from when one
+  conversation was kept becomes the one chat, on screen; one from when only the last answer was
+  kept becomes a chat of that question and its answer. An answer whose changes cannot be read is
+  kept without its card.
 
 ## A copy outside the account
 
@@ -478,7 +482,8 @@ changes shape.
   were lists to file it under, before a task could ask for time, before a repeating task's occurrence
   could be skipped, before a task could carry a priority, before priority became a single urgent
   mark, before a task had an hour or a picked start day, before a session carried a comment,
-  before a task could serve a goal, and before the days a task was put off on were kept (DUE-28). The order step keeps each task where it was: the saved list was already in
+  before a task could serve a goal, before the days a task was put off on were kept (DUE-28), and before a task could be
+  inactive (TASK-76). The order step keeps each task where it was: the saved list was already in
   order. Tasks saved before due dates have no day. A repeating task saved before history was kept
   starts its history with the day of its last completion, the one day anything remembers. Tasks
   saved before tags have none, tasks saved before rewards have no reward, so none of what they
@@ -486,7 +491,8 @@ changes shape.
   starts anyway (LST-2) — tasks saved before time goals have no goal and no time logged,
   tasks saved before priority have no urgent mark, and a high priority from the ranked shape
   becomes urgent; low and medium do not. Tasks saved before goals serve none. Tasks saved before
-  put-offs were kept start as never put off: nothing remembers the times they were.
+  put-offs were kept start as never put off: nothing remembers the times they were. Tasks saved
+  before a task could be inactive are active.
 - **STORE-7** Data in a version the app does not recognise, or that cannot be parsed at all, is
   **ignored with a warning** rather than crashing, and left as it is: a task the app cannot read is
   not shown, and never overwritten or deleted by it.

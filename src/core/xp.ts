@@ -407,7 +407,8 @@ export function settleXp(
   const span = Math.round((startOfLocalDay(today).getTime() - startOfLocalDay(first).getTime()) / 86_400_000) + 1
 
   for (const task of tasks) {
-    if (!isHabit(task)) continue
+    // A habit set aside misses nothing while it is (TASK-76).
+    if (!isHabit(task) || task.inactive) continue
     for (const { day, state } of habitLastDays(task, span, now)) {
       if (day < first || day > yesterday || state !== 'missed' || !existedAt(task, endOfDay(day))) continue
       xp -= habitDayXp(task) * XP_MISS_FACTOR

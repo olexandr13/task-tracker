@@ -6,10 +6,13 @@ import { isRecord } from './plainData'
  * changes, and add a step below: storing the version means old saved data can be
  * upgraded rather than silently breaking.
  */
-export const SCHEMA_VERSION = 21
+export const SCHEMA_VERSION = 22
+
+/** Version 21 could not set a task aside: every task not done or deleted was in play. */
+type TaskV21 = Omit<Task, 'inactive'>
 
 /** Version 20 kept no put-off days: a task moved past the day it was due left no trace of it. */
-type TaskV20 = Omit<Task, 'putOffDays'>
+type TaskV20 = Omit<TaskV21, 'putOffDays'>
 
 /** Version 19 had no goals: a task served nothing beyond itself. */
 type TaskV19 = Omit<TaskV20, 'goalId'>
@@ -85,9 +88,14 @@ type TaskV2 = Omit<TaskV3, 'deletedAt'>
 /** Version 1 knew nothing about repeating either: every task happened once. */
 type TaskV1 = Omit<TaskV2, 'repeat'>
 
+/** Every task was in play before version 22, so none starts set aside. */
+function fromV21(task: TaskV21): Task {
+  return { ...task, inactive: false }
+}
+
 /** Nothing remembers a task being put off before version 21, so none starts put off. */
 function fromV20(task: TaskV20): Task {
-  return { ...task, putOffDays: [] }
+  return fromV21({ ...task, putOffDays: [] })
 }
 
 function fromV19(task: TaskV19): Task {
@@ -231,6 +239,8 @@ export function migrateTasks(version: unknown, tasks: unknown): Task[] | null {
       return (tasks as TaskV19[]).map(fromV19)
     case 20:
       return (tasks as TaskV20[]).map(fromV20)
+    case 21:
+      return (tasks as TaskV21[]).map(fromV21)
     case SCHEMA_VERSION:
       return tasks as Task[]
     default:

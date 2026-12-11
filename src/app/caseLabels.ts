@@ -209,17 +209,6 @@ export function describePointsUnit(points: number): string {
   return points === 1 ? 'point' : 'points'
 }
 
-/** What the notice says the moment the Drop's timer runs out (CHST-29). */
-export const CASE_DAILY_NOTICE = 'The Drop is here.'
-
-/** What the notice says on Monday, while the Haul is still to open (CHST-30). */
-export const CASE_SHARE_NOTICE = 'The Haul is here.'
-
-/** The line under the Drop's notice, on the browser notification. */
-export const CASE_DAILY_NOTICE_BODY = 'Open it in Cases.'
-
-export const CASE_NOTICE_ACTION = 'Open Cases'
-
 /** How the sound toggle reads, which says what it will do rather than what it is. */
 export function describeSound(on: boolean): string {
   return on ? 'Turn the sound off' : 'Turn the sound on'

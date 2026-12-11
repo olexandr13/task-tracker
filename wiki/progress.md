@@ -56,6 +56,9 @@ separately, on the [Rewards](rewards.md) pages — where clearing a bar of its o
   count tasks. How often a habit was kept is on the Habits page instead (HAB-8).
 - **PROG-16** The bars can be **switched off** on Settings (FEAT-3), and are gone from beside the
   tasks; with the daily quote off as well there is no rail, and the list takes its width.
+- **PROG-17** An **inactive** task (TASK-76) counts in **no bar**, done or not: its list does not show
+  it (LIST-27). Setting a task aside can so leave a period clear, and making it active can take that
+  back, as finishing and reopening a task would.
 
 ---
 

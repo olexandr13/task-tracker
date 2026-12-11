@@ -97,6 +97,8 @@ import { TaskDescription } from './TaskDescription'
 import { TaskSheet } from './TaskSheet'
 import { TimePicker } from './TimePicker'
 import { UrgentToggle } from './UrgentToggle'
+import { InactiveToggle } from './InactiveToggle'
+import { PauseIcon } from './PauseIcon'
 
 interface TaskItemProps {
   task: Task
@@ -360,7 +362,9 @@ export function TaskItem({
   const count = detailed && checklisted ? `${String(checklist.done)}/${String(checklist.total)}` : null
   const time = detailed && timed ? timeLabel(' · ') : null
   const points = detailed ? rewardLabel : null
-  const urgentLabel = detailed && task.urgent ? 'Urgent' : null
+  // Urgent and Inactive are read in details alone; the row's fade says inactive at rest (TASK-78).
+  const markNames = [...(task.urgent ? ['Urgent'] : []), ...(task.inactive ? ['Inactive'] : [])]
+  const urgentLabel = detailed && markNames.length > 0 ? markNames.join(' · ') : null
   // On a phone, marks for what the task carries — set ones only, not buttons.
   // A tap on them is a tap on the row and opens the sheet. Tags have none: they
   // live in the sheet, as urgent does (TAG-16, TASK-62).
@@ -461,6 +465,13 @@ export function TaskItem({
       icon: <FlagIcon />,
       toggled: task.urgent,
       onSelect: () => { actions.changeUrgent(task.id, !task.urgent) },
+    },
+    // Set aside for now: out of Today, Week and Month, faded everywhere else (TASK-76).
+    {
+      label: 'Inactive',
+      icon: <PauseIcon />,
+      toggled: task.inactive,
+      onSelect: () => { actions.changeInactive(task.id, !task.inactive) },
     },
     { label: 'Duplicate', icon: <DuplicateIcon />, onSelect: () => { actions.duplicate(task.id) } },
     // A panel of its own rather than a group, since it takes typing and more than one choice.
@@ -765,14 +776,17 @@ export function TaskItem({
       />
     )
 
+  // Procrastination mode's fade is the deeper one; a task set aside is half
+  // there, so it reads as kept but not in play (TASK-78).
+  const fade = dimmed ? ' opacity-25' : task.inactive ? ' opacity-50' : ''
   // The card surface: dashed and faded while dragged; marked while its menu or
   // sheet is open. On a phone the same classes ride the sliding face so a swipe
   // can reveal complete and delete underneath.
   const surface = isDragging
     ? 'rounded-xl border border-dashed border-neutral-300 bg-white opacity-50 dark:border-neutral-700 dark:bg-neutral-900'
     : menuAt !== null || tagsAt !== null || dateAt !== null || (phone && isActive)
-      ? `rounded-xl border border-neutral-400 bg-white dark:border-neutral-600 dark:bg-neutral-900${urgent ? ' shadow-[inset_3px_0_0_rgb(217_119_6_/_0.55)] dark:shadow-[inset_3px_0_0_rgb(251_191_36_/_0.45)]' : ''}${dimmed ? ' opacity-25' : ''}`
-      : `rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900${urgent ? ' shadow-[inset_3px_0_0_rgb(217_119_6_/_0.55)] dark:shadow-[inset_3px_0_0_rgb(251_191_36_/_0.45)]' : ''}${dimmed ? ' opacity-25' : ''}`
+      ? `rounded-xl border border-neutral-400 bg-white dark:border-neutral-600 dark:bg-neutral-900${urgent ? ' shadow-[inset_3px_0_0_rgb(217_119_6_/_0.55)] dark:shadow-[inset_3px_0_0_rgb(251_191_36_/_0.45)]' : ''}${fade}`
+      : `rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900${urgent ? ' shadow-[inset_3px_0_0_rgb(217_119_6_/_0.55)] dark:shadow-[inset_3px_0_0_rgb(251_191_36_/_0.45)]' : ''}${fade}`
 
   return (
     <li
@@ -1199,6 +1213,11 @@ export function TaskItem({
             urgent={task.urgent}
             onChange={(next) => { actions.changeUrgent(task.id, next) }}
             label={`Urgent for "${task.title}"`}
+          />
+          <InactiveToggle
+            inactive={task.inactive}
+            onChange={(next) => { actions.changeInactive(task.id, next) }}
+            label={`Inactive: "${task.title}"`}
           />
           <button
             type="button"

@@ -54,12 +54,6 @@ export interface Cases {
    */
   readonly open: (source?: CaseSource) => CaseOpen | null
   readonly setSettings: (settings: CaseSettings) => void
-  /** The daily case's timer ran out while the app was open (CHST-29). */
-  readonly dailyNotice: boolean
-  readonly dismissDailyNotice: () => void
-  /** Monday, and the Haul is still to open, and this device has not said so yet (CHST-30). */
-  readonly shareNotice: boolean
-  readonly announceShare: () => void
   /** When the bonus key arrives, while that is what is being waited for. */
   readonly keyTimer: KeyTimerState
 }
@@ -104,14 +98,10 @@ export function useCases(
   const [kept, setKept] = useDeviceSetting(device)
 
   const settings = ledger.cases
-  // While Cases is off, or the ledger has not arrived, the Drop's arrival is
-  // not watched: it is not said later (CHST-29, FEAT-3). The Haul's midnight
-  // is not watched either; opening the app on Monday still says it (CHST-30).
+  // While Cases is off, or the ledger has not arrived, neither the Drop's
+  // moment nor the Haul's midnight is watched (CHST-29, CHST-30, FEAT-3).
   const watching = ready && (watch.watching ?? true)
-  const keyTimer = useKeyTimer(tasks, ledger.entries, settings, accountId, now, {
-    watching,
-    onOpen: watch.onOpen,
-  })
+  const keyTimer = useKeyTimer(tasks, ledger.entries, settings, accountId, now, { watching })
   // Monday midnight, so the Haul becomes ready while the app is still open on
   // Sunday. Null once Monday has begun: the caller's `now` is already that day.
   const shareDue = nextShareAt(now)?.getTime() ?? null
@@ -182,12 +172,6 @@ export function useCases(
     [setKept],
   )
 
-  const announceShare = useCallback(() => {
-    setKept({ ...latest.current, noticedWeek: toLocalDay(moment) })
-  }, [setKept, moment])
-
-  const shareReady = slots.some((slot) => slot.source === 'week' && slot.state === 'ready')
-
   return {
     isLoading: !ready,
     settings,
@@ -202,10 +186,6 @@ export function useCases(
     slots,
     open,
     setSettings: ledger.setCaseSettings,
-    dailyNotice: keyTimer.notice,
-    dismissDailyNotice: keyTimer.dismissNotice,
-    shareNotice: ready && shareReady && kept.noticedWeek !== today,
-    announceShare,
     keyTimer,
   }
 }

@@ -44,6 +44,8 @@ the right moment — so a task written down at nine in the morning is not rememb
 - **REM-8** Reminders can be **switched off** on Settings (FEAT-3): nothing is said, on screen or by
   the browser, setting an hour asks for no permission, and the hours that strike meanwhile are spent
   unsaid, so switching them back on does not bring an afternoon's worth at once.
+- **REM-9** An **inactive** task's hour (TASK-76) is not reminded of, and a reminder already on
+  screen goes once its task is made inactive, as it goes once the task is done.
 
 ---
 

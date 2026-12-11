@@ -47,6 +47,7 @@ import {
   setSubtaskDone,
   setTimeGoal,
   setUrgent,
+  setInactive,
   skipOccurrence,
   tagsInUse,
   uncompleteTask,
@@ -274,6 +275,19 @@ export function useTasks(
     [repository, rewards, onProblem, bonuses, earned],
   )
 
+  /**
+   * A change worked out in core over every task, made as one: what the assistant
+   * does to the tasks (AI-15), and its Undo (AI-16). Hands back what the change
+   * made of them.
+   */
+  const applyChange = useCallback(
+    (change: (current: readonly Task[]) => Task[]): readonly Task[] => {
+      apply((current) => change(current))
+      return latest.current
+    },
+    [apply],
+  )
+
   const addTask = useCallback(
     (
       title: string,
@@ -452,6 +466,14 @@ export function useTasks(
   const changeUrgent = useCallback(
     (id: TaskId, urgent: boolean) => {
       apply((current) => current.map((task) => (task.id === id ? setUrgent(task, urgent) : task)))
+    },
+    [apply],
+  )
+
+  /** Sets a task aside, or brings it back (TASK-76). */
+  const changeInactive = useCallback(
+    (id: TaskId, inactive: boolean) => {
+      apply((current) => current.map((task) => (task.id === id ? setInactive(task, inactive) : task)))
     },
     [apply],
   )
@@ -686,6 +708,7 @@ export function useTasks(
     /** The repository refused to read the tasks: an empty list then is not an empty account. */
     loadFailed: status === 'failed',
     addTask,
+    applyChange,
     move,
     complete,
     uncomplete,
@@ -698,6 +721,7 @@ export function useTasks(
     changeRepeat,
     changeReward,
     changeUrgent,
+    changeInactive,
     changeTimeGoal,
     logTaskTime,
     logTaskSeconds,

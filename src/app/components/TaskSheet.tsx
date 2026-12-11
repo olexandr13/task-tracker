@@ -56,6 +56,7 @@ import { TaskDescription } from './TaskDescription'
 import { TimePicker } from './TimePicker'
 import { TrashIcon } from './TrashIcon'
 import { UrgentToggle } from './UrgentToggle'
+import { InactiveToggle } from './InactiveToggle'
 import type { TaskActions } from '../taskActions'
 import type { TaskTimer } from '../useTaskTimer'
 
@@ -311,6 +312,17 @@ export function TaskSheet({
                   urgent={task.urgent}
                   onChange={(next) => { actions.changeUrgent(task.id, next) }}
                   label={`Urgent for "${task.title}"`}
+                />
+              ),
+            },
+            {
+              name: 'Inactive',
+              detail: task.inactive ? 'Inactive' : null,
+              control: (
+                <InactiveToggle
+                  inactive={task.inactive}
+                  onChange={(next) => { actions.changeInactive(task.id, next) }}
+                  label={`Inactive: "${task.title}"`}
                 />
               ),
             },

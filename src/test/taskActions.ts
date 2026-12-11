@@ -15,6 +15,7 @@ export const NO_TASK_ACTIONS: TaskActions = {
   changeRepeat: nothing,
   changeReward: nothing,
   changeUrgent: nothing,
+  changeInactive: nothing,
   changeTimeGoal: nothing,
   logTime: nothing,
   removeTimeEntry: nothing,

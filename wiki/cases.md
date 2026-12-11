@@ -313,15 +313,9 @@ slowing to a crawl — are as much the feature as the points are.
   reads *1m* until the case arrives. An opened Drop does not count toward tomorrow's: that
   moment is not shown before its day. The
   moment that time arrives, the case is ready — the timer goes, and what it can give is shown
-  (CHST-26) — and the app **says so**: *The Drop is here.*, with **Open Cases** beside it,
-  at the top of the window. Said **once**, the moment the timer runs out while the app is open, and
-  dismissed by going or by its ×. A case whose time has already passed when the app is opened is
-  simply ready; it is not announced then, and neither is one whose time passes while Cases is
-  switched off (FEAT-3). Where the browser allows notifications there is also a **browser
-  notification**, so the arrival is heard with the app in the background. Pressing it opens the
-  cases. A browser that has no notifications, or is blocking them, loses only the reach: the notice
-  on screen says the same thing. Until it is answered the notice is also listed on
-  **Notifications** (NOTIF-3), and is not shown over that page (NOTIF-5).
+  (CHST-26). Nothing is **said** about it — no notice on screen, no browser notification, nothing
+  on **Notifications**: the yellow dot on the way to Cases shows a case is ready (CHST-22). A case
+  whose time passes while Cases is switched off is not watched for (FEAT-3).
 - **CHST-30** The **Haul** is ready on **Monday**, from the start of the day. On every other day it
   is **planned**: half transparent, grey, not a button, with no possible win, and with a **timer**
   on its padlock (CHST-31),
@@ -332,19 +326,14 @@ slowing to a crawl — are as much the feature as the points are.
   that week's average task plus the number of tasks finished that week (CHST-10). It is called the
   **Haul** because what it holds is gathered over a whole week: the more last week held, the more it
   can pay. A ready Haul says that rule under it, and what it
-  can give. Once opened it stays until Monday ends. The next day it is planned again. The app **says so** once that Monday on this device,
-  while the Haul is still to open: *The Haul is here.*, with **Open Cases** beside it, dismissed by going
-  or by its ×. Opening the app on Monday says it, the case having been there since midnight. It is
-  not said again once dismissed, and it is not said on any other day. While Cases is switched off
-  the notice stays off with it; turning Cases on while the Haul is still to open says it then.
-  There is no browser notification: it does not arrive in the middle of the day. Until it is
-  answered it is also listed on **Notifications**, as the Drop's is (NOTIF-3).
+  can give. Once opened it stays until Monday ends. The next day it is planned again. As with the
+  Drop (CHST-29), its arrival is **not announced**: the yellow dot on the way to Cases shows it
+  (CHST-22).
 - **CHST-24** What Cases keeps on this device, rather than in the account: whether it **makes a
   noise here**, which opening it is **still glowing from** — which quarter of the jackpot it came to
-  — and whether it has **already said here** that the Haul is here (STORE-49). Whether it counts tasks without
+  (STORE-49). Whether it counts tasks without
   points (CHST-32) is the account's (STORE-48) — how someone wants to be paid travels with them — but the room you are
-  in is not, a
-  notice given on the laptop is no reason to withhold it on the phone, and the ledger says what
+  in is not, and the ledger says what
   Payday, the Drop or the Haul gave without saying which colour it gave it in, that being the show rather than the
   record.
 
@@ -352,7 +341,7 @@ slowing to a crawl — are as much the feature as the points are.
 
 **Where it lives:** `src/core/cases.ts` (what an opening draws, each case’s range, which quarter of it an
 amount is, whether a key is waiting, and what today's cases gave), `src/core/caseKind.ts` (how a range is spread), `src/app/useCases.ts` (Cases as its page reads it, and
-the one way to open it), `src/app/useCaseKey.ts` (watching the Drop arrive), `src/app/components/KeyTimer.tsx` (the countdown on it, and on the Haul), `src/app/components/CaseLock.tsx` and `LockIcon.tsx` (the padlock on a case still on its way), `src/app/components/CasesPage.tsx` (the page, and what today's cases gave), `src/app/components/CaseCards.tsx` (the cases),
+the one way to open it), `src/app/useCaseKey.ts` (watching for the Drop's moment), `src/app/components/KeyTimer.tsx` (the countdown on it, and on the Haul), `src/app/components/CaseLock.tsx` and `LockIcon.tsx` (the padlock on a case still on its way), `src/app/components/CasesPage.tsx` (the page, and what today's cases gave), `src/app/components/CaseCards.tsx` (the cases),
 `src/app/components/CaseOpening.tsx` (the opening), `src/app/components/CaseArt.tsx` (the crate),
 `src/app/components/CaseReel.tsx` (the screen, the reel, the cards and the card once it is out),
 `src/app/caseReel.ts` (the reel built round an opening, the near miss, and when each card ticks),
@@ -360,8 +349,6 @@ the one way to open it), `src/app/useCaseKey.ts` (watching the Drop arrive), `sr
 `src/app/components/CaseRange.tsx` (the possible win inside a case),
 `src/app/components/CasesSettings.tsx` and `SettingsList.tsx` (counting tasks without points, and the practice switch, under Cases on Settings),
 `src/app/devFlags.ts` (whether the build offers practice),
-`src/app/components/CaseNoticeToast.tsx` (the notice when Today comes clear, when the Drop arrives, and when the Haul is here),
-`src/app/browserNotification.ts` (the browser notification, shared with reminders, nudges and check-ins),
 `src/app/components/KeyWaitingMark.tsx` (the mark on the way in),
 `src/app/components/CasesIcon.tsx`, `src/app/components/SpeakerIcon.tsx`,
 `src/app/caseTiming.ts` (the six seconds), `src/app/caseTones.ts` (each quarter's colour), `src/app/caseSound.ts` (the noise, made up on the spot),

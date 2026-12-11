@@ -294,7 +294,8 @@ renamed, it is described, it is completed, it is moved, it is duplicated, it is 
   (UI-31, UI-44) — on a woken wide-screen row (UI-53), and on a phone in the sheet as well
   (UI-48), adds a copy of the
   task carrying what it says: the same title, description, repeat rule, due date or day it starts
-  on (DUE-18), checklist items, tags, list, goal (GOAL-15), reward, urgent and time goal.
+  on (DUE-18), checklist items, tags, list, goal (GOAL-15), reward, urgent and time goal. A copy of
+  an inactive task is active (TASK-79).
 - **TASK-52** The copy is a task of its own — its own id, stamped as created now — and each item on
   its checklist is its own too, so changing one never changes the other.
 - **TASK-53** It carries **none of what happened** to the original: it is not done, its checklist is
@@ -327,6 +328,28 @@ renamed, it is described, it is completed, it is moved, it is duplicated, it is 
   of its row** — enough to catch the eye when scanning, not enough to turn the list into a column of
   warnings. Done tasks lose the highlight.
 
+## Inactive
+
+- **TASK-76** A task can be made **inactive**: set aside for now, for something not relevant at the
+  moment but worth keeping rather than deleting. It is set from the **task's menu** — an **Inactive**
+  choice that toggles, tinted while it is on (UI-31) — from a **pause icon on the woken wide-screen
+  row** (UI-53), next to the urgent flag, and on a phone from the sheet's row of icons (UI-63), read as
+  **Inactive** under the icon while it is on. Choosing it again makes the task active. Nothing else
+  about the task changes — its day, rule, checklist, history and time stay as they were, so an
+  active-again task is back as it was. A new task is active.
+- **TASK-77** An inactive task **asks nothing of any day**. It is not in **Today**, **Tomorrow**,
+  **Week** or **Month** (LIST-27), done or not; it counts in **no progress bar** (PROG-17), so
+  it neither earns a period's bonus nor holds one back; it is **never overdue**, so it costs no
+  XP for being overdue (LVL-14) and is never under the Overdue heading; a habit costs no XP for
+  days missed while it is inactive (LVL-12) and is not in Habits' count for today (HAB-41); its hour
+  is not reminded of (REM-9); and neither a nudge nor Procrastination mode points at it, since both
+  pick from Today. It can still be ticked off, and earns its points as any task does.
+- **TASK-78** It **stays everywhere else**, **faded to half** its opacity: in **Tasks**, its list or
+  the Inbox, its tags, its goal and on the Habits page. In the menu the Inactive choice reads on, and
+  the line of details (UI-42) says **Inactive**. In Procrastination mode the deeper fade of a task
+  out of focus (JUST-5) is the one shown.
+- **TASK-79** A **copy** of an inactive task (TASK-51) is **active**: a copy is made to be done.
+
 ---
 
 **Where it lives:** `src/core/task.ts` (the rules), `src/core/urgent.ts` (the mark), `src/core/completed.ts` (the spans done tasks are
@@ -337,7 +360,7 @@ divided into, and the days a repeating task was done on before — `pastCompleti
 down and read back), `src/core/descriptionLists.ts` (lists, the same), `src/app/components/AddTaskForm.tsx`,
 `src/app/components/AddTaskSheet.tsx` (the detailed add sheet),
 `src/app/letterShortcut.ts` and `src/app/useLetterShortcut.ts` (`N` and `H` open the sheet),
-`TaskList.tsx`, `PastCompletionRow.tsx` (a day a repeating task was done on before, TASK-75), `TaskItem.tsx`, `TaskSheet.tsx` (a phone's look at a task), `UrgentToggle.tsx`, `ContextMenu.tsx` (a task's menu), `TaskDescription.tsx`, `src/app/descriptionBox.ts` (the box a
+`TaskList.tsx`, `PastCompletionRow.tsx` (a day a repeating task was done on before, TASK-75), `TaskItem.tsx`, `TaskSheet.tsx` (a phone's look at a task), `UrgentToggle.tsx`, `src/core/inactive.ts` and `InactiveToggle.tsx` (inactive, TASK-76), `ContextMenu.tsx` (a task's menu), `TaskDescription.tsx`, `src/app/descriptionBox.ts` (the box a
 description is written in), `src/app/useTasks.ts`, `src/app/TasksScreen.tsx` (ordering), `src/app/useUndoToast.ts`
 and `UndoToast.tsx` (undo after a completion or a deletion), `src/core/order.ts`
 (where a task sits, moving it, where a copy goes, and `sortForDisplay` — overdue above, urgent next, done below, latest finished first among them),
@@ -347,7 +370,7 @@ and `src/app/completionLabels.ts` (the Done one),
 `src/app/taskDrop.ts`, `src/app/components/SortableTasks.tsx`, `src/app/useSortableTask.ts` and
 `src/app/dragSensors.ts` (dragging, and what it leaves to a text box or a checklist).
 
-**Tested in:** `src/core/task.test.ts`, `src/core/urgent.test.ts`, `src/core/completed.test.ts`, `src/core/emphasis.test.ts`, `src/core/descriptionLists.test.ts`,
+**Tested in:** `src/core/task.test.ts`, `src/core/urgent.test.ts`, `src/core/inactive.test.ts`, `src/core/completed.test.ts`, `src/core/emphasis.test.ts`, `src/core/descriptionLists.test.ts`,
 `src/core/order.test.ts`, `src/app/taskDrop.test.ts` (what a drop does), `src/app/components/TaskList.test.tsx` (what a list says, folding its spans, and the days a repeating task was done on before),
 `src/app/view.test.ts` (which spans each view uses and folds), `src/core/history.test.ts`,
 `src/app/useUnheldHistory.test.ts`,

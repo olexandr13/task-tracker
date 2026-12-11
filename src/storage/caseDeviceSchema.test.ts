@@ -7,7 +7,6 @@ import { CASE_DEVICE_SCHEMA_VERSION, readCaseDevice, toStoredCaseDevice } from '
 const GLOWING: CaseDeviceState = {
   sound: false,
   lastOpen: { day: '2026-09-17', quarter: 3 },
-  noticedWeek: '2026-09-14',
 }
 
 describe('toStoredCaseDevice (STORE-49)', () => {
@@ -15,12 +14,11 @@ describe('toStoredCaseDevice (STORE-49)', () => {
     expect(toStoredCaseDevice(CASES_AT_REST)).toBeNull()
   })
 
-  it('saves the noise, the last opening and the notice already given', () => {
+  it('saves the noise and the last opening', () => {
     expect(toStoredCaseDevice(GLOWING)).toEqual({
       version: CASE_DEVICE_SCHEMA_VERSION,
       sound: false,
       lastOpen: { day: '2026-09-17', quarter: 3 },
-      noticedWeek: '2026-09-14',
     })
   })
 
@@ -45,10 +43,10 @@ describe('readCaseDevice (STORE-49, STORE-24)', () => {
   it('upgrades a version 1 record: the noise kept, the old tier forgotten', () => {
     const old = { version: 1, sound: false, lastOpen: { day: '2026-09-17', tier: 'haul' }, noticedDay: '2026-09-17' }
 
-    expect(readCaseDevice(old)).toEqual({ sound: false, lastOpen: null, noticedWeek: null })
+    expect(readCaseDevice(old)).toEqual({ sound: false, lastOpen: null })
   })
 
-  it('upgrades a version 2 record: the Haul has not been announced yet', () => {
+  it('upgrades a version 2 record, keeping its opening', () => {
     const old = {
       version: 2,
       sound: false,
@@ -56,10 +54,10 @@ describe('readCaseDevice (STORE-49, STORE-24)', () => {
       noticedDay: '2026-09-17',
     }
 
-    expect(readCaseDevice(old)).toEqual({ ...GLOWING, noticedWeek: null })
+    expect(readCaseDevice(old)).toEqual(GLOWING)
   })
 
-  it('upgrades a version 3 record: the day a key was said to be waiting dropped', () => {
+  it('upgrades a version 3 or 4 record: the days a notice was given dropped', () => {
     const old = {
       version: 3,
       sound: false,
@@ -69,29 +67,23 @@ describe('readCaseDevice (STORE-49, STORE-24)', () => {
     }
 
     expect(readCaseDevice(old)).toEqual(GLOWING)
+    expect(readCaseDevice({ version: 4, sound: false, lastOpen: old.lastOpen, noticedWeek: '2026-09-14' })).toEqual(GLOWING)
   })
 
   it('reads a record with no noise in it as a device arriving', () => {
     expect(readCaseDevice({ version: CASE_DEVICE_SCHEMA_VERSION })).toEqual(CASES_AT_REST)
   })
 
-  it('drops an opening or a day it cannot read, keeping the noise (STORE-7)', () => {
+  it('drops an opening it cannot read, keeping the noise (STORE-7)', () => {
     const saved = { version: CASE_DEVICE_SCHEMA_VERSION, sound: false }
 
     expect(readCaseDevice({ ...saved, lastOpen: { day: 'yesterday', quarter: 3 } })).toEqual({
       sound: false,
       lastOpen: null,
-      noticedWeek: null,
     })
     expect(readCaseDevice({ ...saved, lastOpen: { day: '2026-09-17', quarter: 5 } })).toEqual({
       sound: false,
       lastOpen: null,
-      noticedWeek: null,
-    })
-    expect(readCaseDevice({ ...saved, noticedWeek: 42 })).toEqual({
-      sound: false,
-      lastOpen: null,
-      noticedWeek: null,
     })
   })
 })

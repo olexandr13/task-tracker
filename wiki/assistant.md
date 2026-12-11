@@ -14,14 +14,23 @@ the question goes straight from the browser to Google.
   glyph and an entry in the sidebar under **Reflect**, after the Journal (UI-30, UI-83), and a row
   on Reflect's page. It opens on the heading **Assistant** with an **i** beside it (UI-73), saying
   in plain sentences that it answers anything and what it knows, how the suggestions and follow-ups
-  work, that the data and the conversation are sent to Google each time, that parts switched off are
-  not, and that the conversation stays on the device. Under the heading is the conversation
-  (AI-11) — before anything is asked, a line saying anything may be asked — then a box for a
-  question, `Ask anything…`, with **Send** beside it, and the suggestions under them (AI-10).
-  **Enter** in the box sends; **Shift+Enter** starts a new line. The box empties as a question is
-  sent. While the answer is on its way the question shows in the conversation with `Thinking…`
-  under it, the button says `Thinking…`, and nothing more is sent, so a double press costs one
-  question. It has no box for adding a task, no Plus and no rail.
+  work, where the earlier chats are (AI-14), that it can change the tasks when asked and how to
+  undo that (AI-15, AI-16), that the data and the conversation are sent to Google
+  each time, that parts switched off are not, and that the chats stay on the device. Under the heading is the conversation
+  (AI-11), in a column at most 48rem wide. Before anything is asked, it is a sparkles glyph in a
+  round blue badge, a line saying anything may be asked, and the suggestions under it (AI-10), all
+  in the middle of the page. At the foot of the screen — above the phone's bar, over the
+  conversation as it scrolls, fading it out above it — is a rounded box for a question,
+  `Ask anything…`, with a round **Send** button inside it at the right, an arrow pointing up: grey
+  while the box is empty, blue once something is typed. The box starts one line high and grows with
+  what is typed, up to 160 pixels, then scrolls. So a question can be asked wherever the
+  conversation is scrolled to. A question may run to **several lines**: **Enter** in the box sends
+  and **Shift+Enter** starts a new line; on a touch screen, whose keyboard has no Shift, **Enter**
+  starts a new line (its key reads *return*) and the arrow sends. **Cmd+Enter** (**Ctrl+Enter**
+  off a Mac) sends on either, a keyboard on a tablet included. The box empties as a question is
+  sent. While the answer is on its way the question shows in the conversation with three pulsing
+  dots and `Thinking…` under it; the box and the button stay as they are, and a question sent then
+  waits its turn (AI-13). It has no box for adding a task, no Plus and no rail.
 
 ## The key
 
@@ -49,14 +58,17 @@ the question goes straight from the browser to Google.
   journal says and what was put off, then one or two things to do differently; for a plan, the day
   in order with the hardest thing early; about 200 words unless more is needed; in the language of
   the last message, or of the tasks and journal for the app's English suggestions — and then the
-  data, in plain lines:
+  data, in plain lines, each task, habit and finished task named first by an **id in brackets**
+  (AI-15) — the first eight characters of its own id, more where another's starts the same:
   - the day, its weekday and the time;
   - the **open tasks**, the most pressing first — overdue, then urgent, then by the day they are
     due, then the ones with no day, oldest first — each with what makes it pressing: overdue, urgent,
     its day and hour, how it repeats, how many times it was put off, its list, goal and tags, its
     checklist's open steps, its time goal and the start of its description. At most 120, and how
-    many more there are;
-  - the **habits**, each with its streak, its best, its share of the last 30 days (HAB-5, HAB-6,
+    many more there are. A task **set aside as inactive** (TASK-76) is not among them;
+  - the tasks **set aside as inactive**, the same way, under a heading that says they are kept and
+    not to be suggested, so it can say what was set aside without offering it as a thing to do;
+  - the **habits**, each with its streak, and `INACTIVE` for one set aside, its best, its share of the last 30 days (HAB-5, HAB-6,
     HAB-8), and each of the last 7 days as done, skipped, missed or not yet;
   - each **goal** with how many of its tasks are done (GOAL-7);
   - what was **finished in the last 14 days**, latest first, at the hour it was ticked off where
@@ -78,10 +90,12 @@ the question goes straight from the browser to Google.
   right as it arrives — `* ` and `•` bullets read as bullets, a heading as a bold line — and runs of
   blank lines close up to one.
 - **AI-7** The **conversation is kept on this device** (STORE-69) and shown whenever the page is
-  opened, oldest first: each question on the right in blue, each answer on the left in a card, each
-  with its time under it — `14:05` today, `Oct 30, 09:12` on another day. A screen reader hears
-  each as *You:* or *Assistant:* and what was said. As an answer arrives it is brought into view,
-  its first line at the top, so a long one is read from its start. The latest 30 turns are kept,
+  opened, oldest first: each question on the right in a blue bubble, each answer on the left in a
+  card, each with its time under it — `14:05` today, `Oct 30, 09:12` on another day. A screen reader hears
+  each as *You:* or *Assistant:* and what was said. The page **opens on the latest turn**, its first
+  line at the top, rather than at the top of the page (UI-80), so the last answer is what is seen
+  first. As an answer arrives it is brought into view the same way, so a long one is read from its
+  start. The latest 30 turns are kept,
   always starting on a question; older ones are let go of.
 - **AI-8** Gemini is asked **model by model**: **Flash** first, and **Flash-Lite** when Flash turns
   the question away as busy or gives no answer within 30 seconds — on the free tier Flash is often
@@ -93,36 +107,108 @@ the question goes straight from the browser to Google.
   minute (try again in a minute), Gemini **not reached** (check the connection), **no answer** to
   that (ask differently) — with what Google said under it, small, naming the model that said it.
   The question that brought nothing back is **not added** to the conversation, and goes back into
-  the box, unless something new was typed there meanwhile, to be sent again.
-- **AI-10** Under the box are **suggestions**, a row of pills, each a question asked **as it reads
+  the box, unless something new was typed there meanwhile, to be sent again; so do any waiting
+  behind it (AI-13), none of which are sent, each after the one before it with a blank line
+  between.
+- **AI-10** The **suggestions** are pills, each a question asked **as it reads
   the moment it is pressed**: *What should I do now?*, *Plan my day*, *Analyze yesterday*, *Analyze
   this week*, *Plan tomorrow*, *How are my habits going?*, *What am I putting off?* and *Review my
-  goals*. They are there whatever has been asked, so one can follow anything, and are pressed
-  while an answer is on its way to no effect, as the button is.
+  goals*. Before anything is asked they stand in the middle of the page (AI-1); after, they are a
+  row just above the box, held at the foot of the screen with it — on a phone one line that scrolls
+  sideways, on a wide screen wrapping. They are there whatever has been asked, so one can follow
+  anything; one pressed while an answer is on its way waits its turn, as a typed question does
+  (AI-13).
 - **AI-11** It is a **conversation**: each question is sent with the turns before it, so a
   follow-up — *Why that one first?*, *And tomorrow?* — is read in the light of what was said.
-  **New chat**, beside the heading once anything has been asked, **starts over** at once, with no
-  confirm: the conversation goes, and an answer still on its way belongs to the old one, and is
-  dropped when it comes.
+  **New chat** — an outlined pill with a pen-on-a-page glyph — beside the heading once anything has been asked, **starts over** at once, with no
+  confirm: the conversation goes to the history (AI-14), and an answer still on its way belongs to
+  it, and is dropped when it comes.
+
+- **AI-12** **Each day starts a new chat.** A chat is over once a new day has begun since its
+  latest turn — or since it was opened from the history (AI-14): the page opens on a fresh one, with
+  the suggestions in the middle (AI-1) and no **New chat**, and the next question is sent without
+  the old turns. Nothing has to happen at midnight: the old chat simply moves to the history.
+  Questions waiting their turn (AI-13) stay in the chat they were asked in, past midnight or not.
+
+- **AI-13** A question can be **sent while an answer is on its way**. It **waits its turn**: it
+  shows in the conversation after `Thinking…`, in a pale blue bubble with `Sends after this answer`
+  where its time would be, and is sent once the answer before it is in, with that answer in the
+  conversation it is sent with — so a follow-up typed early reads as one asked after. Any number
+  may wait, each going in the order sent. When one brings nothing back (AI-8), those waiting behind
+  it are not sent, and come back to the box with it. **New chat** lets go of them all.
+
+- **AI-14** **Earlier chats are kept** — the latest 30 spoken in, on this device (STORE-69) — and
+  listed under a round **clock** button beside the heading, there once there is one. It opens a
+  sheet, **Chat history**, the latest spoken in first: each chat by the first line of its first
+  question, cut short to one line, and under it the day it was last spoken in — `Today`,
+  `Yesterday`, `Nov 3`, with the year when it is another — and how many questions it holds. The
+  chat on screen is not in it. **Pressing a chat opens it**, at its latest turn, to read or **go
+  on** with: a question asked in it is sent with its turns, as in any chat, and it counts as opened
+  today (AI-12). A question still out or waiting is let go of, as on **New chat** (AI-11), which
+  leaves the chat it was in in the history. Each chat has a **bin**: pressed, the chat is deleted
+  at once, and `Chat deleted` with **Undo** takes its place while the sheet is open; Undo puts it
+  back where it was. Deleting the chat on screen leaves a new one there.
+
+## Changing the tasks
+
+- **AI-15** The assistant **changes the tasks when asked**: told to, or agreeing to a change it
+  offered, never on its own initiative. It is given three tools, each naming a task by its id in
+  the data (AI-4):
+  - **change a task** — its title, its description, its day, its hour, whether it is urgent,
+    whether it is **set aside as inactive** (TASK-76), tags put on or taken off (in the spelling a
+    tag already has, TAG-4), and ticking it off or **reopening** it. A day is set as picking one
+    is (DUE-12): a repeating task takes only a day it can be moved to now (DUE-27);
+  - **add a task**, in the Inbox, with a title and, if given, a description, a day, an hour, urgent
+    and tags, worth what a new task is (RWD-45);
+  - **delete a task**, into the trash (TRASH-1), where it can be restored.
+
+  A change is made **at once**, as one change to the tasks, so the points a tick earns are earned
+  and a reopen takes them back, as by hand. What cannot be done is **refused** and the model told
+  why in a sentence, the rest of the change still made: no task with that id, or one in the
+  trash; a day or an hour it cannot read; an hour on a task with no day; ticking off a task with
+  checklist steps still open (CHK-11); a repeating task moved to a day it cannot take. A change to
+  what a task already is is no change. The model may ask for several changes in turn, at most five
+  rounds of them, then has to answer in words. Once a change is made the model that made it
+  finishes the answer: if it is too busy to, no other model is asked (AI-8), and the question is
+  **kept** with its changes and the answer `I changed the tasks below, but Gemini stopped before I
+  could say more.`, the red notice saying why under it. In later turns the model is told what each
+  answer changed, and whether it was undone, so *move it back* means something.
+- **AI-16** Under an answer that changed tasks is a **card**: `Changed 2 tasks`, the tasks counted
+  once each, and a line a change, with a tick before it — `Moved “Call the bank” to Fri, Dec 12`,
+  `Set “Call the bank” for 09:30`, `Marked “Call the bank” urgent`, `Set “Call the bank” aside as
+  inactive`, `Renamed to “Call the bank back”`, `Tagged “File taxes” #Home`, `Ticked off “Pay
+  rent”`, `Reopened “Pay rent”`, `Added “Draft the email”`, `Moved “Old idea” to the trash`.
+  **Undo** at its right puts **every task it changed back exactly as it was** — where it now
+  stands in its list kept — and takes away the ones it added; the card then says `Undone: the tasks
+  are back as they were.` with its lines struck through, and no Undo. Undo works while **nothing
+  has changed those tasks since**, here or on another device: pressed after that, it changes
+  nothing and says in place that they have changed since, so it can no longer be undone, and
+  to change them back by hand or ask the assistant to. The card is kept with the answer, on the
+  device (STORE-69), and is there when the chat is opened again (AI-14). An answer that changed
+  tasks and arrives after its chat was left — **New chat**, or another opened — is kept in its
+  chat, in the history, so its changes can still be seen and undone.
 
 ## Switching it off
 
 - **AI-9** **Assistant** can be switched off on Settings (FEAT-1), in the Reflect group. Off, the
   page goes from the sidebar and from Reflect (FEAT-2), an address naming it opens Reflect, and its
-  key box goes from under its switch (FEAT-3). The key and the conversation stay on the device, and
+  key box goes from under its switch (FEAT-3). The key and the chats stay on the device, and
   are there when it is switched back on (FEAT-5).
 
 ---
 
 **Where it lives:** `src/core/assistant.ts` (the instructions and the data, the conversation,
-tidying an answer), `src/storage/assistantSource.ts` and `geminiAssistantSource.ts` (asking Gemini,
+tidying an answer), `src/core/assistantChats.ts` (the chats, which is going on, the history),
+`src/core/assistantEdits.ts` (the tools, the ids, making the changes and undoing them),
+`src/storage/assistantSource.ts` and `geminiAssistantSource.ts` (asking Gemini,
 and why it failed), `src/storage/assistantDeviceRepository.ts`, `assistantDeviceSchema.ts` and
-`localStorageAssistantDeviceRepository.ts` (the key and the conversation, on this device),
+`localStorageAssistantDeviceRepository.ts` (the key and the chats, on this device),
 `src/app/useAssistant.ts` (holding them, and asking), `src/app/components/AssistantPage.tsx` (the
 page), `src/app/components/AssistantSettings.tsx` (the key, under its switch),
 `src/app/assistantLabels.ts` (wording and the suggestions), `src/app/components/AssistantIcon.tsx`,
-`src/app/TasksScreen.tsx` (what is read, less the parts switched off), `src/app/view.ts`.
-**Tested in:** `src/core/assistant.test.ts`, `src/storage/geminiAssistantSource.test.ts`,
+`src/app/TasksScreen.tsx` (what is read, less the parts switched off, and the tasks changed),
+`src/app/useTasks.ts` (`applyChange`), `src/app/view.ts`.
+**Tested in:** `src/core/assistant.test.ts`, `src/core/assistantChats.test.ts`, `src/core/assistantEdits.test.ts`, `src/storage/geminiAssistantSource.test.ts`,
 `src/storage/assistantDeviceSchema.test.ts`, `src/app/useAssistant.test.ts`,
 `src/app/components/AssistantPage.test.tsx`, `src/app/components/SettingsList.test.tsx`,
 `src/app/features.test.ts`, `src/app/components/ReflectPage.test.tsx`,

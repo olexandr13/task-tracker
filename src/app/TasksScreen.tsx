@@ -60,7 +60,6 @@ import { LevelPage } from './components/LevelPage'
 import { LevelToast } from './components/LevelToast'
 import { NotesPage } from './components/NotesPage'
 import { WarmUpNoticeToast } from './components/WarmUpNoticeToast'
-import { CaseNoticeToast } from './components/CaseNoticeToast'
 import { CasesPage } from './components/CasesPage'
 import { WarmUpPanel } from './components/WarmUpPanel'
 import { WarmUpPause } from './components/WarmUpPause'
@@ -102,7 +101,6 @@ import { UndoToast } from './components/UndoToast'
 import { UpLink } from './components/UpLink'
 import { ViewOptionsMenu } from './components/ViewOptionsMenu'
 import { footLink } from './footControls'
-import { CASE_DAILY_NOTICE, CASE_SHARE_NOTICE } from './caseLabels'
 import { DEV_FLAGS } from './devFlags'
 import { describeEarningTitle } from './rewardLabels'
 import { POINTS_NOT_LOADED, TASKS_NOT_LOADED } from './storageProblem'
@@ -112,7 +110,7 @@ import type { SkipOutcome, TaskActions } from './taskActions'
 import { useLetterShortcut } from './useLetterShortcut'
 import { ABOVE_PHONE_BAR, usePhoneLayout } from './usePhoneLayout'
 import { useActivities } from './useActivities'
-import { useAssistant } from './useAssistant'
+import { useAssistant, type AssistantTasks } from './useAssistant'
 import { useBackup } from './useBackup'
 import { useCheckIn } from './useCheckIn'
 import { useCategories } from './useCategories'
@@ -262,6 +260,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
     isLoading,
     loadFailed: tasksNotLoaded,
     addTask,
+    applyChange,
     move,
     complete,
     uncomplete,
@@ -274,6 +273,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
     changeRepeat,
     changeReward,
     changeUrgent,
+    changeInactive,
     changeTimeGoal,
     logTaskTime,
     logTaskSeconds,
@@ -433,11 +433,10 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
   // Cases a cleared day earns the key to (CHST-2). Every live task, since
   // "everything in Today" is asked of the whole set the way the bars ask it;
   // what it asks and plays for is the account's (CHST-7), and the noise, the
-  // last opening and the notice already given are this device's (CHST-24). The
-  // Drop's moment is the account's own (CHST-29).
+  // last opening are this device's (CHST-24). The Drop's moment is the
+  // account's own (CHST-29).
   const cases = useCases(live, rewards, deviceStorage.cases, account.id, now, !rewards.isLoading && !isLoading, {
     watching: on.cases,
-    onOpen: () => { setView('rewards/cases') },
   })
   // Cases practice, switched on Settings where the build offers it, and played
   // on Cases' page (CHST-21). Kept nowhere, so it is off whenever the app is opened.
@@ -505,13 +504,11 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
   // kept for it, and one answered anywhere leaves the page too.
   const notices = standingNotices({
     tasks: live,
-    drop: cases.dailyNotice,
-    haul: cases.shareNotice,
     goal: taskTimer.goalNotice,
     reminders: reminders.notices,
     checkIn: checkIn.notice,
     nudge: nudgeNotice,
-    on: { cases: on.cases, checkIn: checkInOn, nudge: nudgeOn },
+    on: { checkIn: checkInOn, nudge: nudgeOn },
   })
   // On the Notifications page they are listed, so they are not said over it as
   // well — as the check-in is not over the Activity log (NOTIF-5, CHECKIN-4).
@@ -520,14 +517,6 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
   /** A notice's row on Notifications does what its own notice's button does (NOTIF-4). */
   function openNotice(notice: StandingNotice) {
     switch (notice.kind) {
-      case 'drop':
-        cases.dismissDailyNotice()
-        setView('rewards/cases')
-        return
-      case 'haul':
-        cases.announceShare()
-        setView('rewards/cases')
-        return
       case 'check-in':
         openActivityLog(notice.slot)
         return
@@ -545,12 +534,6 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
   /** A notice's × on Notifications, the same as its × on the notice (NOTIF-4): one reminder at a time. */
   function dismissNotice(notice: StandingNotice) {
     switch (notice.kind) {
-      case 'drop':
-        cases.dismissDailyNotice()
-        return
-      case 'haul':
-        cases.announceShare()
-        return
       case 'goal':
         taskTimer.dismissGoalNotice()
         return
@@ -899,6 +882,8 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
    * switched off on Settings (AI-5): what is hidden here is not sent away either.
    */
   function handleAskAssistant(question: string): Promise<boolean> {
+    // The tasks it may change when asked (AI-15): every change made as one, earned as usual.
+    const assistantTasks: AssistantTasks = { change: applyChange, tags, reward: rewards.newTaskReward }
     return assistant.ask(
       {
         tasks,
@@ -910,7 +895,13 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
       },
       question,
       now,
+      assistantTasks,
     )
+  }
+
+  /** Takes back what an answer changed (AI-16), if nothing has changed those tasks since. */
+  function handleUndoAssistantEdits(chatId: string, at: string): boolean {
+    return assistant.undoEdits(chatId, at, { change: applyChange, tags, reward: rewards.newTaskReward })
   }
 
   /** Takes a line out of the journal, with a few seconds to take it back (JRN-5). */
@@ -953,6 +944,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
     },
     changeReward,
     changeUrgent,
+    changeInactive,
     changeTimeGoal,
     logTime: logTaskTime,
     // A session taken back was logged by mistake, so the hours it filled in the
@@ -1464,12 +1456,16 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                     <section aria-label="Assistant">
                       <AssistantPage
                         hasKey={assistant.apiKey !== null}
-                        messages={assistant.messages}
+                        chats={assistant.chats}
                         pending={assistant.pending}
                         problem={assistant.problem}
                         now={now}
                         onAsk={handleAskAssistant}
                         onNewChat={assistant.clear}
+                        onOpenChat={assistant.open}
+                        onRemoveChat={assistant.remove}
+                        onRestoreChat={assistant.restore}
+                        onUndoEdits={handleUndoAssistantEdits}
                         onOpenSettings={() => { setView('settings') }}
                       />
                     </section>
@@ -1584,35 +1580,6 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
         {warmUpOn && warmUp.notice !== null && (
           <div className="pointer-events-none fixed inset-x-0 top-[max(1rem,env(safe-area-inset-top))] z-50 flex justify-center px-4">
             <WarmUpNoticeToast progress={warmUp.notice} onDismiss={warmUp.dismissNotice} />
-          </div>
-        )}
-
-        {/* The daily case's timer ran out (CHST-29), or Monday brought the Haul
-            (CHST-30). At the top like the warm-up's
-            notice rather than in the stack below: each is an offer to go
-            somewhere, and the moment it happens is the moment it is worth most. */}
-        {!noticesOnPage && on.cases && (cases.dailyNotice || cases.shareNotice) && (
-          <div className="pointer-events-none fixed inset-x-0 top-[max(1rem,env(safe-area-inset-top))] z-50 flex flex-col items-center gap-2 px-4">
-            {cases.dailyNotice && (
-              <CaseNoticeToast
-                message={CASE_DAILY_NOTICE}
-                onOpen={() => {
-                  cases.dismissDailyNotice()
-                  setView('rewards/cases')
-                }}
-                onDismiss={cases.dismissDailyNotice}
-              />
-            )}
-            {cases.shareNotice && (
-              <CaseNoticeToast
-                message={CASE_SHARE_NOTICE}
-                onOpen={() => {
-                  cases.announceShare()
-                  setView('rewards/cases')
-                }}
-                onDismiss={cases.announceShare}
-              />
-            )}
           </div>
         )}
 

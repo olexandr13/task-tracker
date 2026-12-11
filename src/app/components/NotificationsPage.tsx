@@ -9,7 +9,6 @@ import {
 } from '../notificationLabels'
 import { noticeKey, type StandingNotice } from '../standingNotices'
 import { BellIcon } from './BellIcon'
-import { CasesIcon } from './CasesIcon'
 import { CheckInIcon } from './CheckInIcon'
 import { ClockIcon } from './ClockIcon'
 import { NudgeIcon } from './NudgeIcon'
@@ -33,9 +32,6 @@ const dismissButton =
 /** Each notice by the glyph of the part of the app it came from. */
 function NoticeGlyph({ notice }: { notice: StandingNotice }): ReactElement {
   switch (notice.kind) {
-    case 'drop':
-    case 'haul':
-      return <CasesIcon className={glyph} />
     case 'goal':
       return <ClockIcon className={glyph} />
     case 'reminder':

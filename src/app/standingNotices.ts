@@ -7,8 +7,6 @@ import type { GoalNotice } from './useTaskTimer'
  * lists them (NOTIF-3), and its entry counts them (NOTIF-6).
  */
 export type StandingNotice =
-  | { readonly kind: 'drop' }
-  | { readonly kind: 'haul' }
   | { readonly kind: 'goal'; readonly taskId: TaskId; readonly title: string }
   | { readonly kind: 'reminder'; readonly taskId: TaskId; readonly title: string; readonly at: Date }
   | { readonly kind: 'check-in'; readonly slot: HourSlot; readonly others: number }
@@ -18,23 +16,20 @@ export type StandingNotice =
 export interface NoticeSources {
   /** The live tasks, so a notice whose task has gone says nothing. */
   readonly tasks: readonly Task[]
-  /** Whether the Drop has arrived and is unopened (CHST-29). */
-  readonly drop: boolean
-  /** Whether the Haul is here and unopened (CHST-30). */
-  readonly haul: boolean
   readonly goal: GoalNotice | null
   /** Earliest first, as `useReminders` keeps them. */
   readonly reminders: readonly Reminder[]
   readonly checkIn: PendingCheckIn | null
   readonly nudge: Nudge | null
   /** Which of their parts are there at all: a notice of a part switched off is not standing. */
-  readonly on: { readonly cases: boolean; readonly checkIn: boolean; readonly nudge: boolean }
+  readonly on: { readonly checkIn: boolean; readonly nudge: boolean }
 }
 
 /**
- * Every notice standing, in the order the screen shows them, top to bottom:
- * the cases at the top of the window, then the stack at its foot — the time
- * goal, the reminders, the check-in, the nudge.
+ * Every notice standing, in the order the screen shows them in the stack at its
+ * foot, top to bottom: the time goal, the reminders, the check-in, the nudge.
+ * A case ready to open is no notice: the dot on the way to Cases says it
+ * (CHST-22).
  *
  * Only what is said to the owner unasked is here (NOTIF-3). The warm-up holding
  * a habit back, the undo, the sync notice and a refused save are each the
@@ -47,9 +42,6 @@ export function standingNotices(sources: NoticeSources): StandingNotice[] {
   const { tasks, on } = sources
   const exists = (taskId: TaskId) => tasks.some((task) => task.id === taskId)
   const notices: StandingNotice[] = []
-
-  if (on.cases && sources.drop) notices.push({ kind: 'drop' })
-  if (on.cases && sources.haul) notices.push({ kind: 'haul' })
 
   const goal = sources.goal
   if (goal !== null && exists(goal.taskId)) {
@@ -82,7 +74,8 @@ export function noticeKey(notice: StandingNotice): string {
       return `reminder/${notice.taskId}`
     case 'goal':
       return `goal/${notice.taskId}`
-    default:
+    case 'check-in':
+    case 'nudge':
       return notice.kind
   }
 }

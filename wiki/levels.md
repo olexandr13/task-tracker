@@ -68,14 +68,16 @@ is, being still in play. Two devices open at once count each day once.
   point with no time goal and no checklist is worth 3. **Skipping** a habit's day (HAB-31) costs its
   worth, and taking the skip back — or doing the day after all (RPT-36) — gives it back. **Missing** a
   habit's day — a day gone by neither done nor skipped, since the habit started and while it was not
-  in the trash — costs **twice** its worth. A skip is a skip whether a rest or points paid for it
+  in the trash — costs **twice** its worth. A habit inactive (TASK-76) when a day is counted misses
+  nothing that day, and making it active again does not charge the days already counted. A skip is a skip whether a rest or points paid for it
   (HAB-40). A missed day **marked done afterwards** (HAB-16) gives
   its miss back, and taking that tick back costs it again.
 - **LVL-13** **A day with nothing finished** — no one-off, occurrence or habit's day done for it —
   costs **10**. A task marked done for that day afterwards gives it back, and taking that back costs it
   again. It costs XP alone: the points are left as they are.
 - **LVL-14** **A task still overdue when a day ends** costs **1**, habits aside — a missed day is
-  their overdue (LVL-12) — and being overdue costs **at most 10 a day** however many tasks are. A task
+  their overdue (LVL-12) — and being overdue costs **at most 10 a day** however many tasks are. An
+  inactive task is never overdue (TASK-77). A task
   finished later still counts as overdue on the days it was not, and moving its due date afterwards
   changes nothing already counted.
 

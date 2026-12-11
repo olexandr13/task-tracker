@@ -113,4 +113,61 @@ describe('geminiAssistantSource', () => {
     expect(error.failure).toBe('refused')
     expect(error.message).toContain('SAFETY')
   })
+
+  describe('calling tools (AI-15)', () => {
+    const TOOLS = [{ name: 'update_task', description: 'Changes a task.', parameters: { type: 'object' } }]
+    const CALL = {
+      candidates: [
+        {
+          content: {
+            role: 'model',
+            parts: [{ functionCall: { name: 'update_task', args: { task_id: 'aaaaaaaa', urgent: true } }, thoughtSignature: 'sig' }],
+          },
+        },
+      ],
+    }
+
+    it('makes the calls the model asks for, tells it what they came to, its parts sent back as they came, and returns its words', async () => {
+      const fetch = vi.fn().mockResolvedValueOnce(reply(200, CALL)).mockResolvedValueOnce(reply(200, ANSWER))
+      vi.stubGlobal('fetch', fetch)
+      const run = vi.fn(() => [{ changed: ['urgent'] }])
+
+      expect(await geminiAssistantSource.ask('k', 'Be brief.', HI, { tools: TOOLS, run })).toBe('- Walk\n- Read')
+
+      expect(run).toHaveBeenCalledWith([{ name: 'update_task', args: { task_id: 'aaaaaaaa', urgent: true } }])
+      const first = JSON.parse((fetch.mock.calls[0] as [string, RequestInit])[1].body as string) as Record<string, unknown>
+      expect(first.tools).toEqual([{ functionDeclarations: TOOLS }])
+      expect(first.toolConfig).toEqual({ functionCallingConfig: { mode: 'AUTO' } })
+      const second = JSON.parse((fetch.mock.calls[1] as [string, RequestInit])[1].body as string) as { contents: unknown[] }
+      expect(second.contents).toEqual([
+        { role: 'user', parts: [{ text: 'hi' }] },
+        { role: 'model', parts: CALL.candidates[0]?.content.parts },
+        { role: 'user', parts: [{ functionResponse: { name: 'update_task', response: { changed: ['urgent'] } } }] },
+      ])
+    })
+
+    it('tells the model to answer in words after five rounds of calls', async () => {
+      const fetch = vi.fn()
+      for (let round = 0; round < 5; round += 1) fetch.mockResolvedValueOnce(reply(200, CALL))
+      fetch.mockResolvedValueOnce(reply(200, ANSWER))
+      vi.stubGlobal('fetch', fetch)
+
+      await geminiAssistantSource.ask('k', '', HI, { tools: TOOLS, run: () => [{}] })
+
+      const last = JSON.parse((fetch.mock.calls[5] as [string, RequestInit])[1].body as string) as Record<string, unknown>
+      expect(last.toolConfig).toEqual({ functionCallingConfig: { mode: 'NONE' } })
+    })
+
+    it('asks no other model once a call has been made, the calls staying made', async () => {
+      const fetch = vi.fn().mockResolvedValueOnce(reply(200, CALL)).mockResolvedValueOnce(reply(503, { error: { message: 'High demand.' } }))
+      vi.stubGlobal('fetch', fetch)
+      const run = vi.fn(() => [{}])
+
+      const error = await failure(geminiAssistantSource.ask('k', '', HI, { tools: TOOLS, run }))
+
+      expect(error.failure).toBe('busy')
+      expect(fetch).toHaveBeenCalledTimes(2)
+      expect(run).toHaveBeenCalledOnce()
+    })
+  })
 })

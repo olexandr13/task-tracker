@@ -65,7 +65,7 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
 - **UI-48** On a phone, tapping a task — the title or the rest of the row, not the completion box —
   opens a **sheet from the bottom of the screen**, overlapping the bar (UI-4). It holds the title,
   which is the only place a title is edited (TASK-8), the checklist and the description, the row of
-  action icons (UI-63) — the schedule, the list, the time, the tags, urgent, the reward — and, at
+  action icons (UI-63) — the schedule, the list, the time, the tags, urgent, inactive (TASK-76), the reward — and, at
   its foot, Duplicate, a Skip while the task's occurrence can be passed over (RPT-34, HAB-31), and
   Delete. The
   row behind it stays a single line. The sheet **rises** from the bottom as the page behind dims.
@@ -286,7 +286,8 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
 - **UI-80** Every view **opens at its top**. Scroll down a page and go to another — from the bar,
   the sidebar, a tab, a link on the page or with back (UI-37) — and the new page starts at its first
   line, not as far down as the last one was. Going to a task or habit on another page (TIME-20) still
-  brings it into view. Reloading starts at the top too.
+  brings it into view, and the Assistant opens on its latest turn (AI-7). Reloading starts at the top
+  too.
 - **UI-43** The **Tasks** tab has a menu of its own, opened as the period tab's is (UI-33): held
   down, or tapped again while Tasks is on screen, and closed by a tap on Tasks while open. It holds
   what the sidebar has in its place, laid out as the sidebar lays it out (UI-30) — **Lists**, with

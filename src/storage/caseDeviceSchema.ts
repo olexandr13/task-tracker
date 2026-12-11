@@ -16,19 +16,20 @@ import { isRecord } from './plainData'
  * that has not said it.
  * 4: no day this device said a key was waiting, Payday's notice having gone.
  * An older record's is dropped.
+ * 5: no day this device said the Haul was here, the cases' notices having gone
+ * (the dot on the way in says it). An older record's is dropped.
  */
-export const CASE_DEVICE_SCHEMA_VERSION = 4
+export const CASE_DEVICE_SCHEMA_VERSION = 5
 
 export interface StoredCaseDevice {
   version: number
   sound: boolean
   lastOpen: { day: string; quarter: number } | null
-  noticedWeek: string | null
 }
 
 /** Whether this device has nothing to remember, and so nothing worth saving. */
 function isAtRest(state: CaseDeviceState): boolean {
-  return state.sound && state.lastOpen === null && state.noticedWeek === null
+  return state.sound && state.lastOpen === null
 }
 
 /** What to save: nothing while Cases stands exactly as it arrives. */
@@ -39,7 +40,6 @@ export function toStoredCaseDevice(state: CaseDeviceState): StoredCaseDevice | n
     version: CASE_DEVICE_SCHEMA_VERSION,
     sound: state.sound,
     lastOpen: state.lastOpen === null ? null : { day: state.lastOpen.day, quarter: state.lastOpen.quarter },
-    noticedWeek: state.noticedWeek,
   }
 }
 
@@ -61,16 +61,14 @@ function readLastOpen(data: unknown): { day: string; quarter: CaseQuarter } | nu
 /**
  * What this device saved, in today's shape, or null when it cannot be trusted —
  * an unknown version, or anything that is not a record of it. Unreadable reads
- * as a device arriving: the worst of it is a noise nobody asked for twice, and a
- * notice said once more than it had to be.
+ * as a device arriving: the worst of it is a noise nobody asked for twice.
  */
 export function readCaseDevice(data: unknown): CaseDeviceState | null {
-  if (!isRecord(data) || ![1, 2, 3, CASE_DEVICE_SCHEMA_VERSION].includes(data.version as number)) return null
+  if (!isRecord(data) || ![1, 2, 3, 4, CASE_DEVICE_SCHEMA_VERSION].includes(data.version as number)) return null
   if (typeof data.sound !== 'boolean') return CASES_AT_REST
 
   return {
     sound: data.sound,
     lastOpen: data.version === 1 ? null : readLastOpen(data.lastOpen),
-    noticedWeek: data.version === 1 || data.version === 2 ? null : readDay(data.noticedWeek),
   }
 }

@@ -1,6 +1,5 @@
 import { toLocalTime } from '../core'
 import type { NotifyPermission } from './browserNotification'
-import { CASE_DAILY_NOTICE, CASE_NOTICE_ACTION, CASE_SHARE_NOTICE } from './caseLabels'
 import { describeCheckInQuestion, describeOthersNotLogged } from './checkInLabels'
 import { describeTimeOfDay } from './dueLabels'
 import { describeNudgeNotice } from './nudgeLabels'
@@ -28,10 +27,6 @@ const OPEN_TASK = 'Open task'
 
 export function describeNotice(notice: StandingNotice): NoticeWords {
   switch (notice.kind) {
-    case 'drop':
-      return { text: CASE_DAILY_NOTICE, detail: null, action: CASE_NOTICE_ACTION }
-    case 'haul':
-      return { text: CASE_SHARE_NOTICE, detail: null, action: CASE_NOTICE_ACTION }
     case 'goal':
       return { text: describeGoalReached(notice.title), detail: null, action: OPEN_TASK }
     case 'reminder':

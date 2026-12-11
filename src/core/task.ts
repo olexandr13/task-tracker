@@ -152,6 +152,14 @@ export interface Task {
    */
   readonly urgent: boolean
   /**
+   * Whether the task is set aside for now: not deleted, not done, just not
+   * wanted at the moment. False for every task until it is marked. An inactive
+   * task asks nothing of any day — it is in no period's list or count, never
+   * overdue and never reminded of — yet stays in Tasks, its list, its tags and
+   * its goal, faded, until it is made active again. See ./inactive.
+   */
+  readonly inactive: boolean
+  /**
    * The minutes the task asks for, or null for a task that is not an amount of
    * time — which is most of them. Reaching it says the task is ready to be
    * ticked off; it never ticks it. See ./timeLog.
@@ -212,6 +220,7 @@ export function createTask(title: string, repeat: Repeat | null = null, now: Dat
     goalId: null,
     reward: null,
     urgent: false,
+    inactive: false,
     timeGoal: null,
     timeLog: [],
     deletedAt: null,
@@ -222,7 +231,7 @@ export function createTask(title: string, repeat: Repeat | null = null, now: Dat
 /**
  * A new task carrying what this one says — title, description, rule, due date
  * and hour, checklist, tags, list, goal, reward, urgent, time goal — and none of what has happened
- * to it. It is not done, its checklist is unticked, it has no time logged, a
+ * to it. It is not done, nor set aside (a copy is made to be done), its checklist is unticked, it has no time logged, a
  * repeating one has no history, it has never been put off, and it is not in the
  * trash: a copy is another go at the same thing, not a second record of the first.
  *
@@ -243,6 +252,7 @@ export function duplicateTask(task: Task, now: Date = new Date()): Task {
     putOffDays: [],
     subtasks: task.subtasks.map((subtask) => ({ ...subtask, id: crypto.randomUUID(), createdAt: at, completedAt: null })),
     timeLog: [],
+    inactive: false,
     deletedAt: null,
   }
 }

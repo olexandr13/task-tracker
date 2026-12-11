@@ -1,5 +1,6 @@
 import { isRecord } from './plainData'
-import { AssistantError, type AssistantFailure, type AssistantSource } from './assistantSource'
+import type { AssistantCall } from '../core'
+import { AssistantError, type AssistantFailure, type AssistantSource, type AssistantTools } from './assistantSource'
 
 /**
  * Answers from Google's Gemini, asked straight from the browser on the
@@ -29,36 +30,99 @@ interface GeminiFailure {
   readonly message: string
 }
 
+/** At most this many rounds of tool calls (AI-15) before the model is told to answer in words. */
+const MAX_TOOL_ROUNDS = 5
+
+/** One turn as Gemini reads it: who said it, and its parts as they were sent or came back. */
+interface Content {
+  readonly role: 'user' | 'model'
+  readonly parts: readonly unknown[]
+}
+
+/** What one request came back with: its parts as they are, the answer's text, and the calls asked for. */
+interface Reply {
+  readonly parts: readonly unknown[]
+  readonly text: string | null
+  readonly calls: readonly (AssistantCall & { readonly id?: string })[]
+}
+
 export const geminiAssistantSource: AssistantSource = {
-  async ask(apiKey, instructions, messages) {
-    const body = JSON.stringify({
-      systemInstruction: { parts: [{ text: instructions }] },
-      // Gemini's own names for the two sides, which are the ones kept.
-      contents: messages.map(({ role, text }) => ({ role, parts: [{ text }] })),
-    })
+  async ask(apiKey, instructions, messages, tools) {
+    // Gemini's own names for the two sides, which are the ones kept.
+    const contents: Content[] = messages.map(({ role, text }) => ({ role, parts: [{ text }] }))
 
     let last: AssistantError | null = null
+    // Once a call has been made, the model that made it finishes the answer:
+    // another would be asked over tasks already changed, as if they were not.
+    let acted = false
     for (const model of MODELS) {
       try {
-        const answer = await request(model.name, model.timeoutMs, apiKey, body)
-        if (isAnswer(answer)) return answer
-        last = new AssistantError(failureOf(answer), answer.message)
+        return await converse(model, apiKey, instructions, contents, tools, () => {
+          acted = true
+        })
       } catch (error) {
         if (!(error instanceof AssistantError)) throw error
         last = error
       }
-      if (!TRY_NEXT.includes(last.failure)) throw last
+      if (acted || !TRY_NEXT.includes(last.failure)) throw last
     }
     throw last ?? new AssistantError('other', 'Gemini gave no answer.')
   },
 }
 
-function isAnswer(answer: string | GeminiFailure): answer is string {
-  return typeof answer === 'string'
+/**
+ * One model's answer: asked, its calls made and told back, round after round,
+ * until it answers in words. Its parts go back as they came — a thinking
+ * model's signatures with them, which it needs to carry on.
+ */
+async function converse(
+  model: (typeof MODELS)[number],
+  apiKey: string,
+  instructions: string,
+  contents: readonly Content[],
+  tools: AssistantTools | undefined,
+  onAct: () => void,
+): Promise<string> {
+  const turns = [...contents]
+  for (let round = 0; ; round += 1) {
+    const body = JSON.stringify({
+      systemInstruction: { parts: [{ text: instructions }] },
+      contents: turns,
+      ...(tools === undefined
+        ? {}
+        : {
+            tools: [{ functionDeclarations: tools.tools }],
+            toolConfig: { functionCallingConfig: { mode: round >= MAX_TOOL_ROUNDS ? 'NONE' : 'AUTO' } },
+          }),
+    })
+    const reply = await request(model.name, model.timeoutMs, apiKey, body)
+    if (!isReply(reply)) throw new AssistantError(failureOf(reply), reply.message)
+
+    if (reply.calls.length === 0 || tools === undefined) {
+      if (reply.text === null) throw new AssistantError('refused', 'Gemini gave no answer.')
+      return reply.text
+    }
+
+    onAct()
+    const results = tools.run(reply.calls)
+    turns.push(
+      { role: 'model', parts: reply.parts },
+      {
+        role: 'user',
+        parts: reply.calls.map((call, index) => ({
+          functionResponse: { ...(call.id === undefined ? {} : { id: call.id }), name: call.name, response: results[index] ?? {} },
+        })),
+      },
+    )
+  }
 }
 
-/** One request: the answer's text, or how the service turned it down. */
-async function request(model: string, timeoutMs: number, apiKey: string, body: string): Promise<string | GeminiFailure> {
+function isReply(reply: Reply | GeminiFailure): reply is Reply {
+  return 'parts' in reply
+}
+
+/** One request: what came back, or how the service turned it down. */
+async function request(model: string, timeoutMs: number, apiKey: string, body: string): Promise<Reply | GeminiFailure> {
   let response: Response
   try {
     response = await fetch(endpoint(model), {
@@ -81,11 +145,15 @@ async function request(model: string, timeoutMs: number, apiKey: string, body: s
     return { status: response.status, message: `${model}: ${errorMessage(data) ?? `answered ${String(response.status)}.`}` }
   }
 
-  const text = answerText(data)
-  if (text === null) {
+  const parts = answerParts(data)
+  if (parts === null) {
     throw new AssistantError('refused', blockReason(data) ?? 'Gemini gave no answer.')
   }
-  return text
+  const reply = { parts, text: answerText(parts), calls: answerCalls(parts) }
+  if (reply.text === null && reply.calls.length === 0) {
+    throw new AssistantError('refused', blockReason(data) ?? 'Gemini gave no answer.')
+  }
+  return reply
 }
 
 function failureOf({ status, message }: GeminiFailure): AssistantFailure {
@@ -101,19 +169,33 @@ function errorMessage(data: unknown): string | null {
   return typeof data.error.message === 'string' ? data.error.message : null
 }
 
-/** The first candidate's text, its parts joined — or null when there is none. */
-function answerText(data: unknown): string | null {
+/** The first candidate's parts, as they came — or null when there are none. */
+function answerParts(data: unknown): readonly unknown[] | null {
   if (!isRecord(data) || !Array.isArray(data.candidates)) return null
   const [first] = data.candidates as unknown[]
   if (!isRecord(first) || !isRecord(first.content) || !Array.isArray(first.content.parts)) return null
+  return first.content.parts as unknown[]
+}
 
-  const text = (first.content.parts as unknown[])
+/** The answer's text, its parts joined — or null when there is none. */
+function answerText(parts: readonly unknown[]): string | null {
+  const text = parts
     // A thinking model may send its thoughts as parts of their own; only the answer is shown.
     .filter((part): part is { text: string } => isRecord(part) && typeof part.text === 'string' && part.thought !== true)
     .map((part) => part.text)
     .join('')
     .trim()
   return text === '' ? null : text
+}
+
+/** The tools the model asked to call (AI-15), in the order asked. */
+function answerCalls(parts: readonly unknown[]): Reply['calls'] {
+  return parts.flatMap((part) => {
+    if (!isRecord(part) || !isRecord(part.functionCall)) return []
+    const { name, args, id } = part.functionCall
+    if (typeof name !== 'string') return []
+    return [{ name, args: isRecord(args) ? args : {}, ...(typeof id === 'string' ? { id } : {}) }]
+  })
 }
 
 /** Why a prompt was blocked, when it was. */

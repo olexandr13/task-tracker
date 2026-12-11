@@ -16,6 +16,9 @@ requirements were written with, so older references to them still mean what they
   its own as well — see [Tags](tags.md) — and so does each list and the Inbox, see
   [Lists](lists.md). The app opens on **Today**, unless the address names another view (UI-36). On
   a phone Today, Tomorrow, Week and Month share one tab of the bottom bar (UI-33).
+- **LIST-27** An **inactive** task (TASK-76) is in none of **Today**, **Tomorrow**, **Week** or
+  **Month**, done or not, whatever its day. It stays in Tasks, its list, its tags and its goal,
+  faded (TASK-78), and making it active again brings it back into whichever of them its day says.
 
 ## Today
 

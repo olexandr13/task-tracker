@@ -26,9 +26,11 @@ import { habitLastDays, habitRate, habitStats, isHabit, type HabitDayState } fro
 import { JOURNAL_SECTIONS, type JournalEntry, type JournalSection } from './journal'
 import { type List } from './list'
 import { noteFirstLine, sortNotes, type Note } from './note'
+import { isInactive } from './inactive'
 import { isComplete, timesPutOff, type Task } from './task'
 import { liveTasks } from './trash'
 import type { ActivityEntry } from './activity'
+import { ASSISTANT_EDIT_INSTRUCTIONS, assistantTaskRefs, describeAssistantEditsForModel, type AssistantEdits } from './assistantEdits'
 
 /** Everything the assistant may read. A part switched off on Settings comes empty (AI-5). */
 export interface AssistantData {
@@ -50,6 +52,8 @@ export interface AssistantMessage {
   readonly text: string
   /** ISO 8601: when it was asked, or when the answer came back. */
   readonly at: string
+  /** On an answer that changed tasks (AI-15): what it changed, to show and to undo (AI-16). */
+  readonly edits?: AssistantEdits
 }
 
 /** As long as a question can be. */
@@ -82,14 +86,14 @@ const DESCRIPTION_LENGTH = 200
  * nothing reaches the screen as markers.
  */
 export const ASSISTANT_INSTRUCTIONS = [
-  'You are the assistant inside PickMe, a personal task tracker built to beat procrastination.',
+  'You are the assistant inside PickMe, a personal task tracker.',
   'Answer whatever the owner asks. Their data is below: use it whenever it bears on the question, and answer from general knowledge when it does not. Never invent tasks, numbers or journal lines that are not in the data.',
-  'When asked what to do: be specific, name the actual tasks and say why each now. Three to five things, the first small enough to start in the next ten minutes. Mind what is overdue, due today, urgent or put off many times, habits whose streak is at stake, and goals that have stalled. If something looks too big, suggest the first step; if the day looks overloaded, say what can wait.',
-  'When asked to analyze a day or a week: say what got done, where the time went, how the habits held, what the journal says, and what was put off or missed; then one or two concrete things to do differently. Use the dates in the data to find the period.',
-  'When asked to plan: lay out the day in order, the hardest thing early, with what is due first.',
-  'Be warm and direct, never preachy. Keep answers short — about 200 words — unless the question needs more or asks for it.',
-  'Write plain text. You may use "- " bullets, "1. " numbered lists, **bold** and *italic*. Do not use headings, tables, code or links.',
-  'Answer in the language of the owner\'s last message. If it is one of the app\'s short English suggestions ("Analyze yesterday", "What should I do now?") and their tasks and journal are written in another language, answer in that language.',
+  'When asked what to do: be specific, name the actual tasks and say why each. Start with the most important and small tasks.',
+  'Analyze journal entries to understand the user more. Take into account recent journal entries when answering.',
+  'Keep answers short unless the question needs more or asks for it.',
+  'Use informal language and be direct.',
+  'Use text formatting when reasonable to highlight important information and make the answer more readable.',
+  'Answer in the language of the owner\'s last message',
 ].join('\n')
 
 /** A question as it is sent: trimmed, and no longer than allowed. */
@@ -103,7 +107,7 @@ export function normalizeAssistantQuestion(question: string): string {
  * left open overnight reads the new day.
  */
 export function assistantInstructions(data: AssistantData, now: Date = new Date()): string {
-  return [ASSISTANT_INSTRUCTIONS, '', "The owner's data:", '', assistantBrief(data, now)].join('\n')
+  return [ASSISTANT_INSTRUCTIONS, ASSISTANT_EDIT_INSTRUCTIONS, '', "The owner's data:", '', assistantBrief(data, now)].join('\n')
 }
 
 /** The conversation with `question` asked at `now` added to it, the oldest turns let go of past the most kept. */
@@ -111,9 +115,23 @@ export function askAssistant(messages: readonly AssistantMessage[], question: st
   return keepLatest([...messages, { role: 'user', text: normalizeAssistantQuestion(question), at: now.toISOString() }])
 }
 
-/** The conversation with the model's answer, tidied (AI-6), added to it. */
-export function answerAssistant(messages: readonly AssistantMessage[], answer: string, now: Date = new Date()): AssistantMessage[] {
-  return keepLatest([...messages, { role: 'model', text: tidyAssistantAnswer(answer), at: now.toISOString() }])
+/** The conversation with the model's answer, tidied (AI-6), added to it, with the tasks it changed (AI-15). */
+export function answerAssistant(
+  messages: readonly AssistantMessage[],
+  answer: string,
+  now: Date = new Date(),
+  edits: AssistantEdits | null = null,
+): AssistantMessage[] {
+  const said: AssistantMessage = { role: 'model', text: tidyAssistantAnswer(answer), at: now.toISOString() }
+  return keepLatest([...messages, edits === null ? said : { ...said, edits }])
+}
+
+/**
+ * A turn as the model is sent it: what was said, and on an answer that changed
+ * tasks, what it changed and whether that was undone (AI-15, AI-16).
+ */
+export function assistantTurnText(message: AssistantMessage): string {
+  return message.edits === undefined ? message.text : `${message.text}\n\n${describeAssistantEditsForModel(message.edits)}`
 }
 
 /** The latest turns, starting on a question: a model has to be asked before it answers. */
@@ -127,12 +145,15 @@ function keepLatest(messages: readonly AssistantMessage[]): AssistantMessage[] {
 export function assistantBrief(data: AssistantData, now: Date = new Date()): string {
   const today = toLocalDay(now)
   const live = liveTasks(data.tasks)
+  // Each task named by an id the model can call a tool with (AI-15).
+  const refs = assistantTaskRefs(live)
   const sections = [
     `Now: ${weekday(today)} ${today}, ${toLocalTime(now)}.`,
-    section('Open tasks', openTaskLines(live, data, now)),
-    section('Habits', habitLines(live, now)),
+    section('Open tasks', openTaskLines(live, data, now, refs)),
+    section('Set aside as inactive (TASK-76): kept, not to be suggested', inactiveLines(live, data, now, refs)),
+    section('Habits', habitLines(live, now, refs)),
     section('Goals', goalLines(live, data.goals, now)),
-    section(`Finished in the last ${String(ASSISTANT_LOOKBACK_DAYS)} days`, doneLines(live, now)),
+    section(`Finished in the last ${String(ASSISTANT_LOOKBACK_DAYS)} days`, doneLines(live, now, refs)),
     section('Journal', journalLines(data.journal)),
     section(`Time logged in the last ${String(ASSISTANT_LOOKBACK_DAYS)} days, by day`, activityLines(data.activities, today)),
     section('Notes', noteLines(data.notes)),
@@ -175,10 +196,23 @@ function byPressing(now: Date) {
   }
 }
 
-function openTaskLines(live: readonly Task[], data: AssistantData, now: Date): string[] {
-  const open = live.filter((task) => !isHabit(task) && !isComplete(task, now)).sort(byPressing(now))
-  const lines = open.slice(0, MAX_ASSISTANT_OPEN_TASKS).map((task) => `- ${describeOpenTask(task, data, now)}`)
+/** `[ab12cd34] `: the id a task is named by in a tool call (AI-15). */
+function refOf(task: Task, refs: ReadonlyMap<string, string>): string {
+  return `[${refs.get(task.id) ?? task.id}] `
+}
+
+function openTaskLines(live: readonly Task[], data: AssistantData, now: Date, refs: ReadonlyMap<string, string>): string[] {
+  const open = live.filter((task) => !isHabit(task) && !isInactive(task) && !isComplete(task, now)).sort(byPressing(now))
+  const lines = open.slice(0, MAX_ASSISTANT_OPEN_TASKS).map((task) => `- ${refOf(task, refs)}${describeOpenTask(task, data, now)}`)
   const more = open.length - MAX_ASSISTANT_OPEN_TASKS
+  return more > 0 ? [...lines, `- …and ${String(more)} more`] : lines
+}
+
+/** The tasks set aside (TASK-76), out of the open ones so they are not suggested, but there to ask about. */
+function inactiveLines(live: readonly Task[], data: AssistantData, now: Date, refs: ReadonlyMap<string, string>): string[] {
+  const aside = live.filter((task) => !isHabit(task) && isInactive(task) && !isComplete(task, now)).sort(byPressing(now))
+  const lines = aside.slice(0, MAX_ASSISTANT_OPEN_TASKS).map((task) => `- ${refOf(task, refs)}${describeOpenTask(task, data, now)}`)
+  const more = aside.length - MAX_ASSISTANT_OPEN_TASKS
   return more > 0 ? [...lines, `- …and ${String(more)} more`] : lines
 }
 
@@ -213,14 +247,14 @@ const HABIT_DAY_MARKS: Readonly<Record<HabitDayState, string>> = {
   future: '-',
 }
 
-function habitLines(live: readonly Task[], now: Date): string[] {
+function habitLines(live: readonly Task[], now: Date, refs: ReadonlyMap<string, string>): string[] {
   return live.filter(isHabit).map((habit) => {
     const { currentStreak, bestStreak } = habitStats(habit, now)
     const rate = habitRate(habit, 30, now)
     const days = habitLastDays(habit, ASSISTANT_HABIT_DAYS, now)
       .map(({ day, state }) => `${day.slice(5)} ${HABIT_DAY_MARKS[state]}`)
       .join(', ')
-    return `- ${habit.title} (streak ${String(currentStreak)}, best ${String(bestStreak)}; ${String(rate.percent)}% of the last 30 days; last ${String(ASSISTANT_HABIT_DAYS)} days: ${days})`
+    return `- ${refOf(habit, refs)}${habit.title} (${isInactive(habit) ? 'INACTIVE; ' : ''}streak ${String(currentStreak)}, best ${String(bestStreak)}; ${String(rate.percent)}% of the last 30 days; last ${String(ASSISTANT_HABIT_DAYS)} days: ${days})`
   })
 }
 
@@ -236,16 +270,16 @@ function goalLines(live: readonly Task[], goals: readonly Goal[], now: Date): st
  * ticked off where that is known: each task once, a repeat on each day it was
  * done.
  */
-function doneLines(live: readonly Task[], now: Date): string[] {
+function doneLines(live: readonly Task[], now: Date, refs: ReadonlyMap<string, string>): string[] {
   const since = offsetDay(toLocalDay(now), -ASSISTANT_LOOKBACK_DAYS)
   const done: { day: LocalDay; time: string; title: string }[] = []
 
   for (const task of live) {
     if (isComplete(task, now) && task.completedAt !== null) {
       const at = new Date(task.completedAt)
-      done.push({ day: toLocalDay(at), time: toLocalTime(at), title: task.title })
+      done.push({ day: toLocalDay(at), time: toLocalTime(at), title: `${refOf(task, refs)}${task.title}` })
     }
-    for (const past of pastCompletions(task, now)) done.push({ day: past.day, time: '', title: task.title })
+    for (const past of pastCompletions(task, now)) done.push({ day: past.day, time: '', title: `${refOf(task, refs)}${task.title}` })
   }
 
   return done

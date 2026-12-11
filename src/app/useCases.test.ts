@@ -17,7 +17,6 @@ import {
   type Task,
 } from '../core'
 import { CASES_AT_REST, type CaseDeviceRepository, type CaseDeviceState } from '../storage/caseDeviceRepository'
-import { CASE_DAILY_NOTICE, CASE_DAILY_NOTICE_BODY } from './caseLabels'
 import { useCases } from './useCases'
 import type { DailyCaseWatch } from './useCaseKey'
 
@@ -287,47 +286,19 @@ describe('opening it', () => {
   })
 })
 
-describe('the notice and the noise', () => {
-  it('says the Haul is here on Monday, once on this device (CHST-30)', () => {
-    const monday = new Date(2026, 8, 14, 9, 0)
-    const { result, device } = setUp({ tasks: [], now: monday })
-
-    expect(result.current.shareNotice).toBe(true)
-
-    act(() => {
-      result.current.announceShare()
-    })
-
-    expect(device.saved.at(-1)?.noticedWeek).toBe('2026-09-14')
-    expect(result.current.shareNotice).toBe(false)
-    expect(result.current.slots.find((slot) => slot.source === 'week')?.state).toBe('ready')
-  })
-
-  it('has none to give where this device already said so this Monday', () => {
-    const monday = new Date(2026, 8, 14, 9, 0)
-    const { result } = setUp({
-      tasks: [],
-      now: monday,
-      device: fakeDevice({ ...CASES_AT_REST, noticedWeek: '2026-09-14' }),
-    })
-
-    expect(result.current.shareNotice).toBe(false)
-  })
-
+describe('arrivals and the noise', () => {
   it('brings the Haul in at Monday while the app is open (CHST-30)', async () => {
     const sunday = new Date(2026, 8, 13, 23, 50)
     vi.useFakeTimers({ now: sunday })
     const { result } = setUp({ tasks: [], now: sunday })
 
     expect(result.current.slots.find((slot) => slot.source === 'week')?.state).toBe('waiting')
-    expect(result.current.shareNotice).toBe(false)
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(10 * 60 * 1000)
     })
 
     expect(result.current.slots.find((slot) => slot.source === 'week')?.state).toBe('ready')
-    expect(result.current.shareNotice).toBe(true)
   })
 
   it('does not bring the Haul in while Cases is switched off (CHST-30, FEAT-3)', async () => {
@@ -339,93 +310,45 @@ describe('the notice and the noise', () => {
       await vi.advanceTimersByTimeAsync(10 * 60 * 1000)
     })
 
-    expect(result.current.shareNotice).toBe(false)
     expect(result.current.slots.find((slot) => slot.source === 'week')?.state).toBe('waiting')
   })
 
-  it('says the daily case is here when its timer runs out, on screen and to the browser (CHST-29)', async () => {
+  it('makes the daily case ready when its timer runs out, without a browser notification (CHST-29)', async () => {
     const at = dailyKeyTime('2026-10-04', ACCOUNT)
     const before = new Date(at.getTime() - 5000)
     vi.useFakeTimers({ now: before })
     const notify = allowNotifications()
-    const onOpen = vi.fn()
-    const { result } = setUp({ tasks: [], now: before, watch: { onOpen } })
+    const { result } = setUp({ tasks: [], now: before })
 
-    expect(result.current.dailyNotice).toBe(false)
     expect(result.current.slots.find((slot) => slot.source === 'daily')?.state).toBe('waiting')
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(5000)
     })
 
-    expect(result.current.dailyNotice).toBe(true)
     expect(result.current.slots.find((slot) => slot.source === 'daily')?.state).toBe('ready')
-    expect(notify).toHaveBeenCalledExactlyOnceWith(CASE_DAILY_NOTICE, {
-      body: CASE_DAILY_NOTICE_BODY,
-      tag: 'chest-daily',
-    })
-
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(5000)
-    })
-    expect(notify).toHaveBeenCalledOnce()
-
-    act(() => {
-      result.current.dismissDailyNotice()
-    })
-    expect(result.current.dailyNotice).toBe(false)
+    expect(notify).not.toHaveBeenCalled()
   })
 
-  it('opens Cases from the browser notification and puts the notice away (CHST-29)', async () => {
-    const at = dailyKeyTime('2026-10-04', ACCOUNT)
-    const before = new Date(at.getTime() - 5000)
-    vi.useFakeTimers({ now: before })
-    const notify = allowNotifications()
-    const onOpen = vi.fn()
-    const { result } = setUp({ tasks: [], now: before, watch: { onOpen } })
-
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(5000)
-    })
-
-    const notification = notify.mock.instances[0] as { onclick: (() => void) | null }
-    act(() => {
-      notification.onclick?.()
-    })
-
-    expect(onOpen).toHaveBeenCalledOnce()
-    expect(result.current.dailyNotice).toBe(false)
-  })
-
-  it('does not announce a daily case whose time has already passed (CHST-29)', async () => {
+  it('has a daily case whose time has already passed simply ready (CHST-29)', () => {
     const at = dailyKeyTime('2026-10-04', ACCOUNT)
     const after = new Date(at.getTime() + 60_000)
-    vi.useFakeTimers({ now: after })
-    const notify = allowNotifications()
     const { result } = setUp({ tasks: [], now: after })
 
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(60_000)
-    })
-
-    expect(result.current.dailyNotice).toBe(false)
-    expect(notify).not.toHaveBeenCalled()
     expect(result.current.slots.find((slot) => slot.source === 'daily')?.state).toBe('ready')
   })
 
-  it('says nothing about the daily case while Cases is switched off (CHST-29, FEAT-3)', async () => {
+  it('does not watch the daily case while Cases is switched off (CHST-29, FEAT-3)', async () => {
     const at = dailyKeyTime('2026-10-04', ACCOUNT)
     const before = new Date(at.getTime() - 5000)
     vi.useFakeTimers({ now: before })
-    const notify = allowNotifications()
     const { result } = setUp({ tasks: [], now: before, watch: { watching: false } })
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(5000)
     })
 
-    expect(result.current.dailyNotice).toBe(false)
-    expect(notify).not.toHaveBeenCalled()
+    expect(result.current.slots.find((slot) => slot.source === 'daily')?.state).toBe('waiting')
   })
 
   it('arrives with the sound on, and keeps it turned off on this device (CHST-19)', () => {

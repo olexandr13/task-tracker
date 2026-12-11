@@ -211,7 +211,7 @@ export interface Reminder {
 export function dueReminders(tasks: readonly Task[], since: Date, now: Date = new Date()): Reminder[] {
   return tasks
     .flatMap((task) => {
-      if (isDeleted(task) || isComplete(task, now)) return []
+      if (isDeleted(task) || task.inactive || isComplete(task, now)) return []
 
       const at = dueMoment(task, now)
       if (at === null || at.getTime() <= since.getTime() || at.getTime() > now.getTime()) return []
@@ -238,7 +238,7 @@ export function standingReminders(
 ): Reminder[] {
   return standing.flatMap((reminder) => {
     const task = tasks.find((candidate) => candidate.id === reminder.taskId)
-    if (task === undefined || isDeleted(task) || isComplete(task, now)) return []
+    if (task === undefined || isDeleted(task) || task.inactive || isComplete(task, now)) return []
 
     return [{ ...reminder, title: task.title }]
   })
@@ -252,6 +252,8 @@ export function standingReminders(
  * not late all morning for having a day in common with it.
  */
 export function isOverdue(task: Task, now: Date = new Date()): boolean {
+  // Set aside, a task is late for nothing (TASK-76).
+  if (task.inactive) return false
   const due = dueDay(task, now)
   if (due === null || isComplete(task, now)) return false
 
@@ -308,7 +310,8 @@ export function splitOverdue(tasks: readonly Task[], now: Date = new Date()): Ov
  * for the 31st written on the 12th is in this month's list.
  */
 export function isInPeriod(task: Task, period: Period, now: Date = new Date()): boolean {
-  if (isDeleted(task)) {
+  // Set aside, a task belongs to no period, done or not (TASK-76).
+  if (isDeleted(task) || task.inactive) {
     return false
   }
 
@@ -347,7 +350,7 @@ export function isInPeriod(task: Task, period: Period, now: Date = new Date()): 
  * Tomorrow would be doing today's.
  */
 export function isDueTomorrow(task: Task, now: Date = new Date()): boolean {
-  if (isDeleted(task)) return false
+  if (isDeleted(task) || task.inactive) return false
 
   const day = dueDay(task, now) ?? dueFirstOn(task, now)
   return day === tomorrowDueDay(now)

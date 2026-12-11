@@ -431,6 +431,72 @@ describe('task urgent', () => {
   })
 })
 
+describe('task inactive', () => {
+  it('is set from the menu, heard as a toggle (TASK-76, UI-31)', async () => {
+    const onChangeInactive = vi.fn()
+    const user = userEvent.setup()
+    render(
+      <ul>
+        <TaskItem actions={{ ...NO_TASK_ACTIONS, changeInactive: onChangeInactive }} task={createTask(TASK, null, NOW)} now={NOW} knownTags={[]} lists={[]} />
+      </ul>,
+    )
+
+    await user.pointer({ keys: '[MouseRight]', target: screen.getByRole('listitem') })
+    const inactive = screen.getByRole('menuitemcheckbox', { name: 'Inactive' })
+    expect(inactive.getAttribute('aria-checked')).toBe('false')
+    await user.click(inactive)
+
+    expect(onChangeInactive).toHaveBeenCalledWith(expect.any(String), true)
+  })
+
+  it('is taken back from the woken row (TASK-76)', async () => {
+    const onChangeInactive = vi.fn()
+    const user = userEvent.setup()
+    render(
+      <ul>
+        <TaskItem
+          actions={{ ...NO_TASK_ACTIONS, changeInactive: onChangeInactive }}
+          task={{ ...createTask(TASK, null, NOW), inactive: true }}
+          now={NOW}
+          knownTags={[]}
+          lists={[]}
+        />
+      </ul>,
+    )
+
+    await user.click(screen.getByRole('listitem'))
+    const toggle = screen.getByRole('button', { name: `Inactive: "${TASK}"` })
+    expect(toggle.getAttribute('aria-pressed')).toBe('true')
+    await user.click(toggle)
+
+    expect(onChangeInactive).toHaveBeenCalledWith(expect.any(String), false)
+  })
+
+  it('fades the row, and says Inactive in its details (TASK-78)', () => {
+    const { rerender } = render(
+      <ul>
+        <TaskItem actions={NO_TASK_ACTIONS} task={createTask(TASK, null, NOW)} now={NOW} knownTags={[]} lists={[]} />
+      </ul>,
+    )
+    expect(screen.getByRole('listitem').className).not.toContain('opacity-50')
+
+    rerender(
+      <ul>
+        <TaskItem actions={NO_TASK_ACTIONS} task={{ ...createTask(TASK, null, NOW), inactive: true }} now={NOW} knownTags={[]} lists={[]} />
+      </ul>,
+    )
+    expect(screen.getByRole('listitem').className).toContain('opacity-50')
+
+    cleanup()
+    render(
+      <ul>
+        <TaskItem actions={NO_TASK_ACTIONS} task={{ ...createTask(TASK, null, NOW), inactive: true }} now={NOW} knownTags={[]} lists={[]} showDetails />
+      </ul>,
+    )
+    expect(within(screen.getByRole('listitem')).getByText('Inactive')).toBeDefined()
+  })
+})
+
 describe('the menu actions on a woken row', () => {
   it('sets no day from the strip, the schedule control opening the panel instead (UI-53, DUE-9)', async () => {
     const user = setup(null)
@@ -1321,13 +1387,13 @@ describe('the menu a right-click opens on a task row', () => {
       expect(screen.queryByRole('menuitemradio', { name: 'Inbox' })).toBeNull()
     })
 
-    it('is reached with the arrow keys, after the Date row, Urgent, Duplicate and Tags (UI-31)', async () => {
+    it('is reached with the arrow keys, after the Date row, Urgent, Inactive, Duplicate and Tags (UI-31)', async () => {
       // A one-off with no day: Today, Tomorrow, Next week and Select date, then
-      // Urgent, Duplicate and Tags, then Inbox and Work.
+      // Urgent, Inactive, Duplicate and Tags, then Inbox and Work.
       const user = setup(null, [], nothing, null, null, { lists: [WORK] })
 
       await user.pointer({ keys: '[MouseRight]', target: row() })
-      await user.keyboard('{ArrowDown>9/}')
+      await user.keyboard('{ArrowDown>10/}')
 
       expect(document.activeElement).toBe(screen.getByRole('menuitemradio', { name: 'Work' }))
 
@@ -1486,8 +1552,8 @@ describe('the menu a right-click opens on a task row', () => {
 
       grip.focus()
       fireEvent.contextMenu(grip)
-      // From Today, past the rest of the Date row, Urgent, and Duplicate.
-      await user.keyboard('{ArrowDown>6/}{Enter}')
+      // From Today, past the rest of the Date row, Urgent, Inactive and Duplicate.
+      await user.keyboard('{ArrowDown>7/}{Enter}')
 
       expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Tag name' }))
 

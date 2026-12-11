@@ -10,19 +10,15 @@ const read = createTask('read', null, NOW)
 
 const NOTHING: NoticeSources = {
   tasks: [write, read],
-  drop: false,
-  haul: false,
   goal: null,
   reminders: [],
   checkIn: null,
   nudge: null,
-  on: { cases: true, checkIn: true, nudge: true },
+  on: { checkIn: true, nudge: true },
 }
 
 const EVERYTHING: NoticeSources = {
   ...NOTHING,
-  drop: true,
-  haul: true,
   goal: { taskId: read.id, title: 'read' },
   reminders: [
     { taskId: write.id, title: 'write', at: new Date(2026, 9, 12, 13, 0) },
@@ -39,8 +35,6 @@ describe('standingNotices', () => {
 
   it('lists every notice standing, in the order the screen shows them (NOTIF-3)', () => {
     expect(standingNotices(EVERYTHING).map((notice) => notice.kind)).toEqual([
-      'drop',
-      'haul',
       'goal',
       'reminder',
       'reminder',
@@ -50,7 +44,7 @@ describe('standingNotices', () => {
   })
 
   it('leaves out the notices of a part that is switched off (NOTIF-3)', () => {
-    const kinds = standingNotices({ ...EVERYTHING, on: { cases: false, checkIn: false, nudge: false } }).map(
+    const kinds = standingNotices({ ...EVERYTHING, on: { checkIn: false, nudge: false } }).map(
       (notice) => notice.kind,
     )
     expect(kinds).toEqual(['goal', 'reminder', 'reminder'])
@@ -58,7 +52,7 @@ describe('standingNotices', () => {
 
   it('leaves out a notice whose task is gone, as its toast does (NOTIF-3)', () => {
     const kinds = standingNotices({ ...EVERYTHING, tasks: [read] }).map((notice) => notice.kind)
-    expect(kinds).toEqual(['drop', 'haul', 'goal', 'reminder', 'check-in'])
+    expect(kinds).toEqual(['goal', 'reminder', 'check-in'])
   })
 
   it('keeps each notice under a name of its own (NOTIF-3)', () => {

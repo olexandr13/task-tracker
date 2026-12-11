@@ -1,15 +1,13 @@
 import type { CaseQuarter, LocalDay } from '../core'
 
 /**
- * What Cases keeps on this device: whether it makes a noise here, which
- * opening it is still glowing from, and whether it has already said here that
- * Monday's Haul is here.
+ * What Cases keeps on this device: whether it makes a noise here, and which
+ * opening it is still glowing from.
  *
  * What it counts is the account's (./rewardRepository, CHST-32) — how someone wants to be paid travels with
  * them. These are the half only the device can answer. Whether to make a
- * noise is the room you are in rather than the account you are in; a notice
- * already given on the laptop is no reason to withhold it on the phone, which
- * has its own (CHST-24); and the ledger says what today's case gave but not
+ * noise is the room you are in rather than the account you are in (CHST-24);
+ * and the ledger says what today's case gave but not
  * which colour it gave it in, that being the show rather than the record
  * (CHST-14).
  */
@@ -20,8 +18,6 @@ export interface CaseDeviceState {
    * to, and so which colour it was — or null for none it saw.
    */
   readonly lastOpen: { readonly day: LocalDay; readonly quarter: CaseQuarter } | null
-  /** The Monday this device said the Haul was here, or null for none (CHST-30). */
-  readonly noticedWeek: LocalDay | null
 }
 
 /**
@@ -29,7 +25,7 @@ export interface CaseDeviceState {
  * control gets, and a bandit in silence is half a bandit — so this is the one
  * setting in the app that starts at on and is turned off rather than on.
  */
-export const CASES_AT_REST: CaseDeviceState = { sound: true, lastOpen: null, noticedWeek: null }
+export const CASES_AT_REST: CaseDeviceState = { sound: true, lastOpen: null }
 
 /** Where this device's half of Cases is kept between visits. */
 export interface CaseDeviceRepository {

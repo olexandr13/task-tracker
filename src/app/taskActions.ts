@@ -50,6 +50,8 @@ export interface TaskActions {
   readonly changeRepeat: (id: TaskId, repeat: Repeat | null) => void
   readonly changeReward: (id: TaskId, reward: number | null) => void
   readonly changeUrgent: (id: TaskId, urgent: boolean) => void
+  /** Sets the task aside, or brings it back (TASK-76). */
+  readonly changeInactive: (id: TaskId, inactive: boolean) => void
   readonly changeTimeGoal: (id: TaskId, minutes: number | null) => void
   /** Logs a session, with what it went on or null for nothing said (TIME-23). */
   readonly logTime: (id: TaskId, minutes: number, comment: string | null) => void

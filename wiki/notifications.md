@@ -37,8 +37,7 @@ be put right.
 ## Waiting
 
 - **NOTIF-3** The second part lists **every notice still standing** — said and not yet answered or
-  dismissed — in the order the screen shows them, top to bottom: the **Drop** (CHST-29), the
-  **Haul** (CHST-30), a **time goal reached** (TIME-19), each **reminder** (REM-4), the
+  dismissed — in the order the screen shows them, top to bottom: a **time goal reached** (TIME-19), each **reminder** (REM-4), the
   **check-in** (CHECKIN-4) and the **nudge** (NUDGE-8). Each is in the words its own notice uses,
   with the glyph of the part of the app it came from. Reminders that struck together are **a row
   each**, with the hour each was due at — `Due at 14:00 · “write”` — rather than the first and a
@@ -48,11 +47,11 @@ be put right.
   Only what the app says **unasked** is listed. The warm-up holding a habit back (WARM-8), the undo
   (TRASH-3), the sync notice and a refused save (STORE-13) each answer something just done, and
   stay at the foot of the screen alone.
-- **NOTIF-4** Each row has the **button its notice has** — **Open task**, **Log it** or **Open
-  Cases** — doing what that does there, and an **×** that puts it away as the notice's own × does.
+- **NOTIF-4** Each row has the **button its notice has** — **Open task** or **Log it** — doing
+  what that does there, and an **×** that puts it away as the notice's own × does.
   **Open task** goes to the task and opens it (TIME-20), on its time for a time goal, and puts the
   notice away. **Log it** opens the Activity log on the hour, and the check-in goes once the hour is
-  logged (CHECKIN-4). **Open Cases** goes to Cases and puts the notice away (CHST-29). A reminder is
+  logged (CHECKIN-4). A reminder is
   put away **one at a time** here; the reminder's notice at the foot of the screen still puts them
   all away together. Whatever is done here is done to the notice itself, and whatever is done to the
   notice — on screen, or on another device — leaves this page too.

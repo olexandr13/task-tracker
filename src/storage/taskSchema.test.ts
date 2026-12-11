@@ -14,6 +14,20 @@ function saved(...without: string[]): Record<string, unknown> {
 }
 
 describe('migrateTasks', () => {
+  it('starts a task saved before tasks could be set aside as active (STORE-1, TASK-76)', () => {
+    const [task] = migrateTasks(21, [saved('inactive')]) ?? []
+
+    expect(task?.inactive).toBe(false)
+    expect(task?.dueDate).toBe('2026-09-20')
+  })
+
+  it('starts a task from an older shape as active too (STORE-1, TASK-76)', () => {
+    const [task] = migrateTasks(20, [saved('inactive', 'putOffDays')]) ?? []
+
+    expect(task?.inactive).toBe(false)
+    expect(task?.putOffDays).toEqual([])
+  })
+
   it('starts a task saved before put-offs were kept as never put off (STORE-1, DUE-28)', () => {
     const [task] = migrateTasks(20, [saved('putOffDays')]) ?? []
 

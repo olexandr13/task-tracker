@@ -79,6 +79,11 @@ export function summarize(tasks: readonly Task[], period: Period, now: Date = ne
     if (isDeleted(task)) {
       continue
     }
+    // Nor does one set aside, even if it was done in the period before it was
+    // (TASK-76): its list no longer shows it, and a bar counts what its list shows.
+    if (task.inactive) {
+      continue
+    }
 
     const done = completedWithin(task, range)
     // A task that was completed inside the period always counts towards it,
