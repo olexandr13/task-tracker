@@ -22,6 +22,8 @@ export interface ContextMenuItem {
   icon?: ReactNode
   /** Drawn after the label: something waiting there, such as a key on Cases (CHST-22). */
   mark?: ReactNode
+  /** How far in it is drawn among its neighbours: a list inside another (LST-39). 0 when left out. */
+  depth?: number
 }
 
 /** Items that belong together, under a heading of their own and set off from the rest by a line. */
@@ -275,6 +277,7 @@ function MenuItem({
   toggled,
   icon,
   mark,
+  depth = 0,
   indented = false,
   onClose,
 }: ContextMenuItem & { indented?: boolean; onClose: () => void }) {
@@ -298,6 +301,7 @@ function MenuItem({
           {checked ? '✓' : ''}
         </span>
       )}
+      {depth > 0 && <span aria-hidden="true" className="shrink-0" style={{ width: `${String(depth * 0.75)}rem` }} />}
       {icon !== undefined && (
         <span aria-hidden="true" className={toggled === true ? itemIcon : `${itemIcon} ${itemIconOff}`}>
           {icon}

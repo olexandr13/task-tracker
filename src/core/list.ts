@@ -62,10 +62,23 @@ export interface List {
    * is being handed to no one. Kept apart from the list, as `sharedWith` is.
    */
   readonly handingTo: string | null
+  /**
+   * The list it sits inside (LST-39), or null for one at the top. Only a list of
+   * the same account's can hold it: one naming a list that is gone, kept by
+   * someone else, or inside it in turn reads as being at the top (`parentOf`),
+   * so two devices nesting lists into each other never lose either.
+   */
+  readonly parentId: ListId | null
 }
 
 /** The gap left between neighbours, as tasks have one (./order). */
 const LIST_ORDER_STEP = 1024
+
+/**
+ * How many lists deep nesting goes (LST-40): a list, one inside it and one
+ * inside that. Deeper would leave a phone's width little room for the name.
+ */
+export const MAX_LIST_DEPTH = 3
 
 /** As long a name as a list is given room for on screen. */
 export const MAX_LIST_NAME_LENGTH = 40
@@ -115,6 +128,7 @@ export function createList(name: string, now: Date = new Date()): List {
     sharedWith: [],
     sharedBy: null,
     handingTo: null,
+    parentId: null,
   }
 }
 
@@ -131,19 +145,146 @@ export function appendList(lists: readonly List[], list: List): List[] {
   return [...lists, { ...list, order }]
 }
 
+/** Whose a list is: null for the account's own, else its owner's account. */
+function keeperOf(list: List): string | null {
+  return list.sharedBy?.id ?? null
+}
+
+/** Siblings in the order they are shown: their own order, then age, then id, so two merged devices never leave it to chance. */
+function bySiblingOrder(a: List, b: List): number {
+  if (a.order !== b.order) return a.order - b.order
+  if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? -1 : 1
+  if (a.id === b.id) return 0
+  return a.id < b.id ? -1 : 1
+}
+
+/**
+ * The list `list` sits inside, or null when it is at the top (LST-39). A list
+ * naming a parent that is gone, kept in another account, or inside `list`
+ * itself reads as being at the top, so every list is always somewhere.
+ */
+export function parentOf(list: List, lists: readonly List[]): List | null {
+  if (list.parentId === null) return null
+  const parent = findList(lists, list.parentId)
+  if (parent === null || keeperOf(parent) !== keeperOf(list)) return null
+
+  // Up from the parent, never coming back round to the list itself.
+  const seen = new Set<ListId>([list.id])
+  for (let at: List | null = parent; at !== null; ) {
+    if (seen.has(at.id)) return null
+    seen.add(at.id)
+    const above: List | null = at.parentId === null ? null : findList(lists, at.parentId)
+    at = above !== null && keeperOf(above) === keeperOf(at) ? above : null
+  }
+
+  return parent
+}
+
+/** How deep a list sits: 0 at the top, 1 inside a list at the top, and so on. */
+export function listDepth(list: List, lists: readonly List[]): number {
+  let depth = 0
+  for (let at = parentOf(list, lists); at !== null; at = parentOf(at, lists)) depth += 1
+  return depth
+}
+
 /**
  * The lists in the order they are shown: the account's own before those shared
- * with it (LST-31), and within each their own order, then age, then id, so two
- * merged devices never leave it to chance. Returns a new array.
+ * with it (LST-31), each followed by the lists inside it (LST-39), and siblings
+ * in their own order. Returns a new array.
  */
 export function sortLists(lists: readonly List[]): List[] {
-  return [...lists].sort((a, b) => {
-    if ((a.sharedBy === null) !== (b.sharedBy === null)) return a.sharedBy === null ? -1 : 1
-    if (a.order !== b.order) return a.order - b.order
-    if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? -1 : 1
-    if (a.id === b.id) return 0
-    return a.id < b.id ? -1 : 1
-  })
+  const children = new Map<ListId | null, List[]>()
+  for (const list of lists) {
+    const parent = parentOf(list, lists)?.id ?? null
+    children.set(parent, [...(children.get(parent) ?? []), list])
+  }
+
+  const sorted: List[] = []
+  const visit = (list: List) => {
+    sorted.push(list)
+    for (const child of [...(children.get(list.id) ?? [])].sort(bySiblingOrder)) visit(child)
+  }
+  const tops = [...(children.get(null) ?? [])].sort(bySiblingOrder)
+  for (const top of tops.filter((list) => list.sharedBy === null)) visit(top)
+  for (const top of tops.filter((list) => list.sharedBy !== null)) visit(top)
+  return sorted
+}
+
+/** The ids of a list and of every list inside it, however deep. */
+export function listAndNested(lists: readonly List[], id: ListId): Set<ListId> {
+  const ids = new Set<ListId>([id])
+  for (let grew = true; grew; ) {
+    grew = false
+    for (const list of lists) {
+      const parent = parentOf(list, lists)
+      if (parent !== null && ids.has(parent.id) && !ids.has(list.id)) {
+        ids.add(list.id)
+        grew = true
+      }
+    }
+  }
+  return ids
+}
+
+/** How many levels a list and what is inside it take up: 1 for a list with nothing inside. */
+function heightOf(lists: readonly List[], id: ListId): number {
+  const list = findList(lists, id)
+  if (list === null) return 0
+  const top = listDepth(list, lists)
+  return Math.max(...[...listAndNested(lists, id)].map((nested) => {
+    const found = findList(lists, nested)
+    return found === null ? 0 : listDepth(found, lists) - top + 1
+  }))
+}
+
+/**
+ * The lists `id` can be put inside (LST-40), in the order they are shown: the
+ * account's own, other than itself and the lists inside it, and only where it
+ * and what is inside it still fit within `MAX_LIST_DEPTH`. None for a list
+ * someone else shared: where it sits is its owner's to say.
+ */
+export function nestingChoices(lists: readonly List[], id: ListId): List[] {
+  const list = findList(lists, id)
+  if (list === null || list.sharedBy !== null) return []
+
+  const inside = listAndNested(lists, id)
+  const height = heightOf(lists, id)
+  return sortLists(lists).filter(
+    (parent) => parent.sharedBy === null && !inside.has(parent.id) && listDepth(parent, lists) + 1 + height <= MAX_LIST_DEPTH,
+  )
+}
+
+/**
+ * Puts a list inside another, or at the top with null (LST-40), last among the
+ * lists already there. Its tasks and the lists inside it go with it, being in
+ * it by its id. A parent `nestingChoices` does not offer changes nothing.
+ *
+ * Returns a new array; the one passed in is never modified.
+ */
+export function nestList(lists: readonly List[], id: ListId, parentId: ListId | null): List[] {
+  const list = findList(lists, id)
+  if (list === null) return [...lists]
+  if (parentId !== null && !nestingChoices(lists, id).some((choice) => choice.id === parentId)) return [...lists]
+  if (list.parentId === parentId) return [...lists]
+
+  const order = Math.max(...lists.map((existing) => existing.order)) + LIST_ORDER_STEP
+  return lists.map((existing) => (existing.id === id ? { ...existing, parentId, order } : existing))
+}
+
+/**
+ * Takes a list away (LST-19), the lists inside it moving up into whatever held
+ * it, so deleting a list never takes another with it.
+ *
+ * Returns a new array; the one passed in is never modified.
+ */
+export function removeList(lists: readonly List[], id: ListId): List[] {
+  const list = findList(lists, id)
+  if (list === null) return [...lists]
+
+  const above = parentOf(list, lists)?.id ?? null
+  return lists
+    .filter((existing) => existing.id !== id)
+    .map((existing) => (existing.parentId === id ? { ...existing, parentId: above } : existing))
 }
 
 export function findList(lists: readonly List[], id: ListId): List | null {
@@ -176,6 +317,14 @@ export function isInList(task: Task, id: ListId): boolean {
   return task.listId === id
 }
 
+/**
+ * Whether the task is in this list or in one inside it (LST-41): what a list's
+ * view shows and its count counts, so a list holding others gathers their work.
+ */
+export function isInListOrNested(task: Task, id: ListId, lists: readonly List[]): boolean {
+  return task.listId !== null && listAndNested(lists, id).has(task.listId)
+}
+
 /** Whether the task is in no list: filed nowhere, or in a list that is gone. */
 export function isInInbox(task: Task, lists: readonly List[]): boolean {
   return listOf(task, lists) === null
@@ -204,13 +353,15 @@ export function clearList(tasks: readonly Task[], id: ListId): Task[] {
 
 export interface ListSummary {
   readonly list: List
-  /** How many of the tasks in it are still to do. */
+  /** How many of the tasks in it, or in the lists inside it, are still to do. */
   readonly open: number
+  /** How deep it sits (LST-39): 0 at the top. */
+  readonly depth: number
 }
 
 /**
- * Every list, in the order they are shown, with how many of its tasks are still
- * to do as of `now` — a repeating one for its current occurrence. Pass live
+ * Every list, in the order they are shown, with how many of its tasks — and of
+ * the tasks in the lists inside it (LST-41) — are still to do as of `now` — a repeating one for its current occurrence. Pass live
  * tasks: what is in the trash is not what a list is holding.
  */
 export function summarizeLists(
@@ -218,10 +369,14 @@ export function summarizeLists(
   tasks: readonly Task[],
   now: Date = new Date(),
 ): ListSummary[] {
-  return sortLists(lists).map((list) => ({
-    list,
-    open: tasks.filter((task) => isInList(task, list.id) && !isComplete(task, now)).length,
-  }))
+  return sortLists(lists).map((list) => {
+    const ids = listAndNested(lists, list.id)
+    return {
+      list,
+      open: tasks.filter((task) => task.listId !== null && ids.has(task.listId) && !isComplete(task, now)).length,
+      depth: listDepth(list, lists),
+    }
+  })
 }
 
 /** How many tasks in the Inbox are still to do, counted as `summarizeLists` counts a list's. */

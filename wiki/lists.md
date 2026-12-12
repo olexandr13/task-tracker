@@ -36,7 +36,7 @@ reasons; requirements here are `LST-`.
 ## A list's tasks
 
 - **LST-8** Every list has **a view of its own**, opened from the Lists page (LST-13): the live
-  tasks filed under it. It shows what Tasks shows otherwise (LIST-7) — the same rows, overdue
+  tasks filed under it, and under the lists inside it (LST-41). It shows what Tasks shows otherwise (LIST-7) — the same rows, overdue
   floating, done sinking, dragging, no rail (UI-2) — its done tasks divided as the Inbox's are (TASK-72),
   and **Lists** stays marked in the sidebar while it is open. It is in
   the address as `#/list/{id}` (UI-36), by the list's id, so a rename does not break a bookmark.
@@ -60,7 +60,8 @@ reasons; requirements here are `LST-`.
   second tap (UI-31, UI-44) — and from a **list button on the woken wide-screen row** once there
   is a list to choose (UI-53). Under
   Duplicate and Tags, a **List** group offers the Inbox and then every list — the Inbox with its
-  tray icon and each list with a folder, as in the sidebar — the task's own **checked**.
+  tray icon and each list with a folder, as in the sidebar, a list inside another drawn in under it —
+  the task's own **checked**. A list holding others is a list like any: a task can be filed in it.
   Choosing one files the task and closes the menu — a task is in one list at a time, so choosing is
   the whole of the job. The resting row itself has **no list button** and does not name its list:
   which list a task is in is asked of the task when it matters, not repeated on every resting row.
@@ -84,8 +85,9 @@ reasons; requirements here are `LST-`.
 
 - **LST-13** **Lists** has an entry of its own in the navigation, between Tasks and Tags (UI-30).
   Its page is the Inbox (LST-11) and then every list, in the order they were made — the lists
-  shared with the account after its own (LST-31) — each opening its own view (LST-8). In the sidebar, Lists opens onto the Inbox and then every list, in the
-  same order, indented under it, each going straight to its view and marked while it is open
+  shared with the account after its own (LST-31), a list inside another straight after it and drawn
+  in under it (LST-39) — each opening its own view (LST-8). In the sidebar, Lists opens onto the Inbox and then every list, in the
+  same order, indented under it, and a list inside another indented further, each going straight to its view and marked while it is open
   (UI-8). A long name is cut rather than widening the sidebar. Each is also somewhere to drop a
   task (LST-25). The lists can be folded away (LST-26). The Lists page, the Inbox and each list's
   view begin with a strip of the same entries — **Lists**, **Inbox**, then every list — the one
@@ -99,21 +101,49 @@ reasons; requirements here are `LST-`.
   would be marked is out of sight (UI-8), and no list is there to drop a task on (LST-25): unfold
   them first.
 - **LST-18** Beside each list is how many of its tasks are **still to do**, a repeating one for its
-  current occurrence. A list whose tasks are all done shows no number, and is still listed. The
+  current occurrence — the tasks of the lists inside it counted in (LST-41). A list whose tasks are all done shows no number, and is still listed. The
   Inbox carries its own count the same way. So do the Inbox's and each list's pills in the strip
   atop the Lists pages (UI-84), so a list's own view says how much is left in it.
 - **LST-19** Beside each list is a button that **renames** it in place (LST-6), and one that
   **deletes** it, after asking in the app's own sheet (UI-74): **Delete the list "Work"?**, then
-  `Its tasks go back to the Inbox.` and `The tasks themselves are not deleted.` **Delete** goes
+  `Its tasks go back to the Inbox.` and `The tasks themselves are not deleted.`, and, when lists sit
+  inside it, `The lists inside it move up a level and are not deleted.` **Delete** goes
   ahead; anything else leaves the list as it was. Deleting puts every task that was in it **back in the Inbox** —
   tasks in the trash too, so restoring one does not file it under a list that has gone — and the
-  tasks themselves stay as they were otherwise. A finished task not loaded yet (STORE-55) goes on
+  tasks themselves stay as they were otherwise. The lists inside it move up into whatever held it,
+  with their tasks and the lists inside them. A finished task not loaded yet (STORE-55) goes on
   naming the list, and reads as being in the Inbox all the same (LST-12). There is no undo.
   Deleting the list whose view is open leaves that view for the Lists page.
 - **LST-21** A box at the top of the page makes a list (LST-4), on Enter or with its Add button, and
   **opens the new list** so the next thing typed goes into it. The box is cleared for the next one.
 - **LST-22** The Lists page is not a list of tasks, so it has no box for adding one and no rail
   (UI-2).
+
+## Lists inside lists
+
+- **LST-39** A list can sit **inside another list** — Work holding Clients and Hiring — so the lists
+  of one part of life are kept together. A list holding others is still a list: it has its own
+  tasks, its own view and its own count, and a new list sits inside nothing. Wherever lists are
+  listed (LST-13, LST-14, LST-23, LST-24), a list inside another comes straight after it, after the
+  lists before it in there, and is drawn in under it; the strip atop the Lists pages (UI-84) has no
+  room to draw that, and keeps the same order. A list naming one to sit inside that is gone, that
+  is kept in another account, or that sits inside it in turn — two devices putting each inside the
+  other — reads as being at the top, so every list is always somewhere.
+- **LST-40** A list of the account's own is put inside another from a **button beside it** on the
+  Lists page, a folder with an arrow, between Share and Rename. It opens a panel — `Put "Clients"
+  inside another list, or keep it at the top.` — of **At the top** and then every list of the
+  account's own it can go inside, drawn in as they are listed, the place it is in **ticked**.
+  Choosing one moves it there, last among the lists already there, with its tasks and the lists
+  inside it, and closes the panel. It is not offered itself or a list inside it, and lists go
+  **three deep** at most — a list, one inside it and one inside that — counting what the moved list
+  holds. When that leaves nowhere, the panel says why: `There is no other list of yours to put it in
+  yet.`, or that lists go 3 deep at most and a list cannot go inside itself. A list someone else
+  shared has no such button: where it sits is its owner's to say. Nesting is the owner's: the people
+  a list is shared with see it inside another only when that one is shared with them too.
+- **LST-41** A list's view and its count **gather in the lists inside it**: the view of Work shows
+  the tasks filed in Work itself and in Clients and Hiring, however deep, and Work's count is how
+  many of all of them are still to do. Clients' view shows Clients' alone. A task added in Work's
+  view goes into Work itself (LST-9).
 
 ## Sharing
 
@@ -180,7 +210,8 @@ reasons; requirements here are `LST-`.
   their leaving it (LST-30), calls the handover off. They are not asked first: the list is shared with
   them already, and once it is theirs they can delete it like any list of their own.
 - **LST-38** Once their app has **taken** it (STORE-71), the list is theirs in every way: kept in
-  their account, last among their own lists, with every task in it, done ones and those in the trash
+  their account, last among their own lists and at the top of them (LST-39) — the lists inside it
+  stay with the old owner, at the top of theirs — with every task in it, done ones and those in the trash
   included; shared with everyone it was shared with, and with the old owner last. For the old owner
   it is a list someone else shared (LST-30) — `Shared by Anna` — which they can leave. For everyone
   else nothing changes but whose it says it is. Points, XP and goals stay where they were (LST-32,
@@ -204,7 +235,7 @@ reasons; requirements here are `LST-`.
 
 ---
 
-**Where it lives:** `src/core/list.ts` (the record, names, filing a task, emptying a list, the
+**Where it lives:** `src/core/list.ts` (the record, names, lists inside lists, filing a task, emptying a list, the
 counts), `src/app/components/TaskItem.tsx` (the List group in a task's menu),
 `src/app/components/ContextMenu.tsx` (a menu's groups and checked choices),
 `src/app/components/SideNav.tsx` (the lists under Lists, and folding them), `src/app/useDeviceSetting.ts`
@@ -212,7 +243,8 @@ counts), `src/app/components/TaskItem.tsx` (the List group in a task's menu),
 place to drop a task), `src/app/components/TaskDragAndDrop.tsx` and `src/app/taskDrop.ts` (carrying a
 task, and what dropping it does),
 `src/app/components/ListPicker.tsx` (the panel on a woken row and a phone's task sheet),
-`src/app/components/ListsPage.tsx` (the Lists page), `src/app/useLists.ts` (the lists on screen,
+`src/app/components/ListsPage.tsx` (the Lists page), `src/app/components/NestPicker.tsx` and
+`src/app/components/NestIcon.tsx` (putting a list inside another), `src/app/useLists.ts` (the lists on screen,
 sharing one), `src/app/useTasks.ts` (filing a task, emptying a list),
 `src/core/listSharing.ts` (who a list is shared with, the addresses it can be, and handing it over),
 `src/app/components/ShareSheet.tsx` (the sheet for sharing a list), `src/app/shareLabels.ts` (what
@@ -226,7 +258,7 @@ per list), with `listId` on the task itself; whom a list is shared with in
 `src/storage/shareSchema.ts`, read and written across accounts by `src/storage/firestoreSharing.ts`
 and routed by `src/storage/sharing.ts` (STORE-66, STORE-67); whether the sidebar's lists are folded in
 `src/storage/localStorageSideNavRepository.ts` — see [Storage](storage.md).
-**Tested in:** `src/core/list.test.ts`, `src/app/components/TaskItem.test.tsx` (the task's menu),
+**Tested in:** `src/core/list.test.ts` (nesting too), `src/app/view.test.ts` (a list's view gathering in the lists inside it), `src/app/components/TaskItem.test.tsx` (the task's menu),
 `src/app/taskDrop.test.ts` (dropping a task on a list),
 `src/app/components/ListPicker.test.tsx`,
 `src/app/components/ListsPage.test.tsx`, `src/app/components/SideNav.test.tsx`,

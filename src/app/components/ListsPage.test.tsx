@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { appendList, createList, type List, type ListSummary } from '../../core'
+import { appendList, createList, nestList, summarizeLists, type List, type ListSummary } from '../../core'
 import { WAYS_OUT } from '../../test/confirmSheet'
 import { ListsPage } from './ListsPage'
 
@@ -16,8 +16,8 @@ const LISTS = appendList(appendList([], createList('Work', AT)), createList('Hom
 const [WORK, HOME] = LISTS
 
 const SUMMARY: ListSummary[] = [
-  { list: WORK, open: 2 },
-  { list: HOME, open: 0 },
+  { list: WORK, open: 2, depth: 0 },
+  { list: HOME, open: 0, depth: 0 },
 ]
 
 function setup(lists: readonly ListSummary[] = SUMMARY, inboxOpen = 1, ownEmail: string | null = 'me@example.com') {
@@ -27,6 +27,7 @@ function setup(lists: readonly ListSummary[] = SUMMARY, inboxOpen = 1, ownEmail:
     onAdd: vi.fn(() => true),
     onRename: vi.fn(() => true),
     onDelete: vi.fn(),
+    onNest: vi.fn(),
     onShare: vi.fn(),
     onUnshare: vi.fn(),
     onLeave: vi.fn(),
@@ -252,7 +253,7 @@ describe('sharing a list', () => {
     ['the owner’s own address', 'Me@Example.com', 'That is your own address. The list is yours already.'],
     ['an address it is shared with already', 'anna@example.com', 'The list is shared with them already.'],
   ])('says why rather than sharing it with %s (LST-28)', async (_, typed, said) => {
-    const { user, onShare } = setup([{ list: { ...WORK, sharedWith: ['anna@example.com'] }, open: 2 }])
+    const { user, onShare } = setup([{ list: { ...WORK, sharedWith: ['anna@example.com'] }, open: 2, depth: 0 }])
     await user.click(screen.getByRole('button', { name: 'Share the list "Work"' }))
 
     await user.type(screen.getByRole('textbox', { name: 'Email address to share the list with' }), `${typed}{Enter}`)
@@ -262,7 +263,7 @@ describe('sharing a list', () => {
   })
 
   it('lists everyone it is shared with, each with a button that stops sharing it with them (LST-29)', async () => {
-    const { user, onUnshare } = setup([{ list: { ...WORK, sharedWith: ['anna@example.com', 'bob@example.com'] }, open: 2 }])
+    const { user, onUnshare } = setup([{ list: { ...WORK, sharedWith: ['anna@example.com', 'bob@example.com'] }, open: 2, depth: 0 }])
     await user.click(screen.getByRole('button', { name: 'Share the list "Work"' }))
 
     await user.click(screen.getByRole('button', { name: 'Stop sharing with anna@example.com' }))
@@ -273,8 +274,8 @@ describe('sharing a list', () => {
 
   it('says whom a list of the account’s own is shared with, under its name (LST-35)', () => {
     setup([
-      { list: { ...WORK, sharedWith: ['anna@example.com'] }, open: 2 },
-      { list: { ...HOME, sharedWith: ['anna@example.com', 'bob@example.com'] }, open: 0 },
+      { list: { ...WORK, sharedWith: ['anna@example.com'] }, open: 2, depth: 0 },
+      { list: { ...HOME, sharedWith: ['anna@example.com', 'bob@example.com'] }, open: 0, depth: 0 },
     ])
 
     expect(screen.getByRole('button', { name: 'Work, shared with anna@example.com: 2 to do' })).toBeTruthy()
@@ -282,7 +283,7 @@ describe('sharing a list', () => {
   })
 
   it('warns that deleting a shared list takes it from the people it is shared with too (LST-34)', async () => {
-    const { user } = setup([{ list: { ...WORK, sharedWith: ['anna@example.com'] }, open: 2 }])
+    const { user } = setup([{ list: { ...WORK, sharedWith: ['anna@example.com'] }, open: 2, depth: 0 }])
 
     await user.click(screen.getByRole('button', { name: 'Delete the list "Work"' }))
 
@@ -292,7 +293,7 @@ describe('sharing a list', () => {
   })
 
   it('hands it to someone it is shared with only once asked in the sheet, which Cancel leaves as it was (LST-37)', async () => {
-    const { user, onHandOver } = setup([{ list: { ...WORK, sharedWith: ['anna@example.com'] }, open: 2 }])
+    const { user, onHandOver } = setup([{ list: { ...WORK, sharedWith: ['anna@example.com'] }, open: 2, depth: 0 }])
     await user.click(screen.getByRole('button', { name: 'Share the list "Work"' }))
 
     await user.click(screen.getByRole('button', { name: 'Make anna@example.com the owner' }))
@@ -311,7 +312,7 @@ describe('sharing a list', () => {
 
   it('says whom a list is being handed to, and takes it back on Undo (LST-37)', async () => {
     const handed = { ...WORK, sharedWith: ['anna@example.com', 'bob@example.com'], handingTo: 'anna@example.com' }
-    const { user, onKeep } = setup([{ list: handed, open: 2 }])
+    const { user, onKeep } = setup([{ list: handed, open: 2, depth: 0 }])
 
     expect(screen.getByRole('button', { name: 'Work, handing over to anna@example.com: 2 to do' })).toBeTruthy()
     await user.click(screen.getByRole('button', { name: 'Share the list "Work"' }))
@@ -335,7 +336,7 @@ describe('sharing a list', () => {
 
 describe('a list someone else shared', () => {
   it('says whose it is, and offers neither renaming, deleting nor sharing it (LST-30)', () => {
-    setup([...SUMMARY, { list: THEIRS, open: 3 }])
+    setup([...SUMMARY, { list: THEIRS, open: 3, depth: 0 }])
 
     expect(screen.getByRole('button', { name: 'Groceries, shared by Anna: 3 to do' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Rename the list "Groceries"' })).toBeNull()
@@ -344,7 +345,7 @@ describe('a list someone else shared', () => {
   })
 
   it('leaves it after asking, rather than deleting it (LST-30)', async () => {
-    const { user, onLeave, onDelete } = setup([...SUMMARY, { list: THEIRS, open: 3 }])
+    const { user, onLeave, onDelete } = setup([...SUMMARY, { list: THEIRS, open: 3, depth: 0 }])
 
     await user.click(screen.getByRole('button', { name: 'Leave the list "Groceries"' }))
     const sheet = screen.getByRole('dialog', { name: 'Leave the list "Groceries"?' })
@@ -360,7 +361,7 @@ describe('a list someone else shared', () => {
   })
 
   it.each(WAYS_OUT)('leaves nothing when %s closes the sheet (LST-30)', async (_, away) => {
-    const { user, onLeave } = setup([...SUMMARY, { list: THEIRS, open: 3 }])
+    const { user, onLeave } = setup([...SUMMARY, { list: THEIRS, open: 3, depth: 0 }])
 
     await user.click(screen.getByRole('button', { name: 'Leave the list "Groceries"' }))
     await away(user)
@@ -372,8 +373,70 @@ describe('a list someone else shared', () => {
     const { user, show } = setup()
     await user.click(screen.getByRole('button', { name: 'Share the list "Work"' }))
 
-    show([{ list: HOME, open: 0 }])
+    show([{ list: HOME, open: 0, depth: 0 }])
 
     expect(screen.queryByRole('dialog')).toBeNull()
+  })
+})
+
+describe('a list inside another', () => {
+  const CLIENTS = { ...createList('Clients', AT), order: 4096 }
+  const NESTED = nestList([...LISTS, CLIENTS], CLIENTS.id, WORK.id)
+
+  it('draws a list inside another in under it, after it (LST-39)', () => {
+    setup(summarizeLists(NESTED, [], AT))
+
+    const names = screen.getAllByRole('button', { name: /^(Work|Clients|Home)$/u }).map((button) => button.textContent)
+    expect(names).toEqual(['Work', 'Clients', 'Home'])
+    const clients = screen.getByRole('button', { name: 'Clients' }).closest('li')
+    expect(clients?.style.marginLeft).toBe('1.25rem')
+  })
+
+  it('puts a list inside another from the button beside it, offering neither itself nor what is inside it (LST-40)', async () => {
+    const { user, onNest } = setup(summarizeLists(NESTED, [], AT))
+
+    await user.click(screen.getByRole('button', { name: 'Move the list "Work"' }))
+    const panel = screen.getByRole('dialog', { name: 'Move the list "Work"' })
+    const places = [...panel.querySelectorAll('[aria-pressed]')].map((choice) => choice.textContent)
+    expect(places).toEqual(['✓At the top', 'Home'])
+
+    await user.click(within(panel).getByRole('button', { name: 'Home' }))
+
+    expect(onNest).toHaveBeenCalledExactlyOnceWith(WORK.id, HOME.id)
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('takes a list back to the top', async () => {
+    const { user, onNest } = setup(summarizeLists(NESTED, [], AT))
+
+    await user.click(screen.getByRole('button', { name: 'Move the list "Clients"' }))
+    await user.click(screen.getByRole('button', { name: 'At the top' }))
+
+    expect(onNest).toHaveBeenCalledExactlyOnceWith(CLIENTS.id, null)
+  })
+
+  it('says why there is nowhere to put a list rather than dimming the button', async () => {
+    const { user } = setup([{ list: WORK, open: 0, depth: 0 }])
+
+    await user.click(screen.getByRole('button', { name: 'Move the list "Work"' }))
+
+    expect(screen.getByText('There is no other list of yours to put it in yet.')).toBeTruthy()
+  })
+
+  it('has no such button on a list someone else shared: where it sits is its owner\'s to say', () => {
+    setup([...SUMMARY, { list: THEIRS, open: 0, depth: 0 }])
+
+    expect(screen.queryByRole('button', { name: 'Move the list "Groceries"' })).toBeNull()
+  })
+
+  it('says, before deleting a list, that the lists inside it move up (LST-19)', async () => {
+    const { user } = setup(summarizeLists(NESTED, [], AT))
+
+    await user.click(screen.getByRole('button', { name: 'Delete the list "Work"' }))
+
+    const sheet = screen.getByRole('dialog', { name: 'Delete the list "Work"?' })
+    expect([...sheet.querySelectorAll('p')].map((line) => line.textContent)).toContain(
+      'The lists inside it move up a level and are not deleted.',
+    )
   })
 })

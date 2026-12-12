@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
-import { sortLists, type List, type ListId } from '../../core'
+import { listDepth, sortLists, type List, type ListId } from '../../core'
 import { panelOption as option, panelOptionOff as optionOff, panelOptionOn as optionOn } from '../panelControls'
 import { controlOff, controlOn, rowControlIcon } from '../rowControls'
 import { FolderIcon } from './FolderIcon'
@@ -102,6 +102,7 @@ export function ListPicker({
                 key={list.id}
                 name={list.name}
                 icon={<FolderIcon />}
+                depth={listDepth(list, shown)}
                 chosen={list.id === filed?.id}
                 onSelect={() => { choose(list.id) }}
               />
@@ -118,11 +119,14 @@ export function ListPicker({
 function Choice({
   name,
   icon,
+  depth = 0,
   chosen,
   onSelect,
 }: {
   name: string
   icon: ReactNode
+  /** How deep the list sits inside others (LST-39), drawn in by as much. */
+  depth?: number
   chosen: boolean
   onSelect: () => void
 }) {
@@ -136,6 +140,7 @@ function Choice({
       <span aria-hidden="true" className="w-5 shrink-0 md:w-3">
         {chosen ? '✓' : ''}
       </span>
+      {depth > 0 && <span aria-hidden="true" className="shrink-0" style={{ width: `${String(depth * 0.75)}rem` }} />}
       <span
         aria-hidden="true"
         className="grid shrink-0 place-items-center text-neutral-400 [&>svg]:size-5 md:[&>svg]:size-4 dark:text-neutral-500"

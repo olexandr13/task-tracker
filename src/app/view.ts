@@ -2,7 +2,7 @@ import {
   hasTag,
   isHabit,
   servesGoal,
-  isInList,
+  isInListOrNested,
   isDueTomorrow,
   isInPeriod,
   isInInbox,
@@ -374,7 +374,7 @@ export function viewTag(view: TagView): string {
  * Whether a live task is one the view shows. Today, Week and Month are named
  * after the periods the progress bars count, and each shows its own; Tomorrow
  * shows what is due tomorrow and nothing gathered up from before; a list's
- * view shows what is filed under it, the Inbox what is filed nowhere, a
+ * view shows what is filed under it or under a list inside it (LST-41), the Inbox what is filed nowhere, a
  * tag's the tasks carrying it, whatever case it is named in, and a goal's the
  * tasks serving it.
  *
@@ -384,7 +384,7 @@ export function viewTag(view: TagView): string {
 export function showsTask(view: TaskView, task: Task, now: Date, lists: readonly List[]): boolean {
   if (view === 'tasks') return true
   if (view === 'inbox') return isInInbox(task, lists)
-  if (isOneListView(view)) return isInList(task, viewListId(view))
+  if (isOneListView(view)) return isInListOrNested(task, viewListId(view), lists)
   if (isTagView(view)) return hasTag(task, viewTag(view))
   if (isGoalView(view)) return servesGoal(task, viewGoalId(view))
   if (view === 'tomorrow') return isDueTomorrow(task, now)

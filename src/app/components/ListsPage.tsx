@@ -1,10 +1,11 @@
 import { useState, type KeyboardEvent } from 'react'
-import { isListName, isOwnList, isShared, MAX_LIST_NAME_LENGTH, type List, type ListId, type ListSummary } from '../../core'
+import { isListName, isOwnList, isShared, MAX_LIST_NAME_LENGTH, parentOf, type List, type ListId, type ListSummary } from '../../core'
 import { deleteControl } from '../rowControls'
 import { ownerLabel, sharedNote } from '../shareLabels'
 import { ConfirmSheet, type Confirmation } from './ConfirmSheet'
 import { FolderIcon } from './FolderIcon'
 import { InboxIcon } from './InboxIcon'
+import { NestPicker } from './NestPicker'
 import { PencilIcon } from './PencilIcon'
 import { PeopleIcon } from './PeopleIcon'
 import { ShareSheet } from './ShareSheet'
@@ -19,11 +20,15 @@ const smallControl =
 const field =
   'min-w-0 flex-1 rounded-lg border border-neutral-300 bg-transparent px-2.5 py-2 text-base text-neutral-900 placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none md:px-2 md:py-1 md:text-sm dark:border-neutral-700 dark:text-neutral-100 dark:placeholder:text-neutral-500'
 
+/** How far in a list inside another is drawn, per level (LST-39). */
+const NEST_INDENT_REM = 1.25
+
 /**
  * Asked before a list is deleted, there being nothing to undo it from (LST-19),
- * or left, when it is someone else's (LST-30).
+ * or left, when it is someone else's (LST-30). `holdsLists` says whether lists
+ * sit inside it, which move up rather than going with it.
  */
-function askDelete(list: List): Confirmation {
+function askDelete(list: List, holdsLists: boolean): Confirmation {
   if (list.sharedBy !== null) {
     return {
       question: `Leave the list "${list.name}"?`,
@@ -37,6 +42,7 @@ function askDelete(list: List): Confirmation {
     lines: [
       'Its tasks go back to the Inbox.',
       'The tasks themselves are not deleted.',
+      ...(holdsLists ? ['The lists inside it move up a level and are not deleted.'] : []),
       ...(list.sharedWith.length > 0 ? ['The people it is shared with lose the list and its tasks.'] : []),
     ],
     confirm: 'Delete',
@@ -61,8 +67,10 @@ interface ListsPageProps {
   onAdd: (name: string) => boolean
   /** Renames a list. False when another list is called that already. */
   onRename: (id: ListId, name: string) => boolean
-  /** Deletes the list; its tasks go back to the Inbox. */
+  /** Deletes the list; its tasks go back to the Inbox, the lists inside it move up. */
   onDelete: (id: ListId) => void
+  /** Puts one of the account's own lists inside another, or at the top with null (LST-40). */
+  onNest?: (id: ListId, parentId: ListId | null) => void
   /**
    * The account's own address when lists can be shared from here (LST-27);
    * null as guest, when there is no sharing at all.
@@ -98,6 +106,10 @@ function ignore(): void {}
  * A list can be shared (LST-27): the account's own lists have a button that
  * opens the sheet for it, and a list someone else shared says whose it is and
  * has one button, to leave it (LST-30).
+ *
+ * A list can sit inside another (LST-39) — Work holding Clients and Hiring — and
+ * is drawn in under it. Each of the account's own lists has a button that puts
+ * it inside another, or back at the top (LST-40).
  */
 export function ListsPage({
   lists,
@@ -107,6 +119,7 @@ export function ListsPage({
   onAdd,
   onRename,
   onDelete,
+  onNest = ignore,
   ownEmail = null,
   onShare = ignore,
   onUnshare = ignore,
@@ -115,6 +128,7 @@ export function ListsPage({
   onKeep = ignore,
 }: ListsPageProps) {
   const [typed, setTyped] = useState('')
+  const all = lists.map(({ list }) => list)
   // The list being renamed, and what has been typed over its name so far.
   const [editing, setEditing] = useState<{ id: ListId; name: string } | null>(null)
   // What went wrong with the last name tried, under the box or the row it was typed in.
@@ -229,8 +243,13 @@ export function ListsPage({
           </button>
         </li>
 
-        {lists.map(({ list, open: todo }) => (
-          <li key={list.id} className="flex flex-col gap-1">
+        {lists.map(({ list, open: todo, depth }) => (
+          <li
+            key={list.id}
+            className="flex flex-col gap-1"
+            // Inside another list, it is drawn in under it (LST-39).
+            style={depth > 0 ? { marginLeft: `${String(depth * NEST_INDENT_REM)}rem` } : undefined}
+          >
             <div className={row}>
               {editing?.id === list.id ? (
                 <div className="flex min-w-0 flex-1 items-center gap-1.5 px-1.5 py-1">
@@ -290,6 +309,13 @@ export function ListsPage({
                         </button>
                       )}
 
+                      <NestPicker
+                        list={list}
+                        lists={all}
+                        onNest={(parentId) => { onNest(list.id, parentId) }}
+                        className={smallControl}
+                      />
+
                       <button
                         type="button"
                         onClick={() => { startRename(list.id, list.name) }}
@@ -344,7 +370,7 @@ export function ListsPage({
 
       {asked !== undefined && (
         <ConfirmSheet
-          confirmation={askDelete(asked)}
+          confirmation={askDelete(asked, all.some((other) => parentOf(other, all)?.id === asked.id))}
           onCancel={() => { setAsking(null) }}
           onConfirm={() => {
             setAsking(null)

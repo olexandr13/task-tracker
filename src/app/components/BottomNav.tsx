@@ -1,5 +1,5 @@
 import { useRef, useState, type ComponentProps } from 'react'
-import { sortLists, type List } from '../../core'
+import { listDepth, sortLists, type List } from '../../core'
 import { isViewOn, reflectPagesShown, rewardsPagesShown, useFeaturesOff } from '../features'
 import { useLongPress } from '../useLongPress'
 import { KeyWaitingMark } from './KeyWaitingMark'
@@ -192,6 +192,7 @@ export function BottomNav({ view, lists, keyWaiting = false, dimmed = false, onC
               ...sortLists(lists).map((list) => ({
                 label: list.name,
                 icon: <ListIcon />,
+                depth: listDepth(list, lists),
                 onSelect: () => { onChange(oneListView(list.id)) },
               })),
             ],

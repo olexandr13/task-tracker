@@ -27,6 +27,7 @@ import {
   skipOccurrence,
   skipCost as costOfSkip,
   sortGoals,
+  listDepth,
   sortLists,
   wholeMinutes,
   type List,
@@ -492,6 +493,7 @@ export function TaskItem({
               ...sortLists(lists).map((list) => ({
                 label: list.name,
                 icon: <FolderIcon />,
+                depth: listDepth(list, lists),
                 checked: list.id === filed?.id,
                 onSelect: () => { actions.changeList(task.id, list.id) },
               })),

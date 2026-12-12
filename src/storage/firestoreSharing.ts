@@ -212,7 +212,9 @@ async function takeOver(
     console.warn(`Could not take over a list ${share.owner.email} is handing over: it cannot be read.`)
     return
   }
-  const placed = appendList(ownLists.filter((list) => list.id !== theirs.id), theirs).at(-1) ?? theirs
+  // At the top of the new owner's lists: what held it stays with the old owner (LST-38).
+  const moved = { ...theirs, parentId: null }
+  const placed = appendList(ownLists.filter((list) => list.id !== theirs.id), moved).at(-1) ?? moved
   await commitInBatches(firestore, [(batch) => batch.set(doc(myLists, theirs.id), toStoredList(placed))])
 
   // Read again until none is left, for a task filed under it while it moved.

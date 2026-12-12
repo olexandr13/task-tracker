@@ -8,7 +8,15 @@ import {
   InvalidListNameError,
   isInInbox,
   isInList,
+  isInListOrNested,
   isListName,
+  listAndNested,
+  listDepth,
+  MAX_LIST_DEPTH,
+  nestingChoices,
+  nestList,
+  parentOf,
+  removeList,
   isNameTaken,
   listOf,
   MAX_LIST_NAME_LENGTH,
@@ -207,15 +215,15 @@ describe('what a list is holding', () => {
 
   it('counts only the tasks still to do, list by list, in the order shown', () => {
     expect(summarizeLists(lists, tasks, AT)).toEqual([
-      { list: lists[0], open: 1 },
-      { list: lists[1], open: 1 },
+      { list: lists[0], open: 1, depth: 0 },
+      { list: lists[1], open: 1, depth: 0 },
     ])
   })
 
   it('lists a list whose tasks are all done, with none to do', () => {
     const done = [completeTask(moveToList(createTask('Ship it'), work.id), AT)]
 
-    expect(summarizeLists([work], done, AT)).toEqual([{ list: work, open: 0 }])
+    expect(summarizeLists([work], done, AT)).toEqual([{ list: work, open: 0, depth: 0 }])
   })
 
   it('counts the Inbox the same way, a task of a deleted list included', () => {
@@ -228,5 +236,133 @@ describe('what a list is holding', () => {
   it('finds a list by id, and nothing for one that is not there', () => {
     expect(findList(lists, work.id)?.name).toBe('Work')
     expect(findList(lists, 'nope')).toBe(null)
+  })
+})
+
+describe('a list inside another', () => {
+  /** Work holding Clients and Hiring, Home on its own: as the Lists page would make them. */
+  function folders() {
+    let lists = appendList(appendList(appendList(appendList([], list('Work')), list('Home')), list('Clients')), list('Hiring'))
+    const [work, home, clients, hiring] = lists
+    lists = nestList(lists, clients.id, work.id)
+    lists = nestList(lists, hiring.id, work.id)
+    return { lists, work, home, clients, hiring }
+  }
+
+  it('starts at the top: a new list sits inside nothing (LST-39)', () => {
+    expect(list('Work').parentId).toBe(null)
+  })
+
+  it('puts a list inside another, shown straight after it, last among what it holds (LST-39, LST-40)', () => {
+    const { lists, work, home, clients, hiring } = folders()
+
+    expect(sortLists(lists).map((shown) => shown.name)).toEqual(['Work', 'Clients', 'Hiring', 'Home'])
+    expect(parentOf(findList(lists, clients.id)!, lists)?.id).toBe(work.id)
+    expect(listDepth(findList(lists, hiring.id)!, lists)).toBe(1)
+    expect(listDepth(home, lists)).toBe(0)
+  })
+
+  it('takes it back to the top with null', () => {
+    const { lists, clients } = folders()
+    const back = nestList(lists, clients.id, null)
+
+    expect(findList(back, clients.id)?.parentId).toBe(null)
+    expect(sortLists(back).map((shown) => shown.name)).toEqual(['Work', 'Hiring', 'Home', 'Clients'])
+  })
+
+  it('never modifies the lists passed in', () => {
+    const { lists, clients } = folders()
+    const before = structuredClone(lists)
+    nestList(lists, clients.id, null)
+    removeList(lists, clients.id)
+
+    expect(lists).toEqual(before)
+  })
+
+  it('offers neither the list itself nor a list inside it as a place to put it (LST-40)', () => {
+    const { lists, work, home, clients } = folders()
+
+    expect(nestingChoices(lists, work.id).map((choice) => choice.id)).toEqual([home.id])
+    expect(nestList(lists, work.id, clients.id)).toEqual(lists)
+    expect(nestList(lists, work.id, work.id)).toEqual(lists)
+  })
+
+  it(`goes ${String(MAX_LIST_DEPTH)} deep at most, counting what the moved list holds (LST-40)`, () => {
+    const { lists, work, home, clients } = folders()
+    // Work › Clients › Home is as deep as it goes.
+    const deep = nestList(lists, home.id, clients.id)
+    expect(listDepth(findList(deep, home.id)!, deep)).toBe(2)
+
+    const another = list('Archive', new Date('2026-09-18T09:00:00Z'))
+    const more = appendList(deep, another)
+    expect(nestingChoices(more, another.id).map((choice) => choice.name)).toEqual(['Work', 'Clients', 'Hiring'])
+    // Work holds two levels below it, so it fits inside nothing at all.
+    expect(nestingChoices(more, work.id)).toEqual([])
+  })
+
+  it('reads a list naming a parent that is gone as being at the top (LST-39)', () => {
+    const orphan = { ...list('Clients'), parentId: 'deleted-elsewhere' }
+
+    expect(parentOf(orphan, [orphan])).toBe(null)
+    expect(sortLists([orphan])).toEqual([orphan])
+  })
+
+  it('reads two lists put inside each other on two devices as both at the top, losing neither', () => {
+    const a = { ...list('A'), parentId: null as string | null }
+    const b = { ...list('B'), parentId: a.id }
+    const looped = [{ ...a, parentId: b.id }, b]
+
+    expect(sortLists(looped).map((shown) => shown.name).sort()).toEqual(['A', 'B'])
+    expect(looped.every((one) => listDepth(one, looped) === 0)).toBe(true)
+  })
+
+  it('never puts a list of the account\'s own inside someone else\'s, nor theirs inside one of its own', () => {
+    const work = list('Work')
+    const theirs = { ...list('Groceries'), sharedBy: { id: 'them', email: 'anna@example.com', name: 'Anna' }, parentId: work.id }
+    const lists = [work, theirs]
+
+    expect(parentOf(theirs, lists)).toBe(null)
+    expect(nestingChoices(lists, theirs.id)).toEqual([])
+    expect(nestingChoices(lists, work.id)).toEqual([])
+  })
+
+  it('moves the lists inside a deleted list up into whatever held it (LST-19)', () => {
+    const { lists, work, clients, hiring } = folders()
+    const deep = nestList(lists, hiring.id, clients.id)
+
+    const left = removeList(deep, clients.id)
+    expect(findList(left, clients.id)).toBe(null)
+    expect(findList(left, hiring.id)?.parentId).toBe(work.id)
+
+    const top = removeList(deep, work.id)
+    expect(findList(top, clients.id)?.parentId).toBe(null)
+    expect(findList(top, hiring.id)?.parentId).toBe(clients.id)
+  })
+
+  it('gathers the tasks of the lists inside it into its view and its count (LST-41)', () => {
+    const { lists, work, home, clients, hiring } = folders()
+    const tasks = [
+      moveToList(createTask('Ship it'), work.id),
+      moveToList(createTask('Call Acme'), clients.id),
+      completeTask(moveToList(createTask('Invoice Acme'), clients.id), AT),
+      moveToList(createTask('Fix sink'), home.id),
+    ]
+
+    expect(listAndNested(lists, work.id)).toEqual(new Set([work.id, clients.id, hiring.id]))
+    expect(tasks.filter((task) => isInListOrNested(task, work.id, lists)).map((task) => task.title)).toEqual([
+      'Ship it',
+      'Call Acme',
+      'Invoice Acme',
+    ])
+    expect(tasks.filter((task) => isInListOrNested(task, clients.id, lists)).map((task) => task.title)).toEqual([
+      'Call Acme',
+      'Invoice Acme',
+    ])
+    expect(summarizeLists(lists, tasks, AT).map(({ list: shown, open, depth }) => [shown.name, open, depth])).toEqual([
+      ['Work', 2, 0],
+      ['Clients', 1, 1],
+      ['Hiring', 0, 1],
+      ['Home', 1, 0],
+    ])
   })
 })

@@ -1369,6 +1369,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                           onOpen={(id) => { setView(oneListView(id)) }}
                           onAdd={handleAddList}
                           onRename={lists.rename}
+                          onNest={lists.nest}
                           onDelete={handleDeleteList}
                           ownEmail={storage.canShare ? account.email : null}
                           onShare={lists.share}

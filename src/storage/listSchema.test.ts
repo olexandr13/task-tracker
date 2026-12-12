@@ -16,9 +16,27 @@ describe('reading a saved list', () => {
 
     expect(toStoredList(shared)).toEqual({
       version: LIST_SCHEMA_VERSION,
-      list: { id: work.id, name: 'Work', createdAt: work.createdAt, order: 1024 },
+      list: { id: work.id, name: 'Work', createdAt: work.createdAt, order: 1024, parentId: null },
     })
     expect(readList(toStoredList(shared))).toEqual(work)
+  })
+
+  it('keeps the list it sits inside (LST-39)', () => {
+    const inside = { ...work, parentId: 'the-work-folder' }
+
+    expect(readList(toStoredList(inside))).toEqual(inside)
+  })
+
+  it('reads a version 1 list, from before lists nested, as one at the top', () => {
+    const { id, name, createdAt, order } = work
+
+    expect(readList({ version: 1, list: { id, name, createdAt, order } })).toEqual({ ...work, parentId: null })
+  })
+
+  it('refuses a list that names itself or nothing readable as the list it sits inside', () => {
+    for (const parentId of [work.id, '', 42, undefined]) {
+      expect(readList({ version: LIST_SCHEMA_VERSION, list: { ...toStoredList(work).list, parentId } })).toBe(null)
+    }
   })
 
   it('refuses a version it does not know: a shape it cannot be sure of is left unread', () => {

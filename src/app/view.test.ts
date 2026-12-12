@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createGoal, createList, createTask, linkToGoal, moveToList, setDueDate, toLocalDay } from '../core'
+import { appendList, createGoal, createList, createTask, linkToGoal, moveToList, nestList, setDueDate, toLocalDay } from '../core'
 import {
   allDoneMessage,
   doneSpans,
@@ -279,5 +279,20 @@ describe('a goal\'s view', () => {
     expect(viewLabel(view)).toBe('Goals')
     expect(emptyMessage(view, [], [fit])).toBe('Nothing serves Get fit yet. Add a task to move it forward.')
     expect(allDoneMessage(view, [], [fit])).toBe('Every task for Get fit is done. Goal reached!')
+  })
+})
+
+describe('a list holding others', () => {
+  it('shows in its view the tasks of the lists inside it, and they theirs alone (LST-41)', () => {
+    const [work, clients] = appendList(appendList([], createList('Work')), createList('Clients'))
+    const lists = nestList([work, clients], clients.id, work.id)
+    const call = moveToList(createTask('Call Acme'), clients.id)
+    const ship = moveToList(createTask('Ship it'), work.id)
+    const now = new Date()
+
+    expect(showsTask(oneListView(work.id), call, now, lists)).toBe(true)
+    expect(showsTask(oneListView(work.id), ship, now, lists)).toBe(true)
+    expect(showsTask(oneListView(clients.id), ship, now, lists)).toBe(false)
+    expect(showsTask('inbox', call, now, lists)).toBe(false)
   })
 })

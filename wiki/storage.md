@@ -132,6 +132,8 @@ changes shape.
 - **STORE-27** The lists have **their own version**, apart from the tasks' and the ledger's — a list
   and a task have no reason to change shape together. A list in a version the app does not
   recognise, or not shaped as it should be, is ignored with a warning and left as it is (STORE-7).
+  Version 2 added the list a list sits inside (LST-39), by its id; a version 1 list reads as one at
+  the top.
 - **STORE-28** Changes are written **list by list**, and field by field, as with the tasks
   (STORE-16): a device writes only what it changed of the lists it changed — a list moved, its place
   alone — so changes to different lists, or to different parts of one, never undo one another, and

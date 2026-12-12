@@ -1,5 +1,5 @@
 import { Fragment, useId, type ReactElement, type ReactNode } from 'react'
-import { isShared, sortLists, type List, type ListId } from '../../core'
+import { isShared, listDepth, sortLists, type List, type ListId } from '../../core'
 import { isViewOn, modesShown, organizePagesShown, reflectPagesShown, rewardsPagesShown, useFeaturesOff } from '../features'
 import { navItemOff, navItemOn } from '../navTones'
 import { describeNoticeCount } from '../notificationLabels'
@@ -181,6 +181,7 @@ export function SideNav({
                       key={list.id}
                       listId={list.id}
                       name={list.name}
+                      depth={listDepth(list, lists)}
                       // A list someone else sees too wears two people rather than a folder (LST-35).
                       icon={isShared(list) ? <PeopleIcon className={subGlyph} /> : <FolderIcon className={subGlyph} />}
                       active={view === oneListView(list.id)}
@@ -395,11 +396,13 @@ interface ListEntryProps {
   name: string
   icon: ReactElement
   active: boolean
+  /** How deep it sits inside other lists (LST-39): 0 for one straight under Lists. */
+  depth?: number
   onSelect: () => void
 }
 
-/** A list under Lists: goes to its view, and files a task dropped on it. */
-function ListEntry({ listId, name, icon, active, onSelect }: ListEntryProps) {
+/** A list under Lists: goes to its view, and files a task dropped on it. A list inside another is drawn in under it. */
+function ListEntry({ listId, name, icon, active, depth = 0, onSelect }: ListEntryProps) {
   const { isOver, setNodeRef } = useListDropTarget(listId, name)
   const tone = isOver ? subItemOver : active ? navItemOn : navItemOff
 
@@ -411,6 +414,7 @@ function ListEntry({ listId, name, icon, active, onSelect }: ListEntryProps) {
         aria-current={active ? 'page' : undefined}
         title={name}
         className={`${subItem} ${tone}`}
+        style={depth > 0 ? { paddingLeft: `calc(2.375rem + ${String(depth * 0.75)}rem)` } : undefined}
       >
         {icon}
         <span className="min-w-0 truncate">{name}</span>

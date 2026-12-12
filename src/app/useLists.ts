@@ -5,6 +5,8 @@ import {
   handOverList,
   isNameTaken,
   keepList,
+  nestList,
+  removeList,
   renameList,
   shareList,
   sortLists,
@@ -105,10 +107,21 @@ export function useLists(repository: ListRepository, onProblem: ReportProblem = 
    * A list someone else shared is not deleted but left (LST-30): it and its
    * tasks go from this account's lists and stay theirs — so its tasks are not
    * the caller's to empty.
+   *
+   * The lists inside it move up into whatever held it (LST-19), so deleting one
+   * list never takes another with it.
    */
   const remove = useCallback(
     (id: ListId) => {
-      apply((current) => current.filter((list) => list.id !== id))
+      apply((current) => removeList(current, id))
+    },
+    [apply],
+  )
+
+  /** Puts a list inside another, or at the top with null (LST-40). */
+  const nest = useCallback(
+    (id: ListId, parentId: ListId | null) => {
+      apply((current) => nestList(current, id, parentId))
     },
     [apply],
   )
@@ -152,5 +165,5 @@ export function useLists(repository: ListRepository, onProblem: ReportProblem = 
     [apply],
   )
 
-  return { lists, isLoading, add, rename, remove, share, unshare, handOver, keep }
+  return { lists, isLoading, add, rename, remove, nest, share, unshare, handOver, keep }
 }
