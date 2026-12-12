@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AssistantError } from './assistantSource'
 import { geminiAssistantSource } from './geminiAssistantSource'
 
-/* Asking Gemini (AI-2, AI-8 in wiki/assistant.md). */
+/* Asking Gemini (AI-2, AI-8, AI-19 in wiki/assistant.md). */
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -13,6 +13,9 @@ function reply(status: number, body: unknown): Response {
 }
 
 const HI = [{ role: 'user', text: 'hi' }] as const
+
+/** Gemini picks its own model and has no effort to set: what is chosen does not change what it is asked. */
+const CHOICE = { model: 'gemini', effort: 'low' } as const
 
 const ANSWER = { candidates: [{ content: { parts: [{ text: 'Thinking', thought: true }, { text: '- Walk\n' }, { text: '- Read' }] } }] }
 
@@ -36,7 +39,7 @@ describe('geminiAssistantSource', () => {
       { role: 'model', text: '- Walk' },
       { role: 'user', text: 'Why?' },
     ] as const
-    expect(await geminiAssistantSource.ask('key-1', 'Be brief.', conversation)).toBe('- Walk\n- Read')
+    expect(await geminiAssistantSource.ask('key-1', 'Be brief.', conversation, undefined, CHOICE)).toEqual({ text: '- Walk\n- Read', model: 'gemini-flash-latest' })
 
     const [url, init] = fetch.mock.calls[0] as [string, RequestInit]
     expect(url).not.toContain('key-1')
@@ -55,7 +58,7 @@ describe('geminiAssistantSource', () => {
     const fetch = vi.fn().mockResolvedValue(reply(400, { error: { message: 'API key not valid. Please pass a valid API key.' } }))
     vi.stubGlobal('fetch', fetch)
 
-    const error = await failure(geminiAssistantSource.ask('bad', '', HI))
+    const error = await failure(geminiAssistantSource.ask('bad', '', HI, undefined, CHOICE))
 
     expect(fetch).toHaveBeenCalledOnce()
     expect(error.failure).toBe('key')
@@ -66,7 +69,7 @@ describe('geminiAssistantSource', () => {
     const fetch = vi.fn().mockResolvedValueOnce(reply(503, { error: { message: 'High demand.' } })).mockResolvedValueOnce(reply(200, ANSWER))
     vi.stubGlobal('fetch', fetch)
 
-    expect(await geminiAssistantSource.ask('k', '', HI)).toBe('- Walk\n- Read')
+    expect(await geminiAssistantSource.ask('k', '', HI, undefined, CHOICE)).toEqual({ text: '- Walk\n- Read', model: 'gemini-flash-lite-latest' })
     expect(fetch.mock.calls.map(([url]) => String(url).replace(/^.*models\//u, ''))).toEqual([
       'gemini-flash-latest:generateContent',
       'gemini-flash-lite-latest:generateContent',
@@ -80,7 +83,7 @@ describe('geminiAssistantSource', () => {
       .mockResolvedValueOnce(reply(200, ANSWER))
     vi.stubGlobal('fetch', fetch)
 
-    expect(await geminiAssistantSource.ask('k', '', HI)).toBe('- Walk\n- Read')
+    expect(await geminiAssistantSource.ask('k', '', HI, undefined, CHOICE)).toEqual({ text: '- Walk\n- Read', model: 'gemini-flash-lite-latest' })
   })
 
   it('says it is busy when every model is, a used-up quota being the same', async () => {
@@ -89,7 +92,7 @@ describe('geminiAssistantSource', () => {
       vi.fn().mockResolvedValueOnce(reply(503, {})).mockResolvedValueOnce(reply(429, { error: { message: 'Quota exceeded' } })),
     )
 
-    const error = await failure(geminiAssistantSource.ask('k', '', HI))
+    const error = await failure(geminiAssistantSource.ask('k', '', HI, undefined, CHOICE))
 
     expect(error.failure).toBe('busy')
     expect(error.message).toBe('gemini-flash-lite-latest: Quota exceeded')
@@ -97,18 +100,18 @@ describe('geminiAssistantSource', () => {
 
   it('says it was too slow when no model answered in time, rather than blaming the connection', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new DOMException('signal timed out', 'TimeoutError')))
-    expect((await failure(geminiAssistantSource.ask('k', '', HI))).failure).toBe('slow')
+    expect((await failure(geminiAssistantSource.ask('k', '', HI, undefined, CHOICE))).failure).toBe('slow')
   })
 
   it('says it could not be reached when nothing came back', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
-    expect((await failure(geminiAssistantSource.ask('k', '', HI))).failure).toBe('offline')
+    expect((await failure(geminiAssistantSource.ask('k', '', HI, undefined, CHOICE))).failure).toBe('offline')
   })
 
   it('says why an answer was withheld', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply(200, { promptFeedback: { blockReason: 'SAFETY' } })))
 
-    const error = await failure(geminiAssistantSource.ask('k', '', HI))
+    const error = await failure(geminiAssistantSource.ask('k', '', HI, undefined, CHOICE))
 
     expect(error.failure).toBe('refused')
     expect(error.message).toContain('SAFETY')
@@ -132,7 +135,7 @@ describe('geminiAssistantSource', () => {
       vi.stubGlobal('fetch', fetch)
       const run = vi.fn(() => [{ changed: ['urgent'] }])
 
-      expect(await geminiAssistantSource.ask('k', 'Be brief.', HI, { tools: TOOLS, run })).toBe('- Walk\n- Read')
+      expect(await geminiAssistantSource.ask('k', 'Be brief.', HI, { tools: TOOLS, run }, CHOICE)).toEqual({ text: '- Walk\n- Read', model: 'gemini-flash-latest' })
 
       expect(run).toHaveBeenCalledWith([{ name: 'update_task', args: { task_id: 'aaaaaaaa', urgent: true } }])
       const first = JSON.parse((fetch.mock.calls[0] as [string, RequestInit])[1].body as string) as Record<string, unknown>
@@ -152,7 +155,7 @@ describe('geminiAssistantSource', () => {
       fetch.mockResolvedValueOnce(reply(200, ANSWER))
       vi.stubGlobal('fetch', fetch)
 
-      await geminiAssistantSource.ask('k', '', HI, { tools: TOOLS, run: () => [{}] })
+      await geminiAssistantSource.ask('k', '', HI, { tools: TOOLS, run: () => [{}] }, CHOICE)
 
       const last = JSON.parse((fetch.mock.calls[5] as [string, RequestInit])[1].body as string) as Record<string, unknown>
       expect(last.toolConfig).toEqual({ functionCallingConfig: { mode: 'NONE' } })
@@ -163,7 +166,7 @@ describe('geminiAssistantSource', () => {
       vi.stubGlobal('fetch', fetch)
       const run = vi.fn(() => [{}])
 
-      const error = await failure(geminiAssistantSource.ask('k', '', HI, { tools: TOOLS, run }))
+      const error = await failure(geminiAssistantSource.ask('k', '', HI, { tools: TOOLS, run }, CHOICE))
 
       expect(error.failure).toBe('busy')
       expect(fetch).toHaveBeenCalledTimes(2)

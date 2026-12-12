@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { NO_ASSISTANT_KEYS } from '../../storage/assistantModels'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { useState, type ComponentProps } from 'react'
 import userEvent from '@testing-library/user-event'
@@ -41,7 +42,7 @@ function Settings({ from, onFoldChange, ...props }: Partial<Props> & { from: Set
       onHabitRestsChange={vi.fn()}
       casesCounting={{ countUnpaid: true, loading: false }}
       onCasesCountUnpaidChange={vi.fn()}
-      assistantKey={null}
+      assistantKeys={NO_ASSISTANT_KEYS}
       onAssistantKeyChange={vi.fn()}
       features={{ off: [], loading: false }}
       onFeatureChange={vi.fn()}
@@ -327,26 +328,36 @@ describe('under Cases (CHST-21, CHST-32)', () => {
   })
 })
 
-describe('the assistant’s key (AI-2)', () => {
-  it('takes a key under the Assistant’s switch, never drawing it back', async () => {
+describe('the assistant’s keys (AI-2)', () => {
+  it('takes a key for each service under the Assistant’s switch, never drawing it back', async () => {
     const onAssistantKeyChange = vi.fn()
     const user = renderSettings({ onAssistantKeyChange, from: { assistant: true } })
 
-    const box = screen.getByLabelText('Gemini API key')
-    expect(box.getAttribute('type')).toBe('password')
-    await user.type(box, 'key-1234{Enter}')
+    const claude = screen.getByLabelText('Anthropic API key')
+    expect(claude.getAttribute('type')).toBe('password')
+    await user.type(claude, 'key-1234{Enter}')
+    await user.type(screen.getByLabelText('Gemini API key'), 'key-5678{Enter}')
 
-    expect(onAssistantKeyChange).toHaveBeenCalledWith('key-1234')
+    expect(onAssistantKeyChange.mock.calls).toEqual([
+      ['claude', 'key-1234'],
+      ['gemini', 'key-5678'],
+    ])
   })
 
   it('names a saved key by its last four characters, and removes it', async () => {
     const onAssistantKeyChange = vi.fn()
-    const user = renderSettings({ assistantKey: 'secret-abcd', onAssistantKeyChange, from: { assistant: true } })
+    const user = renderSettings({
+      assistantKeys: { ...NO_ASSISTANT_KEYS, gemini: 'secret-abcd' },
+      onAssistantKeyChange,
+      from: { assistant: true },
+    })
 
     expect(screen.getByText('Key saved on this device, ending in abcd')).not.toBeNull()
     expect(document.body.textContent).not.toContain('secret')
+    // The Claude key is still to give.
+    expect(screen.getByLabelText('Anthropic API key')).not.toBeNull()
     await user.click(screen.getByRole('button', { name: 'Remove key' }))
 
-    expect(onAssistantKeyChange).toHaveBeenCalledWith(null)
+    expect(onAssistantKeyChange).toHaveBeenCalledWith('gemini', null)
   })
 })

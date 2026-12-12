@@ -32,7 +32,7 @@ thing every account keeps.
 - **FEAT-10** A part with **settings of its own** keeps them **under its switch**, one step down
   the same tree, rather than on a card of its own: **Habits** holds how the habit cards start out
   (HAB-23) and whether rests are limited (HAB-36), **Cases** whether tasks without points count
-  (CHST-32), and practice where a build offers it (CHST-21), and **Assistant** the Gemini key, this
+  (CHST-32), and practice where a build offers it (CHST-21), and **Assistant** a key for Claude and one for Gemini, this
   device's alone (AI-2). A
   **chevron** in front of the part's switch, named *Habits settings* or *Cases settings*, folds them
   away and brings them back; they start folded, and what is folded is kept on this device
@@ -89,7 +89,7 @@ thing every account keeps.
   - **Notifications** — the count of notices waiting beside its entry and on More (UI-82). The
     notices themselves and the browser's notifications are not part of it, and carry on: they go with
     Reminders, the modes and Cases, each by its own switch (NOTIF-8).
-  - **Assistant** — the key box under its switch on Settings (AI-2), and, while it is on, what the
+  - **Assistant** — the key boxes under its switch on Settings (AI-2), and, while it is on, what the
     switched-off parts would have told it: a part off is not sent (AI-5).
 - **FEAT-5** **Nothing is deleted.** A task keeps its list, its goal, its tags and its reward; the points,
   prizes, Balance categories and activity log all stay where they are; and a switch turned back on
@@ -99,7 +99,7 @@ thing every account keeps.
   off still starts at the reward set for new tasks (RWD-45). Time logged on a task while the
   Activity log is off is still written into it (ACT-21). The journal keeps its last week while it is
   off, the older days going as ever (JRN-8), the notes stay as they are (NOTE-10), and the
-  assistant's key and conversation stay on the device (AI-9). The backup holds everything
+  assistant's keys, its model and effort and its chats stay on the device (AI-9). The backup holds everything
   whatever is switched off (BAK-2).
 
 ## Parts of another
@@ -148,7 +148,7 @@ address lands), `src/app/featureLabels.ts` (the wording and the groups), `src/ap
 rail), `SideNav.tsx`, `BottomNav.tsx`, `MorePage.tsx`, `OrganizePage.tsx`, `ReflectPage.tsx`, `SectionNav.tsx`, `ModesPage.tsx` (the
 navigation), `TaskItem.tsx`, `TaskSheet.tsx`, `AddTaskSheet.tsx`, `TaskDescription.tsx`,
 `ProcrastinationMode.tsx`, `RewardsPage.tsx`, `ActivityPage.tsx` (what goes with a part),
-`src/app/useReminders.ts` and `useQuote.ts` (reminders and the quote, off), `AssistantSettings.tsx` (the assistant's key, under its switch), `TasksScreen.tsx` (the
+`src/app/useReminders.ts` and `useQuote.ts` (reminders and the quote, off), `AssistantSettings.tsx` (the assistant's keys, under its switch), `TasksScreen.tsx` (the
 limit on rests going with Habits).
 **Tested in:** `src/core/feature.test.ts`, `src/app/featureLabels.test.ts`, `src/storage/featureSchema.test.ts`,
 `src/storage/backupFile.test.ts`,

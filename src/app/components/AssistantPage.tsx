@@ -9,10 +9,30 @@ import {
   type AssistantMessage,
 } from '../../core'
 import {
+  ASSISTANT_EFFORTS,
+  ASSISTANT_MODELS,
+  assistantProviderOf,
+  type AssistantEffort,
+  type AssistantKeys,
+  type AssistantModelId,
+} from '../../storage/assistantModels'
+import {
   ASKING,
   ASSISTANT_EMPTY,
-  ASSISTANT_FAILURES,
   ASSISTANT_HEADING,
+  CHOOSE_MODEL,
+  describeAnsweredBy,
+  describeAssistantFailure,
+  describeModelChoice,
+  describeNoKey,
+  EFFORT_DESCRIPTION,
+  EFFORT_HEADING,
+  EFFORT_LABELS,
+  GEMINI_EFFORT,
+  MODEL_DESCRIPTIONS,
+  MODEL_HEADING,
+  MODEL_NAMES,
+  NEEDS_KEY,
   ASSISTANT_INTRO,
   CHAT_DELETED,
   CHAT_HISTORY,
@@ -26,7 +46,6 @@ import {
   EDITS_UNDONE,
   MESSAGE_LABELS,
   NEW_CHAT,
-  NO_KEY,
   OPEN_SETTINGS,
   QUESTION_LABEL,
   QUESTION_PLACEHOLDER,
@@ -55,8 +74,15 @@ const time = 'px-1 text-xs text-neutral-500 dark:text-neutral-400'
 const MAX_BOX_HEIGHT = 160
 
 interface AssistantPageProps {
-  /** Whether this device has been given a key (AI-3). */
+  /** Whether this device has a key for the model chosen (AI-3). */
   hasKey: boolean
+  /** The model questions go to (AI-17), and how hard it thinks (AI-18). */
+  model: AssistantModelId
+  effort: AssistantEffort
+  /** The keys this device holds, to say in the chooser which models need one. */
+  keys: AssistantKeys
+  onChooseModel: (model: AssistantModelId) => void
+  onChooseEffort: (effort: AssistantEffort) => void
   /** Every chat kept (AI-14); the one going on and the history are read from them with `now`. */
   chats: AssistantChats
   /** The questions asked and not yet answered, the one on its way first (AI-13). */
@@ -88,10 +114,17 @@ interface AssistantPageProps {
  * sends on both. The page opens on the latest turn, and each
  * answer is brought into view as it arrives, its first line at the top, so a
  * long one is read from its start (AI-7). Past chats are listed in a sheet
- * opened beside the heading, to open again or delete (AI-14).
+ * opened beside the heading, to open again or delete (AI-14). Above the box,
+ * with or without a key, is the model questions go to, pressed to choose
+ * another and its effort (AI-17, AI-18).
  */
 export function AssistantPage({
   hasKey,
+  model,
+  effort,
+  keys,
+  onChooseModel,
+  onChooseEffort,
   chats,
   pending,
   problem,
@@ -108,6 +141,7 @@ export function AssistantPage({
   const messages = open?.messages ?? []
   const history = assistantChatHistory(chats, now)
   const [showHistory, setShowHistory] = useState(false)
+  const [showModels, setShowModels] = useState(false)
   const [draft, setDraft] = useState('')
   const questionId = useId()
   const box = useRef<HTMLTextAreaElement>(null)
@@ -240,7 +274,7 @@ export function AssistantPage({
 
       {problem !== null && (
         <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200">
-          <p>{ASSISTANT_FAILURES[problem.failure]}</p>
+          <p>{describeAssistantFailure(problem.failure, problem.provider)}</p>
           <p className="mt-1 text-xs text-red-700/80 dark:text-red-300/70">{problem.detail}</p>
         </div>
       )}
@@ -249,7 +283,8 @@ export function AssistantPage({
         // Held at the foot of the screen, over the conversation as it scrolls, clear of a phone's
         // bar. Its negative margin takes back the page's own bottom space, so it rests where it is
         // held and does not ride up at the end of the scroll.
-        <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-4 -mb-8 flex flex-col gap-2.5 bg-linear-to-t from-neutral-50 from-75% to-transparent px-4 pt-6 pb-3 md:bottom-0 md:mx-0 md:px-0 md:pb-5 dark:from-neutral-950">
+        <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-4 -mb-8 flex flex-col gap-2 bg-linear-to-t from-neutral-50 from-75% to-transparent px-4 pt-6 pb-3 md:bottom-0 md:mx-0 md:px-0 md:pb-5 dark:from-neutral-950">
+          <ModelButton model={model} effort={effort} onPress={() => { setShowModels(true) }} />
           <form
             className="flex items-end gap-2 rounded-2xl border border-neutral-300 bg-white py-1.5 pr-1.5 pl-3.5 shadow-sm transition-colors focus-within:border-blue-500 dark:border-neutral-700 dark:bg-neutral-900 dark:focus-within:border-blue-400"
             onSubmit={(event) => {
@@ -287,14 +322,28 @@ export function AssistantPage({
           </form>
         </div>
       ) : (
-        <div className={`${card} flex flex-col gap-3 text-sm text-neutral-700 dark:text-neutral-300`}>
-          {NO_KEY.map((line) => (
-            <p key={line}>{line}</p>
-          ))}
-          <button type="button" onClick={onOpenSettings} className={`${primary} self-start`}>
-            {OPEN_SETTINGS}
-          </button>
+        <div className="flex flex-col gap-2">
+          <ModelButton model={model} effort={effort} onPress={() => { setShowModels(true) }} />
+          <div className={`${card} flex flex-col gap-3 text-sm text-neutral-700 dark:text-neutral-300`}>
+            {describeNoKey(assistantProviderOf(model)).map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+            <button type="button" onClick={onOpenSettings} className={`${primary} self-start`}>
+              {OPEN_SETTINGS}
+            </button>
+          </div>
         </div>
+      )}
+
+      {showModels && (
+        <ModelSheet
+          model={model}
+          effort={effort}
+          keys={keys}
+          onChooseModel={onChooseModel}
+          onChooseEffort={onChooseEffort}
+          onClose={() => { setShowModels(false) }}
+        />
       )}
 
       {showHistory && (
@@ -386,6 +435,129 @@ function ChatHistorySheet({ history, now, onOpen, onRemove, onRestore, onClose }
         </ul>
       </div>
     </BottomSheet>
+  )
+}
+
+/**
+ * The model questions go to, and for Claude its effort (AI-17, AI-18): always
+ * on show above the box, pressed to choose another.
+ */
+function ModelButton({ model, effort, onPress }: { model: AssistantModelId; effort: AssistantEffort; onPress: () => void }) {
+  const choice = describeModelChoice(model, effort)
+  return (
+    <button
+      type="button"
+      onClick={onPress}
+      aria-label={`${CHOOSE_MODEL}: ${choice}`}
+      className="inline-flex min-h-9 items-center gap-1.5 self-start rounded-full border border-neutral-200 bg-white py-1 pr-2.5 pl-3 text-xs font-medium text-neutral-700 shadow-xs transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 active:bg-blue-50 md:min-h-7 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:border-blue-800 dark:hover:bg-blue-950/40 dark:hover:text-blue-300"
+    >
+      <AssistantIcon className="size-3.5 shrink-0 text-blue-600 dark:text-blue-400" />
+      {choice}
+      <ChevronDownIcon />
+    </button>
+  )
+}
+
+/** A segment of the effort control; its radio is the one it wears the focus ring for. */
+const segment =
+  'flex min-h-10 cursor-pointer items-center justify-center rounded-md px-1.5 text-center text-sm text-neutral-500 transition-colors outline-offset-2 hover:text-neutral-900 has-checked:bg-white has-checked:font-medium has-checked:text-neutral-900 has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-blue-500 md:min-h-8 dark:text-neutral-400 dark:hover:text-neutral-100 dark:has-checked:bg-neutral-700 dark:has-checked:text-neutral-100'
+
+interface ModelSheetProps {
+  model: AssistantModelId
+  effort: AssistantEffort
+  keys: AssistantKeys
+  onChooseModel: (model: AssistantModelId) => void
+  onChooseEffort: (effort: AssistantEffort) => void
+  onClose: () => void
+}
+
+/**
+ * The models to choose from (AI-17), each with a line on what it is like and,
+ * where this device has no key for it, that it needs one; and under them the
+ * effort a Claude model puts in (AI-18). Each is a real radio, so the arrow
+ * keys move along them; a choice is made as it is pressed.
+ */
+function ModelSheet({ model, effort, keys, onChooseModel, onChooseEffort, onClose }: ModelSheetProps) {
+  const modelName = useId()
+  const effortName = useId()
+  const modelHeading = useId()
+  const effortHeading = useId()
+  const gemini = model === 'gemini'
+
+  return (
+    <BottomSheet label={CHOOSE_MODEL} onClose={onClose}>
+      <div className="flex max-h-[75dvh] flex-col gap-4 overflow-y-auto px-4 pb-1 md:w-[28rem] md:px-5">
+        <div className="flex flex-col gap-2">
+          <h2 id={modelHeading} className="text-base font-medium text-neutral-900 dark:text-neutral-100">
+            {MODEL_HEADING}
+          </h2>
+          <div role="radiogroup" aria-labelledby={modelHeading} className="-mx-2 flex flex-col">
+            {ASSISTANT_MODELS.map((option) => (
+              <label
+                key={option.id}
+                className="flex cursor-pointer items-start gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-neutral-100 has-focus-visible:outline-2 has-focus-visible:outline-blue-500 dark:hover:bg-neutral-800"
+              >
+                <input
+                  type="radio"
+                  name={modelName}
+                  value={option.id}
+                  checked={model === option.id}
+                  onChange={() => { onChooseModel(option.id) }}
+                  className="mt-0.5 size-4 shrink-0 accent-blue-600"
+                />
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span className="text-sm text-neutral-900 dark:text-neutral-100">{MODEL_NAMES[option.id]}</span>
+                  <span className="text-xs text-neutral-500 dark:text-neutral-400">
+                    {MODEL_DESCRIPTIONS[option.id]}
+                    {keys[option.provider] === null && ` ${NEEDS_KEY}.`}
+                  </span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </div>
+        <div className="flex flex-col gap-2">
+          <h2 id={effortHeading} className="text-base font-medium text-neutral-900 dark:text-neutral-100">
+            {EFFORT_HEADING}
+          </h2>
+          {gemini ? (
+            <p className="text-sm text-neutral-600 dark:text-neutral-400">{GEMINI_EFFORT}</p>
+          ) : (
+            <>
+              <div
+                role="radiogroup"
+                aria-labelledby={effortHeading}
+                className="grid grid-cols-5 gap-1 rounded-lg bg-neutral-100 p-1 dark:bg-neutral-800"
+              >
+                {ASSISTANT_EFFORTS.map((value) => (
+                  <label key={value} className={segment}>
+                    <input
+                      type="radio"
+                      name={effortName}
+                      value={value}
+                      checked={effort === value}
+                      onChange={() => { onChooseEffort(value) }}
+                      className="sr-only"
+                    />
+                    {EFFORT_LABELS[value]}
+                  </label>
+                ))}
+              </div>
+              <p className="text-xs text-neutral-500 dark:text-neutral-400">{EFFORT_DESCRIPTION}</p>
+            </>
+          )}
+        </div>
+      </div>
+    </BottomSheet>
+  )
+}
+
+/** A small chevron pointing down: there is a choice behind this. */
+function ChevronDownIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-3.5 shrink-0 opacity-60">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
   )
 }
 
@@ -483,7 +655,10 @@ function Message({ message, now, waiting = false }: { message: AssistantMessage;
         <span className="sr-only">{label}: </span>
         <FormattedText text={message.text} />
       </div>
-      <span className={time}>{describeMessageTime(message.at, now)}</span>
+      <span className={time}>
+        {describeMessageTime(message.at, now)}
+        {message.model !== undefined && ` · ${describeAnsweredBy(message.model)}`}
+      </span>
     </div>
   )
 }

@@ -3,10 +3,11 @@ import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createTask, type AssistantChats, type AssistantData, type AssistantMessage, type Task } from '../core'
 import { DEFAULT_ASSISTANT_DEVICE, type AssistantDevice, type AssistantDeviceRepository } from '../storage/assistantDeviceRepository'
+import { NO_ASSISTANT_KEYS } from '../storage/assistantModels'
 import { AssistantError, type AssistantSource } from '../storage/assistantSource'
-import { useAssistant, type AssistantTasks } from './useAssistant'
+import { useAssistant, type AssistantSources, type AssistantTasks } from './useAssistant'
 
-/* Asking the assistant (AI-1, AI-2, AI-8, AI-11 in wiki/assistant.md; STORE-69 in wiki/storage.md). */
+/* Asking the assistant (AI-1, AI-2, AI-8, AI-11, AI-17, AI-18, AI-19 in wiki/assistant.md; STORE-69 in wiki/storage.md). */
 
 afterEach(cleanup)
 
@@ -17,11 +18,10 @@ const BEFORE: AssistantMessage[] = [
   { role: 'model', text: '- Walk', at: '2026-11-03T08:00:01.000Z' },
 ]
 
-/** A device with `apiKey`, and `messages` as the chat on screen. */
+/** A device asking Gemini with `apiKey`, and `messages` as the chat on screen. */
 function chatting(apiKey: string, messages: AssistantMessage[]): AssistantDevice {
-  return messages.length === 0
-    ? { ...DEFAULT_ASSISTANT_DEVICE, apiKey }
-    : { apiKey, chats: [{ id: 'chat', messages }], openId: 'chat', openedAt: null }
+  const asking = { ...DEFAULT_ASSISTANT_DEVICE, model: 'gemini' as const, keys: { ...NO_ASSISTANT_KEYS, gemini: apiKey } }
+  return messages.length === 0 ? asking : { ...asking, chats: [{ id: 'chat', messages }], openId: 'chat', openedAt: null }
 }
 
 /** The turns of the chat spoken in last. */
@@ -35,16 +35,24 @@ function repository(saved: AssistantDevice = DEFAULT_ASSISTANT_DEVICE) {
   return { device, save }
 }
 
-function source(ask: AssistantSource['ask']) {
-  return { ask: vi.fn(ask) }
+type Ask = AssistantSource['ask']
+
+/** A source whose model answers with the text `ask` comes to, as Gemini Flash. */
+function source(ask: (...args: Parameters<Ask>) => Promise<string>) {
+  return { ask: vi.fn((...args: Parameters<Ask>) => ask(...args).then((text) => ({ text, model: 'gemini-flash-latest' }))) }
+}
+
+/** `gemini` for Gemini, and for Claude too unless `claude` is given. */
+function sources(gemini: AssistantSource, claude: AssistantSource = gemini): AssistantSources {
+  return { gemini, claude }
 }
 
 describe('useAssistant', () => {
   it('asks nothing without a key, nor a blank question (AI-3)', async () => {
     const gemini = source(() => Promise.resolve('- Walk'))
-    const keyless = renderHook(() => useAssistant(gemini, repository().device))
+    const keyless = renderHook(() => useAssistant(sources(gemini), repository().device))
     await act(async () => { expect(await keyless.result.current.ask(DATA, 'Hi', NOW)).toBe(false) })
-    const keyed = renderHook(() => useAssistant(gemini, repository(chatting('k', [])).device))
+    const keyed = renderHook(() => useAssistant(sources(gemini), repository(chatting('k', [])).device))
     await act(async () => { expect(await keyed.result.current.ask(DATA, '   ', NOW)).toBe(false) })
 
     expect(gemini.ask).not.toHaveBeenCalled()
@@ -53,7 +61,7 @@ describe('useAssistant', () => {
   it('sends the conversation with the new question, the data in the instructions, and keeps the answer (AI-4, AI-11)', async () => {
     const gemini = source(() => Promise.resolve('* Because it is short'))
     const { device, save } = repository(chatting('key-1', BEFORE))
-    const { result } = renderHook(() => useAssistant(gemini, device))
+    const { result } = renderHook(() => useAssistant(sources(gemini), device))
 
     await act(async () => { expect(await result.current.ask(DATA, ' Why? ', NOW)).toBe(true) })
 
@@ -62,13 +70,13 @@ describe('useAssistant', () => {
     expect(instructions).toContain('Now: Tuesday 2026-11-03, 10:00.')
     expect(sent?.map((message) => message.text)).toEqual(['What next?', '- Walk', 'Why?'])
     expect(kept(result.current.chats).map((message) => message.text)).toEqual(['What next?', '- Walk', 'Why?', '- Because it is short'])
-    expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ apiKey: 'key-1' }))
+    expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ keys: { claude: null, gemini: 'key-1' } }))
   })
 
   it('shows a question as pending until its answer is in, and sends one asked meanwhile after it, with that answer (AI-13)', async () => {
     const answers: ((text: string) => void)[] = []
     const gemini = source(() => new Promise((resolve) => { answers.push(resolve) }))
-    const { result } = renderHook(() => useAssistant(gemini, repository(chatting('k', [])).device))
+    const { result } = renderHook(() => useAssistant(sources(gemini), repository(chatting('k', [])).device))
 
     let first: Promise<boolean> = Promise.resolve(false)
     let second: Promise<boolean> = Promise.resolve(false)
@@ -96,7 +104,7 @@ describe('useAssistant', () => {
   it('sends none of the questions waiting behind one that brought nothing back (AI-8, AI-13)', async () => {
     let fail: (error: Error) => void = () => {}
     const gemini = source(() => new Promise((_resolve, reject) => { fail = reject }))
-    const { result } = renderHook(() => useAssistant(gemini, repository(chatting('k', BEFORE)).device))
+    const { result } = renderHook(() => useAssistant(sources(gemini), repository(chatting('k', BEFORE)).device))
 
     let first: Promise<boolean> = Promise.resolve(true)
     let second: Promise<boolean> = Promise.resolve(true)
@@ -117,18 +125,18 @@ describe('useAssistant', () => {
 
   it('says why no answer came, leaving the conversation as it was (AI-8)', async () => {
     const gemini = source(() => Promise.reject(new AssistantError('key', 'API key not valid.')))
-    const { result } = renderHook(() => useAssistant(gemini, repository(chatting('bad', BEFORE)).device))
+    const { result } = renderHook(() => useAssistant(sources(gemini), repository(chatting('bad', BEFORE)).device))
 
     await act(async () => { expect(await result.current.ask(DATA, 'Why?', NOW)).toBe(false) })
 
-    expect(result.current.problem).toEqual({ failure: 'key', detail: 'API key not valid.' })
+    expect(result.current.problem).toEqual({ failure: 'key', detail: 'API key not valid.', provider: 'gemini' })
     expect(kept(result.current.chats)).toEqual(BEFORE)
   })
 
   it('starts a new chat, keeping the old one in the history and dropping an answer to it that comes after (AI-11, AI-14)', async () => {
     let answer: (text: string) => void = () => {}
     const gemini = source(() => new Promise((resolve) => { answer = resolve }))
-    const { result } = renderHook(() => useAssistant(gemini, repository(chatting('k', BEFORE)).device))
+    const { result } = renderHook(() => useAssistant(sources(gemini), repository(chatting('k', BEFORE)).device))
 
     let first: Promise<boolean> = Promise.resolve(false)
     act(() => { first = result.current.ask(DATA, 'Why?', NOW) })
@@ -145,7 +153,7 @@ describe('useAssistant', () => {
 
   it('opens a past chat and goes on with it, and deletes and puts back a chat (AI-14)', async () => {
     const gemini = source(() => Promise.resolve('Sure'))
-    const { result } = renderHook(() => useAssistant(gemini, repository(chatting('k', BEFORE)).device))
+    const { result } = renderHook(() => useAssistant(sources(gemini), repository(chatting('k', BEFORE)).device))
     const tomorrow = new Date(2026, 10, 4, 8, 0)
 
     act(() => { result.current.clear() })
@@ -161,20 +169,54 @@ describe('useAssistant', () => {
     expect(result.current.chats.chats).toEqual([chat])
   })
 
-  it('gives and takes away the key, a blank one being none (AI-2)', () => {
+  it('gives and takes away each service its key, a blank one being none (AI-2)', () => {
     const { device, save } = repository()
-    const { result } = renderHook(() => useAssistant(source(() => Promise.resolve('')), device))
+    const { result } = renderHook(() => useAssistant(sources(source(() => Promise.resolve(''))), device))
 
-    act(() => { result.current.setKey('  key-1 ') })
-    expect(result.current.apiKey).toBe('key-1')
-    act(() => { result.current.setKey('   ') })
-    expect(result.current.apiKey).toBeNull()
+    act(() => { result.current.setKey('claude', '  key-1 ') })
+    expect(result.current.keys).toEqual({ claude: 'key-1', gemini: null })
+    // Haiku is chosen at first, so the Claude key is the one it needs.
+    expect(result.current.hasKey).toBe(true)
+    act(() => { result.current.setKey('gemini', 'key-2') })
+    act(() => { result.current.setKey('claude', '   ') })
+    expect(result.current.keys).toEqual({ claude: null, gemini: 'key-2' })
+    expect(result.current.hasKey).toBe(false)
+    act(() => { result.current.setKey('gemini', null) })
     expect(save).toHaveBeenLastCalledWith(DEFAULT_ASSISTANT_DEVICE)
+  })
+
+  it('asks the model chosen, with its own key and the effort chosen, and keeps which model answered (AI-17, AI-18, AI-19)', async () => {
+    const gemini = source(() => Promise.resolve('From Gemini'))
+    const claude = { ask: vi.fn<Ask>(() => Promise.resolve({ text: 'From Claude', model: 'claude-haiku-5-5' })) }
+    const { device, save } = repository({ ...DEFAULT_ASSISTANT_DEVICE, keys: { claude: 'c-key', gemini: 'g-key' } })
+    const { result } = renderHook(() => useAssistant(sources(gemini, claude), device))
+    expect([result.current.model, result.current.effort]).toEqual(['claude-haiku-5-5', 'low'])
+    // Asked now: an answer counts on the day it arrives (AI-12), so all three stay in one chat.
+
+    await act(async () => { await result.current.ask(DATA, 'Hi', new Date()) })
+    expect(claude.ask.mock.calls[0]?.[0]).toBe('c-key')
+    expect(claude.ask.mock.calls[0]?.[4]).toEqual({ model: 'claude-haiku-5-5', effort: 'low' })
+
+    act(() => { result.current.setModel('claude-opus-5-5') })
+    act(() => { result.current.setEffort('high') })
+    await act(async () => { await result.current.ask(DATA, 'Again', new Date()) })
+    expect(claude.ask.mock.calls[1]?.[4]).toEqual({ model: 'claude-opus-5-5', effort: 'high' })
+
+    act(() => { result.current.setModel('gemini') })
+    await act(async () => { await result.current.ask(DATA, 'And Gemini?', new Date()) })
+    expect(gemini.ask.mock.calls[0]?.[0]).toBe('g-key')
+
+    expect(kept(result.current.chats).filter((message) => message.role === 'model').map((message) => message.model)).toEqual([
+      'claude-haiku-5-5',
+      'claude-haiku-5-5',
+      'gemini-flash-latest',
+    ])
+    expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ model: 'gemini', effort: 'high' }))
   })
 
   it("starts a new chat on a new day: yesterday's turns are not sent, and give way to today's (AI-12)", async () => {
     const gemini = source(() => Promise.resolve('Morning'))
-    const { result } = renderHook(() => useAssistant(gemini, repository(chatting('k', BEFORE)).device))
+    const { result } = renderHook(() => useAssistant(sources(gemini), repository(chatting('k', BEFORE)).device))
     const tomorrow = new Date(2026, 10, 4, 8, 0)
 
     await act(async () => { expect(await result.current.ask(DATA, 'Hello', tomorrow)).toBe(true) })
@@ -204,7 +246,7 @@ describe('useAssistant', () => {
     }
 
     /** A source whose model makes the urgent its call, then answers. */
-    const urgentThenAnswer: AssistantSource['ask'] = (_key, _instructions, _messages, tools) => {
+    const urgentThenAnswer = (...[, , , tools]: Parameters<Ask>) => {
       tools?.run([{ name: 'update_task', args: { task_id: 'aaaaaaaa', urgent: true } }])
       return Promise.resolve('Made it urgent.')
     }
@@ -212,7 +254,7 @@ describe('useAssistant', () => {
     it('lets the answer change the tasks, and keeps what it changed with it', async () => {
       const gemini = source(urgentThenAnswer)
       const { held, tasks } = holder()
-      const { result } = renderHook(() => useAssistant(gemini, repository(chatting('k', [])).device))
+      const { result } = renderHook(() => useAssistant(sources(gemini), repository(chatting('k', [])).device))
 
       await act(async () => { expect(await result.current.ask(DATA, 'Make the bank urgent', NOW, tasks)).toBe(true) })
 
@@ -225,15 +267,15 @@ describe('useAssistant', () => {
 
     it('gives the model no tools when asked without the tasks', async () => {
       const gemini = source(() => Promise.resolve('Hi'))
-      const { result } = renderHook(() => useAssistant(gemini, repository(chatting('k', [])).device))
-      await act(async () => { await result.current.ask(DATA, 'Hi', NOW) })
+      const { result } = renderHook(() => useAssistant(sources(gemini), repository(chatting('k', [])).device))
+      await act(async () => { await result.current.ask(DATA, 'Hi', new Date()) })
       expect(gemini.ask.mock.calls[0]?.[3]).toBeUndefined()
     })
 
     it('reminds the model in later turns of what an answer changed', async () => {
       const gemini = source(urgentThenAnswer)
       const { tasks } = holder()
-      const { result } = renderHook(() => useAssistant(gemini, repository(chatting('k', [])).device))
+      const { result } = renderHook(() => useAssistant(sources(gemini), repository(chatting('k', [])).device))
 
       // Asked now: an answer counts on the day it arrives (AI-12).
       await act(async () => { await result.current.ask(DATA, 'Make it urgent', new Date(), tasks) })
@@ -244,7 +286,7 @@ describe('useAssistant', () => {
 
     it('takes the changes back on Undo, marking them undone, and refuses once the tasks have changed since', async () => {
       const { held, tasks } = holder()
-      const { result } = renderHook(() => useAssistant(source(urgentThenAnswer), repository(chatting('k', [])).device))
+      const { result } = renderHook(() => useAssistant(sources(source(urgentThenAnswer)), repository(chatting('k', [])).device))
       await act(async () => { await result.current.ask(DATA, 'Make it urgent', NOW, tasks) })
       const chatId = result.current.chats.openId ?? ''
       const at = kept(result.current.chats)[1]?.at ?? ''
@@ -260,13 +302,13 @@ describe('useAssistant', () => {
       expect(kept(result.current.chats)[1]?.edits?.undoneAt).toBe(NOW.toISOString())
     })
 
-    it('keeps the question and what was changed when Gemini fails after changing tasks', async () => {
+    it('keeps the question and what was changed when the model fails after changing tasks', async () => {
       const gemini = source((_key, _instructions, _messages, tools) => {
         tools?.run([{ name: 'update_task', args: { task_id: 'aaaaaaaa', urgent: true } }])
         return Promise.reject(new AssistantError('busy', 'High demand.'))
       })
       const { tasks } = holder()
-      const { result } = renderHook(() => useAssistant(gemini, repository(chatting('k', [])).device))
+      const { result } = renderHook(() => useAssistant(sources(gemini), repository(chatting('k', [])).device))
 
       await act(async () => { expect(await result.current.ask(DATA, 'Make it urgent', NOW, tasks)).toBe(true) })
 
@@ -287,7 +329,7 @@ describe('useAssistant', () => {
           }),
       )
       const { tasks } = holder()
-      const { result } = renderHook(() => useAssistant(gemini, repository(chatting('k', BEFORE)).device))
+      const { result } = renderHook(() => useAssistant(sources(gemini), repository(chatting('k', BEFORE)).device))
 
       act(() => { void result.current.ask(DATA, 'Make it urgent', NOW, tasks) })
       act(() => { result.current.clear() })

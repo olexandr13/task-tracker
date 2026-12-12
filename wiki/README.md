@@ -34,7 +34,7 @@ lets this be read as a description of the app rather than a wish list.
 | [Areas of life](areas.md) | The areas of life the owner names, each bound to tags, and the wheel of life: each area's tasks today, this week or this month, and how many are done |
 | [Activity log](activity-log.md) | The day hour by hour: what was done and for how long, the records added and changed, and what they add up to over a day, a week or a month |
 | [Journal](journal.md) | Insights, good things, achievements, gratitude, what to change or improve and thoughts, about three of each a day, bold, italic or struck through, and the week before kept to look back on |
-| [Assistant](assistant.md) | A conversation with Gemini that answers anything — what to do, how a day or week went — knowing the tasks, habits, goals, journal, time and notes; a key given on each device |
+| [Assistant](assistant.md) | A conversation with Claude or Gemini that answers anything and changes tasks when asked — what to do, how a day or week went — knowing the tasks, habits, goals, journal, time and notes; a model and effort to choose, a key given on each device |
 | [Notes](notes.md) | Anything written down to keep: newest first, changed in place, bold, italic, strikethrough and lists from buttons over the box |
 | [Check-ins](check-ins.md) | The top of every hour asking what was done: the hours it keeps to, the notice, and the notification while the app is open |
 | [Reminders](reminders.md) | The hour a task is due at coming round: what is said, when, and how it reaches you |

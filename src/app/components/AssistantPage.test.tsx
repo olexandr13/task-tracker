@@ -4,9 +4,10 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ComponentProps } from 'react'
 import { createTask, NO_ASSISTANT_CHATS, type AssistantChat, type AssistantChats, type AssistantEdits, type AssistantMessage } from '../../core'
+import { NO_ASSISTANT_KEYS } from '../../storage/assistantModels'
 import { AssistantPage } from './AssistantPage'
 
-/* The assistant's page (AI-1, AI-3, AI-6, AI-8, AI-11 in wiki/assistant.md). */
+/* The assistant's page (AI-1, AI-3, AI-6, AI-8, AI-11, AI-17, AI-18, AI-19 in wiki/assistant.md). */
 
 afterEach(cleanup)
 
@@ -27,9 +28,16 @@ function renderPage({ messages, ...props }: Partial<PageProps> & { messages?: As
   const onRemoveChat = vi.fn()
   const onRestoreChat = vi.fn()
   const onUndoEdits = vi.fn((_chatId: string, _at: string) => true)
+  const onChooseModel = vi.fn()
+  const onChooseEffort = vi.fn()
   render(
     <AssistantPage
       hasKey
+      model="claude-haiku-5-5"
+      effort="low"
+      keys={{ ...NO_ASSISTANT_KEYS, claude: 'k' }}
+      onChooseModel={onChooseModel}
+      onChooseEffort={onChooseEffort}
       chats={messages === undefined ? NO_ASSISTANT_CHATS : going(messages)}
       onOpenChat={onOpenChat}
       onRemoveChat={onRemoveChat}
@@ -44,7 +52,18 @@ function renderPage({ messages, ...props }: Partial<PageProps> & { messages?: As
       {...props}
     />,
   )
-  return { user: userEvent.setup(), onAsk, onNewChat, onOpenSettings, onOpenChat, onRemoveChat, onRestoreChat, onUndoEdits }
+  return {
+    user: userEvent.setup(),
+    onAsk,
+    onNewChat,
+    onOpenSettings,
+    onOpenChat,
+    onRemoveChat,
+    onRestoreChat,
+    onUndoEdits,
+    onChooseModel,
+    onChooseEffort,
+  }
 }
 
 describe('AssistantPage', () => {
@@ -117,6 +136,11 @@ describe('AssistantPage', () => {
     render(
       <AssistantPage
         hasKey
+        model="claude-haiku-5-5"
+        effort="low"
+        keys={NO_ASSISTANT_KEYS}
+        onChooseModel={() => {}}
+        onChooseEffort={() => {}}
         chats={NO_ASSISTANT_CHATS}
         pending={[]}
         problem={null}
@@ -186,21 +210,65 @@ describe('AssistantPage', () => {
     expect(screen.queryByRole('button', { name: 'Chat history' })).toBeNull()
   })
 
-  it('says where to give a key while the device has none, with no box (AI-3)', async () => {
+  it('says where to give a key while the device has none for the model chosen, with no box (AI-3)', async () => {
     const { user, onOpenSettings } = renderPage({ hasKey: false })
 
     expect(screen.queryByRole('textbox')).toBeNull()
+    expect(screen.getByText('Claude needs an Anthropic API key on this device.')).toBeTruthy()
+    // The model can still be changed, to one with a key.
+    expect(screen.getByRole('button', { name: 'Choose model: Claude Haiku 5.5 · Low effort' })).toBeTruthy()
     await user.click(screen.getByRole('button', { name: 'Open Settings' }))
 
     expect(onOpenSettings).toHaveBeenCalledOnce()
   })
 
-  it('says why no answer came, and what the service said (AI-8)', () => {
-    renderPage({ problem: { failure: 'busy', detail: 'High demand.' } })
+  it('says why no answer came, from which service, and what it said (AI-8)', () => {
+    renderPage({ problem: { failure: 'busy', detail: 'High demand.', provider: 'gemini' } })
 
     expect(screen.getByRole('alert').textContent).toBe(
       'Gemini is busy or your free quota is used up. Try again in a minute.High demand.',
     )
+  })
+
+  it('always shows the model above the box, and chooses another and its effort in a sheet (AI-17, AI-18)', async () => {
+    const { user, onChooseModel, onChooseEffort } = renderPage()
+
+    await user.click(screen.getByRole('button', { name: 'Choose model: Claude Haiku 5.5 · Low effort' }))
+    const models = screen.getByRole('radiogroup', { name: 'Model' })
+    expect(within(models).getByRole('radio', { name: /Claude Haiku 5\.5/u })).toHaveProperty('checked', true)
+    // No Gemini key on this device: the chooser says so, and lets it be chosen all the same.
+    expect(within(models).getByRole('radio', { name: /Gemini Flash.*Needs a key in Settings/u })).toBeTruthy()
+    await user.click(within(models).getByRole('radio', { name: /Claude Sonnet 5\.5/u }))
+    expect(onChooseModel).toHaveBeenCalledWith('claude-sonnet-5-5')
+
+    const efforts = screen.getByRole('radiogroup', { name: 'Effort' })
+    expect(within(efforts).getAllByRole('radio').map((radio) => radio.getAttribute('value'))).toEqual(['low', 'medium', 'high', 'xhigh', 'max'])
+    expect(within(efforts).getByRole('radio', { name: 'Low' })).toHaveProperty('checked', true)
+    await user.click(within(efforts).getByRole('radio', { name: 'Extra high' }))
+    expect(onChooseEffort).toHaveBeenCalledWith('xhigh')
+  })
+
+  it('shows Gemini without an effort, which Gemini sets for itself (AI-18)', async () => {
+    const { user } = renderPage({ model: 'gemini' })
+
+    await user.click(screen.getByRole('button', { name: 'Choose model: Gemini Flash' }))
+
+    expect(screen.queryByRole('radiogroup', { name: 'Effort' })).toBeNull()
+    expect(screen.getByText('Gemini decides for itself how hard to think.')).toBeTruthy()
+  })
+
+  it('names the model that gave each answer beside its time (AI-19)', () => {
+    renderPage({
+      messages: [
+        { role: 'user', text: 'Hi', at: NOW.toISOString() },
+        { role: 'model', text: 'Hello', at: NOW.toISOString(), model: 'claude-haiku-5-5' },
+        { role: 'user', text: 'Again', at: NOW.toISOString() },
+        { role: 'model', text: 'Hi again', at: NOW.toISOString(), model: 'gemini-flash-lite-latest' },
+      ],
+    })
+
+    expect(screen.getByText(/· Claude Haiku 5\.5$/u)).toBeTruthy()
+    expect(screen.getByText(/· Gemini Flash-Lite$/u)).toBeTruthy()
   })
 
   describe('what an answer changed (AI-16)', () => {

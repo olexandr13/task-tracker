@@ -47,6 +47,7 @@ interface Reply {
 }
 
 export const geminiAssistantSource: AssistantSource = {
+  // Which Gemini model answers is the app's to choose (AI-8), and Gemini has no effort to set.
   async ask(apiKey, instructions, messages, tools) {
     // Gemini's own names for the two sides, which are the ones kept.
     const contents: Content[] = messages.map(({ role, text }) => ({ role, parts: [{ text }] }))
@@ -57,9 +58,10 @@ export const geminiAssistantSource: AssistantSource = {
     let acted = false
     for (const model of MODELS) {
       try {
-        return await converse(model, apiKey, instructions, contents, tools, () => {
+        const text = await converse(model, apiKey, instructions, contents, tools, () => {
           acted = true
         })
+        return { text, model: model.name }
       } catch (error) {
         if (!(error instanceof AssistantError)) throw error
         last = error

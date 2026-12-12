@@ -7,6 +7,7 @@ import { FEATURES_HINT } from '../featureLabels'
 import { LIMIT_RESTS_DESCRIPTION, LIMIT_RESTS_LABEL } from '../habitLabels'
 import type { BackupStatus } from '../useBackup'
 import { AccountSummary } from './AccountSummary'
+import type { AssistantKeys, AssistantProvider } from '../../storage/assistantModels'
 import { AssistantSettings } from './AssistantSettings'
 import { BackupActions } from './BackupActions'
 import { CasesSettings, type CasesPractice } from './CasesSettings'
@@ -36,8 +37,8 @@ interface SettingsListProps {
   /** Cases practice (CHST-21), only where the build offers it (`DEV_FLAGS`). */
   casesPractice?: CasesPractice
   /** The assistant's key on this device (AI-2), or null. */
-  assistantKey: string | null
-  onAssistantKeyChange: (apiKey: string | null) => void
+  assistantKeys: AssistantKeys
+  onAssistantKeyChange: (provider: AssistantProvider, apiKey: string | null) => void
   /** The features switched off (FEAT-1), and whether the account has said yet (FEAT-8). */
   features: { readonly off: FeaturesOff; readonly loading: boolean }
   onFeatureChange: (feature: Feature, on: boolean) => void
@@ -79,7 +80,7 @@ export function SettingsList({
   casesCounting,
   onCasesCountUnpaidChange,
   casesPractice,
-  assistantKey,
+  assistantKeys,
   onAssistantKeyChange,
   features,
   onFeatureChange,
@@ -129,7 +130,7 @@ export function SettingsList({
     },
     assistant: {
       ...fold('assistant'),
-      children: <AssistantSettings apiKey={assistantKey} onChange={onAssistantKeyChange} />,
+      children: <AssistantSettings keys={assistantKeys} onChange={onAssistantKeyChange} />,
     },
   }
 

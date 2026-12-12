@@ -27,15 +27,25 @@ import {
   type AssistantData,
 } from '../core'
 import type { AssistantDeviceRepository } from '../storage/assistantDeviceRepository'
+import {
+  assistantProviderOf,
+  type AssistantEffort,
+  type AssistantModelId,
+  type AssistantProvider,
+} from '../storage/assistantModels'
 import { AssistantError, type AssistantFailure, type AssistantSource, type AssistantTools } from '../storage/assistantSource'
 import { EDITS_WITHOUT_ANSWER } from './assistantLabels'
 import { useDeviceSetting } from './useDeviceSetting'
 
-/** Why the last question brought nothing back, and what the service said. */
+/** Why the last question brought nothing back, what the service said, and which service it was. */
 export interface AssistantProblem {
   readonly failure: AssistantFailure
   readonly detail: string
+  readonly provider: AssistantProvider
 }
+
+/** Where answers come from: a source for each service (AI-17). */
+export type AssistantSources = Readonly<Record<AssistantProvider, AssistantSource>>
 
 /**
  * How the assistant reaches the tasks to change them (AI-15) and to take its
@@ -83,8 +93,8 @@ function toolsFor(tasks: AssistantTasks, record: { current: AssistantEdits | nul
 }
 
 /**
- * The assistant (AI-1): the key and the chats kept on this device
- * (STORE-69, AI-14), and asking.
+ * The assistant (AI-1): the keys, the model and effort chosen, and the chats
+ * kept on this device (STORE-69, AI-14, AI-17, AI-18), and asking.
  *
  * A question joins the conversation only once its answer is in (AI-11):
  * until then it is `pending`, shown but not kept, so one that brings nothing
@@ -97,7 +107,7 @@ function toolsFor(tasks: AssistantTasks, record: { current: AssistantEdits | nul
  * questions still out and waiting: an answer to the chat left is dropped when
  * it comes.
  */
-export function useAssistant(source: AssistantSource, repository: AssistantDeviceRepository) {
+export function useAssistant(sources: AssistantSources, repository: AssistantDeviceRepository) {
   const [device, setDevice] = useDeviceSetting(repository)
   const [pending, setPending] = useState<readonly string[]>([])
   const [problem, setProblem] = useState<AssistantProblem | null>(null)
@@ -107,6 +117,8 @@ export function useAssistant(source: AssistantSource, repository: AssistantDevic
   const session = useRef(0)
   // The device as last drawn, for the queue to start from.
   const latest = useRef(device)
+  // The key of the service the chosen model belongs to.
+  const apiKey = device.keys[assistantProviderOf(device.model)]
   useEffect(() => {
     latest.current = device
   }, [device])
@@ -124,7 +136,11 @@ export function useAssistant(source: AssistantSource, repository: AssistantDevic
     if (running.current) return
     running.current = true
     const asking = session.current
-    const { apiKey } = latest.current
+    // The model, effort and key as the first question goes: those waiting behind it go the same way.
+    const { model, effort } = latest.current
+    const provider = assistantProviderOf(model)
+    const apiKey = latest.current.keys[provider]
+    const source = sources[provider]
     // Over on a new day (AI-12), judged as the first question goes: those
     // waiting behind it follow on in the same chat, past midnight or not.
     let chat: AssistantChat = openAssistantChat(latest.current, queue.current[0]?.now) ?? newAssistantChat()
@@ -142,16 +158,16 @@ export function useAssistant(source: AssistantSource, repository: AssistantDevic
          * while it was on its way is kept only if it changed tasks, filed
          * in its chat, so the changes can still be seen and undone (AI-16).
          */
-        const keep = (answer: string) => {
+        const keep = (answer: string, answeredBy: string | null) => {
           const stale = asking !== session.current
           if (stale && record.current === null) return
-          chat = { ...chat, messages: answerAssistant(sent, answer, new Date(), record.current) }
+          chat = { ...chat, messages: answerAssistant(sent, answer, new Date(), record.current, answeredBy) }
           const kept = chat
           setDevice((current) => ({ ...current, ...(stale ? fileAssistantChat(current, kept) : keepAssistantChat(current, kept)) }))
         }
         try {
-          const answer = await source.ask(apiKey, assistantInstructions(next.data, next.now), turns, tools)
-          keep(answer)
+          const answer = await source.ask(apiKey, assistantInstructions(next.data, next.now), turns, tools, { model, effort })
+          keep(answer.text, answer.model)
           if (asking !== session.current) {
             next.done(true)
             break
@@ -161,15 +177,15 @@ export function useAssistant(source: AssistantSource, repository: AssistantDevic
           next.done(true)
         } catch (error) {
           // Tasks already changed stay changed: the question is kept, with them (AI-15).
-          if (record.current !== null) keep(EDITS_WITHOUT_ANSWER)
+          if (record.current !== null) keep(EDITS_WITHOUT_ANSWER, null)
           if (asking !== session.current) {
             next.done(true)
             break
           }
           setProblem(
             error instanceof AssistantError
-              ? { failure: error.failure, detail: error.message }
-              : { failure: 'other', detail: error instanceof Error ? error.message : String(error) },
+              ? { failure: error.failure, detail: error.message, provider }
+              : { failure: 'other', detail: error instanceof Error ? error.message : String(error), provider },
           )
           if (record.current !== null) {
             queue.current = queue.current.slice(1)
@@ -181,7 +197,7 @@ export function useAssistant(source: AssistantSource, repository: AssistantDevic
     } finally {
       if (asking === session.current) running.current = false
     }
-  }, [source, setDevice, letGo])
+  }, [sources, setDevice, letGo])
 
   /**
    * Asks `question`, after any still waiting, letting the answer change `tasks`
@@ -191,14 +207,14 @@ export function useAssistant(source: AssistantSource, repository: AssistantDevic
   const ask = useCallback(
     (data: AssistantData, question: string, now: Date = new Date(), tasks: AssistantTasks | null = null): Promise<boolean> => {
       const asked = normalizeAssistantQuestion(question)
-      if (device.apiKey === null || asked === '') return Promise.resolve(false)
+      if (apiKey === null || asked === '') return Promise.resolve(false)
       return new Promise<boolean>((done) => {
         queue.current = [...queue.current, { question: asked, data, now, tasks, done }]
         setPending(queue.current.map((queued) => queued.question))
         void work()
       })
     },
-    [device.apiKey, work],
+    [apiKey, work],
   )
 
   /** Leaves the chat on screen: every question still out or waiting let go of. */
@@ -262,12 +278,29 @@ export function useAssistant(source: AssistantSource, repository: AssistantDevic
     [setDevice],
   )
 
-  /** Gives the device a key, or takes it away with `null` (AI-2). */
+  /** Gives the device a key for `provider`, or takes it away with `null` (AI-2). */
   const setKey = useCallback(
-    (apiKey: string | null) => {
-      const trimmed = apiKey?.trim() ?? ''
-      setDevice((latest) => ({ ...latest, apiKey: trimmed === '' ? null : trimmed }))
+    (provider: AssistantProvider, key: string | null) => {
+      const trimmed = key?.trim() ?? ''
+      setDevice((latest) => ({ ...latest, keys: { ...latest.keys, [provider]: trimmed === '' ? null : trimmed } }))
       setProblem(null)
+    },
+    [setDevice],
+  )
+
+  /** Sends the next question to `model` (AI-17); one on its way still comes from the model it went to. */
+  const setModel = useCallback(
+    (model: AssistantModelId) => {
+      setDevice((latest) => ({ ...latest, model }))
+      setProblem(null)
+    },
+    [setDevice],
+  )
+
+  /** How hard a Claude model thinks over the next question (AI-18). */
+  const setEffort = useCallback(
+    (effort: AssistantEffort) => {
+      setDevice((latest) => ({ ...latest, effort }))
     },
     [setDevice],
   )
@@ -277,5 +310,23 @@ export function useAssistant(source: AssistantSource, repository: AssistantDevic
     () => ({ chats: device.chats, openId: device.openId, openedAt: device.openedAt }),
     [device.chats, device.openId, device.openedAt],
   )
-  return { apiKey: device.apiKey, chats, pending, problem, ask, clear, open, remove, restore, undoEdits, setKey }
+  return {
+    keys: device.keys,
+    model: device.model,
+    effort: device.effort,
+    /** Whether the model chosen can be asked: its service has a key on this device (AI-3). */
+    hasKey: apiKey !== null,
+    chats,
+    pending,
+    problem,
+    ask,
+    clear,
+    open,
+    remove,
+    restore,
+    undoEdits,
+    setKey,
+    setModel,
+    setEffort,
+  }
 }

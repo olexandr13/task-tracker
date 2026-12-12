@@ -54,6 +54,8 @@ export interface AssistantMessage {
   readonly at: string
   /** On an answer that changed tasks (AI-15): what it changed, to show and to undo (AI-16). */
   readonly edits?: AssistantEdits
+  /** On an answer: the model that gave it (AI-19), as its service names it. */
+  readonly model?: string
 }
 
 /** As long as a question can be. */
@@ -121,9 +123,16 @@ export function answerAssistant(
   answer: string,
   now: Date = new Date(),
   edits: AssistantEdits | null = null,
+  model: string | null = null,
 ): AssistantMessage[] {
-  const said: AssistantMessage = { role: 'model', text: tidyAssistantAnswer(answer), at: now.toISOString() }
-  return keepLatest([...messages, edits === null ? said : { ...said, edits }])
+  const said: AssistantMessage = {
+    role: 'model',
+    text: tidyAssistantAnswer(answer),
+    at: now.toISOString(),
+    ...(edits === null ? {} : { edits }),
+    ...(model === null ? {} : { model }),
+  }
+  return keepLatest([...messages, said])
 }
 
 /**

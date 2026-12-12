@@ -474,16 +474,20 @@ changes shape.
   still loading keep **nothing**, so a reload after signing out shows no one's tasks. A page too
   long to be worth keeping, or one the browser refuses, keeps nothing either. It has a version of
   its own, and one the app cannot read is no page: the reload waits, as it did before.
-- **STORE-69** What the **assistant** keeps — the Gemini API key (AI-2) and the chats, the latest
-  30, each with an id of its own and each turn with when it was said, which chat is on screen and
+- **STORE-69** What the **assistant** keeps — an API key for Claude and one for Gemini (AI-2), the
+  model and effort chosen (AI-17, AI-18), and the chats, the latest
+  30, each with an id of its own and each turn with when it was said, each answer with the model
+  that gave it (AI-19), which chat is on screen and
   when it was opened (AI-7, AI-11, AI-14), and on an answer that changed tasks what it changed,
   each task before and after in the shape a task is saved in, under the tasks' own version, so
   it is upgraded as tasks are (AI-15, AI-16) — is kept in this browser's `localStorage`, under a version of its
-  own, and **nowhere else**: not in the account, not synced, not in the backup. The key is the
-  owner's own, for a service outside the app, so each device is given it by hand, and it is never in
-  the app's code or in any committed file. A device with no key and no chats keeps no record
-  at all. A key that cannot be read is no key, and is given again; a chat that cannot be
-  read is let go of on its own, the key and the other chats kept. A record from when one
+  own, and **nowhere else**: not in the account, not synced, not in the backup. The keys are the
+  owner's own, for services outside the app, so each device is given them by hand, and they are never in
+  the app's code or in any committed file. A device with no key, no chats and nothing chosen
+  keeps no record at all. A key that cannot be read is no key, and is given again; a chat that
+  cannot be read is let go of on its own, the keys and the other chats kept; a model or effort no
+  longer offered is read as the default. A record from before there was a choice of service holds
+  the Gemini key, and is given Claude Haiku at low effort. A record from when one
   conversation was kept becomes the one chat, on screen; one from when only the last answer was
   kept becomes a chat of that question and its answer. An answer whose changes cannot be read is
   kept without its card.
@@ -607,7 +611,7 @@ limit on rests), `src/app/useHabitRests.ts`, `checkInDeviceRepository.ts`,
 reads it too, before the page is drawn), `src/storage/pageSnapshotRepository.ts` and
 `sessionStoragePageSnapshotRepository.ts` (the page as it was left),
 `src/storage/assistantDeviceRepository.ts`, `assistantDeviceSchema.ts` and
-`localStorageAssistantDeviceRepository.ts` (the assistant's key and conversation), `src/app/useTasks.ts`, `src/app/useLists.ts`,
+`localStorageAssistantDeviceRepository.ts` (the assistant's keys, model, effort and chats), `src/app/useTasks.ts`, `src/app/useLists.ts`,
 `src/app/useTags.ts` (keeping the tags tasks carry; all three build each change on the one before,
 STORE-39), `src/app/storageProblem.ts`, `useStorageProblem.ts` and `components/StorageProblemNotice.tsx`
 (saying what was refused). Who may read what: `firestore.rules`.
@@ -620,7 +624,7 @@ STORE-39), `src/app/storageProblem.ts`, `useStorageProblem.ts` and `components/S
 `src/storage/localTaskImport.test.ts` (the move, and upgrading older data),
 `src/storage/localTaskRepository.test.ts` (the guest's tasks),
 `src/storage/sessionStoragePageSnapshotRepository.test.ts` (the page as it was left),
-`src/storage/assistantDeviceSchema.test.ts` (the assistant's key and conversation),
+`src/storage/assistantDeviceSchema.test.ts` (the assistant's keys, model, effort and chats),
 `src/storage/habitSettingsSchema.test.ts` (the limit on rests),
 `src/storage/xpSchema.test.ts` and `localXpRepository.test.ts` (XP, and the guest's),
 `src/storage/rewardSchema.test.ts`

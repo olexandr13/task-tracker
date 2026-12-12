@@ -42,6 +42,7 @@ import {
 import { createAccountStorage } from '../storage/accountStorage'
 import type { Account } from '../storage/authService'
 import { deviceStorage } from '../storage/deviceStorage'
+import { claudeAssistantSource } from '../storage/claudeAssistantSource'
 import { geminiAssistantSource } from '../storage/geminiAssistantSource'
 import { foldJournalSection, moveJournalSection } from '../storage/journalLayoutRepository'
 import { quotableQuoteSource } from '../storage/quotableQuoteSource'
@@ -112,7 +113,7 @@ import type { SkipOutcome, TaskActions } from './taskActions'
 import { useLetterShortcut } from './useLetterShortcut'
 import { ABOVE_PHONE_BAR, usePhoneLayout } from './usePhoneLayout'
 import { useActivities } from './useActivities'
-import { useAssistant, type AssistantTasks } from './useAssistant'
+import { useAssistant, type AssistantSources, type AssistantTasks } from './useAssistant'
 import { useBackup } from './useBackup'
 import { useCheckIn } from './useCheckIn'
 import { useAreas } from './useAreas'
@@ -187,6 +188,9 @@ interface TasksScreenProps {
   onThemeChange: (theme: Theme) => void
 }
 
+/** Where the assistant's answers come from, a source for each service (AI-17): one object, so it never changes. */
+const ASSISTANT_SOURCES: AssistantSources = { claude: claudeAssistantSource, gemini: geminiAssistantSource }
+
 /**
  * Three areas once there is room for them: navigation down the left, the work —
  * adding tasks and the list — in the middle, and a rail holding how the periods
@@ -241,8 +245,8 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
   const journal = useJournal(storage.journal, storageProblem.report, xp.record)
   // Anything written down to keep (NOTE-1).
   const notes = useNotes(storage.notes, storageProblem.report)
-  // The assistant, asked through Gemini on a key kept on this device alone (AI-1, AI-2).
-  const assistant = useAssistant(geminiAssistantSource, deviceStorage.assistant)
+  // The assistant, asked through Claude or Gemini on keys kept on this device alone (AI-1, AI-2, AI-17).
+  const assistant = useAssistant(ASSISTANT_SOURCES, deviceStorage.assistant)
   // Which parts of the app are in use, switched on Settings (FEAT-1): the
   // account's, so a feature turned off at the laptop is off at the phone.
   const features = useFeatures(storage.features, storageProblem.report)
@@ -1132,7 +1136,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                         casesPractice={
                           DEV_FLAGS.casesPractice ? { practising: casesPractice, onChange: setCasesPractice } : undefined
                         }
-                        assistantKey={assistant.apiKey}
+                        assistantKeys={assistant.keys}
                         onAssistantKeyChange={assistant.setKey}
                         features={{ off: featuresOff, loading: features.isLoading }}
                         onFeatureChange={features.turn}
@@ -1506,7 +1510,12 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                   ) : view === 'assistant' ? (
                     <section aria-label="Assistant">
                       <AssistantPage
-                        hasKey={assistant.apiKey !== null}
+                        hasKey={assistant.hasKey}
+                        model={assistant.model}
+                        effort={assistant.effort}
+                        keys={assistant.keys}
+                        onChooseModel={assistant.setModel}
+                        onChooseEffort={assistant.setEffort}
                         chats={assistant.chats}
                         pending={assistant.pending}
                         problem={assistant.problem}
