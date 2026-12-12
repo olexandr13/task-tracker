@@ -122,6 +122,7 @@ import { FeaturesContext, modesShown, nearestViewOn } from './features'
 import { GoalsContext } from './goals'
 import { HabitRestsContext } from './habitRests'
 import { useFeatures } from './useFeatures'
+import { useLanguage } from './useLanguage'
 import { useHabitRests } from './useHabitRests'
 import { useJournal } from './useJournal'
 import { useLevelChange } from './useLevelChange'
@@ -250,6 +251,8 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
   // Which parts of the app are in use, switched on Settings (FEAT-1): the
   // account's, so a feature turned off at the laptop is off at the phone.
   const features = useFeatures(storage.features, storageProblem.report)
+  // The language picked on Settings (LANG-3), the account's; the page is drawn again when it changes.
+  const language = useLanguage(storage.language, storageProblem.report)
   const featuresOff = features.off
   const on = featuresOn(featuresOff)
   // The limit on habits' rests (HAB-36), the account's. It goes with Habits, as
@@ -1127,6 +1130,8 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                         onImport={(file) => { void backup.importFile(file) }}
                         theme={theme}
                         onThemeChange={onThemeChange}
+                        language={{ choice: language.choice, loading: language.isLoading }}
+                        onLanguageChange={language.pick}
                         habitView={habitViewOptions}
                         onHabitViewChange={setHabitViewOptions}
                         habitRests={{ on: habitRests.rests !== null, loading: habitRests.isLoading }}

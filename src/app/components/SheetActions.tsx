@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { controlOff, controlOn, rowControlIcon, sheetIconAction } from '../rowControls'
 import { InfoIcon } from './InfoIcon'
+import { t } from '../language'
 
 export interface SheetAction {
   /** What the control sets, in a word: the name its icon is given when asked for. */
@@ -66,8 +67,8 @@ export function SheetActions({ actions, label }: SheetActionsProps) {
           type="button"
           onClick={() => { setNamed(!named) }}
           aria-pressed={named}
-          aria-label="What each button does"
-          title="What each button does"
+          aria-label={t({ en: 'What each button does', uk: 'Що робить кожна кнопка' })}
+          title={t({ en: 'What each button does', uk: 'Що робить кожна кнопка' })}
           className={named ? `${rowControlIcon} ${controlOn}` : `${rowControlIcon} ${controlOff}`}
         >
           <InfoIcon />

@@ -1,4 +1,5 @@
 import { BottomSheet } from './BottomSheet'
+import { t } from '../language'
 
 /** A question asked before something that cannot be taken back, in the app's own words. */
 export interface Confirmation {
@@ -48,7 +49,7 @@ export function ConfirmSheet({ confirmation, onConfirm, onCancel }: ConfirmSheet
 
         <div className="flex gap-2">
           <button type="button" onClick={onCancel} className={cancel}>
-            Cancel
+            {t({ en: 'Cancel', uk: 'Скасувати' })}
           </button>
           <button type="button" onClick={onConfirm} className={danger}>
             {confirm}

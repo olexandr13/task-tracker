@@ -4,12 +4,13 @@ import { describeTimeOfDay } from '../dueLabels'
 import { panelChip as chip, panelHeading } from '../panelControls'
 import { useRefusal } from '../useRefusal'
 import { ClockDial } from './ClockDial'
+import { t } from '../language'
 
 /** The hours offered at a click, being the ones most days are shaped around. */
 const QUICK_TIMES: readonly { readonly time: LocalTime; readonly label: string }[] = [
-  { time: '09:00', label: 'Morning' },
-  { time: '12:00', label: 'Midday' },
-  { time: '18:00', label: 'Evening' },
+  { time: '09:00', label: t({ en: 'Morning', uk: 'Ранок' }) },
+  { time: '12:00', label: t({ en: 'Midday', uk: 'Полудень' }) },
+  { time: '18:00', label: t({ en: 'Evening', uk: 'Вечір' }) },
 ]
 
 const chipOn = 'bg-blue-600/10 text-blue-600 hover:bg-blue-600/20 dark:bg-blue-400/10 dark:text-blue-400'
@@ -93,12 +94,12 @@ export function DueTimeChoices({ dueTime, now, hasDay, named = true, onChange, o
       {/* The group's name is its label already; this is the same word for the eye. Hidden
           where the row or the link that opened the group is already showing it. */}
       <p id={heading} className={named ? `${panelHeading} pb-0.5` : 'sr-only'}>
-        Time
+        {t({ en: 'Time', uk: 'Час' })}
       </p>
 
       {!hasDay ? (
         <p className="px-3 pb-1 text-xs text-neutral-500 md:px-2 dark:text-neutral-400">
-          Pick a day above, and you can set a time on it.
+          {t({ en: 'Pick a day above, and you can set a time on it.', uk: 'Виберіть день вище — і зможете задати на нього час.' })}
         </p>
       ) : (
         <div className="flex flex-col gap-1.5 px-1 pb-1 md:gap-1">
@@ -120,16 +121,16 @@ export function DueTimeChoices({ dueTime, now, hasDay, named = true, onChange, o
           <ClockDial value={draft} now={now} onChange={setDraft} onSubmit={handleSet} />
 
           <div className={`grid grid-cols-2 gap-1.5 md:gap-1${refused ? ' refusal-shake' : ''}`}>
-            <button type="button" onClick={() => { save(null) }} title="Take the time off the task" className={chip}>
-              Clear
+            <button type="button" onClick={() => { save(null) }} title={t({ en: 'Take the time off the task', uk: 'Прибрати час із завдання' })} className={chip}>
+              {t({ en: 'Clear', uk: 'Очистити' })}
             </button>
-            <button type="button" onClick={handleSet} title="Save the time on the face" className={setButton}>
-              Set
+            <button type="button" onClick={handleSet} title={t({ en: 'Save the time on the face', uk: 'Зберегти час із циферблата' })} className={setButton}>
+              {t({ en: 'Set', uk: 'Задати' })}
             </button>
           </div>
           {refused && draft === null && (
             <p role="alert" className={refusal}>
-              Pick an hour on the face, or type one, then Set.
+              {t({ en: 'Pick an hour on the face, or type one, then Set.', uk: 'Виберіть годину на циферблаті або введіть її, потім натисніть «Задати».' })}
             </p>
           )}
         </div>

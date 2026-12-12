@@ -15,6 +15,7 @@ import {
 } from '../view'
 import { VIEW_ICONS, type ViewIcon } from '../viewIcons'
 import { ContextMenu, type ContextMenuEntry, type ContextMenuItem } from './ContextMenu'
+import { t } from '../language'
 
 interface BottomNavProps {
   view: View
@@ -214,7 +215,7 @@ export function BottomNav({ view, lists, keyWaiting = false, dimmed = false, onC
   ]
 
   const menus: Record<TabMenu, { label: string; items: ContextMenuEntry[] }> = {
-    period: { label: 'Period', items: periodItems },
+    period: { label: t({ en: 'Period', uk: 'Період' }), items: periodItems },
     tasks: { label: VIEW_LABELS.tasks, items: tasksItems },
     rewards: { label: VIEW_LABELS.rewards, items: rewardsItems },
     reflect: { label: VIEW_LABELS.reflect, items: reflectItems },
@@ -223,7 +224,7 @@ export function BottomNav({ view, lists, keyWaiting = false, dimmed = false, onC
   return (
     <>
       <nav
-        aria-label="Views"
+        aria-label={t({ en: 'Views', uk: 'Розділи' })}
         // Clear of a phone's home indicator and, turned sideways, its rounded corners (UI-61).
         className={`fixed inset-x-0 bottom-0 z-20 border-t border-neutral-200 bg-white/95 pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] backdrop-blur md:hidden dark:border-neutral-800 dark:bg-neutral-900/95${dimmed ? ' opacity-25' : ''}`}
       >
@@ -236,7 +237,11 @@ export function BottomNav({ view, lists, keyWaiting = false, dimmed = false, onC
                 icon={VIEW_ICONS.rewards}
                 active={isUnder(view, 'rewards') || menu?.of === 'rewards'}
                 marked={keyWaiting}
-                description={`Hold, or tap again, for ${rewardsPages.includes('rewards/cases') ? 'Cases, ' : ''}the history, the prizes, the wishlist and the rules`}
+                description={
+                  rewardsPages.includes('rewards/cases')
+                    ? t({ en: 'Hold, or tap again, for Cases, the history, the prizes, the wishlist and the rules', uk: 'Утримуйте або торкніться ще раз: кейси, історія, призи, список бажань і правила' })
+                    : t({ en: 'Hold, or tap again, for the history, the prizes, the wishlist and the rules', uk: 'Утримуйте або торкніться ще раз: історія, призи, список бажань і правила' })
+                }
                 {...noticingMenu(rewardsPress)}
               />
             </li>
@@ -257,7 +262,7 @@ export function BottomNav({ view, lists, keyWaiting = false, dimmed = false, onC
                 label={VIEW_LABELS.reflect}
                 icon={VIEW_ICONS.reflect}
                 active={isUnder(view, 'reflect') || menu?.of === 'reflect'}
-                description={`Hold, or tap again, for ${describePages(reflectPages)}`}
+                description={t({ en: `Hold, or tap again, for ${describePages(reflectPages)}`, uk: `Утримуйте або торкніться ще раз: ${describePages(reflectPages)}` })}
                 {...noticingMenu(reflectPress)}
               />
             </li>
@@ -267,7 +272,11 @@ export function BottomNav({ view, lists, keyWaiting = false, dimmed = false, onC
               label={VIEW_LABELS.tasks}
               icon={VIEW_ICONS.tasks}
               active={view === 'tasks' || isUnder(view, 'trash') || isUnder(view, 'lists') || menu?.of === 'tasks'}
-              description={listsOn ? 'Hold, or tap again, for the lists and the trash' : 'Hold, or tap again, for the trash'}
+              description={
+                listsOn
+                  ? t({ en: 'Hold, or tap again, for the lists and the trash', uk: 'Утримуйте або торкніться ще раз: списки та кошик' })
+                  : t({ en: 'Hold, or tap again, for the trash', uk: 'Утримуйте або торкніться ще раз: кошик' })
+              }
               {...noticingMenu(tasksPress)}
             />
           </li>
@@ -286,7 +295,7 @@ export function BottomNav({ view, lists, keyWaiting = false, dimmed = false, onC
               label={VIEW_LABELS[period]}
               icon={VIEW_ICONS[period]}
               active={isPeriodView(view) || menu?.of === 'period'}
-              description="Hold, or tap again, to switch between Today, Tomorrow, Week and Month"
+              description={t({ en: 'Hold, or tap again, to switch between Today, Tomorrow, Week and Month', uk: 'Утримуйте або торкніться ще раз, щоб перемкнутися між «Сьогодні», «Завтра», «Тиждень» і «Місяць»' })}
               {...noticingMenu(periodPress)}
             />
           </li>
@@ -310,7 +319,8 @@ export function BottomNav({ view, lists, keyWaiting = false, dimmed = false, onC
 /** Pages named in a sentence — `Balance, Activity log and Journal` — for what a tab's menu holds. */
 function describePages(pages: readonly FixedView[]): string {
   const names = pages.map((page) => VIEW_LABELS[page])
-  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1) ?? ''}`
+  const and = t({ en: 'and', uk: 'і' })
+  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ${and} ${names.at(-1) ?? ''}`
 }
 
 type TabProps = {

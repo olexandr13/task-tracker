@@ -5,6 +5,7 @@ import { describeFullDate, describeMonth } from '../dueLabels'
 import { panelStep } from '../panelControls'
 import { WEEKDAYS } from '../repeatLabels'
 import { ChevronIcon } from './ChevronIcon'
+import { t } from '../language'
 
 const day =
   'mx-auto grid size-8 place-items-center rounded-full text-sm tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-500'
@@ -75,6 +76,8 @@ interface DateCalendarProps {
  * Home and End to the ends of the week, Page Up and Page Down a month (a year
  * with Shift), the month shown following along, and Enter picks.
  */
+const selectToday = t({ en: 'Select today', uk: 'Вибрати сьогодні' })
+
 export function DateCalendar({ selected, opensOn = selected, now, hint, canPick = anyDay, onSelect }: DateCalendarProps) {
   const today = toLocalDay(now)
   // The day in reach of the keys. The month shown is always the one it falls in.
@@ -131,8 +134,8 @@ export function DateCalendar({ selected, opensOn = selected, now, hint, canPick 
         <div className="flex items-center gap-0.5">
           <button
             type="button"
-            aria-label="Previous month"
-            title="Previous month"
+            aria-label={t({ en: 'Previous month', uk: 'Попередній місяць' })}
+            title={t({ en: 'Previous month', uk: 'Попередній місяць' })}
             onClick={() => { setActive(offsetMonth(active, -1)) }}
             className={panelStep}
           >
@@ -140,9 +143,9 @@ export function DateCalendar({ selected, opensOn = selected, now, hint, canPick 
           </button>
           <button
             type="button"
-            aria-label="Select today"
+            aria-label={selectToday}
             // A way to pick a day like any in the grid, so it too says what picking one costs.
-            title={hint === undefined ? 'Select today' : `Select today · ${hint}`}
+            title={hint === undefined ? selectToday : `${selectToday} · ${hint}`}
             onClick={() => {
               // The grid follows to today's month, in case picking a day leaves it on show.
               setActive(today)
@@ -154,8 +157,8 @@ export function DateCalendar({ selected, opensOn = selected, now, hint, canPick 
           </button>
           <button
             type="button"
-            aria-label="Next month"
-            title="Next month"
+            aria-label={t({ en: 'Next month', uk: 'Наступний місяць' })}
+            title={t({ en: 'Next month', uk: 'Наступний місяць' })}
             onClick={() => { setActive(offsetMonth(active, 1)) }}
             className={panelStep}
           >

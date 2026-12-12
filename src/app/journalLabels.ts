@@ -9,6 +9,7 @@ import {
   type JournalSection,
   type LocalDay,
 } from '../core'
+import { locale } from './language'
 
 /**
  * How the journal reads (JRN-1). The rules live in ../core/journal; wording is
@@ -101,8 +102,8 @@ export function describeGoal(count: number): string {
     : `${String(count)} of ${String(JOURNAL_GOAL)} written`
 }
 
-const todayFormat = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric' })
-const dayFormat = new Intl.DateTimeFormat('en', { weekday: 'short', month: 'short', day: 'numeric' })
+const todayFormat = new Intl.DateTimeFormat(locale(), { weekday: 'long', month: 'long', day: 'numeric' })
+const dayFormat = new Intl.DateTimeFormat(locale(), { weekday: 'short', month: 'short', day: 'numeric' })
 
 /** The day the page is writing about, under its heading: `Saturday, October 10`. */
 export function describeToday(now: Date): string {

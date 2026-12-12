@@ -23,6 +23,7 @@ import { CloseIcon } from './CloseIcon'
 import { KeyWaitingMark } from './KeyWaitingMark'
 import { PinIcon } from './PinIcon'
 import { ViewGlyph } from './ViewGlyph'
+import { t } from '../language'
 
 /**
  * One tab: wide enough for a name, and narrowing with the rest when there are
@@ -185,7 +186,7 @@ export function PinnedTabs({
                 <button
                   type="button"
                   onClick={() => { onPin(current) }}
-                  aria-label={`Pin ${nameOf(current)}`}
+                  aria-label={t({ en: `Pin ${nameOf(current)}`, uk: `Закріпити «${nameOf(current)}»` })}
                   className={endButton}
                 >
                   <PinIcon />
@@ -237,7 +238,7 @@ function PinnedTab({ view, name, marked, keyWaiting, className, onSelect, onUnpi
       <button
         type="button"
         onClick={() => { onUnpin(view) }}
-        aria-label={`Unpin ${name}`}
+        aria-label={t({ en: `Unpin ${name}`, uk: `Відкріпити «${name}»` })}
         className={`${endButton} ${marked ? '' : 'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100'}`}
       >
         <CloseIcon />

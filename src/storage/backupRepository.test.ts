@@ -71,6 +71,7 @@ const EMPTY: AccountData = {
   nudge: null,
   checkIn: null,
   features: null,
+  language: null,
   habitRests: null,
   xpProgress: null,
 }
@@ -98,6 +99,7 @@ const NOTHING_KNOWN: KnownRecords = {
   nudge: null,
   checkIn: null,
   features: null,
+  language: null,
   habitRests: null,
   xpProgress: null,
   days: new Map(),
@@ -126,6 +128,7 @@ describe('what an import adds', () => {
       nudge: NUDGING,
       checkIn: CHECKING_IN,
       features: ['quote'],
+      language: 'uk',
       habitRests: { since: '2026-09-01' },
       xpProgress: XP_BEGUN,
     }
@@ -320,6 +323,13 @@ describe('what an import does with the bonuses and the point value', () => {
     expect(newRecords(incoming, { ...NOTHING_KNOWN, features: ['quote'] }, AT)).toEqual({ fresh: EMPTY, alreadyHere: 0 })
   })
 
+  it('takes the file\u2019s language only where the account has none (BAK-28)', () => {
+    const incoming: AccountData = { ...EMPTY, language: 'uk' }
+
+    expect(newRecords(incoming, NOTHING_KNOWN, AT)).toEqual({ fresh: incoming, alreadyHere: 0 })
+    expect(newRecords(incoming, { ...NOTHING_KNOWN, language: 'en' }, AT)).toEqual({ fresh: EMPTY, alreadyHere: 0 })
+  })
+
   it('takes the file\u2019s limit on rests only where the account has none (BAK-23)', () => {
     const incoming: AccountData = { ...EMPTY, habitRests: { since: '2026-09-01' } }
 
@@ -397,6 +407,7 @@ describe('counting records', () => {
       nudge: NUDGING,
       checkIn: CHECKING_IN,
       features: ['quote'],
+      language: 'uk',
       habitRests: { since: '2026-09-01' },
       xpProgress: XP_BEGUN,
     }

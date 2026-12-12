@@ -10,6 +10,7 @@ import {
   type Goal,
   type HabitRests,
   type JournalEntry,
+  type Language,
   type List,
   type Note,
   type PeriodBonuses,
@@ -31,6 +32,7 @@ import { readFeatures, toStoredFeatures, type StoredFeatures } from './featureSc
 import { readGoal, toStoredGoal, type StoredGoal } from './goalSchema'
 import { readHabitRests, toStoredHabitRests, type StoredHabitRests } from './habitSettingsSchema'
 import { readJournalDay, toStoredJournalDays, type StoredJournalDay } from './journalSchema'
+import { readLanguage, toStoredLanguage, type StoredLanguage } from './languageSchema'
 import { readList, toStoredList, type StoredList } from './listSchema'
 import { readNote, toStoredNote, type StoredNote } from './noteSchema'
 import type { NudgePreference } from './nudgeRepository'
@@ -94,11 +96,13 @@ export const BACKUP_FORMAT = 'task-tracker-backup'
  * Version 13 held no goals (GOAL-1): a file made before there were any is read
  * as holding none, its tasks serving none. Version 14 held no areas of life
  * (AREA-1): a file made before there were any is read as holding none.
+ * Version 15 held no language (LANG-3): a file made before one could be picked
+ * is read as picking none.
  */
-export const BACKUP_VERSION = 15
+export const BACKUP_VERSION = 16
 
 /** The versions of the wrapper this app can still read, oldest first. */
-const READABLE_VERSIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, BACKUP_VERSION]
+const READABLE_VERSIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, BACKUP_VERSION]
 
 interface BackupFile {
   format: typeof BACKUP_FORMAT
@@ -139,6 +143,8 @@ interface BackupFile {
   checkIn: StoredCheckIn[]
   /** The features switched off on Settings, as their one record, or nothing at all with every one on (FEAT-1). */
   features: StoredFeatures[]
+  /** The language picked on Settings, as its one record, or nothing at all where none is (LANG-3). */
+  preferences: StoredLanguage[]
   /** The journal, a day at a time, as the account keeps it (JRN-1). */
   journalDays: StoredJournalDay[]
   /** The notes, one record each (NOTE-1). */
@@ -186,6 +192,12 @@ function habitSettingsRecords(rests: HabitRests): StoredHabitRests[] {
   return stored === null ? [] : [stored]
 }
 
+/** The language as the file holds it: its one record, or nothing at all where none is picked. */
+function languageRecord(language: Language | null): StoredLanguage[] {
+  const stored = toStoredLanguage(language)
+  return stored === null ? [] : [stored]
+}
+
 /** `task-tracker-backup-2026-09-19.json`, by the local day it was made. */
 export function backupFileName(now: Date): string {
   return `task-tracker-backup-${toLocalDay(now)}.json`
@@ -221,6 +233,7 @@ export function writeBackupFile(data: AccountData, now: Date): string {
     activityDays: toStoredActivityDays(data.activities),
     checkIn: checkInRecord(data.checkIn),
     features: featuresRecord(data.features),
+    preferences: languageRecord(data.language),
     journalDays: toStoredJournalDays(data.journal),
     notes: data.notes.map(toStoredNote),
     habitSettings: habitSettingsRecords(data.habitRests),
@@ -264,6 +277,7 @@ export function readBackupFile(text: string): BackupRead | BackupFailure {
   const xpProgress = file.version < 13 ? [] : file.xpProgress
   const goals = file.version < 14 ? [] : file.goals
   const areas = file.version < 15 ? [] : file.areas
+  const preferences = file.version < 16 ? [] : file.preferences
   if (
     !Array.isArray(tasks) ||
     !Array.isArray(lists) ||
@@ -284,7 +298,8 @@ export function readBackupFile(text: string): BackupRead | BackupFailure {
     !Array.isArray(journalDays) ||
     !Array.isArray(notes) ||
     !Array.isArray(habitSettings) ||
-    !Array.isArray(xpProgress)
+    !Array.isArray(xpProgress) ||
+    !Array.isArray(preferences)
   ) {
     return 'not-a-backup'
   }
@@ -338,6 +353,7 @@ export function readBackupFile(text: string): BackupRead | BackupFailure {
     nudge: readEach<NudgePreference>(nudge, readNudge)[0] ?? null,
     checkIn: readEach<CheckInPreference>(checkIn, readCheckIn)[0] ?? null,
     features: readEach<FeaturesOff>(features, readFeatures)[0] ?? null,
+    language: readEach(preferences, readLanguage)[0] ?? null,
     habitRests: readEach(habitSettings, readHabitRests)[0] ?? null,
     xpProgress: readEach(xpProgress, readXpProgress)[0] ?? null,
   }

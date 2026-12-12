@@ -36,6 +36,8 @@ import { TagPicker } from './TagPicker'
 import { TaskDescription } from './TaskDescription'
 import { TimePicker } from './TimePicker'
 import { UrgentToggle } from './UrgentToggle'
+import { t } from '../language'
+import { forTask, TASK_WORDS } from '../taskLabels'
 
 /** Everything the detailed add sheet can set before the task is created. */
 export interface NewTaskDetails {
@@ -89,7 +91,7 @@ const titleBox =
  */
 export function AddTaskSheet({
   now,
-  label = 'Add task',
+  label = t({ en: 'Add task', uk: 'Додати завдання' }),
   defaultDueDate,
   defaultRepeat,
   defaultTags = [],
@@ -216,10 +218,10 @@ export function AddTaskSheet({
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <SheetActions
-          label={`What "${namedFor}" has`}
+          label={t({ en: `What "${namedFor}" has`, uk: `Що є в «${namedFor}»` })}
           actions={[
             {
-              name: 'Date',
+              name: TASK_WORDS.date,
               detail: scheduleLabel,
               control: (
                 <SchedulePicker
@@ -230,7 +232,7 @@ export function AddTaskSheet({
                   dueTime={time}
                   onChangeTime={setTime}
                   onChangeRepeat={handleRepeatChange}
-                  label={`Schedule for "${namedFor}"`}
+                  label={forTask(TASK_WORDS.schedule, namedFor)}
                   align="left"
                 />
               ),
@@ -238,13 +240,13 @@ export function AddTaskSheet({
             ...(listsOn
               ? [
                   {
-                    name: 'List',
+                    name: TASK_WORDS.list,
                     control: (
                       <ListPicker
                         listId={listId}
                         lists={lists}
                         onChange={setListId}
-                        label={`List for "${namedFor}"`}
+                        label={forTask(TASK_WORDS.list, namedFor)}
                         align="left"
                       />
                     ),
@@ -254,13 +256,13 @@ export function AddTaskSheet({
             ...(goalsOn
               ? [
                   {
-                    name: 'Goal',
+                    name: TASK_WORDS.goal,
                     control: (
                       <GoalPicker
                         goalId={goalId}
                         goals={goals}
                         onChange={setGoalId}
-                        label={`Goal for "${namedFor}"`}
+                        label={forTask(TASK_WORDS.goal, namedFor)}
                         align="left"
                       />
                     ),
@@ -268,7 +270,7 @@ export function AddTaskSheet({
                 ]
               : []),
             {
-              name: 'Time',
+              name: TASK_WORDS.time,
               detail: timeLabel,
               control: (
                 <TimePicker
@@ -295,7 +297,7 @@ export function AddTaskSheet({
                     )
                   }}
                   onChangeGoal={setTimeGoal}
-                  label={`Time for "${namedFor}"`}
+                  label={forTask(TASK_WORDS.time, namedFor)}
                   align="left"
                 />
               ),
@@ -303,7 +305,7 @@ export function AddTaskSheet({
             ...(tagsOn
               ? [
                   {
-                    name: 'Tags',
+                    name: TASK_WORDS.tags,
                     control: (
                       <TagPicker
                         tags={tags}
@@ -315,7 +317,7 @@ export function AddTaskSheet({
                         onRemove={(name) => {
                           setTags((current) => current.filter((tag) => !sameTag(tag, name)))
                         }}
-                        label={`Tags for "${namedFor}"`}
+                        label={forTask(TASK_WORDS.tags, namedFor)}
                         align="right"
                       />
                     ),
@@ -323,14 +325,14 @@ export function AddTaskSheet({
                 ]
               : []),
             {
-              name: 'Urgent',
-              detail: urgent ? 'Urgent' : null,
-              control: <UrgentToggle urgent={urgent} onChange={setUrgent} label={`Urgent for "${namedFor}"`} />,
+              name: TASK_WORDS.urgent,
+              detail: urgent ? TASK_WORDS.urgent : null,
+              control: <UrgentToggle urgent={urgent} onChange={setUrgent} label={forTask(TASK_WORDS.urgent, namedFor)} />,
             },
             ...(rewardsOn
               ? [
                   {
-                    name: 'Reward',
+                    name: TASK_WORDS.reward,
                     detail: reward === null ? null : describeReward(reward),
                     control: (
                       <RewardPicker
@@ -338,7 +340,7 @@ export function AddTaskSheet({
                         startAt={defaultReward(repeat)}
                         hint={describeRewardHint(repeat)}
                         onChange={setReward}
-                        label={`Reward for "${namedFor}"`}
+                        label={forTask(TASK_WORDS.reward, namedFor)}
                         align="right"
                       />
                     ),

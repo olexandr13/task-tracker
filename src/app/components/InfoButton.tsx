@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { BottomSheet } from './BottomSheet'
 import { InfoIcon } from './InfoIcon'
+import { t } from '../language'
 
 /** A finger's size on a phone without making the heading beside it any taller. */
 const button =
@@ -27,8 +28,8 @@ export function InfoButton({ label, heading = label, children }: InfoButtonProps
       <button
         type="button"
         onClick={() => { setOpen(true) }}
-        aria-label={`About ${label}`}
-        title={`About ${label}`}
+        aria-label={t({ en: `About ${label}`, uk: `Про «${label}»` })}
+        title={t({ en: `About ${label}`, uk: `Про «${label}»` })}
         className={button}
       >
         <InfoIcon />

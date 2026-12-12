@@ -15,6 +15,7 @@ import {
 import { describeHour } from './checkInLabels'
 import { describeTimeOfDay } from './dueLabels'
 import { describeSessionLength } from './durationLabels'
+import { locale } from './language'
 
 /**
  * How the activity log reads on screen (ACT-1). What the log adds up to is
@@ -41,9 +42,9 @@ export const PERIOD_CHOICES: readonly { readonly period: ActivityPeriod; readonl
   { period: 'month', label: 'Month' },
 ]
 
-const dayFormat = new Intl.DateTimeFormat('en', { weekday: 'short', month: 'short', day: 'numeric' })
-const shortDayFormat = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' })
-const monthFormat = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' })
+const dayFormat = new Intl.DateTimeFormat(locale(), { weekday: 'short', month: 'short', day: 'numeric' })
+const shortDayFormat = new Intl.DateTimeFormat(locale(), { month: 'short', day: 'numeric' })
+const monthFormat = new Intl.DateTimeFormat(locale(), { month: 'long', year: 'numeric' })
 
 /** The days of the period as a stretch: `Sep 21 – 27`, `Sep 28 – Oct 4`. */
 function describeStretch(period: ActivityPeriod, anchor: LocalDay): string {

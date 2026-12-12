@@ -1,8 +1,15 @@
 import { useId } from 'react'
 import { THEMES, type Theme } from '../../storage/themeRepository'
 import { InfoButton } from './InfoButton'
+import { t } from '../language'
 
-const LABELS: Record<Theme, string> = { system: 'System', light: 'Light', dark: 'Dark' }
+const LABELS: Record<Theme, string> = {
+  system: t({ en: 'System', uk: 'Системна' }),
+  light: t({ en: 'Light', uk: 'Світла' }),
+  dark: t({ en: 'Dark', uk: 'Темна' }),
+}
+
+const HEADING = t({ en: 'Theme', uk: 'Тема' })
 
 /** A segment of the control; its radio is the one it wears the focus ring for. */
 const segment =
@@ -26,10 +33,15 @@ export function ThemePicker({ theme, onChange }: ThemePickerProps) {
     <div className="flex flex-col">
       <div className="flex items-center gap-1.5">
         <h3 id={headingId} className="text-sm font-medium">
-          Theme
+          {HEADING}
         </h3>
-        <InfoButton label="Theme">
-          <p>System follows this device’s light or dark mode. Kept on this device only.</p>
+        <InfoButton label={HEADING}>
+          <p>
+            {t({
+              en: 'System follows this device’s light or dark mode. Kept on this device only.',
+              uk: 'Системна — як світлий чи темний режим цього пристрою. Зберігається лише на цьому пристрої.',
+            })}
+          </p>
         </InfoButton>
       </div>
 

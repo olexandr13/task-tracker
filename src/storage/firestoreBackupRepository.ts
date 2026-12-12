@@ -15,6 +15,7 @@ import { readArea, toStoredArea } from './areaSchema'
 import { readCategory, toStoredCategory } from './categorySchema'
 import { CHECK_IN, readCheckIn, toStoredCheckIn } from './checkInSchema'
 import { FEATURES_RECORD, readFeatures, toStoredFeatures } from './featureSchema'
+import { LANGUAGE_RECORD, readLanguage, toStoredLanguage } from './languageSchema'
 import { readGoal, toStoredGoal } from './goalSchema'
 import { HABIT_RESTS, readHabitRests, toStoredHabitRests } from './habitSettingsSchema'
 import { readJournalDay, toStoredJournalDays } from './journalSchema'
@@ -85,6 +86,7 @@ export function createFirestoreBackupRepository(firestore: Firestore, accountId:
   const notes = accountCollection(firestore, accountId, 'notes')
   const habitSettings = accountCollection(firestore, accountId, 'habitSettings')
   const levelSettings = accountCollection(firestore, accountId, 'levelSettings')
+  const preferences = accountCollection(firestore, accountId, 'preferences')
 
   /** What the account earns for clearing each period, of everything its goals hold. */
   function bonusesIn(snapshot: QuerySnapshot): PeriodBonuses {
@@ -125,6 +127,10 @@ export function createFirestoreBackupRepository(firestore: Firestore, accountId:
     return saved === undefined ? null : readFeatures(saved.data())
   }
 
+  /** The language the account has picked, of everything its preferences hold. */
+  const languageIn = (snapshot: QuerySnapshot) =>
+    snapshot.docs.flatMap((saved) => (saved.id === LANGUAGE_RECORD ? (readLanguage(saved.data()) ?? []) : []))[0] ?? null
+
   /** The limit on rests the account has, of everything its habits' settings hold. */
   const habitRestsIn = (snapshot: QuerySnapshot) =>
     snapshot.docs.flatMap((saved) => (saved.id === HABIT_RESTS ? (readHabitRests(saved.data()) ?? []) : []))[0] ?? null
@@ -157,6 +163,7 @@ export function createFirestoreBackupRepository(firestore: Firestore, accountId:
         savedHabitSettings,
         savedLevelSettings,
         savedAreas,
+        savedPreferences,
       ] = await Promise.all(
         [
           tasks,
@@ -179,6 +186,7 @@ export function createFirestoreBackupRepository(firestore: Firestore, accountId:
           habitSettings,
           levelSettings,
           areas,
+          preferences,
         ].map((collection) => getDocs(collection)),
       )
       const readAll = <T>(snapshot: QuerySnapshot, read: (data: unknown) => T | null): T[] =>
@@ -205,6 +213,7 @@ export function createFirestoreBackupRepository(firestore: Firestore, accountId:
         nudge: nudgeIn(savedNudge),
         checkIn: checkInIn(savedCheckIn),
         features: featuresIn(savedFeatures),
+        language: languageIn(savedPreferences),
         habitRests: habitRestsIn(savedHabitSettings),
         xpProgress: xpProgressIn(savedLevelSettings),
       }
@@ -233,6 +242,7 @@ export function createFirestoreBackupRepository(firestore: Firestore, accountId:
         savedHabitSettings,
         savedLevelSettings,
         savedAreas,
+        savedPreferences,
       ] = await fromServer([
         tasks,
         lists,
@@ -254,6 +264,7 @@ export function createFirestoreBackupRepository(firestore: Firestore, accountId:
         habitSettings,
         levelSettings,
         areas,
+        preferences,
       ])
       const activityDaysRead = savedActivityDays.docs.map((saved) => ({ day: saved.id, entries: readActivityDay(saved.data()) }))
       const journalDaysRead = savedJournalDays.docs.map((saved) => ({ day: saved.id, entries: readJournalDay(saved.data()) }))
@@ -280,6 +291,7 @@ export function createFirestoreBackupRepository(firestore: Firestore, accountId:
         nudge: nudgeIn(savedNudge),
         checkIn: checkInIn(savedCheckIn),
         features: featuresIn(savedFeatures),
+        language: languageIn(savedPreferences),
         habitRests: habitRestsIn(savedHabitSettings),
         xpProgress: xpProgressIn(savedLevelSettings),
         days: new Map(
@@ -298,6 +310,7 @@ export function createFirestoreBackupRepository(firestore: Firestore, accountId:
       const nudge = fresh.nudge === null ? null : toStoredNudge(fresh.nudge)
       const checkIn = fresh.checkIn === null ? null : toStoredCheckIn(fresh.checkIn)
       const features = fresh.features === null ? null : toStoredFeatures(fresh.features)
+      const language = toStoredLanguage(fresh.language)
       const habitRests = toStoredHabitRests(fresh.habitRests)
       const xpProgress = fresh.xpProgress === null ? null : toStoredXpProgress(fresh.xpProgress)
 
@@ -327,7 +340,7 @@ export function createFirestoreBackupRepository(firestore: Firestore, accountId:
           batch.set(doc(redemptions, redemption.id), toStoredRedemption(redemption)),
         ),
         // The file's bonuses, point value, cases settings, new tasks' reward, warm-up, nudge, check-in,
-        // switches, limit on rests and where XP stands are only ever set where the account has none of its own (`newRecords`).
+        // switches, language, limit on rests and where XP stands are only ever set where the account has none of its own (`newRecords`).
         ...BONUS_PERIODS.flatMap((period) => {
           const points = fresh.bonuses[period]
           return points === null
@@ -349,6 +362,7 @@ export function createFirestoreBackupRepository(firestore: Firestore, accountId:
         ...(nudge === null ? [] : [(batch: WriteBatch) => batch.set(doc(nudges, NUDGE), nudge)]),
         ...(checkIn === null ? [] : [(batch: WriteBatch) => batch.set(doc(checkIns, CHECK_IN), checkIn)]),
         ...(features === null ? [] : [(batch: WriteBatch) => batch.set(doc(featureSwitches, FEATURES_RECORD), features)]),
+        ...(language === null ? [] : [(batch: WriteBatch) => batch.set(doc(preferences, LANGUAGE_RECORD), language)]),
         ...(habitRests === null ? [] : [(batch: WriteBatch) => batch.set(doc(habitSettings, HABIT_RESTS), habitRests)]),
         ...(xpProgress === null ? [] : [(batch: WriteBatch) => batch.set(doc(levelSettings, XP_PROGRESS), xpProgress)]),
       ])

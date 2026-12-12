@@ -1,4 +1,5 @@
 import { repeatsEveryDay, type Repeat, type Weekday } from '../core'
+import { currentLanguage, t } from './language'
 
 /**
  * How recurrence rules read on screen. The rules themselves live in ../core;
@@ -7,23 +8,23 @@ import { repeatsEveryDay, type Repeat, type Weekday } from '../core'
 
 /** Monday first, as the week runs everywhere else in the app (../core/progress). */
 export const WEEKDAYS: readonly { readonly value: Weekday; readonly initial: string; readonly name: string }[] = [
-  { value: 1, initial: 'M', name: 'Monday' },
-  { value: 2, initial: 'T', name: 'Tuesday' },
-  { value: 3, initial: 'W', name: 'Wednesday' },
-  { value: 4, initial: 'T', name: 'Thursday' },
-  { value: 5, initial: 'F', name: 'Friday' },
-  { value: 6, initial: 'S', name: 'Saturday' },
-  { value: 0, initial: 'S', name: 'Sunday' },
+  { value: 1, initial: t({ en: 'M', uk: 'П' }), name: t({ en: 'Monday', uk: 'Понеділок' }) },
+  { value: 2, initial: t({ en: 'T', uk: 'В' }), name: t({ en: 'Tuesday', uk: 'Вівторок' }) },
+  { value: 3, initial: t({ en: 'W', uk: 'С' }), name: t({ en: 'Wednesday', uk: 'Середа' }) },
+  { value: 4, initial: t({ en: 'T', uk: 'Ч' }), name: t({ en: 'Thursday', uk: 'Четвер' }) },
+  { value: 5, initial: t({ en: 'F', uk: 'П' }), name: t({ en: 'Friday', uk: 'Пʼятниця' }) },
+  { value: 6, initial: t({ en: 'S', uk: 'С' }), name: t({ en: 'Saturday', uk: 'Субота' }) },
+  { value: 0, initial: t({ en: 'S', uk: 'Н' }), name: t({ en: 'Sunday', uk: 'Неділя' }) },
 ]
 
 const SHORT_NAMES: Record<Weekday, string> = {
-  0: 'Sun',
-  1: 'Mon',
-  2: 'Tue',
-  3: 'Wed',
-  4: 'Thu',
-  5: 'Fri',
-  6: 'Sat',
+  0: t({ en: 'Sun', uk: 'нд' }),
+  1: t({ en: 'Mon', uk: 'пн' }),
+  2: t({ en: 'Tue', uk: 'вт' }),
+  3: t({ en: 'Wed', uk: 'ср' }),
+  4: t({ en: 'Thu', uk: 'чт' }),
+  5: t({ en: 'Fri', uk: 'пт' }),
+  6: t({ en: 'Sat', uk: 'сб' }),
 }
 
 /**
@@ -32,9 +33,9 @@ const SHORT_NAMES: Record<Weekday, string> = {
  * week where the weekend falls on Friday and Saturday.
  */
 const NAMED_WEEKS: readonly { readonly name: string; readonly days: readonly Weekday[] }[] = [
-  { name: 'Workdays', days: [1, 2, 3, 4, 5] },
-  { name: 'Workdays', days: [0, 1, 2, 3, 4] },
-  { name: 'Weekends', days: [0, 6] },
+  { name: t({ en: 'Workdays', uk: 'Робочі дні' }), days: [1, 2, 3, 4, 5] },
+  { name: t({ en: 'Workdays', uk: 'Робочі дні' }), days: [0, 1, 2, 3, 4] },
+  { name: t({ en: 'Weekends', uk: 'Вихідні' }), days: [0, 6] },
 ]
 
 /**
@@ -42,8 +43,8 @@ const NAMED_WEEKS: readonly { readonly name: string; readonly days: readonly Wee
  * say that the task repeats.
  */
 export function describeRepeat(repeat: Repeat): string {
-  const { words, saysEvery } = wordRule(repeat)
-  return saysEvery ? words : `Every ${words}`
+  const { words, every } = wordRule(repeat)
+  return every === null ? words : `${every} ${words}`
 }
 
 /**
@@ -54,33 +55,36 @@ export function describeRepeatBriefly(repeat: Repeat): string {
   return wordRule(repeat).words
 }
 
-/** A rule's words, and whether they say "every" themselves, as "Daily" and "Weekends" do. */
-function wordRule(repeat: Repeat): { words: string; saysEvery: boolean } {
+/** A rule's words, and the "every" to put before them, or null where they say it themselves, as "Daily" and "Weekends" do. */
+function wordRule(repeat: Repeat): { words: string; every: string | null } {
+  const daily = t({ en: 'Daily', uk: 'Щодня' })
   if (repeatsEveryDay(repeat)) {
-    return { words: 'Daily', saysEvery: true }
+    return { words: daily, every: null }
   }
 
   switch (repeat.kind) {
     case 'daily':
-      return { words: 'Daily', saysEvery: true }
+      return { words: daily, every: null }
 
     case 'weekly': {
       const days = new Set(repeat.weekdays)
       const named = NAMED_WEEKS.find((week) => week.days.length === days.size && week.days.every((day) => days.has(day)))
       if (named !== undefined) {
-        return { words: named.name, saysEvery: true }
+        return { words: named.name, every: null }
       }
 
       const names = WEEKDAYS.filter((day) => days.has(day.value)).map((day) => SHORT_NAMES[day.value])
-      return { words: names.join(', '), saysEvery: false }
+      return { words: names.join(', '), every: t({ en: 'Every', uk: 'Щотижня:' }) }
     }
 
     case 'monthly':
-      return { words: ordinal(repeat.day), saysEvery: false }
+      return { words: ordinal(repeat.day), every: t({ en: 'Every', uk: 'Щомісяця' }) }
   }
 }
 
 export function ordinal(day: number): string {
+  // A day of the month in Ukrainian is said in the genitive: `23-го`.
+  if (currentLanguage() === 'uk') return `${String(day)}-го`
   // 11th, 12th and 13th break the pattern the other teens follow.
   const teen = day % 100
   if (teen >= 11 && teen <= 13) {

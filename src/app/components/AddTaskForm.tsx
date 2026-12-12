@@ -4,6 +4,7 @@ import { emptyDraft, toDraft, toRepeat, type RepeatDraft } from '../repeatDraft'
 import { ABOVE_PHONE_BAR, usePhoneLayout } from '../usePhoneLayout'
 import { PlusIcon } from './PlusIcon'
 import { SchedulePicker } from './SchedulePicker'
+import { t } from '../language'
 
 interface AddTaskFormProps {
   now: Date
@@ -31,7 +32,7 @@ export function AddTaskForm({
   now,
   defaultDueDate,
   defaultRepeat,
-  label = 'Add task',
+  label = t({ en: 'Add task', uk: 'Додати завдання' }),
   onOpenSheet,
   viewButton = null,
   onAdd,

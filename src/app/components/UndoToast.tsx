@@ -1,6 +1,7 @@
 import type { UndoPending } from '../useUndoToast'
 import { undoMessage } from '../useUndoToast'
 import { UndoIcon } from './UndoIcon'
+import { t } from '../language'
 
 interface UndoToastProps {
   pending: UndoPending
@@ -25,8 +26,8 @@ export function UndoToast({ pending, onUndo, onDismiss }: UndoToastProps) {
         <button
           type="button"
           onClick={onUndo}
-          aria-label="Undo"
-          title="Undo"
+          aria-label={t({ en: 'Undo', uk: 'Скасувати' })}
+          title={t({ en: 'Undo', uk: 'Скасувати' })}
           className="flex size-9 items-center justify-center rounded-lg text-blue-400 transition-colors hover:bg-white/10 dark:text-blue-600 dark:hover:bg-black/5"
         >
           <UndoIcon className="size-5" />
@@ -49,13 +50,13 @@ export function UndoToast({ pending, onUndo, onDismiss }: UndoToastProps) {
         onClick={onUndo}
         className="shrink-0 rounded-lg px-2 py-1 font-medium text-blue-400 transition-colors hover:bg-white/10 dark:text-blue-600 dark:hover:bg-black/5"
       >
-        Undo
+        {t({ en: 'Undo', uk: 'Скасувати' })}
       </button>
 
       <button
         type="button"
         onClick={onDismiss}
-        aria-label="Dismiss"
+        aria-label={t({ en: 'Dismiss', uk: 'Закрити' })}
         className="shrink-0 rounded-lg px-2 py-1 text-lg leading-none text-neutral-400 transition-colors hover:bg-white/10 hover:text-white dark:text-neutral-500 dark:hover:bg-black/5 dark:hover:text-neutral-900"
       >
         ×

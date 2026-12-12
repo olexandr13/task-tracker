@@ -1,3 +1,5 @@
+import { locale } from './language'
+
 /**
  * How time spent reads on screen, and how it is typed. The rules for goals and
  * sessions live in ../core; wording is presentation, so it stays here.
@@ -61,11 +63,11 @@ export function describeTimerRunning(elapsedSeconds: number): string {
 /** When a session was logged: its time today, or the day and time before that. */
 export function describeLoggedAt(loggedAt: string, now: Date): string {
   const at = new Date(loggedAt)
-  const time = new Intl.DateTimeFormat('en', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at)
+  const time = new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at)
   const sameDay =
     at.getFullYear() === now.getFullYear() && at.getMonth() === now.getMonth() && at.getDate() === now.getDate()
   if (sameDay) return time
-  return `${new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' }).format(at)}, ${time}`
+  return `${new Intl.DateTimeFormat(locale(), { month: 'short', day: 'numeric' }).format(at)}, ${time}`
 }
 
 const MINUTES = String.raw`(?:m|min|mins|minutes?)`

@@ -30,6 +30,7 @@ export const ACCOUNT_COLLECTIONS = [
   'habitSettings',
   'xpDays',
   'levelSettings',
+  'preferences',
 ] as const
 
 export type AccountCollection = (typeof ACCOUNT_COLLECTIONS)[number]

@@ -2,6 +2,7 @@ import type { ReactElement } from 'react'
 import type { Account, AccountProvider } from '../../storage/authService'
 import { GoogleLogo } from './GoogleLogo'
 import { GuestMark } from './GuestMark'
+import { t } from '../language'
 
 /** What each way in is called and what it looks like. A new provider is a line here. */
 const PROVIDERS: Record<
@@ -11,12 +12,12 @@ const PROVIDERS: Record<
   google: {
     name: 'Google',
     Mark: GoogleLogo,
-    caption: () => 'Signed in with Google',
+    caption: () => t({ en: 'Signed in with Google', uk: 'Вхід через Google' }),
   },
   guest: {
-    name: 'Guest',
+    name: t({ en: 'Guest', uk: 'Гість' }),
     Mark: GuestMark,
-    caption: () => 'Saved on this device only',
+    caption: () => t({ en: 'Saved on this device only', uk: 'Зберігається лише на цьому пристрої' }),
   },
 }
 
@@ -51,7 +52,7 @@ export function AccountSummary({ account, onSignOut }: AccountSummaryProps) {
         onClick={onSignOut}
         className="inline-flex min-h-10 items-center rounded-lg border border-neutral-200 px-4 text-sm text-neutral-700 transition-colors hover:bg-neutral-100 hover:text-neutral-900 active:bg-neutral-100 md:min-h-0 md:px-3 md:py-1.5 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-100 dark:active:bg-neutral-800"
       >
-        {account.provider === 'guest' ? 'Leave' : 'Sign out'}
+        {account.provider === 'guest' ? t({ en: 'Leave', uk: 'Вийти' }) : t({ en: 'Sign out', uk: 'Вийти з акаунта' })}
       </button>
     </div>
   )

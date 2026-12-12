@@ -1,12 +1,13 @@
 import type { SyncState } from '../storage/syncMonitor'
+import { t } from './language'
 
 /** What the screen says about the account's changes reaching the server, when it has anything to say. */
 export type SyncNotice = 'offline' | 'syncing' | 'synced'
 
 export const SYNC_NOTICE_LABELS: Record<SyncNotice, string> = {
-  offline: 'Offline — changes are saved and will sync',
-  syncing: 'Syncing changes…',
-  synced: 'All changes synced',
+  offline: t({ en: 'Offline — changes are saved and will sync', uk: 'Офлайн — зміни збережено, їх буде синхронізовано' }),
+  syncing: t({ en: 'Syncing changes…', uk: 'Синхронізація змін…' }),
+  synced: t({ en: 'All changes synced', uk: 'Усі зміни синхронізовано' }),
 }
 
 /** The sync state, and the notice it has come to. */

@@ -15,6 +15,8 @@ import {
   XP_OVERDUE,
   XP_OVERDUE_A_DAY,
   XP_TIME_MINUTES,
+  offsetDay,
+  toLocalDay,
   type LevelStanding,
   type LocalDay,
 } from '../core'
@@ -65,7 +67,8 @@ export function describeLevelChange(from: number, to: number): string {
 /** The day XP began, as the explanation says it: `XP counts from Oct 13, the day levels began.` */
 export function describeXpBegan(day: LocalDay, now: Date): string {
   const when = describeDueDate(day, now)
-  const said = when === 'Today' || when === 'Yesterday' ? when.toLowerCase() : when
+  const today = toLocalDay(now)
+  const said = day === today || day === offsetDay(today, -1) ? when.toLowerCase() : when
   return `XP counts from ${said}, the day levels began.`
 }
 

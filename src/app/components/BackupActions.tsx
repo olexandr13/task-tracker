@@ -1,5 +1,6 @@
 import type { BackupStatus } from '../useBackup'
 import { InfoButton } from './InfoButton'
+import { t } from '../language'
 
 /** The Sign out button's look (AccountSummary), so the page's buttons read as one set. */
 const action =
@@ -19,17 +20,21 @@ interface BackupActionsProps {
  * the input inside it is what takes the focus and the keys, so it opens from
  * the keyboard as from a click, and the label wears the focus ring for it.
  */
+const HEADING = t({ en: 'Backup', uk: 'Резервна копія' })
+
 export function BackupActions({ status, onExport, onImport }: BackupActionsProps) {
   const working = status.state === 'working'
 
   return (
-    <section aria-label="Backup" className="flex flex-col">
+    <section aria-label={HEADING} className="flex flex-col">
       <div className="flex items-center gap-1.5">
-        <h3 className="text-sm font-medium">Backup</h3>
-        <InfoButton label="Backup">
+        <h3 className="text-sm font-medium">{HEADING}</h3>
+        <InfoButton label={HEADING}>
           <p>
-            Everything in your account — tasks, the trash, lists, tags and points — in one file. Importing a file adds
-            what isn’t here yet and changes nothing that is.
+            {t({
+              en: 'Everything in your account — tasks, the trash, lists, tags and points — in one file. Importing a file adds what isn’t here yet and changes nothing that is.',
+              uk: 'Усе з вашого акаунта — завдання, кошик, списки, теги та бали — в одному файлі. Імпорт файлу додає те, чого тут ще немає, і нічого не змінює в наявному.',
+            })}
           </p>
         </InfoButton>
       </div>
@@ -41,13 +46,13 @@ export function BackupActions({ status, onExport, onImport }: BackupActionsProps
           disabled={working}
           className={`${action} disabled:pointer-events-none disabled:opacity-60`}
         >
-          {working && status.action === 'export' ? 'Exporting…' : 'Export'}
+          {working && status.action === 'export' ? t({ en: 'Exporting…', uk: 'Експорт…' }) : t({ en: 'Export', uk: 'Експортувати' })}
         </button>
 
         <label
           className={`${action} cursor-pointer outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-blue-500 has-disabled:pointer-events-none has-disabled:opacity-60`}
         >
-          {working && status.action === 'import' ? 'Importing…' : 'Import'}
+          {working && status.action === 'import' ? t({ en: 'Importing…', uk: 'Імпорт…' }) : t({ en: 'Import', uk: 'Імпортувати' })}
           <input
             type="file"
             name="backup-file"

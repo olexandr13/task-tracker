@@ -23,6 +23,7 @@ import {
 import { useFeatureOn } from '../features'
 import { panelItem } from '../panelControls'
 import { FormattedText, formattedLists } from './FormattedText'
+import { t } from '../language'
 
 /**
  * A step dimmer than a title, and smaller, so a description reads as what it is:
@@ -297,7 +298,7 @@ export function TaskDescription({ description, title, tags, knownTags, onChange,
           event.preventDefault()
           startEditing()
         }}
-        aria-label={`Edit the description of "${title}"`}
+        aria-label={t({ en: `Edit the description of "${title}"`, uk: `Редагувати опис «${title}»` })}
         className={`${descriptionText} ${listText} w-full cursor-text break-words whitespace-pre-wrap`}
       >
         {description === '' ? (
@@ -318,11 +319,11 @@ export function TaskDescription({ description, title, tags, knownTags, onChange,
         suppressContentEditableWarning
         role="textbox"
         aria-multiline="true"
-        aria-label={`Description of "${title}"`}
+        aria-label={t({ en: `Description of "${title}"`, uk: `Опис «${title}»` })}
         aria-autocomplete="list"
         aria-controls={isSuggesting ? listId : undefined}
         aria-activedescendant={isSuggesting ? `${listId}-${String(active)}` : undefined}
-        data-placeholder="Add a description"
+        data-placeholder={t({ en: 'Add a description', uk: 'Додати опис' })}
         onInput={handleInput}
         onKeyDown={handleKeyDown}
         onPaste={handlePaste}
@@ -340,7 +341,7 @@ export function TaskDescription({ description, title, tags, knownTags, onChange,
           ref={list}
           id={listId}
           role="listbox"
-          aria-label="Tags"
+          aria-label={t({ en: 'Tags', uk: 'Теги' })}
           style={{ left: typing.left, top: typing.bottom + gap }}
           onMouseDown={(event) => { event.preventDefault() }}
           className="fixed z-30 flex max-h-60 w-56 flex-col gap-0.5 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1 shadow-xl dark:border-neutral-700 dark:bg-neutral-900"

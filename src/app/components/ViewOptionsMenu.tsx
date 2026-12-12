@@ -2,6 +2,7 @@ import { DEFAULT_VIEW_OPTIONS, type ViewOptions } from '../../storage/viewOption
 import { DetailsIcon } from './DetailsIcon'
 import { OptionSwitch } from './OptionSwitch'
 import { ViewMenu } from './ViewMenu'
+import { t } from '../language'
 
 interface ViewOptionsMenuProps {
   options: ViewOptions
@@ -23,11 +24,11 @@ function isChanged(options: ViewOptions): boolean {
  */
 export function ViewOptionsMenu({ options, onChange }: ViewOptionsMenuProps) {
   return (
-    <ViewMenu label="View settings" changed={isChanged(options)}>
+    <ViewMenu label={t({ en: 'View settings', uk: 'Налаштування вигляду' })} changed={isChanged(options)}>
       <OptionSwitch
         icon={<DetailsIcon />}
-        label="Show task details"
-        description="Date, reward, time goal, urgent and other details under every task"
+        label={t({ en: 'Show task details', uk: 'Показувати деталі завдань' })}
+        description={t({ en: 'Date, reward, time goal, urgent and other details under every task', uk: 'Дата, нагорода, ціль за часом, терміновість та інші деталі під кожним завданням' })}
         checked={options.showDetails}
         onChange={(showDetails) => { onChange({ ...options, showDetails }) }}
       />

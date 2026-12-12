@@ -8,6 +8,7 @@ import {
   type LocalTime,
   type Task,
 } from '../core'
+import { locale, plural, t } from './language'
 
 /**
  * How a due date reads on screen. The days themselves live in ../core; wording
@@ -15,25 +16,25 @@ import {
  */
 
 /** What heads the run of tasks whose day has gone by. */
-export const OVERDUE_LABEL = 'Overdue'
+export const OVERDUE_LABEL = t({ en: 'Overdue', uk: 'Прострочено' })
 
 /** Relative where that is quicker to read — Today, Tomorrow, Yesterday — and a short date otherwise. */
 export function describeDueDate(day: LocalDay, now: Date): string {
   const today = toLocalDay(now)
-  if (day === today) return 'Today'
-  if (day === offsetDay(today, 1)) return 'Tomorrow'
-  if (day === offsetDay(today, -1)) return 'Yesterday'
+  if (day === today) return t({ en: 'Today', uk: 'Сьогодні' })
+  if (day === offsetDay(today, 1)) return t({ en: 'Tomorrow', uk: 'Завтра' })
+  if (day === offsetDay(today, -1)) return t({ en: 'Yesterday', uk: 'Вчора' })
   return describeShortDate(day, now)
 }
 
 /** A month and its year, as a calendar is headed: "September 2026". */
 export function describeMonth(month: LocalDay): string {
-  return new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' }).format(startOfLocalDay(month))
+  return new Intl.DateTimeFormat(locale(), { month: 'long', year: 'numeric' }).format(startOfLocalDay(month))
 }
 
 /** A day in full, as a screen reader hears a calendar's day: "Thursday, October 1, 2026". */
 export function describeFullDate(day: LocalDay): string {
-  return new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(
+  return new Intl.DateTimeFormat(locale(), { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(
     startOfLocalDay(day),
   )
 }
@@ -42,8 +43,8 @@ export function describeFullDate(day: LocalDay): string {
 export function describeShortDate(day: LocalDay, now: Date): string {
   const date = startOfLocalDay(day)
   return date.getFullYear() === now.getFullYear()
-    ? new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' }).format(date)
-    : new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric' }).format(date)
+    ? new Intl.DateTimeFormat(locale(), { month: 'short', day: 'numeric' }).format(date)
+    : new Intl.DateTimeFormat(locale(), { month: 'short', day: 'numeric', year: 'numeric' }).format(date)
 }
 
 /**
@@ -61,7 +62,7 @@ export function describeTimeOfDay(time: LocalTime): string {
  */
 export function describeDueAt(day: LocalDay, time: LocalTime | null, now: Date): string {
   const date = describeDueDate(day, now)
-  return time === null ? date : `${date} at ${describeTimeOfDay(time)}`
+  return time === null ? date : t({ en: `${date} at ${describeTimeOfDay(time)}`, uk: `${date} о ${describeTimeOfDay(time)}` })
 }
 
 /**
@@ -90,7 +91,10 @@ export function describePutOff(task: Task, now: Date): PutOffMark | null {
   if (task.repeat !== null || isComplete(task, now) || times < PUT_OFF_SHOWN_FROM || first === undefined) return null
 
   return {
-    label: `Put off ${String(times)}×`,
-    detail: `You moved this task to a later day ${String(times)} times when it was due. The first time was ${describeShortDate(first, now)}.`,
+    label: t({ en: `Put off ${String(times)}×`, uk: `Відкладено ${String(times)}×` }),
+    detail: t({
+      en: `You moved this task to a later day ${String(times)} times when it was due. The first time was ${describeShortDate(first, now)}.`,
+      uk: `Ви ${String(times)} ${plural(times, { en: ['time', 'times'], uk: ['раз', 'рази', 'разів'] })} переносили це завдання на пізніший день, коли настав його час. Уперше — ${describeShortDate(first, now)}.`,
+    }),
   }
 }

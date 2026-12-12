@@ -4,6 +4,7 @@ import { describeCheckInQuestion, describeOthersNotLogged } from './checkInLabel
 import { describeTimeOfDay } from './dueLabels'
 import { describeNudgeNotice } from './nudgeLabels'
 import type { StandingNotice } from './standingNotices'
+import { t } from './language'
 
 /**
  * How the Notifications page reads (NOTIF-1): what this browser allows, and
@@ -88,5 +89,5 @@ export const NOTHING_STANDING =
 
 /** How many notices are standing, beside the page's entry (NOTIF-6), and read out with it. */
 export function describeNoticeCount(count: number): string {
-  return count === 1 ? '1 waiting' : `${String(count)} waiting`
+  return t({ en: count === 1 ? '1 waiting' : `${String(count)} waiting`, uk: `чекає: ${String(count)}` })
 }

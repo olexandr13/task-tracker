@@ -2,6 +2,7 @@ import { chatLastAt, type AssistantChat, type AssistantEdit, type LocalDay } fro
 import { describeDay } from './chartLabels'
 import type { AssistantEffort, AssistantModelId, AssistantProvider } from '../storage/assistantModels'
 import type { AssistantFailure } from '../storage/assistantSource'
+import { locale } from './language'
 
 /**
  * How the assistant reads (AI-1). What it is asked lives in ../core/assistant;
@@ -59,7 +60,7 @@ function describeChatDay(at: string, now: Date): string {
   const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
   if (moment.toDateString() === now.toDateString()) return 'Today'
   if (moment.toDateString() === yesterday.toDateString()) return 'Yesterday'
-  return moment.toLocaleDateString(undefined, {
+  return moment.toLocaleDateString(locale(), {
     month: 'short',
     day: 'numeric',
     ...(moment.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
@@ -161,10 +162,10 @@ export function describeModelChoice(model: AssistantModelId, effort: AssistantEf
 /** When a turn was said: `14:05` today, `Oct 30, 09:12` on another day. */
 export function describeMessageTime(at: string, now: Date): string {
   const moment = new Date(at)
-  const time = moment.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+  const time = moment.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })
   return moment.toDateString() === now.toDateString()
     ? time
-    : `${moment.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}, ${time}`
+    : `${moment.toLocaleDateString(locale(), { month: 'short', day: 'numeric' })}, ${time}`
 }
 
 /** The settings under Assistant's switch (FEAT-10): a key for each service. */

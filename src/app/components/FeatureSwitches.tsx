@@ -8,6 +8,7 @@ import { Loading } from './Loading'
 import { OptionSwitch } from './OptionSwitch'
 import { ProgressIcon } from './ProgressIcon'
 import { QuoteIcon } from './QuoteIcon'
+import { t } from '../language'
 
 /** The glyph each switch carries: the one its page is navigated by, where it has a page. */
 const FEATURE_ICONS: Readonly<Record<Feature, ViewIcon>> = {
@@ -107,7 +108,7 @@ export function FeatureSwitches({ off, loading, onChange, settings = {} }: Featu
                           onClick={() => { own.onOpenChange(!own.open) }}
                           aria-expanded={own.open}
                           aria-controls={own.open ? ownId : undefined}
-                          aria-label={`${name} settings`}
+                          aria-label={t({ en: `${name} settings`, uk: `Налаштування: ${name}` })}
                           className={foldButton}
                         >
                           <ChevronIcon className={`size-4 transition-transform ${own.open ? '' : '-rotate-90'}`} />
@@ -129,7 +130,7 @@ export function FeatureSwitches({ off, loading, onChange, settings = {} }: Featu
                     <div
                       id={ownId}
                       role="group"
-                      aria-label={`${name} settings`}
+                      aria-label={t({ en: `${name} settings`, uk: `Налаштування: ${name}` })}
                       className="ml-14 flex flex-col border-l border-neutral-200 pl-[17px] dark:border-neutral-700"
                     >
                       {own.children}

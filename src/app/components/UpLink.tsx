@@ -1,5 +1,6 @@
 import { viewLabel, type View } from '../view'
 import { ChevronIcon } from './ChevronIcon'
+import { t } from '../language'
 
 interface UpLinkProps {
   /** The page it goes back to (`upLinkOf`). */
@@ -21,7 +22,7 @@ export function UpLink({ to, onChange }: UpLinkProps) {
     <button
       type="button"
       onClick={() => { onChange(to) }}
-      aria-label={`Back to ${label}`}
+      aria-label={t({ en: `Back to ${label}`, uk: `Назад до «${label}»` })}
       className="flex min-h-11 self-start items-center gap-1 rounded-full pr-3.5 pl-2 text-sm text-neutral-500 transition-colors [-webkit-tap-highlight-color:transparent] hover:bg-neutral-100 active:bg-neutral-100 md:min-h-8 md:pr-3 dark:text-neutral-400 dark:hover:bg-neutral-800/60 dark:active:bg-neutral-800/60"
     >
       <ChevronIcon className="size-4 shrink-0 rotate-90" />

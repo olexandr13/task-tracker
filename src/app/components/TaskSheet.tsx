@@ -59,6 +59,8 @@ import { UrgentToggle } from './UrgentToggle'
 import { InactiveToggle } from './InactiveToggle'
 import type { TaskActions } from '../taskActions'
 import type { TaskTimer } from '../useTaskTimer'
+import { t } from '../language'
+import { forTask, TASK_WORDS } from '../taskLabels'
 
 /**
  * The sheet's Skip while today is skipped: pressed, in the same soft yellow as
@@ -172,7 +174,7 @@ export function TaskSheet({
   const timeLabel = task.timeGoal === null && spent === 0 ? null : describeTimeProgress(spent, task.timeGoal)
 
   return (
-    <BottomSheet label={`Details of "${task.title}"`} onClose={onClose}>
+    <BottomSheet label={t({ en: `Details of "${task.title}"`, uk: `Деталі «${task.title}»` })} onClose={onClose}>
       {/* The head alone shakes, not the sheet around it: a sheet that moved would
           read as being dismissed rather than as a tick turned down (CHK-11). */}
       <div
@@ -202,10 +204,10 @@ export function TaskSheet({
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <SheetActions
-          label={`What "${task.title}" has`}
+          label={t({ en: `What "${task.title}" has`, uk: `Що є в «${task.title}»` })}
           actions={[
             {
-              name: 'Date',
+              name: TASK_WORDS.date,
               detail: scheduleLabel,
               control: (
                 <SchedulePicker
@@ -221,7 +223,7 @@ export function TaskSheet({
                   onChangeRepeat={onChangeRepeat}
                   skip={skip}
                   unskip={restsToday(task, now) ? () => { actions.unskip(task.id) } : undefined}
-                  label={`Schedule for "${task.title}"`}
+                  label={forTask(TASK_WORDS.schedule, task.title)}
                   align="left"
                 />
               ),
@@ -229,13 +231,13 @@ export function TaskSheet({
             ...(listsOn
               ? [
                   {
-                    name: 'List',
+                    name: TASK_WORDS.list,
                     control: (
                       <ListPicker
                         listId={task.listId}
                         lists={lists}
                         onChange={(listId) => { actions.changeList(task.id, listId) }}
-                        label={`List for "${task.title}"`}
+                        label={forTask(TASK_WORDS.list, task.title)}
                         align="left"
                       />
                     ),
@@ -245,13 +247,13 @@ export function TaskSheet({
             ...(goalsOn
               ? [
                   {
-                    name: 'Goal',
+                    name: TASK_WORDS.goal,
                     control: (
                       <GoalPicker
                         goalId={task.goalId}
                         goals={goals}
                         onChange={(goalId) => { actions.changeGoal(task.id, goalId) }}
-                        label={`Goal for "${task.title}"`}
+                        label={forTask(TASK_WORDS.goal, task.title)}
                         align="left"
                       />
                     ),
@@ -259,7 +261,7 @@ export function TaskSheet({
                 ]
               : []),
             {
-              name: 'Time',
+              name: TASK_WORDS.time,
               detail: timeLabel,
               control: (
                 <TimePicker
@@ -270,7 +272,7 @@ export function TaskSheet({
                   onRemove={(entryId) => { actions.removeTimeEntry(task.id, entryId) }}
                   onChangeSession={(entryId, change) => { actions.changeTimeEntry(task.id, entryId, change) }}
                   onChangeGoal={(minutes) => { actions.changeTimeGoal(task.id, minutes) }}
-                  label={`Time for "${task.title}"`}
+                  label={forTask(TASK_WORDS.time, task.title)}
                   align="left"
                   startOpen={openTime}
                   timer={
@@ -290,14 +292,14 @@ export function TaskSheet({
             ...(tagsOn
               ? [
                   {
-                    name: 'Tags',
+                    name: TASK_WORDS.tags,
                     control: (
                       <TagPicker
                         tags={task.tags}
                         known={knownTags}
                         onAdd={(name) => { actions.addTag(task.id, name) }}
                         onRemove={(name) => { actions.removeTag(task.id, name) }}
-                        label={`Tags for "${task.title}"`}
+                        label={forTask(TASK_WORDS.tags, task.title)}
                         align="right"
                       />
                     ),
@@ -305,31 +307,31 @@ export function TaskSheet({
                 ]
               : []),
             {
-              name: 'Urgent',
-              detail: task.urgent ? 'Urgent' : null,
+              name: TASK_WORDS.urgent,
+              detail: task.urgent ? TASK_WORDS.urgent : null,
               control: (
                 <UrgentToggle
                   urgent={task.urgent}
                   onChange={(next) => { actions.changeUrgent(task.id, next) }}
-                  label={`Urgent for "${task.title}"`}
+                  label={forTask(TASK_WORDS.urgent, task.title)}
                 />
               ),
             },
             {
-              name: 'Inactive',
-              detail: task.inactive ? 'Inactive' : null,
+              name: TASK_WORDS.inactive,
+              detail: task.inactive ? TASK_WORDS.inactive : null,
               control: (
                 <InactiveToggle
                   inactive={task.inactive}
                   onChange={(next) => { actions.changeInactive(task.id, next) }}
-                  label={`Inactive: "${task.title}"`}
+                  label={forTask(TASK_WORDS.inactive, task.title)}
                 />
               ),
             },
             ...(rewardsOn
               ? [
                   {
-                    name: 'Reward',
+                    name: TASK_WORDS.reward,
                     detail: task.reward === null ? null : describeReward(task.reward),
                     control: (
                       <RewardPicker
@@ -337,7 +339,7 @@ export function TaskSheet({
                         startAt={defaultReward(task.repeat)}
                         hint={describeRewardHint(task.repeat)}
                         onChange={(reward) => { actions.changeReward(task.id, reward) }}
-                        label={`Reward for "${task.title}"`}
+                        label={forTask(TASK_WORDS.reward, task.title)}
                         align="right"
                       />
                     ),
@@ -383,7 +385,7 @@ export function TaskSheet({
               className={`${rowControlLabel} min-h-12 md:min-h-11 ${controlOff}`}
             >
               <DuplicateIcon />
-              Duplicate
+              {TASK_WORDS.duplicate}
             </button>
 
             {/* The occurrence passed over (RPT-34), or today's skip taken back — where a habit
@@ -393,12 +395,12 @@ export function TaskSheet({
                 type="button"
                 onClick={() => { actions.unskip(task.id) }}
                 aria-pressed
-                aria-label={`Skipped "${task.title}" today`}
-                title="Skipped today · press to take it back"
+                aria-label={t({ en: `Skipped "${task.title}" today`, uk: `«${task.title}» пропущено сьогодні` })}
+                title={t({ en: 'Skipped today · press to take it back', uk: 'Пропущено сьогодні · натисніть, щоб скасувати' })}
                 className={`${rowControlLabel} min-h-12 md:min-h-11 ${skippedAction}`}
               >
                 <SkipIcon />
-                Skipped
+                {TASK_WORDS.skipped}
               </button>
             ) : skipTo !== null ? (
               <button
@@ -407,12 +409,16 @@ export function TaskSheet({
                   if (actions.skip(task.id) === 'noRest') restRefusal.refuse()
                 }}
                 aria-pressed={false}
-                aria-label={skipEffect === null ? `Skip "${task.title}"` : `Skip "${task.title}". ${skipEffect}`}
+                aria-label={
+                  skipEffect === null
+                    ? t({ en: `Skip "${task.title}"`, uk: `Пропустити «${task.title}»` })
+                    : t({ en: `Skip "${task.title}". ${skipEffect}`, uk: `Пропустити «${task.title}». ${skipEffect}` })
+                }
                 title={skip === undefined ? undefined : describeSkipHint(skip, now)}
                 className={`${rowControlLabel} min-h-12 md:min-h-11 ${controlOff}${restRefusal.refused ? ' refusal-shake' : ''}`}
               >
                 <SkipIcon />
-                Skip
+                {TASK_WORDS.skip}
                 {skipCost > 0 && (
                   <span aria-hidden className="text-rose-600/80 tabular-nums dark:text-rose-400/80">
                     {describeSkipCost(skipCost)}
@@ -424,11 +430,11 @@ export function TaskSheet({
             <button
               type="button"
               onClick={() => { actions.remove(task.id) }}
-              aria-label={`Delete "${task.title}"`}
+              aria-label={t({ en: `Delete "${task.title}"`, uk: `Видалити «${task.title}»` })}
               className={`${rowControlLabel} min-h-12 md:min-h-11 ${deleteAction}`}
             >
               <TrashIcon />
-              Delete
+              {TASK_WORDS.delete}
             </button>
           </div>
         </div>

@@ -23,6 +23,7 @@ import { describeShortDate } from './dueLabels'
 import { describeRestSpentHint } from './habitLabels'
 import { describeSkipCostHint } from './rewardLabels'
 import type { SkipOutcome } from './taskActions'
+import { t } from './language'
 
 /** A quick date choice, drawn as an icon: its label is its name, and its tooltip unless it has a hint. */
 export interface DateChoice {
@@ -72,7 +73,8 @@ export function describeSkipEffect({ cost, rests }: Pick<SkipChoice, 'cost' | 'r
 /** A skip's tooltip: where it moves the task, and what it costs or spends — `Skip to Sep 17 · It costs 6 points`. */
 export function describeSkipHint(skip: Pick<SkipChoice, 'to' | 'cost' | 'rests'>, now: Date): string {
   const effect = describeSkipEffect(skip)
-  const to = `Skip to ${describeShortDate(skip.to, now)}`
+  const date = describeShortDate(skip.to, now)
+  const to = t({ en: `Skip to ${date}`, uk: `Пропустити до ${date}` })
   return effect === null ? to : `${to} · ${effect}`
 }
 
@@ -108,13 +110,13 @@ interface DateChoicesOptions {
  * the day its rule starts on (DUE-18). Said in the tooltip of every day there is
  * to pick — these choices and the calendar's own days (DUE-12).
  */
-export const STARTS_REPEAT = 'Starts the repeat'
+export const STARTS_REPEAT = t({ en: 'Starts the repeat', uk: 'Починає повторення' })
 
 /**
  * What picking a day does to any other repeating task: the occurrence in play
  * is due on it instead of its own day, and the rule carries on after it (DUE-18).
  */
-export const THIS_TIME_ONLY = 'This time only'
+export const THIS_TIME_ONLY = t({ en: 'This time only', uk: 'Лише цього разу' })
 
 /** What a day picked does beyond setting it, said in each day's tooltip; nothing for a one-off. */
 export function dayHint(rule: Repeat | null): string | undefined {
@@ -165,17 +167,26 @@ export function dateChoices({
         ]
       : []
   const nextWeek = nextWeekDueDay(now)
+  const nextWeekLabel = t({ en: 'Next week', uk: 'Наступного тижня' })
 
   return [
-    ...day('Today', <SunIcon />, today),
-    ...day('Tomorrow', <SunriseIcon />, offsetDay(today, 1)),
-    ...day('Next week', <NextWeekIcon />, nextWeek, `Next week · ${describeShortDate(nextWeek, now)}`),
+    ...day(t({ en: 'Today', uk: 'Сьогодні' }), <SunIcon />, today),
+    ...day(t({ en: 'Tomorrow', uk: 'Завтра' }), <SunriseIcon />, offsetDay(today, 1)),
+    ...day(nextWeekLabel, <NextWeekIcon />, nextWeek, `${nextWeekLabel} · ${describeShortDate(nextWeek, now)}`),
     ...(unskip !== undefined
-      ? [{ label: 'Skipped', icon: <SkipIcon />, hint: 'Skipped today · Take it back', checked: true, onSelect: unskip }]
+      ? [
+          {
+            label: t({ en: 'Skipped', uk: 'Пропущено' }),
+            icon: <SkipIcon />,
+            hint: t({ en: 'Skipped today · Take it back', uk: 'Пропущено сьогодні · Скасувати' }),
+            checked: true,
+            onSelect: unskip,
+          },
+        ]
       : skip !== undefined
         ? [
             {
-              label: 'Skip occurrence',
+              label: t({ en: 'Skip occurrence', uk: 'Пропустити раз' }),
               icon: <SkipIcon />,
               hint: describeSkipHint(skip, now),
               onSelect: skip.onSkip,
@@ -184,10 +195,10 @@ export function dateChoices({
         : []),
     ...(onSelectDate === undefined || pickable === null
       ? []
-      : [{ label: 'Select date', icon: <CalendarPickIcon />, onSelect: onSelectDate }]),
+      : [{ label: t({ en: 'Select date', uk: 'Вибрати дату' }), icon: <CalendarPickIcon />, onSelect: onSelectDate }]),
     ...(scheduled === null || rule !== null
       ? []
-      : [{ label: 'Remove date', icon: <CalendarRemoveIcon />, onSelect: () => { onChange(null) } }]),
+      : [{ label: t({ en: 'Remove date', uk: 'Прибрати дату' }), icon: <CalendarRemoveIcon />, onSelect: () => { onChange(null) } }]),
   ]
 }
 
@@ -210,15 +221,32 @@ export function noDayNote(task: Task, pickable: PickableDays | null, now: Date):
   if (pickable !== null || task.repeat === null) return undefined
 
   if (repeatsEveryDay(task.repeat)) {
-    if (isComplete(task, now)) return 'Done for today. A habit is due every day, so there is no other day to move it to.'
-    if (isSkippedToday(task, now)) return 'Today is a rest. A habit is due every day, so press "Skipped" to take the rest back.'
-    return 'A habit is due every day, so there is no other day to move it to. Use "Skip" to rest today.'
+    if (isComplete(task, now)) {
+      return t({
+        en: 'Done for today. A habit is due every day, so there is no other day to move it to.',
+        uk: 'На сьогодні виконано. Звичка щоденна, тож перенести її на інший день не можна.',
+      })
+    }
+    if (isSkippedToday(task, now)) {
+      return t({
+        en: 'Today is a rest. A habit is due every day, so press "Skipped" to take the rest back.',
+        uk: 'Сьогодні перепочинок. Звичка щоденна, тож натисніть «Пропущено», щоб скасувати перепочинок.',
+      })
+    }
+    return t({
+      en: 'A habit is due every day, so there is no other day to move it to. Use "Skip" to rest today.',
+      uk: 'Звичка щоденна, тож перенести її на інший день не можна. Скористайтеся «Пропустити», щоб відпочити сьогодні.',
+    })
   }
 
   const again = dueAgainOn(task, now)
-  if (again === null) return 'Done for now.'
-  const when = again === offsetDay(toLocalDay(now), 1) ? 'tomorrow' : `on ${describeShortDate(again, now)}`
-  return `Done for now. It is due again ${when}, and can be moved once it is to do.`
+  if (again === null) return t({ en: 'Done for now.', uk: 'Поки що виконано.' })
+  const tomorrow = again === offsetDay(toLocalDay(now), 1)
+  const date = describeShortDate(again, now)
+  return t({
+    en: `Done for now. It is due again ${tomorrow ? 'tomorrow' : `on ${date}`}, and can be moved once it is to do.`,
+    uk: `Поки що виконано. Наступного разу — ${tomorrow ? 'завтра' : date}; тоді його можна буде перенести.`,
+  })
 }
 
 /**
@@ -228,12 +256,19 @@ export function noDayNote(task: Task, pickable: PickableDays | null, now: Date):
  */
 export function refusedDayNote(pickable: PickableDays | null, day: LocalDay, now: Date, canSkip: boolean): string {
   if (pickable?.first != null && day < pickable.first) {
-    return 'Pick today or a later day. A repeating task cannot be due on a day that has gone by.'
+    return t({
+      en: 'Pick today or a later day. A repeating task cannot be due on a day that has gone by.',
+      uk: 'Виберіть сьогодні або пізніший день. Повторюване завдання не може припадати на день, що минув.',
+    })
   }
 
   const next = pickable?.last == null ? null : offsetDay(pickable.last, 1)
-  if (next === null) return 'This day cannot be picked.'
+  if (next === null) return t({ en: 'This day cannot be picked.', uk: 'Цей день вибрати не можна.' })
 
-  const before = `The next one is due on ${describeShortDate(next, now)}, so pick a day before then.`
-  return canSkip ? `${before} To pass this one over, use "Skip".` : before
+  const date = describeShortDate(next, now)
+  const before = t({
+    en: `The next one is due on ${date}, so pick a day before then.`,
+    uk: `Наступне — ${date}, тож виберіть день до нього.`,
+  })
+  return canSkip ? `${before} ${t({ en: 'To pass this one over, use "Skip".', uk: 'Щоб пропустити це, скористайтеся «Пропустити».' })}` : before
 }

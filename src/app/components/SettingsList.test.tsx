@@ -36,6 +36,8 @@ function Settings({ from, onFoldChange, ...props }: Partial<Props> & { from: Set
       onImport={vi.fn()}
       theme="system"
       onThemeChange={vi.fn()}
+      language={{ choice: null, loading: false }}
+      onLanguageChange={vi.fn()}
       habitView={{ showDetails: false }}
       onHabitViewChange={vi.fn()}
       habitRests={{ on: false, loading: false }}

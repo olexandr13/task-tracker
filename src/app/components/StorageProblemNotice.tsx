@@ -1,4 +1,5 @@
 import { STORAGE_PROBLEM_LABELS, type StorageProblem } from '../storageProblem'
+import { t } from '../language'
 
 /**
  * A load or a save the service refused (STORE-13). Louder than the sync badge —
@@ -16,7 +17,7 @@ export function StorageProblemNotice({ problem, onDismiss }: { problem: StorageP
       <button
         type="button"
         onClick={onDismiss}
-        aria-label="Dismiss"
+        aria-label={t({ en: 'Dismiss', uk: 'Закрити' })}
         className="shrink-0 rounded-lg px-2 py-1 text-lg leading-none text-neutral-400 transition-colors hover:bg-white/10 hover:text-white dark:text-neutral-500 dark:hover:bg-black/5 dark:hover:text-neutral-900"
       >
         ×

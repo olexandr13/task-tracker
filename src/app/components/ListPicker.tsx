@@ -5,6 +5,8 @@ import { controlOff, controlOn, rowControlIcon } from '../rowControls'
 import { FolderIcon } from './FolderIcon'
 import { InboxIcon } from './InboxIcon'
 import { PickerPanel } from './PickerPanel'
+import { t } from '../language'
+import { VIEW_LABELS } from '../view'
 
 const hint = 'px-2 py-1.5 text-xs text-neutral-400 dark:text-neutral-500'
 
@@ -39,7 +41,7 @@ export function ListPicker({
   listId,
   lists,
   onChange,
-  label = 'List',
+  label = t({ en: 'List', uk: 'Список' }),
   align = 'right',
 }: ListPickerProps) {
   const [isOpen, setIsOpen] = useState(false)
@@ -49,7 +51,7 @@ export function ListPicker({
   // A task naming a list that has gone reads as being in the Inbox, here as
   // everywhere else, so the button never names a list that is not there.
   const filed = listId === null ? null : (shown.find((list) => list.id === listId) ?? null)
-  const summary = filed?.name ?? 'Inbox'
+  const summary = filed?.name ?? VIEW_LABELS.inbox
 
   const button = `${rowControlIcon} w-full`
 
@@ -75,7 +77,7 @@ export function ListPicker({
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-label={`${label}: ${summary}`}
-        title={filed === null ? 'Select list' : summary}
+        title={filed === null ? t({ en: 'Select list', uk: 'Вибрати список' }) : summary}
         className={filed === null ? `${button} ${controlOff}` : `${button} ${controlOn}`}
       >
         <FolderIcon />
@@ -92,7 +94,7 @@ export function ListPicker({
         >
           <div role="group" aria-label="Lists" className="flex max-h-60 flex-col overflow-y-auto">
             <Choice
-              name="Inbox"
+              name={VIEW_LABELS.inbox}
               icon={<InboxIcon />}
               chosen={filed === null}
               onSelect={() => { choose(null) }}

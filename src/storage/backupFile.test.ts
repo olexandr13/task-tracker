@@ -33,6 +33,7 @@ import { FEATURES_SCHEMA_VERSION } from './featureSchema'
 import { GOAL_SCHEMA_VERSION } from './goalSchema'
 import { HABIT_SETTINGS_SCHEMA_VERSION } from './habitSettingsSchema'
 import { JOURNAL_SCHEMA_VERSION } from './journalSchema'
+import { LANGUAGE_SCHEMA_VERSION } from './languageSchema'
 import { LIST_SCHEMA_VERSION } from './listSchema'
 import { NOTE_SCHEMA_VERSION } from './noteSchema'
 import type { NudgePreference } from './nudgeRepository'
@@ -94,12 +95,16 @@ const DATA: AccountData = {
   nudge: NUDGING,
   checkIn: CHECKING_IN,
   features: ['rewards', 'quote'],
+  language: 'uk',
   habitRests: { since: '2026-09-01' },
   xpProgress: { xp: 42, startedOn: '2026-09-15', settledThrough: '2026-09-18', addsOn: '2026-09-19', adds: 2 },
 }
 
-/** What a file from before the areas of life reads as (BAK-27). */
-const BEFORE_AREAS = { areas: [] }
+/** What a file from before the language reads as (BAK-28). */
+const BEFORE_LANGUAGE = { language: null }
+
+/** What a file from before the areas of life reads as (BAK-27), and so before the language too. */
+const BEFORE_AREAS = { areas: [], ...BEFORE_LANGUAGE }
 
 /** What a file from before goals reads as (BAK-25), and so before the areas too. */
 const BEFORE_GOALS = { goals: [], ...BEFORE_AREAS }
@@ -161,6 +166,7 @@ describe('writing a backup', () => {
       nudge: [{ version: NUDGE_SCHEMA_VERSION, name: 'nudge', nudge: NUDGING }],
       checkIn: [{ version: CHECK_IN_SCHEMA_VERSION, name: 'checkIn', checkIn: CHECKING_IN }],
       features: [{ version: FEATURES_SCHEMA_VERSION, name: 'features', off: ['rewards', 'quote'] }],
+      preferences: [{ version: LANGUAGE_SCHEMA_VERSION, name: 'language', language: 'uk' }],
       notes: [{ version: NOTE_SCHEMA_VERSION, note: FILMS }],
       habitSettings: [{ version: HABIT_SETTINGS_SCHEMA_VERSION, name: 'rests', since: '2026-09-01' }],
       xpProgress: [
@@ -173,6 +179,12 @@ describe('writing a backup', () => {
     const file = JSON.parse(writeBackupFile({ ...DATA, habitRests: null }, AT)) as { habitSettings: unknown }
 
     expect(file.habitSettings).toEqual([])
+  })
+
+  it('keeps no record of the language while none is picked (BAK-28)', () => {
+    const file = JSON.parse(writeBackupFile({ ...DATA, language: null }, AT)) as { preferences: unknown }
+
+    expect(file.preferences).toEqual([])
   })
 
   it('keeps no record of the switches while every feature is on (BAK-20)', () => {
@@ -418,6 +430,12 @@ describe('reading a backup', () => {
     expect(read).toEqual({ data: { ...DATA, ...BEFORE_AREAS }, unreadable: 0 })
   })
 
+  it('reads a file from before the language as picking none (BAK-28)', () => {
+    const read = readBackupFile(fileWith({ version: 15, preferences: undefined }))
+
+    expect(read).toEqual({ data: { ...DATA, ...BEFORE_LANGUAGE }, unreadable: 0 })
+  })
+
   it('says so when a backup was made by a newer version of the app (BAK-9)', () => {
     expect(readBackupFile(fileWith({ version: BACKUP_VERSION + 1 }))).toBe('newer-version')
   })
@@ -443,6 +461,7 @@ describe('reading a backup', () => {
         activityDays: [{ version: ACTIVITY_SCHEMA_VERSION, day: '2026-09-18', entries: { x: { activity: '', seconds: 60, hour: 9 } } }],
         checkIn: [{ version: CHECK_IN_SCHEMA_VERSION, name: 'checkIn', checkIn: { on: true, window: { from: '09:30', to: '22:00' } } }],
         features: [{ version: FEATURES_SCHEMA_VERSION + 1, name: 'features', off: ['quote'] }],
+        preferences: [{ version: LANGUAGE_SCHEMA_VERSION, name: 'language', language: 'ru' }],
         journalDays: [{ version: JOURNAL_SCHEMA_VERSION, day: '2026-09-18', entries: { x: { section: 'regrets', text: 'No', writtenAt: AT.toISOString() } } }],
         notes: [{ version: NOTE_SCHEMA_VERSION, note: { ...FILMS, text: '- ' } }],
         habitSettings: [{ version: HABIT_SETTINGS_SCHEMA_VERSION + 1, name: 'rests', since: '2026-09-01' }],
@@ -472,10 +491,11 @@ describe('reading a backup', () => {
         nudge: NUDGING,
         checkIn: null,
         features: null,
+        language: null,
         habitRests: null,
         xpProgress: null,
       },
-      unreadable: 16,
+      unreadable: 17,
     })
   })
 })

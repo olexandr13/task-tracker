@@ -81,6 +81,6 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.{ts,tsx}'],
     // Every test is watched for console output it did not ask for; see the file.
-    setupFiles: ['src/test/consoleGuard.ts'],
+    setupFiles: ['src/test/consoleGuard.ts', 'src/test/language.ts'],
   },
 })

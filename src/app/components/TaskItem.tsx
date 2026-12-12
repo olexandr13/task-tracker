@@ -67,7 +67,7 @@ import { useRowSwipe } from '../useRowSwipe'
 import { useSortableTask } from '../useSortableTask'
 import type { TaskActions } from '../taskActions'
 import type { TaskTimer } from '../useTaskTimer'
-import type { RevealPart } from '../view'
+import { VIEW_LABELS, type RevealPart } from '../view'
 import { CalendarIcon } from './CalendarIcon'
 import { ChecklistIcon } from './ChecklistIcon'
 import { ClockIcon } from './ClockIcon'
@@ -100,6 +100,8 @@ import { TimePicker } from './TimePicker'
 import { UrgentToggle } from './UrgentToggle'
 import { InactiveToggle } from './InactiveToggle'
 import { PauseIcon } from './PauseIcon'
+import { t } from '../language'
+import { describeChecklistDone, forTask, TASK_WORDS } from '../taskLabels'
 
 interface TaskItemProps {
   task: Task
@@ -364,7 +366,7 @@ export function TaskItem({
   const time = detailed && timed ? timeLabel(' · ') : null
   const points = detailed ? rewardLabel : null
   // Urgent and Inactive are read in details alone; the row's fade says inactive at rest (TASK-78).
-  const markNames = [...(task.urgent ? ['Urgent'] : []), ...(task.inactive ? ['Inactive'] : [])]
+  const markNames = [...(task.urgent ? [TASK_WORDS.urgent] : []), ...(task.inactive ? [TASK_WORDS.inactive] : [])]
   const urgentLabel = detailed && markNames.length > 0 ? markNames.join(' · ') : null
   // On a phone, marks for what the task carries — set ones only, not buttons.
   // A tap on them is a tap on the row and opens the sheet. Tags have none: they
@@ -374,10 +376,10 @@ export function TaskItem({
       ? {
           label: [
             scheduleLabel,
-            checklisted ? `Checklist ${String(checklist.done)} of ${String(checklist.total)}` : null,
+            checklisted ? t({ en: `Checklist ${String(checklist.done)} of ${String(checklist.total)}`, uk: `Чекліст ${String(checklist.done)} з ${String(checklist.total)}` }) : null,
             timed ? timeLabel(', ') : null,
             rewardLabel,
-            described ? 'Description' : null,
+            described ? TASK_WORDS.description : null,
           ]
             .filter((part): part is string => part !== null)
             .join(', '),
@@ -394,7 +396,7 @@ export function TaskItem({
       actions.changeTimeEntry(task.id, entryId, change)
     },
     onChangeGoal: (minutes: number | null) => { actions.changeTimeGoal(task.id, minutes) },
-    label: `Time for "${task.title}"`,
+    label: forTask(TASK_WORDS.time, task.title),
     timer:
       timer === undefined
         ? undefined
@@ -458,34 +460,34 @@ export function TaskItem({
   const menuItems: ContextMenuEntry[] = [
     // The same quick choices as the date panel; Select date opens that panel, calendar and all, where the menu
     // was. A repeating task done for now has no day to offer, and then the row is left out (DUE-27).
-    ...(dateIcons.length === 0 ? [] : [{ group: 'Date', icons: dateIcons }]),
+    ...(dateIcons.length === 0 ? [] : [{ group: TASK_WORDS.date, icons: dateIcons }]),
     // A mark that is on or off, not one of a set: tinted rather than ticked, so it
     // starts where Duplicate and Tags start (UI-31).
     {
-      label: 'Urgent',
+      label: TASK_WORDS.urgent,
       icon: <FlagIcon />,
       toggled: task.urgent,
       onSelect: () => { actions.changeUrgent(task.id, !task.urgent) },
     },
     // Set aside for now: out of Today, Week and Month, faded everywhere else (TASK-76).
     {
-      label: 'Inactive',
+      label: TASK_WORDS.inactive,
       icon: <PauseIcon />,
       toggled: task.inactive,
       onSelect: () => { actions.changeInactive(task.id, !task.inactive) },
     },
-    { label: 'Duplicate', icon: <DuplicateIcon />, onSelect: () => { actions.duplicate(task.id) } },
+    { label: TASK_WORDS.duplicate, icon: <DuplicateIcon />, onSelect: () => { actions.duplicate(task.id) } },
     // A panel of its own rather than a group, since it takes typing and more than one choice.
-    ...(tagsOn ? [{ label: 'Tags', icon: <TagIcon />, onSelect: () => { setTagsAt(menuAt) } }] : []),
+    ...(tagsOn ? [{ label: TASK_WORDS.tags, icon: <TagIcon />, onSelect: () => { setTagsAt(menuAt) } }] : []),
     // Only once there is a list to choose: the Inbox alone is no choice at all.
     ...(!listsOn || lists.length === 0
       ? []
       : [
           {
-            group: 'List',
+            group: TASK_WORDS.list,
             items: [
               {
-                label: 'Inbox',
+                label: VIEW_LABELS.inbox,
                 icon: <InboxIcon />,
                 checked: filed === null,
                 onSelect: () => { actions.changeList(task.id, null) },
@@ -505,10 +507,10 @@ export function TaskItem({
       ? []
       : [
           {
-            group: 'Goal',
+            group: TASK_WORDS.goal,
             items: [
               {
-                label: 'No goal',
+                label: TASK_WORDS.noGoal,
                 checked: served === null,
                 onSelect: () => { actions.changeGoal(task.id, null) },
               },
@@ -757,7 +759,7 @@ export function TaskItem({
       <button
         type="button"
         onClick={startEdit}
-        aria-label={`Edit "${task.title}"`}
+        aria-label={t({ en: `Edit "${task.title}"`, uk: `Редагувати «${task.title}»` })}
         className={`${titleClass} ${phone ? 'text-lg' : 'text-sm'}`}
       >
         {task.title}
@@ -771,7 +773,7 @@ export function TaskItem({
         onChange={(event) => { setEditedTitle(event.target.value) }}
         onKeyDown={handleKeyDown}
         onBlur={commitEdit}
-        aria-label={`Title of "${task.title}"`}
+        aria-label={t({ en: `Title of "${task.title}"`, uk: `Назва «${task.title}»` })}
         autoComplete="off"
         enterKeyHint="done"
         className={`${titleBox} ${phone ? 'text-lg' : 'text-sm'} flex-1 bg-transparent text-neutral-900 focus:outline-none dark:text-neutral-100`}
@@ -841,7 +843,7 @@ export function TaskItem({
       ]
         .filter(Boolean)
         .join(' ')}
-      title={urgent ? 'Urgent' : undefined}
+      title={urgent ? TASK_WORDS.urgent : undefined}
     >
       {/* In the gutter left of the row, so it takes nothing from the row itself.
           Shown on hover and on the woken row, where the keyboard reaches it. A
@@ -852,8 +854,8 @@ export function TaskItem({
           type="button"
           ref={setActivatorNodeRef}
           {...attributes}
-          aria-label={`Move "${task.title}"`}
-          title="Drag to move"
+          aria-label={t({ en: `Move "${task.title}"`, uk: `Перемістити «${task.title}»` })}
+          title={TASK_WORDS.dragToMove}
           className={
             isActive || isDragging
               ? `${grip} opacity-100`
@@ -1029,7 +1031,7 @@ export function TaskItem({
                   onChangeRepeat={handleRepeatChange}
                   skip={skip}
                   unskip={unskip}
-                  label={`Schedule for "${task.title}"`}
+                  label={forTask(TASK_WORDS.schedule, task.title)}
                 />
               )}
             </div>
@@ -1042,10 +1044,13 @@ export function TaskItem({
                   aria-expanded={isChecklistOpen}
                   aria-label={
                     hasSubtasks(task)
-                      ? `Checklist for "${task.title}": ${String(checklist.done)} of ${String(checklist.total)} done`
-                      : `Add a checklist to "${task.title}"`
+                      ? t({
+                          en: `Checklist for "${task.title}": ${String(checklist.done)} of ${String(checklist.total)} done`,
+                          uk: `Чекліст «${task.title}»: ${describeChecklistDone(checklist.done, checklist.total)}`,
+                        })
+                      : t({ en: `Add a checklist to "${task.title}"`, uk: `Додати чекліст до «${task.title}»` })
                   }
-                  title={hasSubtasks(task) ? `${String(checklist.done)}/${String(checklist.total)} done` : 'Add a checklist'}
+                  title={hasSubtasks(task) ? t({ en: `${String(checklist.done)}/${String(checklist.total)} done`, uk: `виконано ${String(checklist.done)}/${String(checklist.total)}` }) : TASK_WORDS.addChecklist}
                   className={hasSubtasks(task) ? `${rowButton} ${controlOn}` : `${rowButton} ${controlOff}`}
                 >
                   <ChecklistIcon />
@@ -1068,7 +1073,7 @@ export function TaskItem({
                     startAt={defaultReward(task.repeat)}
                     hint={describeRewardHint(task.repeat)}
                     onChange={(reward) => { actions.changeReward(task.id, reward) }}
-                    label={`Reward for "${task.title}"`}
+                    label={forTask(TASK_WORDS.reward, task.title)}
                   />
                 )}
               </div>
@@ -1083,9 +1088,11 @@ export function TaskItem({
                   onClick={() => { setIsDescriptionOpen(!isDescriptionOpen) }}
                   aria-expanded={isDescriptionOpen}
                   aria-label={
-                    hasDescription(task) ? `Description of "${task.title}"` : `Add a description to "${task.title}"`
+                    hasDescription(task)
+                      ? t({ en: `Description of "${task.title}"`, uk: `Опис «${task.title}»` })
+                      : t({ en: `Add a description to "${task.title}"`, uk: `Додати опис до «${task.title}»` })
                   }
-                  title={hasDescription(task) ? 'Description' : 'Add a description'}
+                  title={hasDescription(task) ? TASK_WORDS.description : TASK_WORDS.addDescription}
                   className={hasDescription(task) ? `${rowButton} ${controlOn}` : `${rowButton} ${controlOff}`}
                 >
                   <NoteIcon />
@@ -1101,7 +1108,7 @@ export function TaskItem({
                 event.stopPropagation()
                 actions.remove(task.id)
               }}
-              aria-label={`Delete "${task.title}"`}
+              aria-label={t({ en: `Delete "${task.title}"`, uk: `Видалити «${task.title}»` })}
               className={`flex h-6 shrink-0 items-center rounded-lg px-1 text-base leading-none ${deleteControl}`}
             >
               ×
@@ -1188,7 +1195,7 @@ export function TaskItem({
               listId={task.listId}
               lists={lists}
               onChange={(listId) => { actions.changeList(task.id, listId) }}
-              label={`List for "${task.title}"`}
+              label={forTask(TASK_WORDS.list, task.title)}
               align="left"
             />
           )}
@@ -1197,7 +1204,7 @@ export function TaskItem({
               goalId={task.goalId}
               goals={goals}
               onChange={(goalId) => { actions.changeGoal(task.id, goalId) }}
-              label={`Goal for "${task.title}"`}
+              label={forTask(TASK_WORDS.goal, task.title)}
               align="left"
             />
           )}
@@ -1207,14 +1214,14 @@ export function TaskItem({
               known={knownTags}
               onAdd={(name) => { actions.addTag(task.id, name) }}
               onRemove={(name) => { actions.removeTag(task.id, name) }}
-              label={`Tags for "${task.title}"`}
+              label={forTask(TASK_WORDS.tags, task.title)}
               align="left"
             />
           )}
           <UrgentToggle
             urgent={task.urgent}
             onChange={(next) => { actions.changeUrgent(task.id, next) }}
-            label={`Urgent for "${task.title}"`}
+            label={forTask(TASK_WORDS.urgent, task.title)}
           />
           <InactiveToggle
             inactive={task.inactive}
@@ -1224,8 +1231,8 @@ export function TaskItem({
           <button
             type="button"
             onClick={() => { actions.duplicate(task.id) }}
-            aria-label={`Duplicate "${task.title}"`}
-            title="Duplicate"
+            aria-label={t({ en: `Duplicate "${task.title}"`, uk: `Дублювати «${task.title}»` })}
+            title={TASK_WORDS.duplicate}
             className={`${rowControlIcon} ${controlOff}`}
           >
             <DuplicateIcon />
@@ -1285,7 +1292,7 @@ export function TaskItem({
       {menuAt !== null && (
         <ContextMenu
           place={{ at: 'point', x: menuAt.x, y: menuAt.y }}
-          label={`Actions for "${task.title}"`}
+          label={forTask(TASK_WORDS.actions, task.title)}
           fromKeyboard={menuAt.fromKeyboard}
           items={menuItems}
           onClose={() => { setMenuAt(null) }}
@@ -1297,7 +1304,7 @@ export function TaskItem({
           x={dateAt.x}
           y={dateAt.y}
           role="dialog"
-          label={`Date for "${task.title}"`}
+          label={forTask(TASK_WORDS.date, task.title)}
           // Opening it is asking to pick a day, so the calendar has the focus, on the day it opens on.
           focusFirst='[role="grid"] [tabindex="0"]'
           onClose={() => { setDateAt(null) }}
@@ -1333,7 +1340,7 @@ export function TaskItem({
           x={tagsAt.x}
           y={tagsAt.y}
           role="dialog"
-          label={`Tags for "${task.title}"`}
+          label={forTask(TASK_WORDS.tags, task.title)}
           // Opening it is asking to type a tag, so the caret is put there.
           focusFirst="input"
           onClose={() => { setTagsAt(null) }}

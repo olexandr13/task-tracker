@@ -7,11 +7,12 @@ import {
 } from '../panelControls'
 import type { RepeatDraft, RepeatKind } from '../repeatDraft'
 import { WEEKDAYS } from '../repeatLabels'
+import { t } from '../language'
 
 const KINDS: readonly { readonly value: Exclude<RepeatKind, 'once'>; readonly label: string }[] = [
-  { value: 'daily', label: 'Daily' },
-  { value: 'weekly', label: 'Weekly' },
-  { value: 'monthly', label: 'Monthly' },
+  { value: 'daily', label: t({ en: 'Daily', uk: 'Щодня' }) },
+  { value: 'weekly', label: t({ en: 'Weekly', uk: 'Щотижня' }) },
+  { value: 'monthly', label: t({ en: 'Monthly', uk: 'Щомісяця' }) },
 ]
 
 const dayChip = 'size-6 rounded-full text-xs transition-colors'
@@ -56,12 +57,12 @@ export function RepeatChoices({ draft, onChange, named = true, onDone }: RepeatC
 
   return (
     <>
-      <div role="group" aria-label="Repeat" className="flex flex-col">
+      <div role="group" aria-label={t({ en: 'Repeat', uk: 'Повторення' })} className="flex flex-col">
         {/* The group's name is its label already; this is the same word for the eye. Hidden
             where the row or the link that opened the group is already showing it. */}
         {named && (
           <p aria-hidden="true" className={`${panelHeading} pb-0.5`}>
-            Repeat
+            {t({ en: 'Repeat', uk: 'Повторення' })}
           </p>
         )}
         {KINDS.map(({ value, label }) => {
@@ -92,7 +93,7 @@ export function RepeatChoices({ draft, onChange, named = true, onDone }: RepeatC
       {draft.kind === 'weekly' && (
         <div
           role="group"
-          aria-label="Repeat on"
+          aria-label={t({ en: 'Repeat on', uk: 'Повторювати в' })}
           className="flex items-center justify-between border-t border-neutral-200 px-0.5 pt-1.5 dark:border-neutral-800"
         >
           {WEEKDAYS.map(({ value, initial, name }) => {
@@ -116,7 +117,7 @@ export function RepeatChoices({ draft, onChange, named = true, onDone }: RepeatC
       {draft.kind === 'monthly' && (
         <div className="border-t border-neutral-200 px-1.5 pt-1.5 pb-0.5 dark:border-neutral-800">
           <label className="flex items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400">
-            On day
+            {t({ en: 'On day', uk: 'Число' })}
             <select
               name="repeat-month-day"
               value={draft.monthDay}
@@ -133,7 +134,7 @@ export function RepeatChoices({ draft, onChange, named = true, onDone }: RepeatC
           </label>
           {draft.monthDay > 28 && (
             <p className="pt-1.5 text-xs text-neutral-400 dark:text-neutral-500">
-              Shorter months fall back to their last day.
+              {t({ en: 'Shorter months fall back to their last day.', uk: 'У коротших місяцях — їхній останній день.' })}
             </p>
           )}
         </div>

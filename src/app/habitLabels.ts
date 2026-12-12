@@ -9,6 +9,7 @@ import {
   type LocalDay,
   type RestStanding,
 } from '../core'
+import { locale, t } from './language'
 
 /**
  * How a habit's record reads on screen. The record itself is derived in
@@ -53,7 +54,10 @@ export function describeNextRest({ left, nextIn }: RestStanding): string {
  * reader (HAB-35): `It uses 1 of 2 rests`, or `It uses the last rest`.
  */
 export function describeRestSpentHint(left: number): string {
-  return left === 1 ? 'It uses the last rest' : `It uses 1 of ${String(left)} rests`
+  return t({
+    en: left === 1 ? 'It uses the last rest' : `It uses 1 of ${String(left)} rests`,
+    uk: left === 1 ? 'Витрачає останній перепочинок' : `Витрачає 1 із ${String(left)} перепочинків`,
+  })
 }
 
 /**
@@ -65,10 +69,13 @@ export function describeNoRest(nextIn: number): string {
 }
 
 /** The switch under Habits on Settings that limits rests (HAB-36). */
-export const LIMIT_RESTS_LABEL = 'Limit rests'
+export const LIMIT_RESTS_LABEL = t({ en: 'Limit rests', uk: 'Обмежити перепочинки' })
 
 /** What turning it on does, in one sentence under its name. */
-export const LIMIT_RESTS_DESCRIPTION = `When on, "Skip" uses up one of the habit's rests instead of points: each habit starts with ${String(REST_START)}, earns 1 more for every ${String(REST_EVERY)} days done in a row, and holds up to ${String(REST_MAX)}. With none left, a skip costs twice the habit's reward.`
+export const LIMIT_RESTS_DESCRIPTION = t({
+  en: `When on, "Skip" uses up one of the habit's rests instead of points: each habit starts with ${String(REST_START)}, earns 1 more for every ${String(REST_EVERY)} days done in a row, and holds up to ${String(REST_MAX)}. With none left, a skip costs twice the habit's reward.`,
+  uk: `Коли увімкнено, «Пропустити» витрачає один перепочинок звички замість балів: кожна звичка починає з ${String(REST_START)}, отримує ще 1 за кожні ${String(REST_EVERY)} днів поспіль і має щонайбільше ${String(REST_MAX)}. Коли їх не залишилося, пропуск коштує вдвічі більше за нагороду звички.`,
+})
 
 /** "84%", or a dash while there is nothing yet to rate. */
 export function describeRate(rate: HabitRate): string {
@@ -79,8 +86,8 @@ export function describeRate(rate: HabitRate): string {
  * Built once, not per day: a grid is a year of them, and building a formatter
  * costs far more than using one.
  */
-const dayFormat = new Intl.DateTimeFormat('en', { weekday: 'short', month: 'short', day: 'numeric' })
-const monthFormat = new Intl.DateTimeFormat('en', { month: 'short' })
+const dayFormat = new Intl.DateTimeFormat(locale(), { weekday: 'short', month: 'short', day: 'numeric' })
+const monthFormat = new Intl.DateTimeFormat(locale(), { month: 'short' })
 
 /** What a day of the grid says when pointed at: "Wed, Sep 16 · Done". */
 export function describeHabitDay(day: LocalDay, state: HabitDayState): string {

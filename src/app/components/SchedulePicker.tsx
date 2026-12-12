@@ -14,8 +14,11 @@ import { PanelRow } from './PanelRow'
 import { PickerPanel } from './PickerPanel'
 import { RepeatChoices } from './RepeatChoices'
 import { RepeatIcon } from './RepeatIcon'
+import { t } from '../language'
 
 /** A day gone by with the task still open reads as a warning, not as information. */
+const NO_DATE = t({ en: 'No date', uk: 'Без дати' })
+
 const buttonOverdue = 'bg-red-600/10 text-red-600 hover:bg-red-600/20 dark:text-red-400'
 
 /** What the panel is showing: the day, or one of the groups that hang off it. */
@@ -91,7 +94,7 @@ export function SchedulePicker({
   skip,
   unskip,
   overdue = false,
-  label = 'Schedule',
+  label = t({ en: 'Schedule', uk: 'Розклад' }),
   showSummary = false,
   align = 'right',
 }: SchedulePickerProps) {
@@ -131,7 +134,7 @@ export function SchedulePicker({
   // A rule can have no day in play yet: a Monday task written on a Tuesday.
   // Spoken and in the tooltip in full; beside the repeat icon, briefly (RPT-24).
   const summarize = (describe: typeof describeRepeat) =>
-    rule === null ? (day ?? 'No date') : day === null ? describe(rule) : `${describe(rule)} · ${day}`
+    rule === null ? (day ?? NO_DATE) : day === null ? describe(rule) : `${describe(rule)} · ${day}`
   const summary = summarize(describeRepeat)
   const scheduled = rule !== null || dueDate !== null
   // A rule gives the task days of its own, so an hour has one to fall on from the start.
@@ -162,8 +165,8 @@ export function SchedulePicker({
         }}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
-        aria-label={`${label}: ${summary}${overdue ? ', overdue' : ''}`}
-        title={overdue ? `${summary} — overdue` : summary}
+        aria-label={`${label}: ${summary}${overdue ? t({ en: ', overdue', uk: ', прострочено' }) : ''}`}
+        title={overdue ? `${summary} — ${t({ en: 'overdue', uk: 'прострочено' })}` : summary}
         className={
           !scheduled ? `${button} ${controlOff}` : overdue ? `${button} ${buttonOverdue}` : `${button} ${controlOn}`
         }
@@ -171,7 +174,7 @@ export function SchedulePicker({
         {rule === null ? <CalendarIcon /> : <RepeatIcon />}
         {showSummary && (
           <span className="min-w-0 truncate">
-            {named ? summarize(describeRepeatBriefly) : 'No date'}
+            {named ? summarize(describeRepeatBriefly) : NO_DATE}
           </span>
         )}
       </button>
@@ -207,13 +210,13 @@ export function SchedulePicker({
                 <PanelRow
                   ref={timeRow}
                   icon={<ClockIcon />}
-                  name="Time"
+                  name={t({ en: 'Time', uk: 'Час' })}
                   value={dueTime === null ? null : describeTimeOfDay(dueTime)}
-                  empty={hasDay ? 'Any time' : 'Pick a day first'}
+                  empty={hasDay ? t({ en: 'Any time', uk: 'Будь-коли' }) : t({ en: 'Pick a day first', uk: 'Спершу виберіть день' })}
                   hint={
                     hasDay
                       ? undefined
-                      : 'Pick a day above, and you can set a time on it.'
+                      : t({ en: 'Pick a day above, and you can set a time on it.', uk: 'Виберіть день вище — і зможете задати на нього час.' })
                   }
                   onOpen={hasDay ? () => { setView('time') } : undefined}
                   onClear={dueTime === null ? undefined : () => { onChangeTime(null) }}
@@ -221,9 +224,9 @@ export function SchedulePicker({
                 <PanelRow
                   ref={repeatRow}
                   icon={<RepeatIcon />}
-                  name="Repeat"
+                  name={t({ en: 'Repeat', uk: 'Повторення' })}
                   value={rule === null ? null : describeRepeat(rule)}
-                  empty="Once"
+                  empty={t({ en: 'Once', uk: 'Один раз' })}
                   onOpen={() => { setView('repeat') }}
                   onClear={rule === null ? undefined : () => { onChangeRepeat({ ...draft, kind: 'once' }) }}
                 />
@@ -233,7 +236,7 @@ export function SchedulePicker({
 
           {view === 'time' && (
             <>
-              <PanelBack ref={backLink} name="Time" onBack={() => { setView('date') }} />
+              <PanelBack ref={backLink} name={t({ en: 'Time', uk: 'Час' })} onBack={() => { setView('date') }} />
               <div className="border-t border-neutral-200 dark:border-neutral-800">
                 <DueTimeChoices
                   dueTime={dueTime}
@@ -249,7 +252,7 @@ export function SchedulePicker({
 
           {view === 'repeat' && (
             <>
-              <PanelBack ref={backLink} name="Repeat" onBack={() => { setView('date') }} />
+              <PanelBack ref={backLink} name={t({ en: 'Repeat', uk: 'Повторення' })} onBack={() => { setView('date') }} />
               <div className="flex flex-col gap-0.5 border-t border-neutral-200 pt-1 dark:border-neutral-800">
                 <RepeatChoices
                   draft={draft}

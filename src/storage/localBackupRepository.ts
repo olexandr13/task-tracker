@@ -10,6 +10,7 @@ import { clearGuestAreas, createLocalAreaRepository, loadGuestAreas } from './lo
 import { clearGuestCategories, createLocalCategoryRepository, loadGuestCategories } from './localCategoryRepository'
 import { clearGuestCheckIn, createLocalCheckInRepository, loadGuestCheckIn } from './localCheckInRepository'
 import { clearGuestFeatures, createLocalFeatureRepository, loadGuestFeatures } from './localFeatureRepository'
+import { clearGuestLanguage, createLocalLanguageRepository, loadGuestLanguage } from './localLanguageRepository'
 import { clearGuestGoals, createLocalGoalRepository, loadGuestGoals } from './localGoalRepository'
 import { clearGuestHabitRests, createLocalHabitSettingsRepository, loadGuestHabitRests } from './localHabitSettingsRepository'
 import { clearGuestJournal, createLocalJournalRepository, loadGuestJournal } from './localJournalRepository'
@@ -46,6 +47,7 @@ export function createLocalBackupRepository(): BackupRepository {
   const warmUp = createLocalWarmUpRepository()
   const nudge = createLocalNudgeRepository()
   const features = createLocalFeatureRepository()
+  const language = createLocalLanguageRepository()
   const habitSettings = createLocalHabitSettingsRepository()
   const journal = createLocalJournalRepository()
   const notes = createLocalNoteRepository()
@@ -75,6 +77,7 @@ export function createLocalBackupRepository(): BackupRepository {
         nudge: loadGuestNudge(),
         checkIn: loadGuestCheckIn(),
         features: loadGuestFeatures(),
+        language: loadGuestLanguage(),
         habitRests: loadGuestHabitRests(),
         xpProgress: loadGuestXpProgress(),
       }
@@ -106,6 +109,7 @@ export function createLocalBackupRepository(): BackupRepository {
         nudge: loadGuestNudge(),
         checkIn: loadGuestCheckIn(),
         features: loadGuestFeatures(),
+        language: loadGuestLanguage(),
         habitRests: loadGuestHabitRests(),
         xpProgress: loadGuestXpProgress(),
         days: daysKnown(ledger.entries),
@@ -137,11 +141,12 @@ export function createLocalBackupRepository(): BackupRepository {
         ledger.newTaskReward ?? fresh.newTaskReward,
       )
 
-      // The file's warm-up, nudge, check-in, switches, limit on rests and where XP stands only where there are none here already (`newRecords`).
+      // The file's warm-up, nudge, check-in, switches, language, limit on rests and where XP stands only where there are none here already (`newRecords`).
       if (fresh.warmUp !== null) await warmUp.importWarmUp(fresh.warmUp)
       if (fresh.nudge !== null) await nudge.importNudge(fresh.nudge)
       if (fresh.checkIn !== null) await checkIn.importCheckIn(fresh.checkIn)
       if (fresh.features !== null) await features.importFeatures(fresh.features)
+      if (fresh.language !== null) await language.importLanguage(fresh.language)
       if (fresh.habitRests !== null) await habitSettings.importRests(fresh.habitRests)
       if (fresh.xpProgress !== null) await xp.importProgress(fresh.xpProgress)
 
@@ -174,6 +179,7 @@ export function clearGuestAccount(): void {
   clearGuestNotes()
   clearGuestCheckIn()
   clearGuestFeatures()
+  clearGuestLanguage()
   clearGuestHabitRests()
   clearGuestXp()
   clearGuestRewards()

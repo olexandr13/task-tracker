@@ -6,6 +6,7 @@ import { localStorageAssistantDeviceRepository } from './localStorageAssistantDe
 import { localStorageCheckInDeviceRepository } from './localStorageCheckInDeviceRepository'
 import { localStorageCaseDeviceRepository } from './localStorageCaseDeviceRepository'
 import { localStorageJournalLayoutRepository } from './localStorageJournalLayoutRepository'
+import { localStorageLanguageRepository } from './localStorageLanguageRepository'
 import { localStorageHabitViewOptionsRepository } from './localStorageHabitViewOptionsRepository'
 import { localStorageNudgeRepository } from './localStorageNudgeRepository'
 import { localStoragePinnedTabsRepository } from './localStoragePinnedTabsRepository'
@@ -16,6 +17,8 @@ import { localStorageTaskTimerRepository } from './localStorageTaskTimerReposito
 import { localStorageThemeRepository } from './localStorageThemeRepository'
 import { localStorageViewOptionsRepository } from './localStorageViewOptionsRepository'
 import type { JournalLayoutRepository } from './journalLayoutRepository'
+import type { LanguageChoice } from '../core'
+import type { LocalStorageSetting } from './localStorageSetting'
 import type { NudgeDeviceRepository } from './nudgeDeviceRepository'
 import type { PageSnapshotRepository } from './pageSnapshotRepository'
 import type { PinnedTabsRepository } from './pinnedTabsRepository'
@@ -56,6 +59,8 @@ export interface DeviceStorage {
   /** The assistant's key, given on this device alone, and the conversation (STORE-69). */
   readonly assistant: AssistantDeviceRepository
   readonly theme: ThemeRepository
+  /** This device's copy of the account's language, so the page is drawn in it at once (STORE-73). */
+  readonly language: LocalStorageSetting<LanguageChoice>
   /** The page as this tab last left it, shown again while a reload gathers it (STORE-68). */
   readonly pageSnapshot: PageSnapshotRepository
 }
@@ -74,5 +79,6 @@ export const deviceStorage: DeviceStorage = {
   quote: localStorageQuoteRepository,
   assistant: localStorageAssistantDeviceRepository,
   theme: localStorageThemeRepository,
+  language: localStorageLanguageRepository,
   pageSnapshot: sessionStoragePageSnapshotRepository,
 }

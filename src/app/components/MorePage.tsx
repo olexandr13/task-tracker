@@ -2,6 +2,7 @@ import { morePagesShown, useFeaturesOff } from '../features'
 import { describeNoticeCount } from '../notificationLabels'
 import type { FixedView } from '../view'
 import { PageLinks } from './PageLinks'
+import { t } from '../language'
 
 interface MorePageProps {
   onOpen: (view: FixedView) => void
@@ -28,7 +29,7 @@ export function MorePage({ onOpen, notices = 0, modesOn = 0 }: MorePageProps) {
     <PageLinks
       pages={morePagesShown(useFeaturesOff())}
       notes={{
-        ...(modesOn > 0 && { modes: `${String(modesOn)} on` }),
+        ...(modesOn > 0 && { modes: t({ en: `${String(modesOn)} on`, uk: `увімкнено: ${String(modesOn)}` }) }),
         ...(notices > 0 && { notifications: describeNoticeCount(notices) }),
       }}
       onOpen={onOpen}

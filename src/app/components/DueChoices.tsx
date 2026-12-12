@@ -7,9 +7,12 @@ import { DateCalendar } from './DateCalendar'
 import { InfoIcon } from './InfoIcon'
 import { PanelIconRow } from './PanelIconRow'
 import { RestRefusal } from './RestRefusal'
+import { t } from '../language'
 
 /** What the i offers: its name, and its tooltip, which is all a pointer needs of it. */
-const EXPLAIN_ICONS = 'What each icon means'
+const EXPLAIN_ICONS = t({ en: 'What each icon means', uk: 'Що означає кожна іконка' })
+
+const DATE = t({ en: 'Date', uk: 'Дата' })
 
 /**
  * The row spelled out under itself, a line an icon (DUE-25): starting where the
@@ -149,12 +152,12 @@ export function DueChoices({
     <>
       <div
         role="group"
-        aria-label="Date"
+        aria-label={DATE}
         className={`flex flex-col${restRefusal.refused ? ' refusal-shake' : ''}`}
       >
         {/* The group's name is its label already; this is the same word for the eye. */}
         <p aria-hidden="true" className={`${panelHeading} pb-0.5`}>
-          Date
+          {DATE}
         </p>
         {icons.length > 0 && (
           <PanelIconRow>

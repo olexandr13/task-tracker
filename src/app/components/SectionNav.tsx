@@ -4,6 +4,7 @@ import { sectionPagesShown, useFeaturesOff } from '../features'
 import { VIEW_LABELS, viewLabel, type SectionView, type View } from '../view'
 import { KeyWaitingMark } from './KeyWaitingMark'
 import { ViewGlyph } from './ViewGlyph'
+import { t } from '../language'
 
 const pill =
   'flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-sm whitespace-nowrap transition-colors [-webkit-tap-highlight-color:transparent] md:min-h-8 md:px-3'
@@ -83,7 +84,7 @@ export function SectionNav({ section, view, lists = [], counts = {}, keyWaiting 
                 type="button"
                 onClick={() => { onChange(page) }}
                 aria-current={active ? 'page' : undefined}
-                aria-label={count > 0 ? `${label}: ${String(count)} to do` : undefined}
+                aria-label={count > 0 ? t({ en: `${label}: ${String(count)} to do`, uk: `${label}: залишилось ${String(count)}` }) : undefined}
                 className={`${pill} ${active ? pillOn : pillOff}`}
               >
                 <ViewGlyph view={page} />

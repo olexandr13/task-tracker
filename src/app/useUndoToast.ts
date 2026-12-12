@@ -16,6 +16,7 @@ import { describeEntryDeleted } from './activityLabels'
 import { describeLineDeleted } from './journalLabels'
 import { describeNoteDeleted } from './notesLabels'
 import { describePoints, describeRedemptionTitle, describeSkipCharged } from './rewardLabels'
+import { t } from './language'
 
 /** How long the offer to undo stays on screen. */
 const UNDO_WINDOW_MS = 5000
@@ -46,25 +47,33 @@ export type UndoPending =
   | { kind: 'journal'; entry: JournalEntry }
   | { kind: 'note'; note: Note }
 
+/** `Deleted “Call Mum”`. */
+function deleted(title: string): string {
+  return t({ en: `Deleted “${title}”`, uk: `Видалено «${title}»` })
+}
+
 /** What the toast says happened. Completions say nothing: the tick already did. */
 export function undoMessage(pending: Exclude<UndoPending, { kind: 'completion' }>): string {
   switch (pending.kind) {
     case 'task':
-      return `Deleted “${pending.task.title}”`
+      return deleted(pending.task.title)
     case 'earning':
-      return `Deleted “${pending.title}”`
+      return deleted(pending.title)
     case 'redemption':
       return isSkipPenalty(pending.redemption)
-        ? `Deleted ${describeRedemptionTitle(pending.redemption)}`
-        : `Deleted “${pending.redemption.note}”`
+        ? t({ en: `Deleted ${describeRedemptionTitle(pending.redemption)}`, uk: `Видалено: ${describeRedemptionTitle(pending.redemption)}` })
+        : deleted(pending.redemption.note)
     case 'redeem':
-      return `Redeemed “${pending.redemption.note}” for ${describePoints(pending.redemption.points)}`
+      return t({
+        en: `Redeemed “${pending.redemption.note}” for ${describePoints(pending.redemption.points)}`,
+        uk: `Обміняно «${pending.redemption.note}» за ${describePoints(pending.redemption.points)}`,
+      })
     case 'skip':
       return describeSkipCharged(pending.title, pending.points)
     case 'category':
-      return `Deleted the category “${pending.category.name}”`
+      return t({ en: `Deleted the category “${pending.category.name}”`, uk: `Видалено категорію «${pending.category.name}»` })
     case 'area':
-      return `Deleted the area “${pending.area.name}”`
+      return t({ en: `Deleted the area “${pending.area.name}”`, uk: `Видалено сферу «${pending.area.name}»` })
     case 'activity':
       return describeEntryDeleted(pending.entry)
     case 'journal':

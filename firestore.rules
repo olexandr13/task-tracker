@@ -279,5 +279,10 @@ service cloud.firestore {
       allow read, delete: if isOwner(accountId);
       allow create, update: if isOwner(accountId) && request.resource.data.name == name;
     }
+
+    match /users/{accountId}/preferences/{name} {
+      allow read, delete: if isOwner(accountId);
+      allow create, update: if isOwner(accountId) && request.resource.data.name == name;
+    }
   }
 }

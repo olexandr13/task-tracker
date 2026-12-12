@@ -15,6 +15,7 @@ import { NestedMouseSensor, NestedTouchSensor, nestedDragArea } from '../dragSen
 import { placementFor } from '../taskDrop'
 import { SubtaskDraft } from './SubtaskDraft'
 import { SubtaskItem, subtaskRow } from './SubtaskItem'
+import { t } from '../language'
 
 interface SubtaskListProps {
   subtasks: readonly Subtask[]
@@ -241,8 +242,8 @@ export function SubtaskList({
           value={title}
           onChange={(event) => { setTitle(event.target.value) }}
           onKeyDown={handleKeyDown}
-          placeholder="Add subtask"
-          aria-label={`Add a subtask to "${taskTitle}"`}
+          placeholder={t({ en: 'Add subtask', uk: 'Додати підзавдання' })}
+          aria-label={t({ en: `Add a subtask to "${taskTitle}"`, uk: `Додати підзавдання до «${taskTitle}»` })}
           autoComplete="off"
           enterKeyHint="done"
           className="min-w-0 flex-1 bg-transparent text-base text-neutral-900 placeholder:text-neutral-400 focus:outline-none md:text-sm dark:text-neutral-100 dark:placeholder:text-neutral-500"

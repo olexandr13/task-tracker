@@ -1,6 +1,7 @@
 import { startOfLocalDay, type LocalDay } from '../core'
 import type { ChartPiece, DayColumn } from './chartPieces'
 import { describeDuration, describeSessionLength } from './durationLabels'
+import { locale } from './language'
 
 /**
  * How the charts read — the Balance page's of time spent and of tasks
@@ -34,8 +35,8 @@ export interface ChartMeasure {
   readonly describeGridline: (amount: number) => string
 }
 
-const dayFormat = new Intl.DateTimeFormat('en', { weekday: 'short', month: 'short', day: 'numeric' })
-const weekdayFormat = new Intl.DateTimeFormat('en', { weekday: 'short' })
+const dayFormat = new Intl.DateTimeFormat(locale(), { weekday: 'short', month: 'short', day: 'numeric' })
+const weekdayFormat = new Intl.DateTimeFormat(locale(), { weekday: 'short' })
 
 /** The days of a month labelled under its columns: a week apart, so the numbers never crowd. */
 const LABELLED_MONTH_DAYS = new Set([1, 8, 15, 22, 29])

@@ -17,6 +17,8 @@ import { loadGuestFeatures } from './localFeatureRepository'
 import { loadGuestGoals } from './localGoalRepository'
 import { loadGuestHabitRests } from './localHabitSettingsRepository'
 import { loadGuestJournal } from './localJournalRepository'
+import { loadGuestLanguage } from './localLanguageRepository'
+import type { LanguageRepository } from './languageRepository'
 import { loadGuestLists } from './localListRepository'
 import { loadGuestNotes } from './localNoteRepository'
 import { loadGuestNudge } from './localNudgeRepository'
@@ -54,6 +56,7 @@ export async function importGuestAccount(
   activities: ActivityRepository,
   checkIn: CheckInRepository,
   features: FeatureRepository,
+  language: LanguageRepository,
   habitSettings: HabitSettingsRepository,
   journal: JournalRepository,
   notes: NoteRepository,
@@ -72,6 +75,7 @@ export async function importGuestAccount(
   const guestActivities = loadGuestActivities()
   const guestCheckIn = loadGuestCheckIn()
   const guestFeatures = loadGuestFeatures()
+  const guestLanguage = loadGuestLanguage()
   const guestRests = loadGuestHabitRests()
   const guestJournal = loadGuestJournal()
   const guestNotes = loadGuestNotes()
@@ -95,6 +99,7 @@ export async function importGuestAccount(
     guestActivities.length === 0 &&
     guestCheckIn === null &&
     guestFeatures === null &&
+    guestLanguage === null &&
     guestRests === null &&
     guestJournal.length === 0 &&
     guestNotes.length === 0 &&
@@ -140,6 +145,7 @@ export async function importGuestAccount(
   if (guestNudge !== null) await nudge.importNudge(guestNudge)
   if (guestCheckIn !== null) await checkIn.importCheckIn(guestCheckIn)
   if (guestFeatures !== null) await features.importFeatures(guestFeatures)
+  if (guestLanguage !== null) await language.importLanguage(guestLanguage)
   if (guestRests !== null) await habitSettings.importRests(guestRests)
   // XP begun as guest keeps the day it began on, where the account has not begun its own.
   if (guestXp !== null) await xp.importProgress(guestXp)

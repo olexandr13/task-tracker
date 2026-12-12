@@ -12,6 +12,7 @@ import { FolderIcon } from './FolderIcon'
 import { PeopleIcon } from './PeopleIcon'
 import { InboxIcon } from './InboxIcon'
 import { KeyWaitingMark } from './KeyWaitingMark'
+import { t } from '../language'
 
 /**
  * The views, grouped by what they are for (UI-30): when — the ones named after
@@ -165,7 +166,7 @@ export function SideNav({
                   open={listsOpen}
                   id={listsId}
                   dimmed={dimmed}
-                  foldLabel="Show lists"
+                  foldLabel={t({ en: 'Show lists', uk: 'Показати списки' })}
                   onSelect={onChange}
                   onOpenChange={onListsOpenChange}
                 >
@@ -197,7 +198,7 @@ export function SideNav({
                   open={rewardsOpen}
                   id={rewardsId}
                   dimmed={dimmed}
-                  foldLabel="Show rewards pages"
+                  foldLabel={t({ en: 'Show rewards pages', uk: 'Показати сторінки нагород' })}
                   onSelect={onChange}
                   onOpenChange={onRewardsOpenChange}
                 >
@@ -219,7 +220,7 @@ export function SideNav({
                   open={modesOpen}
                   id={modesId}
                   dimmed={dimmed}
-                  foldLabel="Show modes"
+                  foldLabel={t({ en: 'Show modes', uk: 'Показати режими' })}
                   onSelect={onChange}
                   onOpenChange={onModesOpenChange}
                 >
@@ -235,7 +236,7 @@ export function SideNav({
                   open={organizeOpen}
                   id={organizeId}
                   dimmed={dimmed}
-                  foldLabel="Show Organize pages"
+                  foldLabel={t({ en: 'Show Organize pages', uk: 'Показати сторінки організації' })}
                   onSelect={onChange}
                   onOpenChange={onOrganizeOpenChange}
                 >
@@ -252,7 +253,7 @@ export function SideNav({
                   open={reflectOpen}
                   id={reflectId}
                   dimmed={dimmed}
-                  foldLabel="Show Reflect pages"
+                  foldLabel={t({ en: 'Show Reflect pages', uk: 'Показати сторінки рефлексії' })}
                   onSelect={onChange}
                   onOpenChange={onReflectOpenChange}
                 >

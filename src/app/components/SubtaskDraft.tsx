@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { subtaskCheckbox, subtaskRow, subtaskTitleBox } from './SubtaskItem'
+import { t } from '../language'
 
 interface SubtaskDraftProps {
   taskTitle: string
@@ -92,7 +93,7 @@ export function SubtaskDraft({ taskTitle, onAdd, onClose, onBackspaceWhenEmpty }
         onBlur={handleBlur}
         // Only ever opened by a key press, so taking the caret is what was asked for.
         autoFocus
-        aria-label={`New subtask on "${taskTitle}"`}
+        aria-label={t({ en: `New subtask on "${taskTitle}"`, uk: `Нове підзавдання в «${taskTitle}»` })}
         autoComplete="off"
         enterKeyHint="next"
         className={`${subtaskTitleBox} bg-transparent text-neutral-900 focus:outline-none dark:text-neutral-100`}

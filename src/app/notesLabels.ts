@@ -1,4 +1,5 @@
 import { noteFirstLine, offsetDay, toLocalDay, type Note } from '../core'
+import { locale } from './language'
 
 /**
  * How the notes read (NOTE-1). The rules live in ../core/note; wording is
@@ -56,9 +57,9 @@ export function describeNoteDeleted(note: Note): string {
   return `Deleted the note “${describeNote(note)}”`
 }
 
-const timeFormat = new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit' })
-const dayFormat = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' })
-const yearFormat = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric' })
+const timeFormat = new Intl.DateTimeFormat(locale(), { hour: 'numeric', minute: '2-digit' })
+const dayFormat = new Intl.DateTimeFormat(locale(), { month: 'short', day: 'numeric' })
+const yearFormat = new Intl.DateTimeFormat(locale(), { month: 'short', day: 'numeric', year: 'numeric' })
 
 /**
  * When a note last changed, at the foot of its card (NOTE-2): the time for

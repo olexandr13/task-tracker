@@ -3,6 +3,7 @@ import { describeHours } from './checkInLabels'
 import { describeNudgeWindow, describeQuietSpan } from './nudgeLabels'
 import { describeDaysLeft, describeWarmUpDay } from './warmUpLabels'
 import { VIEW_LABELS, type ModeView } from './view'
+import { t } from './language'
 
 /**
  * How the modes read on screen: the line each one is summed up in, what it does
@@ -58,7 +59,7 @@ export const MODE_POINTS: Record<ModeView, readonly string[]> = {
 
 /** The tooltip on a mode's row: that there is more to read behind it (MODE-4). */
 export function describeModeHint(view: ModeView): string {
-  return `Open ${VIEW_LABELS[view]} for what it does`
+  return t({ en: `Open ${VIEW_LABELS[view]} for what it does`, uk: `Відкрийте «${VIEW_LABELS[view]}», щоб дізнатися більше` })
 }
 
 /**

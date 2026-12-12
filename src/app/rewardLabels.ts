@@ -16,6 +16,7 @@ import {
   type TaskId,
 } from '../core'
 import { describeDueDate } from './dueLabels'
+import { plural, t } from './language'
 
 /**
  * How points read on screen. The rules for earning and spending them live in
@@ -106,7 +107,7 @@ export function describeAmount(amount: number): string {
 
 /** `1 point`, `5 points`, `-3 points`, `1 000 points`. */
 export function describePoints(points: number): string {
-  return `${describeAmount(points)} ${Math.abs(points) === 1 ? 'point' : 'points'}`
+  return `${describeAmount(points)} ${plural(Math.abs(points), { en: ['point', 'points'], uk: ['бал', 'бали', 'балів'] })}`
 }
 
 /**
@@ -148,7 +149,7 @@ export function describeSkipCharged(title: string, points: number): string {
 
 /** What a skip button says it will cost, for its tooltip and a screen reader: `It costs 2 points`. */
 export function describeSkipCostHint(points: number): string {
-  return `It costs ${describePoints(points)}`
+  return t({ en: `It costs ${describePoints(points)}`, uk: `Коштує ${describePoints(points)}` })
 }
 
 /** The day something was redeemed: Today, Yesterday, or a short date, as a due date reads. */

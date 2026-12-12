@@ -12,6 +12,7 @@ import { createFirestoreAreaRepository } from './firestoreAreaRepository'
 import { createFirestoreCategoryRepository } from './firestoreCategoryRepository'
 import { createFirestoreCheckInRepository } from './firestoreCheckInRepository'
 import { createFirestoreFeatureRepository } from './firestoreFeatureRepository'
+import { createFirestoreLanguageRepository } from './firestoreLanguageRepository'
 import { createFirestoreGoalRepository } from './firestoreGoalRepository'
 import { createFirestoreHabitSettingsRepository } from './firestoreHabitSettingsRepository'
 import { createFirestoreJournalRepository } from './firestoreJournalRepository'
@@ -31,6 +32,7 @@ import type { GoalRepository } from './goalRepository'
 import { importGuestAccount } from './guestImport'
 import type { HabitSettingsRepository } from './habitSettingsRepository'
 import type { JournalRepository } from './journalRepository'
+import type { LanguageRepository } from './languageRepository'
 import type { ListRepository } from './listRepository'
 import { createLocalActivityRepository } from './localActivityRepository'
 import { createLocalBackupRepository } from './localBackupRepository'
@@ -38,6 +40,7 @@ import { createLocalAreaRepository } from './localAreaRepository'
 import { createLocalCategoryRepository } from './localCategoryRepository'
 import { createLocalCheckInRepository } from './localCheckInRepository'
 import { createLocalFeatureRepository } from './localFeatureRepository'
+import { createLocalLanguageRepository } from './localLanguageRepository'
 import { createLocalGoalRepository } from './localGoalRepository'
 import { createLocalHabitSettingsRepository } from './localHabitSettingsRepository'
 import { createLocalJournalRepository } from './localJournalRepository'
@@ -100,6 +103,8 @@ export interface AccountStorage {
   readonly checkIn: CheckInRepository
   /** Which features are switched off on Settings (STORE-56). */
   readonly features: FeatureRepository
+  /** The language picked on Settings, or none, to follow the device (LANG-3). */
+  readonly language: LanguageRepository
   /** The habits' settings the account keeps: the limit on rests (STORE-63). */
   readonly habitSettings: HabitSettingsRepository
   /** The journal, a day at a time, a week of it (JRN-1). */
@@ -165,6 +170,7 @@ function createFirestoreAccountStorage(account: Account): AccountStorage {
   const activities = createFirestoreActivityRepository(firestore, accountId)
   const checkIn = createFirestoreCheckInRepository(firestore, accountId)
   const features = createFirestoreFeatureRepository(firestore, accountId)
+  const language = createFirestoreLanguageRepository(firestore, accountId)
   const habitSettings = createFirestoreHabitSettingsRepository(firestore, accountId)
   const journal = createFirestoreJournalRepository(firestore, accountId)
   const notes = createFirestoreNoteRepository(firestore, accountId)
@@ -185,6 +191,7 @@ function createFirestoreAccountStorage(account: Account): AccountStorage {
     activities,
     checkIn,
     features,
+    language,
     habitSettings,
     journal,
     notes,
@@ -197,7 +204,7 @@ function createFirestoreAccountStorage(account: Account): AccountStorage {
         importLocalTasks(tasks).catch((error: unknown) => {
           console.warn('Could not move the tasks kept in this browser into the account; will try again next time.', error)
         }),
-        importGuestAccount(tasks, lists, goals, tags, prizes, rewards, warmUp, nudge, categories, areas, activities, checkIn, features, habitSettings, journal, notes, xp).catch((error: unknown) => {
+        importGuestAccount(tasks, lists, goals, tags, prizes, rewards, warmUp, nudge, categories, areas, activities, checkIn, features, language, habitSettings, journal, notes, xp).catch((error: unknown) => {
           console.warn('Could not move the guest data into the account; will try again next time.', error)
         }),
       ])
@@ -227,6 +234,7 @@ function createGuestAccountStorage(): AccountStorage {
     activities: createLocalActivityRepository(),
     checkIn: createLocalCheckInRepository(),
     features: createLocalFeatureRepository(),
+    language: createLocalLanguageRepository(),
     habitSettings: createLocalHabitSettingsRepository(),
     journal: createLocalJournalRepository(),
     notes: createLocalNoteRepository(),

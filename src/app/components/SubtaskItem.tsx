@@ -5,6 +5,7 @@ import { isSubtaskComplete, type Subtask, type SubtaskId, type Repeat } from '..
 import { deleteControl, dragGrip } from '../rowControls'
 import { GripIcon } from './GripIcon'
 import { TickIcon } from './TickIcon'
+import { t } from '../language'
 
 interface SubtaskItemProps {
   subtask: Subtask
@@ -155,8 +156,8 @@ export function SubtaskItem({
         type="button"
         ref={setActivatorNodeRef}
         {...attributes}
-        aria-label={`Move "${subtask.title}" on "${taskTitle}"`}
-        title="Drag to move"
+        aria-label={t({ en: `Move "${subtask.title}" on "${taskTitle}"`, uk: `Перемістити «${subtask.title}» у «${taskTitle}»` })}
+        title={t({ en: 'Drag to move', uk: 'Перетягніть, щоб перемістити' })}
         className={
           isDragging
             ? `${grip} opacity-100`
@@ -172,8 +173,8 @@ export function SubtaskItem({
         aria-pressed={done}
         aria-label={
           done
-            ? `Mark "${subtask.title}" on "${taskTitle}" as not done`
-            : `Mark "${subtask.title}" on "${taskTitle}" as done`
+            ? t({ en: `Mark "${subtask.title}" on "${taskTitle}" as not done`, uk: `Позначити «${subtask.title}» у «${taskTitle}» як невиконане` })
+            : t({ en: `Mark "${subtask.title}" on "${taskTitle}" as done`, uk: `Позначити «${subtask.title}» у «${taskTitle}» як виконане` })
         }
         className={
           done
@@ -188,7 +189,7 @@ export function SubtaskItem({
         <button
           type="button"
           onClick={() => { onEditStart(subtask.id) }}
-          aria-label={`Edit "${subtask.title}" on "${taskTitle}"`}
+          aria-label={t({ en: `Edit "${subtask.title}" on "${taskTitle}"`, uk: `Редагувати «${subtask.title}» у «${taskTitle}»` })}
           className={
             done
               ? `${subtaskTitleBox} cursor-text break-words text-neutral-400 line-through dark:text-neutral-600`
@@ -206,7 +207,7 @@ export function SubtaskItem({
           onChange={(event) => { setDraft(event.target.value) }}
           onKeyDown={handleKeyDown}
           onBlur={commitEdit}
-          aria-label={`Title of "${subtask.title}" on "${taskTitle}"`}
+          aria-label={t({ en: `Title of "${subtask.title}" on "${taskTitle}"`, uk: `Назва «${subtask.title}» у «${taskTitle}»` })}
           autoComplete="off"
           enterKeyHint="next"
           className={`${subtaskTitleBox} bg-transparent text-neutral-900 focus:outline-none dark:text-neutral-100`}
@@ -216,7 +217,7 @@ export function SubtaskItem({
       <button
         type="button"
         onClick={() => { onRemove(subtask.id) }}
-        aria-label={`Delete "${subtask.title}" from "${taskTitle}"`}
+        aria-label={t({ en: `Delete "${subtask.title}" from "${taskTitle}"`, uk: `Видалити «${subtask.title}» з «${taskTitle}»` })}
         // A thumb's size on a phone (UI-47), the margin giving back the room it takes; a wide screen's stays small.
         className={`-my-2 -mr-2 grid size-10 shrink-0 place-items-center rounded-lg text-lg leading-none md:my-0 md:mr-0 md:size-auto md:rounded md:px-1.5 md:text-base ${deleteControl}`}
       >

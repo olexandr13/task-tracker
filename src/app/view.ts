@@ -22,6 +22,7 @@ import {
   type TaskId,
 } from '../core'
 import type { TaskScope } from '../storage/taskRepository'
+import { t } from './language'
 
 /**
  * The screens the app has, and where another would be added.
@@ -504,40 +505,40 @@ export function newTaskGoalId(view: TaskView): GoalId | null {
 }
 
 export const VIEW_LABELS: Record<FixedView, string> = {
-  today: 'Today',
-  tomorrow: 'Tomorrow',
-  week: 'Week',
-  month: 'Month',
-  tasks: 'Tasks',
-  inbox: 'Inbox',
-  habits: 'Habits',
-  rewards: 'Rewards',
-  'rewards/cases': 'Cases',
-  'rewards/history': 'History',
-  'rewards/prizes': 'Prizes',
-  'rewards/wishlist': 'Wishlist',
-  'rewards/rules': 'Rules',
-  level: 'Level',
-  lists: 'Lists',
-  goals: 'Goals',
-  tags: 'Tags',
-  notes: 'Notes',
-  balance: 'Balance',
-  areas: 'Areas of life',
-  activity: 'Activity log',
-  journal: 'Journal',
-  assistant: 'Assistant',
-  more: 'More',
-  organize: 'Organize',
-  reflect: 'Reflect',
-  modes: 'Modes',
-  'modes/procrastination': 'Procrastination',
-  'modes/warm-up': 'Warm-up',
-  'modes/nudge': 'Nudge',
-  'modes/check-in': 'Check-in',
-  notifications: 'Notifications',
-  trash: 'Trash',
-  settings: 'Settings',
+  today: t({ en: 'Today', uk: 'Сьогодні' }),
+  tomorrow: t({ en: 'Tomorrow', uk: 'Завтра' }),
+  week: t({ en: 'Week', uk: 'Тиждень' }),
+  month: t({ en: 'Month', uk: 'Місяць' }),
+  tasks: t({ en: 'Tasks', uk: 'Завдання' }),
+  inbox: t({ en: 'Inbox', uk: 'Вхідні' }),
+  habits: t({ en: 'Habits', uk: 'Звички' }),
+  rewards: t({ en: 'Rewards', uk: 'Нагороди' }),
+  'rewards/cases': t({ en: 'Cases', uk: 'Кейси' }),
+  'rewards/history': t({ en: 'History', uk: 'Історія' }),
+  'rewards/prizes': t({ en: 'Prizes', uk: 'Призи' }),
+  'rewards/wishlist': t({ en: 'Wishlist', uk: 'Список бажань' }),
+  'rewards/rules': t({ en: 'Rules', uk: 'Правила' }),
+  level: t({ en: 'Level', uk: 'Рівень' }),
+  lists: t({ en: 'Lists', uk: 'Списки' }),
+  goals: t({ en: 'Goals', uk: 'Цілі' }),
+  tags: t({ en: 'Tags', uk: 'Теги' }),
+  notes: t({ en: 'Notes', uk: 'Нотатки' }),
+  balance: t({ en: 'Balance', uk: 'Баланс' }),
+  areas: t({ en: 'Areas of life', uk: 'Сфери життя' }),
+  activity: t({ en: 'Activity log', uk: 'Журнал активності' }),
+  journal: t({ en: 'Journal', uk: 'Щоденник' }),
+  assistant: t({ en: 'Assistant', uk: 'Асистент' }),
+  more: t({ en: 'More', uk: 'Більше' }),
+  organize: t({ en: 'Organize', uk: 'Організація' }),
+  reflect: t({ en: 'Reflect', uk: 'Рефлексія' }),
+  modes: t({ en: 'Modes', uk: 'Режими' }),
+  'modes/procrastination': t({ en: 'Procrastination', uk: 'Прокрастинація' }),
+  'modes/warm-up': t({ en: 'Warm-up', uk: 'Розминка' }),
+  'modes/nudge': t({ en: 'Nudge', uk: 'Поштовх' }),
+  'modes/check-in': t({ en: 'Check-in', uk: 'Чек-ін' }),
+  notifications: t({ en: 'Notifications', uk: 'Сповіщення' }),
+  trash: t({ en: 'Trash', uk: 'Кошик' }),
+  settings: t({ en: 'Settings', uk: 'Налаштування' }),
 }
 
 /**
@@ -612,22 +613,27 @@ function decoded(part: string): string | null {
 export function emptyMessage(view: TaskView, lists: readonly List[] = [], goals: readonly Goal[] = []): string {
   switch (view) {
     case 'today':
-      return 'A fresh day. Add a task to get going.'
+      return t({ en: 'A fresh day. Add a task to get going.', uk: 'Новий день. Додайте завдання, щоб почати.' })
     case 'tomorrow':
-      return 'Nothing due tomorrow yet. Add a task to plan it.'
+      return t({ en: 'Nothing due tomorrow yet. Add a task to plan it.', uk: 'На завтра ще нічого немає. Додайте завдання, щоб спланувати день.' })
     case 'week':
-      return 'Nothing due this week yet. Add a task to plan it.'
+      return t({ en: 'Nothing due this week yet. Add a task to plan it.', uk: 'На цей тиждень ще нічого немає. Додайте завдання, щоб спланувати його.' })
     case 'month':
-      return 'Nothing due this month yet. Add a task to plan it.'
+      return t({ en: 'Nothing due this month yet. Add a task to plan it.', uk: 'На цей місяць ще нічого немає. Додайте завдання, щоб спланувати його.' })
     case 'tasks':
-      return 'Start small: add your first task.'
+      return t({ en: 'Start small: add your first task.', uk: 'Почніть з малого: додайте перше завдання.' })
     case 'inbox':
-      return 'Nothing unfiled. Add a task, or find one in a list.'
+      return t({ en: 'Nothing unfiled. Add a task, or find one in a list.', uk: 'Тут порожньо. Додайте завдання або знайдіть його в списку.' })
     default:
-      if (isGoalView(view)) return `Nothing serves ${viewLabel(view, lists, goals)} yet. Add a task to move it forward.`
-      return isOneListView(view)
-        ? `Nothing in ${viewLabel(view, lists)} yet. Add a task to put it there.`
-        : `Nothing tagged ${viewTag(view)} yet. Add a task to tag it.`
+      if (isGoalView(view)) {
+        const goal = viewLabel(view, lists, goals)
+        return t({ en: `Nothing serves ${goal} yet. Add a task to move it forward.`, uk: `Для цілі «${goal}» ще немає завдань. Додайте завдання, щоб просунутися.` })
+      }
+      if (isOneListView(view)) {
+        const list = viewLabel(view, lists)
+        return t({ en: `Nothing in ${list} yet. Add a task to put it there.`, uk: `У «${list}» ще нічого немає. Додайте завдання, щоб покласти його туди.` })
+      }
+      return t({ en: `Nothing tagged ${viewTag(view)} yet. Add a task to tag it.`, uk: `З тегом ${viewTag(view)} ще нічого немає. Додайте завдання з цим тегом.` })
   }
 }
 
@@ -635,21 +641,26 @@ export function emptyMessage(view: TaskView, lists: readonly List[] = [], goals:
 export function allDoneMessage(view: TaskView, lists: readonly List[] = [], goals: readonly Goal[] = []): string {
   switch (view) {
     case 'today':
-      return 'Everything for today is done. Great work!'
+      return t({ en: 'Everything for today is done. Great work!', uk: 'На сьогодні все виконано. Чудова робота!' })
     case 'tomorrow':
-      return 'Everything for tomorrow is done already. Great work!'
+      return t({ en: 'Everything for tomorrow is done already. Great work!', uk: 'На завтра вже все виконано. Чудова робота!' })
     case 'week':
-      return 'Everything for this week is done. Great work!'
+      return t({ en: 'Everything for this week is done. Great work!', uk: 'На цей тиждень усе виконано. Чудова робота!' })
     case 'month':
-      return 'Everything for this month is done. Great work!'
+      return t({ en: 'Everything for this month is done. Great work!', uk: 'На цей місяць усе виконано. Чудова робота!' })
     case 'tasks':
-      return 'Every task is done. Great work!'
+      return t({ en: 'Every task is done. Great work!', uk: 'Усі завдання виконано. Чудова робота!' })
     case 'inbox':
-      return 'The Inbox is clear. Great work!'
+      return t({ en: 'The Inbox is clear. Great work!', uk: 'Вхідні порожні. Чудова робота!' })
     default:
-      if (isGoalView(view)) return `Every task for ${viewLabel(view, lists, goals)} is done. Goal reached!`
-      return isOneListView(view)
-        ? `Everything in ${viewLabel(view, lists)} is done. Great work!`
-        : `Everything tagged ${viewTag(view)} is done. Great work!`
+      if (isGoalView(view)) {
+        const goal = viewLabel(view, lists, goals)
+        return t({ en: `Every task for ${goal} is done. Goal reached!`, uk: `Усі завдання для цілі «${goal}» виконано. Мети досягнуто!` })
+      }
+      if (isOneListView(view)) {
+        const list = viewLabel(view, lists)
+        return t({ en: `Everything in ${list} is done. Great work!`, uk: `У «${list}» усе виконано. Чудова робота!` })
+      }
+      return t({ en: `Everything tagged ${viewTag(view)} is done. Great work!`, uk: `Усе з тегом ${viewTag(view)} виконано. Чудова робота!` })
   }
 }
