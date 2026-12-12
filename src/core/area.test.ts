@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
+  appendArea,
+  AREA_COLORS,
+  areaColors,
+  isAreaColor,
   createArea,
   findArea,
   InvalidAreaError,
@@ -9,12 +13,15 @@ import {
   isInArea,
   MAX_AREA_NAME_LENGTH,
   MAX_AREAS,
+  moveArea,
   normalizeAreaName,
+  recolorArea,
   renameArea,
   sortAreas,
   wheelOfLife,
   type Area,
 } from './area'
+import { ORDER_STEP } from './order'
 import { bindTag, removeTagFromCategories, renameTagInCategories, unbindTag } from './balance'
 import { completeTask, createTask, deleteTask, setDueDate, type Task } from './task'
 
@@ -84,6 +91,21 @@ describe('the areas', () => {
     expect(findArea([later], 'gone')).toBeNull()
   })
 
+  it('puts a new area last in the order of priority (AREA-2, AREA-14)', () => {
+    const first = appendArea([], area('Health'))
+    const both = appendArea(first, area('Career'))
+
+    expect(both.map((one) => one.order)).toEqual([0, ORDER_STEP])
+    expect(sortAreas(both).map((one) => one.name)).toEqual(['Health', 'Career'])
+  })
+
+  it('lists them by their order before when they were made (AREA-14)', () => {
+    const older = { ...area('Health', [], '2026-09-01T10:00:00.000Z'), order: 2048 }
+    const newer = { ...area('Career', [], '2026-09-02T10:00:00.000Z'), order: 1024 }
+
+    expect(sortAreas([older, newer]).map((one) => one.name)).toEqual(['Career', 'Health'])
+  })
+
   it('binds and unbinds tags as a Balance category does, following a tag renamed or deleted', () => {
     const health = bindTag(bindTag(area('Health'), 'sleep'), '#Gym', ['gym'])
 
@@ -143,5 +165,84 @@ describe('wheelOfLife', () => {
     const wheel = wheelOfLife([health], [untagged, otherTag, deleted], 'today', TUE_15)
     expect(wheel.areas[0].progress.total).toBe(0)
     expect(wheel.outside.total).toBe(2)
+  })
+})
+
+describe('moveArea (AREA-14)', () => {
+  const [health, career, family, money] = ['Health', 'Career', 'Family', 'Money'].reduce<Area[]>(
+    (areas, name) => appendArea(areas, area(name)),
+    [],
+  )
+  const all = [health, career, family, money]
+  const order = (areas: readonly Area[]) => areas.map((one) => one.name)
+
+  it('moves an area down to just after the one it is dropped on, changing only it', () => {
+    const moved = moveArea(all, health.id, family.id)
+
+    expect(order(moved)).toEqual(['Career', 'Family', 'Health', 'Money'])
+    expect(moved.filter((one) => !all.includes(one)).map((one) => one.name)).toEqual(['Health'])
+  })
+
+  it('moves an area up to just before the one it is dropped on, to the top as well', () => {
+    expect(order(moveArea(all, money.id, career.id))).toEqual(['Health', 'Money', 'Career', 'Family'])
+    expect(order(moveArea(all, family.id, health.id))).toEqual(['Family', 'Health', 'Career', 'Money'])
+    expect(order(moveArea(all, health.id, money.id))).toEqual(['Career', 'Family', 'Money', 'Health'])
+  })
+
+  it('changes nothing dropped on itself or on an area not there', () => {
+    expect(moveArea(all, health.id, health.id)).toEqual(all)
+    expect(moveArea(all, health.id, 'gone')).toEqual(all)
+  })
+
+  it('numbers them afresh once neighbours are too close to split', () => {
+    const crowded = [{ ...health, order: 0 }, { ...career, order: Number.MIN_VALUE }, { ...family, order: 2 * Number.MIN_VALUE }]
+    const moved = moveArea(crowded, family.id, career.id)
+
+    expect(order(moved)).toEqual(['Health', 'Family', 'Career'])
+    expect(moved.map((one) => one.order)).toEqual([0, ORDER_STEP, 2 * ORDER_STEP])
+    expect(moved[0]).toBe(crowded[0])
+  })
+
+  it('never modifies the areas passed in', () => {
+    const before = structuredClone(all)
+    moveArea(all, health.id, money.id)
+    expect(all).toEqual(before)
+  })
+})
+
+describe('area colours (AREA-15)', () => {
+  it('starts an area on automatic, and takes a colour of its own or gives it back', () => {
+    const health = area('Health')
+    expect(health.color).toBeNull()
+
+    const pink = recolorArea(health, 'pink')
+    expect(pink.color).toBe('pink')
+    expect(recolorArea(pink, 'pink')).toBe(pink)
+    expect(recolorArea(pink, null).color).toBeNull()
+    expect(health.color).toBeNull()
+  })
+
+  it('knows the wheel’s hues by name', () => {
+    expect(AREA_COLORS).toHaveLength(8)
+    expect(isAreaColor('teal')).toBe(true)
+    expect(isAreaColor('#2a78d6')).toBe(false)
+    expect(isAreaColor(3)).toBe(false)
+  })
+
+  it('hands automatic areas the hues in order, as before any was chosen', () => {
+    const areas = ['A', 'B', 'C'].map((name) => area(name))
+    expect(areaColors(areas)).toEqual(['blue', 'orange', 'teal'])
+  })
+
+  it('keeps a chosen colour and skips it for the automatic ones', () => {
+    const areas = [area('A'), { ...area('B'), color: 'blue' as const }, area('C')]
+    expect(areaColors(areas)).toEqual(['orange', 'blue', 'teal'])
+  })
+
+  it('comes round again once every hue is spoken for, two areas choosing alike as they please', () => {
+    const chosen = AREA_COLORS.slice(0, 7).map((color) => ({ ...area(color), color }))
+    const areas = [...chosen, { ...area('Twin'), color: 'red' as const }, area('X'), area('Y')]
+
+    expect(areaColors(areas).slice(7)).toEqual(['red', 'blue', 'orange'])
   })
 })

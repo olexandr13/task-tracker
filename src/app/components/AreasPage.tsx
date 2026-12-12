@@ -1,9 +1,22 @@
+import {
+  closestCenter,
+  DndContext,
+  KeyboardSensor,
+  useSensor,
+  useSensors,
+  type Announcements,
+  type Modifier,
+} from '@dnd-kit/core'
+import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import { useId, useState, type KeyboardEvent } from 'react'
 import {
+  areaColors,
   isAreaLimitReached,
   isAreaName,
   wheelOfLife,
   type Area,
+  type AreaColor,
   type AreaId,
   type Period,
   type Task,
@@ -16,13 +29,16 @@ import {
   AREAS_HEADING,
   AREAS_INTRO,
   AREAS_LIST_HEADING,
+  AREAS_ORDER_HINT,
   describeNothingInAreas,
   describeOutside,
   NO_AREA_TAGS,
   NO_AREAS,
 } from '../areaLabels'
-import { chartColor } from '../chartColors'
-import { deleteControl } from '../rowControls'
+import { NestedMouseSensor, NestedTouchSensor } from '../dragSensors'
+import { deleteControl, dragGrip } from '../rowControls'
+import { AreaColorPicker } from './AreaColorPicker'
+import { GripIcon } from './GripIcon'
 import { InfoButton } from './InfoButton'
 import { PencilIcon } from './PencilIcon'
 import { PeriodChoice } from './PeriodChoice'
@@ -37,6 +53,10 @@ const field =
 const warning = 'px-1 text-xs text-red-600 dark:text-red-400'
 const smallControl =
   'flex size-8 shrink-0 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-900 md:size-6 dark:hover:bg-neutral-800 dark:hover:text-neutral-100'
+/** In the page's gutter, level with the name, so it takes nothing from the card. */
+const grip = `${dragGrip} top-3`
+/** A card rides straight up and down: the areas are one column. */
+const straightUpAndDown: Modifier = ({ transform }) => ({ ...transform, x: 0 })
 const chip =
   'flex max-w-40 min-w-0 items-center gap-0.5 rounded-full bg-neutral-100 py-0.5 pr-0.5 pl-2 text-xs text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300'
 
@@ -51,6 +71,10 @@ interface AreasPageProps {
   onAdd: (name: string) => boolean
   /** Renames an area. False when another is called that already. */
   onRename: (id: AreaId, name: string) => boolean
+  /** An area dropped where another one is, in the order of priority (AREA-14). */
+  onMove: (id: AreaId, overId: AreaId) => void
+  /** A colour chosen for an area, or null to leave it automatic (AREA-15). */
+  onRecolor: (id: AreaId, color: AreaColor | null) => void
   onBind: (id: AreaId, tag: string) => void
   onUnbind: (id: AreaId, tag: string) => void
   onDelete: (id: AreaId) => void
@@ -61,7 +85,19 @@ interface AreasPageProps {
  * this month (AREA-6 to AREA-8), and under it the areas themselves, made and
  * changed in place (AREA-2 to AREA-4, AREA-9).
  */
-export function AreasPage({ areas, tasks, knownTags, now, onAdd, onRename, onBind, onUnbind, onDelete }: AreasPageProps) {
+export function AreasPage({
+  areas,
+  tasks,
+  knownTags,
+  now,
+  onAdd,
+  onRename,
+  onMove,
+  onRecolor,
+  onBind,
+  onUnbind,
+  onDelete,
+}: AreasPageProps) {
   const [period, setPeriod] = useState<Period>('today')
   const wheel = wheelOfLife(areas, tasks, period, now)
   const outside = describeOutside(wheel.outside, period)
@@ -95,6 +131,8 @@ export function AreasPage({ areas, tasks, knownTags, now, onAdd, onRename, onBin
         knownTags={knownTags}
         onAdd={onAdd}
         onRename={onRename}
+        onMove={onMove}
+        onRecolor={onRecolor}
         onBind={onBind}
         onUnbind={onUnbind}
         onDelete={onDelete}
@@ -123,16 +161,43 @@ type AreaListProps = Omit<AreasPageProps, 'tasks' | 'now'>
 /**
  * The areas, edited where they are listed, as the Balance categories are
  * (BAL-7 to BAL-10): a box on top makes one, and each row renames itself in
- * place, binds and unbinds its tags, and deletes itself. A refused name is said
+ * place, takes a colour of its own (AREA-15), binds and unbinds its tags, and
+ * deletes itself. The rows are dragged
+ * into the order of priority (AREA-14), as the journal's sections are (JRN-11). A refused name is said
  * under its box rather than the button being dimmed, so the reason is there
  * when the click is.
  */
-function AreaList({ areas, knownTags, onAdd, onRename, onBind, onUnbind, onDelete }: AreaListProps) {
+function AreaList({ areas, knownTags, onAdd, onRename, onMove, onRecolor, onBind, onUnbind, onDelete }: AreaListProps) {
+  const colors = areaColors(areas)
   const headingId = useId()
   const [typed, setTyped] = useState('')
   const [refused, setRefused] = useState<Refusal | null>(null)
   // The area being renamed, what has been typed over its name, and why it was last refused.
-  const [editing, setEditing] = useState<{ id: AreaId; name: string; refused: Refusal | null } | null>(null)
+  const [editing, setEditing] = useState<Editing | null>(null)
+
+  // A few pixels with a mouse, a held moment with a finger, as a journal
+  // section asks (JRN-11); a press in the rename box is selecting text.
+  const sensors = useSensors(
+    useSensor(NestedMouseSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(NestedTouchSensor, { activationConstraint: { delay: 250, tolerance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
+
+  const nameOf = (id: string | number) => areas.find((area) => area.id === id)?.name ?? ''
+  /** Where an area is, as a person counts. */
+  const placeOf = (id: string | number) =>
+    `position ${String(areas.findIndex((area) => area.id === id) + 1)} of ${String(areas.length)}`
+
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => `Picked up “${nameOf(active.id)}”, ${placeOf(active.id)}.`,
+    onDragOver: ({ active, over }) =>
+      over === null
+        ? `“${nameOf(active.id)}” is not over the areas.`
+        : `“${nameOf(active.id)}” is over ${placeOf(over.id)}.`,
+    onDragEnd: ({ active, over }) =>
+      over === null ? `“${nameOf(active.id)}” dropped.` : `“${nameOf(active.id)}” dropped at ${placeOf(over.id)}.`,
+    onDragCancel: ({ active }) => `Moving “${nameOf(active.id)}” was cancelled.`,
+  }
 
   function handleAdd() {
     const refusal = checkName(typed) ?? (isAreaLimitReached(areas) ? 'full' : null)
@@ -227,98 +292,204 @@ function AreaList({ areas, knownTags, onAdd, onRename, onBind, onUnbind, onDelet
         )}
       </div>
 
+      {areas.length > 1 && <p className={note}>{AREAS_ORDER_HINT}</p>}
+
       {areas.length > 0 && (
-        <ul className="flex flex-col gap-1.5">
-          {areas.map((area, index) => (
-            <li key={area.id} className={`${card} flex flex-col gap-2 py-2 pr-1.5 pl-3`}>
-              <div className="flex items-center gap-2">
-                <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-sm ${chartColor(index).fill}`} />
-                {editing?.id === area.id ? (
-                  <input
-                    type="text"
-                    name="area-name"
-                    value={editing.name}
-                    onChange={(event) => { setEditing({ id: area.id, name: event.target.value, refused: null }) }}
-                    onKeyDown={handleRenameKeys}
-                    onBlur={commitRename}
-                    // Asking to rename is asking to type: the caret goes there, over the old name.
-                    autoFocus
-                    aria-label={`Name of the area "${area.name}"`}
-                    aria-invalid={editing.refused !== null}
-                    autoComplete="off"
-                    enterKeyHint="done"
-                    className={field}
-                  />
-                ) : (
-                  <span className="min-w-0 flex-1 truncate text-sm font-medium text-neutral-900 dark:text-neutral-100">
-                    {area.name}
-                  </span>
-                )}
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          modifiers={[straightUpAndDown]}
+          accessibility={{ announcements }}
+          onDragEnd={({ active, over }) => {
+            if (over !== null && active.id !== over.id) onMove(String(active.id), String(over.id))
+          }}
+        >
+          <SortableContext items={areas.map((area) => area.id)} strategy={verticalListSortingStrategy}>
+            <ul className="flex flex-col gap-1.5">
+              {areas.map((area, index) => (
+                <AreaRow
+                  key={area.id}
+                  area={area}
+                  color={colors[index]}
+                  knownTags={knownTags}
+                  editing={editing?.id === area.id ? editing : null}
+                  onStartRename={() => { setEditing({ id: area.id, name: area.name, refused: null }) }}
+                  onType={(name) => { setEditing({ id: area.id, name, refused: null }) }}
+                  onRenameKeys={handleRenameKeys}
+                  onCommitRename={commitRename}
+                  onRecolor={onRecolor}
+                  onBind={onBind}
+                  onUnbind={onUnbind}
+                  onDelete={onDelete}
+                />
+              ))}
+            </ul>
+          </SortableContext>
+        </DndContext>
+      )}
+    </section>
+  )
+}
 
-                {editing?.id !== area.id && (
-                  <button
-                    type="button"
-                    onClick={() => { setEditing({ id: area.id, name: area.name, refused: null }) }}
-                    aria-label={`Rename the area "${area.name}"`}
-                    title="Rename area"
-                    className={smallControl}
-                  >
-                    <PencilIcon className="size-3.5 shrink-0" />
-                  </button>
-                )}
+interface Editing {
+  readonly id: AreaId
+  readonly name: string
+  readonly refused: Refusal | null
+}
 
+interface AreaRowProps {
+  area: Area
+  /** The colour it is drawn in, chosen or automatic, as its wedge is (AREA-15). */
+  color: AreaColor
+  knownTags: readonly string[]
+  /** The rename under way, when it is this area's. */
+  editing: Editing | null
+  onStartRename: () => void
+  onType: (name: string) => void
+  onRenameKeys: (event: KeyboardEvent<HTMLInputElement>) => void
+  onCommitRename: () => void
+  onRecolor: (id: AreaId, color: AreaColor | null) => void
+  onBind: (id: AreaId, tag: string) => void
+  onUnbind: (id: AreaId, tag: string) => void
+  onDelete: (id: AreaId) => void
+}
+
+/** One area's card: dragged into its place in the order of priority (AREA-14), renamed, bound, deleted. */
+function AreaRow({
+  area,
+  color,
+  knownTags,
+  editing,
+  onStartRename,
+  onType,
+  onRenameKeys,
+  onCommitRename,
+  onRecolor,
+  onBind,
+  onUnbind,
+  onDelete,
+}: AreaRowProps) {
+  const { setNodeRef, setActivatorNodeRef, listeners, attributes, isDragging, transform, transition } = useSortable({
+    id: area.id,
+  })
+
+  return (
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={`group/card relative ${card} flex flex-col gap-2 py-2 pr-1.5 pl-3${isDragging ? ' z-10 shadow-lg' : ''}`}
+    >
+      {/* Shown on hover, and where the keyboard reaches it; a phone holds the name instead. */}
+      <button
+        type="button"
+        ref={setActivatorNodeRef}
+        {...attributes}
+        {...listeners}
+        aria-label={`Move the area “${area.name}”`}
+        title="Drag to move"
+        className={
+          isDragging ? `${grip} opacity-100` : `${grip} opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100`
+        }
+      >
+        <GripIcon className="size-3.5" />
+      </button>
+
+      <div
+        // A pointer picks the card up anywhere on its name row: a few pixels
+        // with a mouse, a held moment with a finger, so a tap is still a tap
+        // and a swipe still scrolls. The keys only move it from the grip.
+        {...listeners}
+        onContextMenu={(event) => { event.preventDefault() }}
+        className="flex touch-manipulation items-center gap-2 select-none"
+      >
+        <AreaColorPicker
+          name={area.name}
+          chosen={area.color}
+          shown={color}
+          onChange={(chosen) => { onRecolor(area.id, chosen) }}
+        />
+        {editing !== null ? (
+          <input
+            type="text"
+            name="area-name"
+            value={editing.name}
+            onChange={(event) => { onType(event.target.value) }}
+            onKeyDown={onRenameKeys}
+            onBlur={onCommitRename}
+            // Asking to rename is asking to type: the caret goes there, over the old name.
+            autoFocus
+            aria-label={`Name of the area "${area.name}"`}
+            aria-invalid={editing.refused !== null}
+            autoComplete="off"
+            enterKeyHint="done"
+            className={field}
+          />
+        ) : (
+          <span className="min-w-0 flex-1 truncate text-sm font-medium text-neutral-900 dark:text-neutral-100">
+            {area.name}
+          </span>
+        )}
+
+        {editing === null && (
+          <button
+            type="button"
+            onClick={onStartRename}
+            aria-label={`Rename the area "${area.name}"`}
+            title="Rename area"
+            className={smallControl}
+          >
+            <PencilIcon className="size-3.5 shrink-0" />
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={() => { onDelete(area.id) }}
+          aria-label={`Delete the area "${area.name}"`}
+          title="Delete area"
+          className={`flex h-8 shrink-0 items-center rounded-lg px-2 text-base leading-none md:h-6 md:px-1.5 ${deleteControl}`}
+        >
+          ×
+        </button>
+      </div>
+
+      {editing !== null && editing.refused !== null && (
+        <p role="alert" className={warning}>
+          {REFUSALS[editing.refused]}
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        {area.tags.length === 0 ? (
+          <span className={note}>{NO_AREA_TAGS}</span>
+        ) : (
+          <ul aria-label={`Tags bound to ${area.name}`} className="flex min-w-0 flex-wrap gap-1">
+            {area.tags.map((tag) => (
+              <li key={tag} className={chip}>
+                <span className="min-w-0 truncate">#{tag}</span>
                 <button
                   type="button"
-                  onClick={() => { onDelete(area.id) }}
-                  aria-label={`Delete the area "${area.name}"`}
-                  title="Delete area"
-                  className={`flex h-8 shrink-0 items-center rounded-lg px-2 text-base leading-none md:h-6 md:px-1.5 ${deleteControl}`}
+                  onClick={() => { onUnbind(area.id, tag) }}
+                  aria-label={`Unbind "${tag}" from ${area.name}`}
+                  title="Unbind tag"
+                  className={`flex size-5 shrink-0 items-center justify-center rounded-full leading-none ${deleteControl}`}
                 >
                   ×
                 </button>
-              </div>
+              </li>
+            ))}
+          </ul>
+        )}
 
-              {editing?.id === area.id && editing.refused !== null && (
-                <p role="alert" className={warning}>
-                  {REFUSALS[editing.refused]}
-                </p>
-              )}
-
-              <div className="flex flex-wrap items-center gap-1.5">
-                {area.tags.length === 0 ? (
-                  <span className={note}>{NO_AREA_TAGS}</span>
-                ) : (
-                  <ul aria-label={`Tags bound to ${area.name}`} className="flex min-w-0 flex-wrap gap-1">
-                    {area.tags.map((tag) => (
-                      <li key={tag} className={chip}>
-                        <span className="min-w-0 truncate">#{tag}</span>
-                        <button
-                          type="button"
-                          onClick={() => { onUnbind(area.id, tag) }}
-                          aria-label={`Unbind "${tag}" from ${area.name}`}
-                          title="Unbind tag"
-                          className={`flex size-5 shrink-0 items-center justify-center rounded-full leading-none ${deleteControl}`}
-                        >
-                          ×
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                <TagPicker
-                  tags={area.tags}
-                  known={knownTags}
-                  onAdd={(tag) => { onBind(area.id, tag) }}
-                  onRemove={(tag) => { onUnbind(area.id, tag) }}
-                  label={`Tags bound to ${area.name}`}
-                  align="left"
-                />
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+        <TagPicker
+          tags={area.tags}
+          known={knownTags}
+          onAdd={(tag) => { onBind(area.id, tag) }}
+          onRemove={(tag) => { onUnbind(area.id, tag) }}
+          label={`Tags bound to ${area.name}`}
+          align="left"
+        />
+      </div>
+    </li>
   )
 }

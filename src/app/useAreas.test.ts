@@ -99,6 +99,32 @@ describe('the areas on screen (AREA-2 to AREA-4, AREA-9)', () => {
     expect(renamed).toBe(false)
   })
 
+  it('moves an area in the order of priority, saving that one alone (AREA-14)', () => {
+    const { result, written } = setUp([])
+    act(() => {
+      result.current.add('Health')
+      result.current.add('Career')
+      result.current.add('Family')
+    })
+
+    const family = result.current.areas[2]
+    act(() => { result.current.move(family.id, result.current.areas[0].id) })
+
+    expect(names(result.current.areas)).toEqual(['Family', 'Health', 'Career'])
+    expect(written.at(-1)?.saved.map((area) => area.name)).toEqual(['Family'])
+  })
+
+  it('gives an area a colour of its own and back to automatic, saving that one alone (AREA-15)', () => {
+    const { result, written } = setUp([HEALTH, CAREER])
+
+    act(() => { result.current.recolor(CAREER.id, 'violet') })
+    expect(result.current.areas[1].color).toBe('violet')
+    expect(written.at(-1)?.saved.map((area) => area.name)).toEqual(['Career'])
+
+    act(() => { result.current.recolor(CAREER.id, null) })
+    expect(result.current.areas[1].color).toBeNull()
+  })
+
   it('deletes an area, and puts it back for the undo', () => {
     const { result, written } = setUp([HEALTH, CAREER])
 

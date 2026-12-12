@@ -1446,6 +1446,8 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                           now={now}
                           onAdd={areas.add}
                           onRename={areas.rename}
+                          onMove={areas.move}
+                          onRecolor={areas.recolor}
                           onBind={handleBindAreaTag}
                           onUnbind={areas.unbind}
                           onDelete={handleDeleteArea}

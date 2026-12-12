@@ -1,4 +1,4 @@
-import { isAreaName, isTagName, type Area } from '../core'
+import { isAreaColor, isAreaName, isTagName, type Area } from '../core'
 import { isRecord } from './plainData'
 
 /**
@@ -6,8 +6,15 @@ import { isRecord } from './plainData'
  * tags': an area names its tags rather than pointing at their records, as a
  * Balance category does (./categorySchema). Bump this whenever the shape below
  * changes, and upgrade on reading.
+ *
+ * - 1: id, name, tags, createdAt.
+ * - 2: an `order` of priority (AREA-14). A version 1 area takes the moment it
+ *   was made as its number, so the areas keep the order they were listed in —
+ *   the order they were made — each worked out from its own record alone.
+ * - 3: a `color` chosen for it, or null for automatic (AREA-15). An older area
+ *   takes its colour automatically, as every area did before.
  */
-export const AREA_SCHEMA_VERSION = 1
+export const AREA_SCHEMA_VERSION = 3
 
 export interface StoredArea {
   version: number
@@ -24,9 +31,13 @@ export function toStoredArea(area: Area): StoredArea {
  * cannot be read is left unread rather than deleted, as a category is.
  */
 export function readArea(data: unknown): Area | null {
-  if (!isRecord(data) || data.version !== AREA_SCHEMA_VERSION || !isRecord(data.area)) return null
+  if (!isRecord(data) || (data.version !== 1 && data.version !== 2 && data.version !== AREA_SCHEMA_VERSION) || !isRecord(data.area)) {
+    return null
+  }
 
   const { id, name, tags, createdAt } = data.area
+  const order = data.version === 1 ? new Date(String(createdAt)).getTime() : data.area.order
+  const color = data.version === AREA_SCHEMA_VERSION ? data.area.color : null
   if (
     typeof id !== 'string' ||
     id === '' ||
@@ -35,10 +46,13 @@ export function readArea(data: unknown): Area | null {
     !Array.isArray(tags) ||
     !tags.every((tag) => typeof tag === 'string' && isTagName(tag)) ||
     typeof createdAt !== 'string' ||
-    Number.isNaN(new Date(createdAt).getTime())
+    Number.isNaN(new Date(createdAt).getTime()) ||
+    typeof order !== 'number' ||
+    !Number.isFinite(order) ||
+    (color !== null && !isAreaColor(color))
   ) {
     return null
   }
 
-  return { id, name, tags: tags as string[], createdAt }
+  return { id, name, tags: tags as string[], createdAt, order, color }
 }

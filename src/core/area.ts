@@ -16,8 +16,15 @@
  * count (./progress, PROG-4), taken area by area: a task counts whole in every
  * area it is in, since an area asks how much of its own work is done, not how
  * the work divides.
+ *
+ * The areas are kept in the owner's **order of priority**, the first the one
+ * that matters most (AREA-14): the list, the wheel and its legend all go by it.
+ *
+ * Each has a **colour** (AREA-15): one the owner chose, or — left automatic —
+ * the next of the wheel's hues no other area has chosen.
  */
 
+import { ORDER_STEP, orderBetween } from './order'
 import { summarize, type Period, type Progress } from './progress'
 import { sameTag } from './tag'
 import type { Task } from './task'
@@ -32,6 +39,27 @@ export interface Area {
   readonly tags: readonly string[]
   /** ISO 8601 timestamp. */
   readonly createdAt: string
+  /**
+   * Where it sits in the order of priority (AREA-14): lower comes first. Its
+   * own number rather than its place in an array, so records from two devices
+   * merge one by one, as a list's and a goal's do.
+   */
+  readonly order: number
+  /** The colour chosen for it, or null to take one automatically (AREA-15). */
+  readonly color: AreaColor | null
+}
+
+/**
+ * The wheel's hues, by name, in the order they are handed out (AREA-15). A
+ * name rather than a place in a list, so what is saved survives the palette
+ * being reordered; what each looks like is the screen's business.
+ */
+export const AREA_COLORS = ['blue', 'orange', 'teal', 'amber', 'pink', 'green', 'violet', 'red'] as const
+
+export type AreaColor = (typeof AREA_COLORS)[number]
+
+export function isAreaColor(value: unknown): value is AreaColor {
+  return typeof value === 'string' && (AREA_COLORS as readonly string[]).includes(value)
 }
 
 /** As long a name as an area is given room for, on the wheel and in its row. */
@@ -70,9 +98,15 @@ export function normalizeAreaName(name: string): string {
   return normalized
 }
 
-/** An area of the given name, bound to no tag yet. */
+/** An area of the given name, bound to no tag yet. `appendArea` is what puts it last among the others. */
 export function createArea(name: string, now: Date = new Date()): Area {
-  return { id: crypto.randomUUID(), name: normalizeAreaName(name), tags: [], createdAt: now.toISOString() }
+  return { id: crypto.randomUUID(), name: normalizeAreaName(name), tags: [], createdAt: now.toISOString(), order: 0, color: null }
+}
+
+/** Adds an area last in the order of priority, where a new one goes (AREA-2). Returns a new list. */
+export function appendArea(areas: readonly Area[], area: Area): Area[] {
+  const order = areas.length === 0 ? 0 : Math.max(...areas.map((existing) => existing.order)) + ORDER_STEP
+  return [...areas, { ...area, order }]
 }
 
 /** Whether there are as many areas as there can be (AREA-2). */
@@ -92,11 +126,69 @@ export function renameArea(area: Area, name: string): Area {
   return renamed === area.name ? area : { ...area, name: renamed }
 }
 
-/** The areas in the order they are shown: the order they were made in, as the Balance categories. */
+/** Gives an area a colour of its own, or null to take one automatically (AREA-15). Returns a new area. */
+export function recolorArea(area: Area, color: AreaColor | null): Area {
+  return area.color === color ? area : { ...area, color }
+}
+
+/**
+ * The colour each area is drawn in, in the order given (AREA-15): its own
+ * when chosen; otherwise the next hue, in the palette's order, that no area
+ * has chosen and no automatic one before it has taken. Once every hue is
+ * spoken for they come round again, as they must past the eighth area.
+ */
+export function areaColors(areas: readonly Area[]): AreaColor[] {
+  const chosen = new Set(areas.flatMap((area) => (area.color === null ? [] : [area.color])))
+  const free = AREA_COLORS.filter((color) => !chosen.has(color))
+  let next = 0
+
+  return areas.map((area) => {
+    if (area.color !== null) return area.color
+    const color = next < free.length ? free[next] : AREA_COLORS[(next - free.length) % AREA_COLORS.length]
+    next += 1
+    return color
+  })
+}
+
+/**
+ * Lower numbers first. Ties, which only a merge could produce, fall back to
+ * age and then id, so the order is never left to chance.
+ */
+function compareAreas(a: Area, b: Area): number {
+  if (a.order !== b.order) return a.order - b.order
+  const made = a.createdAt.localeCompare(b.createdAt)
+  return made === 0 ? a.id.localeCompare(b.id) : made
+}
+
+/** The areas in the order they are shown: the owner's order of priority (AREA-14). */
 export function sortAreas(areas: readonly Area[]): Area[] {
-  return [...areas].sort((a, b) => {
-    const made = a.createdAt.localeCompare(b.createdAt)
-    return made === 0 ? a.id.localeCompare(b.id) : made
+  return [...areas].sort(compareAreas)
+}
+
+/**
+ * Moves an area to where another is, as a dragged card lands (AREA-14): moved
+ * down, it goes just after `overId`; moved up, just before. Only the moved area
+ * changes — unless its new neighbours' numbers are too close to split, when
+ * every area is numbered afresh, once, in the new order. An id that is not
+ * there, or the area onto itself, changes nothing.
+ *
+ * Returns the areas in their new order; none passed in is modified.
+ */
+export function moveArea(areas: readonly Area[], id: AreaId, overId: AreaId): Area[] {
+  const sorted = sortAreas(areas)
+  const from = sorted.findIndex((area) => area.id === id)
+  const to = sorted.findIndex((area) => area.id === overId)
+  if (from === -1 || to === -1 || from === to) return sorted
+
+  const moving = sorted[from]
+  const rest = sorted.filter((area) => area.id !== id)
+  const sequence = [...rest.slice(0, to), moving, ...rest.slice(to)]
+  const order = orderBetween(sequence[to - 1]?.order, sequence[to + 1]?.order)
+  if (order !== null) return sequence.map((area) => (area === moving ? { ...area, order } : area))
+
+  return sequence.map((area, index) => {
+    const renumbered = index * ORDER_STEP
+    return area.order === renumbered ? area : { ...area, order: renumbered }
   })
 }
 

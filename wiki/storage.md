@@ -225,7 +225,11 @@ changes shape.
 
 - **STORE-72** Each area of life (AREA-1) is kept in the account as **its own record**, in a
   collection of its own, inside a versioned envelope like a Balance category's (STORE-50), with **its
-  own version**. An area names its tags, as a category does, so a tag renamed or deleted is written
+  own version**. An area carries its own number in the order of priority (AREA-14), as a list and a
+  goal do, so moving one rewrites that area alone; areas saved before the order (version 1) take the
+  moment they were made as their number, keeping the order they had. An area keeps the **colour**
+  chosen for it by name (`violet`), or none for automatic (AREA-15); areas saved before colours could
+  be chosen (versions 1 and 2) are automatic. An area names its tags, as a category does, so a tag renamed or deleted is written
   through to the areas bound to it (AREA-12). Changes are written **area by area** (STORE-28); they
   are readable and writable by the account alone (STORE-17), open offline and wait for a connection
   like the tasks (STORE-18). One the app cannot read is ignored with a warning and left as it is

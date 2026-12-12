@@ -1,3 +1,5 @@
+import { AREA_COLORS, type AreaColor } from '../core'
+
 /**
  * The colours of the charts of time spent — the Balance page's (BAL-6, BAL-13)
  * and the activity log's (ACT-16) — and of the wheel of life's areas (AREA-6): one per piece, given out in a fixed order,
@@ -48,4 +50,12 @@ export const OTHER_COLOR: ChartColor = {
 export function chartColor(index: number): ChartColor {
   if (index < 0) return OTHER_COLOR
   return CHART_COLORS[index % CHART_COLORS.length]
+}
+
+/**
+ * What an area's colour looks like (AREA-15): the hue of that name, the
+ * palette above being in the order of `AREA_COLORS`.
+ */
+export function areaChartColor(color: AreaColor): ChartColor {
+  return CHART_COLORS[AREA_COLORS.indexOf(color)]
 }

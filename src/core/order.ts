@@ -142,7 +142,7 @@ export function moveTask(tasks: readonly Task[], id: TaskId, targetId: TaskId, p
     return [...tasks]
   }
 
-  const order = between(previous?.order, next?.order)
+  const order = orderBetween(previous?.order, next?.order)
   if (order !== null) {
     return tasks.map((task) => (task === moving ? { ...task, order } : task))
   }
@@ -150,8 +150,12 @@ export function moveTask(tasks: readonly Task[], id: TaskId, targetId: TaskId, p
   return renumber(tasks, [...rest.slice(0, index), moving, ...rest.slice(index)])
 }
 
-/** A number strictly between the two, or null when halving has run out. */
-function between(low: number | undefined, high: number | undefined): number | null {
+/**
+ * A number strictly between two neighbours' — either missing at an end — or
+ * null when halving has run out and the run wants numbering afresh. Shared by
+ * everything that keeps an order of its own number (lists, goals, areas).
+ */
+export function orderBetween(low: number | undefined, high: number | undefined): number | null {
   if (low === undefined) return (high ?? 0) - ORDER_STEP
   if (high === undefined) return low + ORDER_STEP
 

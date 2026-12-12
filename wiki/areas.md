@@ -33,8 +33,8 @@ touches no task.
   with nothing typed says to type a name first rather than being dimmed. There can be **at most
   twelve** areas, as many as the wheel has room to name round its rim: a thirteenth is refused the
   same way, saying so. The wheel has eight colours; from the ninth area on they come round again,
-  the spokes and the names keeping neighbours of one colour apart. The areas are listed in the order
-  they were made, a new one at the end, each with its colour's swatch.
+  the spokes and the names keeping neighbours of one colour apart. The areas are listed in their order
+  of priority (AREA-14), a new one at the end, each with its colour's swatch (AREA-15).
 - **AREA-3** Beside each area a pencil **renames it in place**, as a Balance category is (BAL-8): the
   name turns into a box with the caret in it, and Enter or leaving the box renames it. Escape, or the
   name unchanged, leaves it as it was. A name another area has is refused, and the row says so and
@@ -50,6 +50,27 @@ touches no task.
   bound once, spelled as it is spelled everywhere else (TAG-4), and the chips are in alphabetical
   order. A task is **in an area** when it carries any tag bound to it, in any case; one tag may be
   bound to more than one area, and a task carrying it is then in each.
+- **AREA-14** The areas are kept in the owner's **order of priority**, the one that matters most at
+  the top; with two or more, a line under **Areas** says so: `Listed by priority, most important
+  first. Drag an area by its name to move it.` An area is moved by **dragging** it by its name row,
+  as a journal section is by its heading (JRN-11): with a mouse once it has moved a few pixels, with
+  a finger after holding it a moment, so a tap on its pencil or **×** is still a tap and a swipe
+  still scrolls; a press in the rename box is selecting text, never a drag. A **grip** in the margin
+  to the name's left shows when the pointer is over the area, and is where the keyboard reaches it:
+  Space or Enter picks it up, the arrow keys move it, Space or Enter drops it and Escape puts it
+  back, a screen reader hearing the area's name and its place — `position 2 of 5`. The card rides
+  straight up and down while the others slide aside. The wheel and its legend go by the same order
+  (AREA-6). An area left on automatic colour (AREA-15) takes the colour of where it lands. The
+  order is the **account's**, every device showing the same; areas made before there was an order
+  keep the order they were made in.
+- **AREA-15** Each area has a **colour**, its swatch at the start of its row, its wedge on the wheel
+  and its square in the legend. Clicking the swatch opens a small panel of the wheel's **eight
+  colours** — Blue, Orange, Teal, Amber, Pink, Green, Violet, Red — and **Automatic**, the one in use
+  marked; a choice closes it. A new area is **Automatic**: it takes the first colour, in that order,
+  that no area has chosen and no automatic area above it has taken, so automatic areas never share a
+  colour with a chosen one while a colour is still free; past that they come round again. Two areas
+  may choose the same colour. The swatch tells a screen reader the area's colour, `Color of Health:
+  Violet`, or `Automatic, blue`. The colour is the **account's**, every device showing the same.
 - **AREA-12** A tag **renamed** on the Tags page (TAG-24) stays bound to its areas under the new name;
   a tag **deleted** (TAG-22) is unbound from every area. An area bound to both a tag and the name it
   is renamed to is left with it once.
@@ -63,8 +84,8 @@ touches no task.
   it, as on Balance (BAL-2); it opens on Today every time. For each area it counts the tasks in it
   that **belong to the period** and how many of those are **done**, exactly as the progress bars
   count (PROG-4, PROG-5): the same tasks, the trash and tasks set aside left out, a repeating task
-  once. A task in two areas counts whole in each. The wheel has a **wedge for each area**, in the order
-  the areas were made, clockwise from the top, in the area's colour. A wedge reaches further the more
+  once. A task in two areas counts whole in each. The wheel has a **wedge for each area**, in the
+  areas' order of priority (AREA-14), clockwise from the top, in the area's colour (AREA-15). A wedge reaches further the more
   tasks its area has, the busiest area's to the rim — by the wedge's area, not its length, so twice
   the tasks is twice the colour; the **done** part is solid and the rest of the wedge pale, so an
   area half done is half solid. An area with nothing in the period has no wedge, and its gap is the
@@ -82,14 +103,16 @@ touches no task.
 
 ---
 
-**Where it lives:** `src/core/area.ts` (areas, their names, being in one, and the wheel for a period,
+**Where it lives:** `src/core/area.ts` (areas, their names, their order of priority — numbered as `src/core/order.ts` numbers
+tasks — being in one, and the wheel for a period,
 counted by `src/core/progress.ts`), `src/core/balance.ts` (binding a tag, and following a tag renamed or
 deleted, shared with the Balance categories), `src/app/useAreas.ts`, `src/app/components/AreasPage.tsx`,
-`src/app/components/WheelOfLifeChart.tsx` (the wheel and its legend), `src/app/components/PeriodChoice.tsx`
-(shared with Balance), `src/app/areaLabels.ts` (wording), `src/app/chartColors.ts` (the colours),
+`src/app/components/WheelOfLifeChart.tsx` (the wheel and its legend), `src/app/components/AreaColorPicker.tsx`
+(an area's colour), `src/app/components/PeriodChoice.tsx`
+(shared with Balance), `src/app/areaLabels.ts` (wording, the colours' names), `src/app/chartColors.ts` (what the colours look like),
 `src/app/components/AreasIcon.tsx`, `src/app/TasksScreen.tsx` (the page, tags followed through, the
 undo), `src/app/useUndoToast.ts`, `src/app/view.ts`, `src/app/features.ts`; saving: [Storage](storage.md).
 **Tested in:** `src/core/area.test.ts`, `src/app/useAreas.test.ts`, `src/app/components/AreasPage.test.tsx`,
 `src/storage/areaSchema.test.ts`, `src/storage/localAreaRepository.test.ts`, `src/app/features.test.ts`,
 `src/app/components/ReflectPage.test.tsx`, `src/app/components/SideNav.test.tsx`,
-`src/app/components/BottomNav.test.tsx`, `src/app/components/SectionNav.test.tsx`.
+`src/app/components/BottomNav.test.tsx`, `src/app/components/SectionNav.test.tsx`, `src/app/chartLabels.test.ts`.

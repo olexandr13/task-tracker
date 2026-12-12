@@ -26,6 +26,8 @@ function setUp(
   const handlers = {
     onAdd: vi.fn(() => true),
     onRename: vi.fn(() => true),
+    onMove: vi.fn(),
+    onRecolor: vi.fn(),
     onBind: vi.fn(),
     onUnbind: vi.fn(),
     onDelete: vi.fn(),
@@ -132,5 +134,45 @@ describe('the areas (AREA-2 to AREA-4, AREA-9)', () => {
 
     expect(onUnbind).toHaveBeenCalledWith(HEALTH.id, 'gym')
     expect(onDelete).toHaveBeenCalledWith(CAREER.id)
+  })
+})
+
+describe('the order of priority (AREA-14)', () => {
+  it('says the areas are listed by priority and offers each a grip to move it by', () => {
+    setUp()
+
+    expect(screen.getByText(/Listed by priority, most important first/)).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Move the area “Health”' })).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Move the area “Career”' })).toBeDefined()
+  })
+
+  it('says nothing of an order with a single area', () => {
+    setUp({ areas: [HEALTH] })
+
+    expect(screen.queryByText(/Listed by priority/)).toBeNull()
+  })
+})
+
+describe('area colours (AREA-15)', () => {
+  it('says each area’s colour on its swatch, automatic ones as such', () => {
+    setUp({ areas: [HEALTH, { ...CAREER, color: 'violet' }] })
+
+    expect(screen.getByRole('button', { name: 'Color of Health: Automatic, blue' })).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Color of Career: Violet' })).toBeDefined()
+  })
+
+  it('chooses a colour from the swatch’s panel, which closes on the choice, and goes back to automatic', async () => {
+    const { user, onRecolor } = setUp({ areas: [HEALTH, { ...CAREER, color: 'violet' }] })
+
+    await user.click(screen.getByRole('button', { name: 'Color of Health: Automatic, blue' }))
+    expect(screen.getByRole('button', { name: 'Automatic', pressed: true })).toBeDefined()
+    await user.click(screen.getByRole('button', { name: 'Pink' }))
+    expect(onRecolor).toHaveBeenCalledWith(HEALTH.id, 'pink')
+    expect(screen.queryByRole('button', { name: 'Pink' })).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'Color of Career: Violet' }))
+    expect(screen.getByRole('button', { name: 'Violet', pressed: true })).toBeDefined()
+    await user.click(screen.getByRole('button', { name: 'Automatic' }))
+    expect(onRecolor).toHaveBeenCalledWith(CAREER.id, null)
   })
 })

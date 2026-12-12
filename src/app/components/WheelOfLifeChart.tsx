@@ -1,6 +1,6 @@
-import type { Period, WheelOfLife } from '../../core'
+import { areaColors, type Period, type WheelOfLife } from '../../core'
 import { describeAreaProgress, describeWheel, describeWheelCentre } from '../areaLabels'
-import { chartColor } from '../chartColors'
+import { areaChartColor } from '../chartColors'
 
 const SIZE = 360
 const CENTRE = SIZE / 2
@@ -46,6 +46,8 @@ interface WheelOfLifeChartProps {
  */
 export function WheelOfLifeChart({ wheel, period }: WheelOfLifeChartProps) {
   const count = wheel.areas.length
+  // Each area's own colour, or the one it takes automatically, as its row has (AREA-15).
+  const colors = areaColors(wheel.areas.map(({ area }) => area))
   const busiest = Math.max(1, ...wheel.areas.map(({ progress }) => progress.total))
   const span = (Math.PI * 2) / count
   const reach = (tasks: number) => (tasks === 0 ? 0 : HOLE + (RADIUS - HOLE) * Math.sqrt(tasks / busiest))
@@ -67,7 +69,7 @@ export function WheelOfLifeChart({ wheel, period }: WheelOfLifeChartProps) {
         {wheel.areas.map(({ area, progress }, index) => {
           const from = -Math.PI / 2 + index * span
           const to = from + span
-          const { shape } = chartColor(index)
+          const { shape } = areaChartColor(colors[index])
           return (
             <g key={area.id}>
               <path d={wedge(reach(progress.total), from, to)} className={`${shape} opacity-30`} />
@@ -128,7 +130,7 @@ export function WheelOfLifeChart({ wheel, period }: WheelOfLifeChartProps) {
       <ul aria-label="Areas on the wheel" className="grid w-full max-w-md gap-x-6 gap-y-1.5 sm:grid-cols-2">
         {wheel.areas.map(({ area, progress }, index) => (
           <li key={area.id} className="flex min-w-0 items-center gap-2 text-sm">
-            <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-sm ${chartColor(index).fill}`} />
+            <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-sm ${areaChartColor(colors[index]).fill}`} />
             <span className="min-w-0 flex-1 truncate text-neutral-800 dark:text-neutral-200">{area.name}</span>
             <span className="shrink-0 text-neutral-500 tabular-nums dark:text-neutral-400">
               {describeAreaProgress(progress)}

@@ -1,4 +1,4 @@
-import { MAX_AREA_NAME_LENGTH, MAX_AREAS, type Period, type Progress } from '../core'
+import { MAX_AREA_NAME_LENGTH, MAX_AREAS, type AreaColor, type Period, type Progress } from '../core'
 
 /**
  * How the Areas of life page reads (AREA-1). What the wheel comes to is worked
@@ -13,10 +13,14 @@ export const AREAS_INTRO = [
   'See how your tasks spread across the areas of your life, and how many of them are done, today, this week or this month.',
   'Add the areas that matter to you below, such as "Health", "Career" or "Family", and bind tags to each. A task carrying one of an area’s tags belongs to that area.',
   'On the wheel, a wedge reaches further the more tasks its area has. The solid part is what is done. An area with no wedge has nothing to do in the period.',
+  'Put the areas in order of priority by dragging them, the one that matters most at the top. The wheel goes round them in that order, clockwise from the top.',
 ]
 
 /** The heading over the areas themselves, edited in place. */
 export const AREAS_LIST_HEADING = 'Areas'
+
+/** The line under that heading, once there are two areas to order (AREA-14). */
+export const AREAS_ORDER_HINT = 'Listed by priority, most important first. Drag an area by its name to move it.'
 
 /** What the period is called in a sentence: `today`, `this week`, `this month`. */
 const IN_A_SENTENCE: Record<Period, string> = { today: 'today', week: 'this week', month: 'this month' }
@@ -66,3 +70,21 @@ export const AREA_NAME_TOO_LONG = `An area name can be at most ${String(MAX_AREA
 
 /** Why one area more than there can be is refused (AREA-2). */
 export const AREA_LIMIT = `You can have up to ${String(MAX_AREAS)} areas, as many as the wheel has room to name.`
+
+/** What each of the wheel's hues is called, for the colour picker and a screen reader (AREA-15). */
+export const AREA_COLOR_NAMES: Record<AreaColor, string> = {
+  blue: 'Blue',
+  orange: 'Orange',
+  teal: 'Teal',
+  amber: 'Amber',
+  pink: 'Pink',
+  green: 'Green',
+  violet: 'Violet',
+  red: 'Red',
+}
+
+/** The choice that leaves an area's colour to the app (AREA-15). */
+export const AREA_COLOR_AUTOMATIC = 'Automatic'
+
+/** What the colour panel says under its swatches (AREA-15). */
+export const AREA_COLOR_HINT = 'Automatic gives the area the first color no other area has.'

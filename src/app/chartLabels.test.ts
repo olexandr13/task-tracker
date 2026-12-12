@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_CATEGORIES } from '../core'
-import { CHART_COLORS, chartColor, OTHER_COLOR } from './chartColors'
+import { AREA_COLORS, MAX_CATEGORIES } from '../core'
+import { areaChartColor, CHART_COLORS, chartColor, OTHER_COLOR } from './chartColors'
 import { chartCeiling, countCeiling, dayAxisLabel, describeCount, describeDay, describeGridline, describeTasks } from './chartLabels'
 import { chartPieces } from './chartPieces'
 
@@ -72,5 +72,14 @@ describe('the pieces', () => {
       ['a', 33],
       ['c', 67],
     ])
+  })
+})
+
+describe('the areas’ colours (AREA-15)', () => {
+  it('names every hue of the palette once, in its order, so an automatic area looks as it did before', () => {
+    expect(AREA_COLORS).toHaveLength(CHART_COLORS.length)
+    AREA_COLORS.forEach((color, index) => {
+      expect(areaChartColor(color)).toBe(CHART_COLORS[index])
+    })
   })
 })

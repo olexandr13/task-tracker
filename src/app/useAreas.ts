@@ -1,15 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
+  appendArea,
   bindTag,
   createArea,
   isAreaLimitReached,
   isAreaNameTaken,
+  moveArea,
+  recolorArea,
   removeTagFromCategories,
   renameArea,
   renameTagInCategories,
   sortAreas,
   unbindTag,
   type Area,
+  type AreaColor,
   type AreaId,
 } from '../core'
 import type { AreaChanges, AreaRepository } from '../storage/areaRepository'
@@ -73,7 +77,7 @@ export function useAreas(repository: AreaRepository, onProblem: ReportProblem = 
       if (isAreaNameTaken(latest.current, name) || isAreaLimitReached(latest.current)) return false
 
       const made = createArea(name)
-      apply((current) => [...current, made])
+      apply((current) => appendArea(current, made))
       return true
     },
     [apply],
@@ -86,6 +90,22 @@ export function useAreas(repository: AreaRepository, onProblem: ReportProblem = 
 
       apply((current) => current.map((area) => (area.id === id ? renameArea(area, name) : area)))
       return true
+    },
+    [apply],
+  )
+
+  /** Moves an area to where another is in the order of priority, as a dragged card lands (AREA-14). */
+  const move = useCallback(
+    (id: AreaId, overId: AreaId) => {
+      apply((current) => moveArea(current, id, overId))
+    },
+    [apply],
+  )
+
+  /** Gives an area a colour of its own, or null to take one automatically (AREA-15). */
+  const recolor = useCallback(
+    (id: AreaId, color: AreaColor | null) => {
+      apply((current) => current.map((area) => (area.id === id ? recolorArea(area, color) : area)))
     },
     [apply],
   )
@@ -138,5 +158,5 @@ export function useAreas(repository: AreaRepository, onProblem: ReportProblem = 
     [apply],
   )
 
-  return { areas, isLoading, add, rename, bind, unbind, remove, restore, renameTag, removeTag }
+  return { areas, isLoading, add, rename, move, recolor, bind, unbind, remove, restore, renameTag, removeTag }
 }
