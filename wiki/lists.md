@@ -167,6 +167,25 @@ reasons; requirements here are `LST-`.
   the people it is shared with, whose it is (LST-30). A screen reader hears the same after its name.
 - **LST-36** A **guest** has no Share button: as guest there is no address to share from, or to be
   shared a list by.
+- **LST-37** The owner can **hand a list over** to one of the people it is shared with. Beside each
+  of them in the sheet (LST-28) is a **Make owner** button, which asks in the sheet itself, under
+  their address: **Make anna@example.com the owner?**, then `The list and all its tasks move to
+  their account the next time they open PickMe.` and `You keep the list, shared with you like
+  everyone else. Only they can rename, share or delete it.` **Make owner** goes ahead; **Cancel**
+  leaves things as they were. Until their app takes the list, they are marked **Becomes owner**,
+  with an **Undo** button that keeps the list the owner's, and a line under the people says so:
+  `anna@example.com becomes the owner the next time they open PickMe. Press “Undo” to keep the list
+  yours.` Under the list's name the Lists page says `Handing over to anna@example.com` (LST-35).
+  Handing it to someone else instead replaces the first; stopping sharing with them (LST-29), or
+  their leaving it (LST-30), calls the handover off. They are not asked first: the list is shared with
+  them already, and once it is theirs they can delete it like any list of their own.
+- **LST-38** Once their app has **taken** it (STORE-71), the list is theirs in every way: kept in
+  their account, last among their own lists, with every task in it, done ones and those in the trash
+  included; shared with everyone it was shared with, and with the old owner last. For the old owner
+  it is a list someone else shared (LST-30) — `Shared by Anna` — which they can leave. For everyone
+  else nothing changes but whose it says it is. Points, XP and goals stay where they were (LST-32,
+  LST-33). It may be called the same as a list the new owner had already (LST-5); renaming either
+  tells them apart.
 
 ## On a phone
 
@@ -195,7 +214,7 @@ task, and what dropping it does),
 `src/app/components/ListPicker.tsx` (the panel on a woken row and a phone's task sheet),
 `src/app/components/ListsPage.tsx` (the Lists page), `src/app/useLists.ts` (the lists on screen,
 sharing one), `src/app/useTasks.ts` (filing a task, emptying a list),
-`src/core/listSharing.ts` (who a list is shared with, and the addresses it can be),
+`src/core/listSharing.ts` (who a list is shared with, the addresses it can be, and handing it over),
 `src/app/components/ShareSheet.tsx` (the sheet for sharing a list), `src/app/shareLabels.ts` (what
 is said of a shared list), `src/app/components/PeopleIcon.tsx` (the shared mark), `src/app/view.ts` (the Lists page, a list's view and the Inbox, their
 addresses and what they say), `src/app/TasksScreen.tsx`, `src/app/components/SideNav.tsx`,

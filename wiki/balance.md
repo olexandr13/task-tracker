@@ -187,6 +187,7 @@ Time that was never a task — an evening's reading — can be **logged straight
 time logged straight to a category and changing it, the totals of time and of tasks completed, and
 what is behind a piece), `src/core/timeLog.ts` (how long sessions are
 kept, and a session as logged), `src/app/useCategories.ts`, `src/app/components/BalancePage.tsx`,
+`src/app/components/PeriodChoice.tsx` (the period, shared with [Areas of life](areas.md)),
 `src/app/components/CategoryTimePicker.tsx` (logging straight to a category) and
 `src/app/components/TimeLogFields.tsx` (its boxes and list), `src/app/components/BalanceSessionList.tsx` (the sessions behind a piece),
 `src/app/components/BalanceCompletionList.tsx` (the tasks behind a piece), `src/app/components/SplitChart.tsx` (the bar and its

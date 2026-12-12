@@ -21,6 +21,7 @@ export const ACCOUNT_COLLECTIONS = [
   'procrastination',
   'nudge',
   'categories',
+  'areas',
   'activityDays',
   'checkIn',
   'features',

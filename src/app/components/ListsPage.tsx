@@ -74,6 +74,10 @@ interface ListsPageProps {
   onUnshare?: (id: ListId, email: string) => void
   /** Leaves a list someone else shared (LST-30). */
   onLeave?: (id: ListId) => void
+  /** Hands one of the account's own lists to one of the people it is shared with (LST-37). */
+  onHandOver?: (id: ListId, email: string) => void
+  /** Takes back a handover not taken up yet (LST-37). */
+  onKeep?: (id: ListId) => void
 }
 
 function ignore(): void {}
@@ -107,6 +111,8 @@ export function ListsPage({
   onShare = ignore,
   onUnshare = ignore,
   onLeave = ignore,
+  onHandOver = ignore,
+  onKeep = ignore,
 }: ListsPageProps) {
   const [typed, setTyped] = useState('')
   // The list being renamed, and what has been typed over its name so far.
@@ -354,6 +360,8 @@ export function ListsPage({
           ownEmail={ownEmail}
           onShare={(email) => { onShare(shared.id, email) }}
           onUnshare={(email) => { onUnshare(shared.id, email) }}
+          onHandOver={(email) => { onHandOver(shared.id, email) }}
+          onKeep={() => { onKeep(shared.id) }}
           onClose={() => { setSharing(null) }}
         />
       )}

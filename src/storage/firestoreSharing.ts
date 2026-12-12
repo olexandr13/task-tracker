@@ -2,6 +2,8 @@ import {
   arrayRemove,
   collection,
   doc,
+  getDoc,
+  getDocs,
   onSnapshot,
   query,
   where,
@@ -10,7 +12,7 @@ import {
   type Unsubscribe,
   type WriteBatch,
 } from 'firebase/firestore'
-import { normalizeEmail, type List, type ListId, type ListOwner, type LocalDay, type Task, type TaskId } from '../core'
+import { appendList, normalizeEmail, type List, type ListId, type ListOwner, type LocalDay, type Task, type TaskId } from '../core'
 import { commitInBatches, type BatchWrite } from './firestoreBatches'
 import { accountCollection } from './firestoreAccount'
 import { deleteRecord, readRecords, writeRecord, type RecordKind } from './firestoreRecords'
@@ -23,6 +25,7 @@ import {
   NOTHING_SHARED,
   routeListChanges,
   routeTaskChanges,
+  takenOver,
   withSharing,
   type KeptTask,
   type SharedWithMe,
@@ -93,14 +96,16 @@ function watchSharedWithMe(
     const lists: List[] = []
     const tasks: KeptTask[] = []
     const owners = new Map<ListId, string>()
+    const handedToMe: ListShare[] = []
     for (const { share, list, tasks: filed } of watched.values()) {
       owners.set(share.listId, share.owner.id)
+      if (share.handingTo === email) handedToMe.push(share)
       // Its tasks wait for the list itself: a task naming a list not there reads as the Inbox's.
       if (list === null) continue
       lists.push(asSharedWithMe(list, share))
       for (const task of filed) tasks.push({ accountId: share.owner.id, task })
     }
-    onShared({ lists, tasks, owners })
+    onShared({ lists, tasks, owners, handedToMe })
   }
 
   // Taken off the list, or the list deleted, a moment before the share says so:
@@ -174,6 +179,56 @@ function watchSharedWithMe(
   }
 }
 
+/** As many times as a list's tasks are read again for any filed under it while it moved. */
+const TAKE_OVER_ROUNDS = 5
+
+/**
+ * Takes a list its owner is handing to this account (LST-37, STORE-71): the list
+ * and every task filed under it are written into this account, deleted from the
+ * owner's, and then the share is made this account's, with the old owner among
+ * the people it is shared with, and the old list deleted — in that order, each
+ * step waiting for the one before, so nothing is ever in neither account.
+ *
+ * Every step can be taken again: stopped half way, the share still names this
+ * account, and the next time the app is open it starts over from what is left.
+ * The tasks are copied as they are stored, whatever version they are in, so
+ * none is lost to being read. `ownLists` are the account's own as they stand,
+ * for the list to go last among them.
+ */
+async function takeOver(
+  firestore: Firestore,
+  me: ListOwner,
+  share: ListShare,
+  ownLists: readonly List[],
+): Promise<void> {
+  const theirLists = accountCollection(firestore, share.owner.id, 'lists')
+  const theirTasks = accountCollection(firestore, share.owner.id, 'tasks')
+  const myLists = accountCollection(firestore, me.id, 'lists')
+  const myTasks = accountCollection(firestore, me.id, 'tasks')
+
+  const snapshot = await getDoc(doc(theirLists, share.listId))
+  const theirs = snapshot.exists() ? readList(snapshot.data()) : null
+  if (theirs === null) {
+    console.warn(`Could not take over a list ${share.owner.email} is handing over: it cannot be read.`)
+    return
+  }
+  const placed = appendList(ownLists.filter((list) => list.id !== theirs.id), theirs).at(-1) ?? theirs
+  await commitInBatches(firestore, [(batch) => batch.set(doc(myLists, theirs.id), toStoredList(placed))])
+
+  // Read again until none is left, for a task filed under it while it moved.
+  for (let round = 0; round < TAKE_OVER_ROUNDS; round += 1) {
+    const filed = await getDocs(query(theirTasks, where('task.listId', '==', share.listId)))
+    if (filed.empty) break
+    await commitInBatches(firestore, filed.docs.map((task) => (batch: WriteBatch) => batch.set(doc(myTasks, task.id), task.data())))
+    await commitInBatches(firestore, filed.docs.map((task) => (batch: WriteBatch) => { deleteRecord(batch, task.ref) }))
+  }
+
+  await commitInBatches(firestore, [
+    (batch) => batch.set(doc(sharesCollection(firestore), share.listId), toStoredShare(takenOver(share, me))),
+    (batch) => { deleteRecord(batch, doc(theirLists, share.listId)) },
+  ])
+}
+
 /**
  * An account's lists and tasks with sharing woven in (LST-27): its own lists
  * carry whom each is shared with, the lists others shared with it are among
@@ -199,6 +254,9 @@ export function createFirestoreSharing(
   let owners: ReadonlyMap<ListId, string> = new Map()
   let keptIn: ReadonlyMap<TaskId, string> = new Map()
 
+  // The lists being taken over (LST-37), each once while the app is open.
+  const takingOver = new Set<ListId>()
+
   const lists: ListRepository = {
     subscribe(onLists, onError) {
       let mine: List[] | null = null
@@ -210,6 +268,18 @@ export function createFirestoreSharing(
       function deliver() {
         if (mine === null || known === null) return
         onLists(withSharing(mine, known, shared))
+        takeOverHanded(mine)
+      }
+
+      function takeOverHanded(current: readonly List[]) {
+        for (const share of shared.handedToMe) {
+          if (takingOver.has(share.listId)) continue
+          takingOver.add(share.listId)
+          takeOver(firestore, owner, share, current).catch((error: unknown) => {
+            // Left to the next time the app is open: every step can be taken again.
+            console.warn(`Could not take over a list ${share.owner.email} is handing over.`, error)
+          })
+        }
       }
 
       const stops = [

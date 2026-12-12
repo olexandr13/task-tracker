@@ -143,12 +143,15 @@ changes shape.
   change, with the list (STORE-66).
 - **STORE-66** Whom a list is **shared** with (LST-27) is kept **apart from the list**, as one
   record per shared list in a collection between accounts rather than under one, `shares`, filed
-  under the list's id: `{ version, share: { listId, ownerId, ownerEmail, ownerName, members } }`, the
-  members being email addresses, lowercase. Sharing never rewrites the list's record, so it adds
+  under the list's id: `{ version, share: { listId, ownerId, ownerEmail, ownerName, members, handingTo } }`, the
+  members being email addresses, lowercase, and `handingTo` the member the list is being handed to
+  (LST-37) or null — version 2; a version 1 share, from before handovers, reads as handed to no one,
+  and so does one handed to someone no longer among the members. Sharing never rewrites the list's record, so it adds
   nothing to the lists' version (STORE-27); the shares have **their own**, and one the app cannot
   read is ignored with a warning and shares nothing (STORE-7). Only the owner writes one, and only
   for a list of their own, never naming themselves; the owner and the people it names read it, and
-  one of them may take themselves off it (LST-30) and change nothing else. A list shared with no one
+  one of them may take themselves off it (LST-30) and change nothing else, or, when it is handed to
+  them, take it over (STORE-71). A list shared with no one
   has no record, and deleting a list deletes its record with it. Who a person is, to a share, is the
   address Google proved they have, so an address no one signs in with sees nothing. The shares are
   not in the backup (BAK-26).
@@ -161,6 +164,16 @@ changes shape.
   account it now belongs to and deletes it from the other **in one write**, so it is never in
   neither. Changes to shared tasks made offline wait for a connection like any (STORE-18), though
   the sync notice (OFF-4) watches the account's own data alone.
+- **STORE-71** A list handed over (LST-37) is **moved by the app of the person it is handed to**,
+  the only one allowed to write into their account, as soon as it is open and hears of it: it writes
+  the list into their account, last among their own; then copies every task filed under it into
+  their account as it is stored, whatever its version, and deletes it from the owner's, reading
+  again for any filed under it meanwhile; and last, in one write, makes the share theirs — shared with
+  everyone it was but them, and the old owner last, handed to no one — and deletes the list from the
+  old owner's account. Each step waits for the one before, so nothing is ever in neither account;
+  stopped half way, the share still names them, and the next time the app is open it starts again
+  from what is left. The access rules let them delete that one list from the owner's account, and
+  write only that share, only while it is handed to them, and only once the list is in their own.
 
 ## Goals
 
@@ -205,6 +218,16 @@ changes shape.
   category** (BAL-14) is kept **on the category**, as a task keeps its sessions, and let go of with
   the same history (BAL-15); a category saved before that could be done (version 1) is read as having
   none logged.
+
+## Areas of life
+
+- **STORE-72** Each area of life (AREA-1) is kept in the account as **its own record**, in a
+  collection of its own, inside a versioned envelope like a Balance category's (STORE-50), with **its
+  own version**. An area names its tags, as a category does, so a tag renamed or deleted is written
+  through to the areas bound to it (AREA-12). Changes are written **area by area** (STORE-28); they
+  are readable and writable by the account alone (STORE-17), open offline and wait for a connection
+  like the tasks (STORE-18). One the app cannot read is ignored with a warning and left as it is
+  (STORE-7). What the wheel counts is not kept: it is worked out from the tasks each time (PRIN-2).
 
 ## The activity log
 
@@ -343,7 +366,7 @@ changes shape.
 
 ## Guest — this device only
 
-- **STORE-37** As guest (AUTH-15), tasks, lists, goals, tags, the wishlist, the Balance categories, the
+- **STORE-37** As guest (AUTH-15), tasks, lists, goals, tags, the wishlist, the Balance categories, the areas of life, the
   activity log, the journal and the notes — a record at a time — and the check-in's setting (STORE-51,
   STORE-60, STORE-62, STORE-52), the points ledger — the
   bonuses, what a point is worth, what Cases asks and the reward new tasks start with, with it
@@ -355,7 +378,7 @@ changes shape.
   on the same address sees the same records. There is nothing to sync, so the sync notice stays
   quiet (OFF-7).
 - **STORE-38** The first time a Google account is open here online after guest data was kept, that
-  data is **moved into the account** — tasks, lists, goals, tags, prizes, Balance categories, the activity
+  data is **moved into the account** — tasks, lists, goals, tags, prizes, Balance categories, areas of life, the activity
   log, the journal, points earned, redemptions, the bonuses, what a point is worth, the reward new tasks start
   with, the warm-up, the nudge's setting, the check-in's, the feature switches, the limit on rests and where XP stands — added alongside
   what the account already has, without overwriting tasks it already holds (STORE-20), or a bonus,
@@ -373,7 +396,7 @@ changes shape.
   refuses storage keeps them for as long as the page is open.
 - **STORE-31** How the sidebar is laid out — whether the lists under Lists (LST-26), the pages
   under Rewards (RWD-19), Tags and Notes under Organize (UI-81), the modes under Modes
-  (MODE-7) and Balance, the Activity log, the Journal and the Assistant under Reflect (UI-83) are folded — is kept the same way, and
+  (MODE-7) and Balance, Areas of life, the Activity log, the Journal and the Assistant under Reflect (UI-83) are folded — is kept the same way, and
   for the same reasons: in this
   browser's `localStorage`, not in the account, under a version of its own, read at once when the
   app opens, and back to the default — unfolded — when it cannot be read. A layout saved before
@@ -552,6 +575,8 @@ copy, including how a phone reads that copy), `taskSchema.ts` (versions and upgr
 tasks start with),
 `categoryRepository.ts`, `firestoreCategoryRepository.ts`, `localCategoryRepository.ts` and
 `categorySchema.ts` (the Balance categories), `src/app/useCategories.ts`,
+`areaRepository.ts`, `firestoreAreaRepository.ts`, `localAreaRepository.ts` and `areaSchema.ts` (the areas
+of life), `src/app/useAreas.ts`,
 `prizeRepository.ts`, `firestorePrizeRepository.ts`, `localPrizeRepository.ts` and `prizeSchema.ts`
 (the prizes and the wishlist), `listRepository.ts`, `firestoreListRepository.ts`, `localListRepository.ts` and
 `listSchema.ts` (the lists), `goalRepository.ts`, `firestoreGoalRepository.ts`, `localGoalRepository.ts` and
@@ -610,7 +635,8 @@ setting back, and what a record from before it synced still answers), `src/stora
 `src/app/useGoals.test.ts` (reading a goal back, and what a change to the goals writes), `src/storage/tagRepository.test.ts`,
 `src/storage/tagSchema.test.ts` and `src/app/useTags.test.ts` (the same for the tags, and keeping the
 ones tasks carry), `src/storage/categorySchema.test.ts`, `src/storage/localCategoryRepository.test.ts`
-and `src/app/useCategories.test.ts` (the Balance categories), `src/storage/viewOptionsSchema.test.ts` (reading the
+and `src/app/useCategories.test.ts` (the Balance categories), `src/storage/areaSchema.test.ts`,
+`src/storage/localAreaRepository.test.ts` and `src/app/useAreas.test.ts` (the areas of life), `src/storage/viewOptionsSchema.test.ts` (reading the
 View options back), `src/storage/habitViewOptionsSchema.test.ts` (reading Habits' back),
 `src/storage/sideNavSchema.test.ts` (reading the sidebar's layout back), `src/storage/themeSchema.test.ts`
 (reading the theme back) and `src/app/theme.test.ts` (`index.html` reading it back as saved).

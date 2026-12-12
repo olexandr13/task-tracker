@@ -11,6 +11,7 @@ import {
 import { BONUS_PERIODS, NO_BONUSES, type LocalDay, type PeriodBonuses, type TaskId } from '../core'
 import { readActivityDay, toStoredActivityDays } from './activitySchema'
 import { countRecords, NeedsConnectionError, newRecords, type BackupRepository, type KnownRecords } from './backupRepository'
+import { readArea, toStoredArea } from './areaSchema'
 import { readCategory, toStoredCategory } from './categorySchema'
 import { CHECK_IN, readCheckIn, toStoredCheckIn } from './checkInSchema'
 import { FEATURES_RECORD, readFeatures, toStoredFeatures } from './featureSchema'
@@ -76,6 +77,7 @@ export function createFirestoreBackupRepository(firestore: Firestore, accountId:
   const warmUps = accountCollection(firestore, accountId, 'warmUp')
   const nudges = accountCollection(firestore, accountId, 'nudge')
   const categories = accountCollection(firestore, accountId, 'categories')
+  const areas = accountCollection(firestore, accountId, 'areas')
   const activityDays = accountCollection(firestore, accountId, 'activityDays')
   const checkIns = accountCollection(firestore, accountId, 'checkIn')
   const featureSwitches = accountCollection(firestore, accountId, 'features')
@@ -154,6 +156,7 @@ export function createFirestoreBackupRepository(firestore: Firestore, accountId:
         savedNotes,
         savedHabitSettings,
         savedLevelSettings,
+        savedAreas,
       ] = await Promise.all(
         [
           tasks,
@@ -175,6 +178,7 @@ export function createFirestoreBackupRepository(firestore: Firestore, accountId:
           notes,
           habitSettings,
           levelSettings,
+          areas,
         ].map((collection) => getDocs(collection)),
       )
       const readAll = <T>(snapshot: QuerySnapshot, read: (data: unknown) => T | null): T[] =>
@@ -187,6 +191,7 @@ export function createFirestoreBackupRepository(firestore: Firestore, accountId:
         tags: readAll(savedTags, readTag),
         prizes: readAll(savedPrizes, readPrize),
         categories: readAll(savedCategories, readCategory),
+        areas: readAll(savedAreas, readArea),
         activities: readAll(savedActivityDays, readActivityDay).flat(),
         journal: readAll(savedJournalDays, readJournalDay).flat(),
         notes: readAll(savedNotes, readNote),
@@ -227,6 +232,7 @@ export function createFirestoreBackupRepository(firestore: Firestore, accountId:
         savedNotes,
         savedHabitSettings,
         savedLevelSettings,
+        savedAreas,
       ] = await fromServer([
         tasks,
         lists,
@@ -247,6 +253,7 @@ export function createFirestoreBackupRepository(firestore: Firestore, accountId:
         notes,
         habitSettings,
         levelSettings,
+        areas,
       ])
       const activityDaysRead = savedActivityDays.docs.map((saved) => ({ day: saved.id, entries: readActivityDay(saved.data()) }))
       const journalDaysRead = savedJournalDays.docs.map((saved) => ({ day: saved.id, entries: readJournalDay(saved.data()) }))
@@ -258,6 +265,7 @@ export function createFirestoreBackupRepository(firestore: Firestore, accountId:
         tagNames: savedTags.docs.flatMap((saved) => readTag(saved.data())?.name ?? []),
         prizeIds: ids(savedPrizes),
         categoryIds: ids(savedCategories),
+        areaIds: ids(savedAreas),
         activityIds: new Set(activityDaysRead.flatMap(({ entries }) => (entries ?? []).map((entry) => entry.id))),
         unreadableActivityDays: new Set(activityDaysRead.filter(({ entries }) => entries === null).map(({ day }) => day)),
         journalIds: new Set(journalDaysRead.flatMap(({ entries }) => (entries ?? []).map((entry) => entry.id))),
@@ -304,6 +312,7 @@ export function createFirestoreBackupRepository(firestore: Firestore, accountId:
         ...fresh.categories.map((category) => (batch: WriteBatch) =>
           batch.set(doc(categories, category.id), toStoredCategory(category)),
         ),
+        ...fresh.areas.map((area) => (batch: WriteBatch) => batch.set(doc(areas, area.id), toStoredArea(area))),
         ...toStoredRewardDays(fresh.entries).map((day) => (batch: WriteBatch) =>
           batch.set(doc(days, day.day), day, { merge: true }),
         ),

@@ -11,10 +11,10 @@ import { ReflectPage } from './ReflectPage'
 afterEach(cleanup)
 
 describe('ReflectPage', () => {
-  it('links to Balance, the activity log, the journal and the assistant, in the sidebar\'s order (UI-83, BAL-1, ACT-1, JRN-1, AI-1)', () => {
+  it('links to Balance, the areas of life, the activity log, the journal and the assistant, in the sidebar\'s order (UI-83, BAL-1, ACT-1, JRN-1, AI-1)', () => {
     render(<ReflectPage onOpen={vi.fn()} />)
 
-    expect(screen.getAllByRole('button').map((link) => link.textContent)).toEqual(['Balance', 'Activity log', 'Journal', 'Assistant'])
+    expect(screen.getAllByRole('button').map((link) => link.textContent)).toEqual(['Balance', 'Areas of life', 'Activity log', 'Journal', 'Assistant'])
   })
 
   it('opens each page it lists (UI-83)', async () => {

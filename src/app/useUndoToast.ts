@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   isSkipPenalty,
   type ActivityEntry,
+  type Area,
   type Category,
   type JournalEntry,
   type Note,
@@ -25,8 +26,8 @@ const UNDO_WINDOW_MS = 5000
  * completion (the task stays done if the offer lapses; the toast only reopens
  * it), points just spent (RWD-41), which the toast is also the confirmation
  * of — the row that was redeemed does not change, so without it a click would
- * look like nothing happening. A Balance category deleted (BAL-10) is gone for
- * good once the offer lapses, as an earning is, and so is a record taken out of
+ * look like nothing happening. A Balance category deleted (BAL-10) or an area of
+ * life (AREA-4) is gone for good once the offer lapses, as an earning is, and so is a record taken out of
  * the activity log (ACT-11), a line taken out of the journal (JRN-5) and a
  * note deleted (NOTE-6). A
  * habit skipped says what the skip cost (HAB-34), and undoing takes the skip
@@ -40,6 +41,7 @@ export type UndoPending =
   | { kind: 'completion'; taskId: TaskId }
   | { kind: 'skip'; taskId: TaskId; title: string; points: number }
   | { kind: 'category'; category: Category }
+  | { kind: 'area'; area: Area }
   | { kind: 'activity'; entry: ActivityEntry }
   | { kind: 'journal'; entry: JournalEntry }
   | { kind: 'note'; note: Note }
@@ -61,6 +63,8 @@ export function undoMessage(pending: Exclude<UndoPending, { kind: 'completion' }
       return describeSkipCharged(pending.title, pending.points)
     case 'category':
       return `Deleted the category “${pending.category.name}”`
+    case 'area':
+      return `Deleted the area “${pending.area.name}”`
     case 'activity':
       return describeEntryDeleted(pending.entry)
     case 'journal':

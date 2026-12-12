@@ -149,11 +149,11 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
 
 ## Navigation
 
-- **UI-7** Thirty-three views: **Today**, **Tomorrow**, **Week**, **Month**, **Tasks**, **Inbox**, **Habits**,
+- **UI-7** Thirty-four views: **Today**, **Tomorrow**, **Week**, **Month**, **Tasks**, **Inbox**, **Habits**,
   **Rewards** with **Cases**, **History**, **Prizes**, **Wishlist** and **Rules** under it (RWD-30),
   **Level** (LVL-10), **Lists**, **Goals** (GOAL-16), **Modes** with a page for each of **Procrastination**, **Warm-up**, **Nudge** and
   **Check-in** under it (MODE-1), **Organize** with **Tags** and **Notes** (NOTE-1) under it
-  (UI-81), **Reflect** with **Balance** (BAL-1), **Activity log** (ACT-1), **Journal** (JRN-1) and
+  (UI-81), **Reflect** with **Balance** (BAL-1), **Areas of life** (AREA-1), **Activity log** (ACT-1), **Journal** (JRN-1) and
   **Assistant** (AI-1) under it (UI-83), **More**,
   **Notifications** (NOTIF-1), **Trash** and **Settings**, and a view for each list, opened from Lists, one for
   each tag, opened from Tags, and one for each goal, opened from Goals (GOAL-10). Each is named and carries an
@@ -162,11 +162,11 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   else. On a phone **Goals**, **Modes**, **Organize**, **Notifications** and **Settings** are
   reached from **More** (UI-45), and **Reflect** has a tab of its own (UI-88); the sidebar gives each an entry of
   its own, Modes with each mode under it (MODE-7), Organize with Tags and Notes under it (UI-81),
-  Reflect with Balance, the Activity log, the Journal and the Assistant under it (UI-83), and has no More
+  Reflect with Balance, Areas of life, the Activity log, the Journal and the Assistant under it (UI-83), and has no More
   (UI-30); **Rewards** has an entry of its own in
   the sidebar and a tab of its own on a phone, with its pages under both (UI-30, UI-32, UI-67). See
   [Views](views.md), [Lists](lists.md), [Goals](goals.md), [Habits](habits.md),
-  [Rewards](rewards.md), [Tags](tags.md), [Notes](notes.md), [Balance](balance.md),
+  [Rewards](rewards.md), [Tags](tags.md), [Notes](notes.md), [Balance](balance.md), [Areas of life](areas.md),
   [Activity log](activity-log.md), [Journal](journal.md), [Assistant](assistant.md), [Modes](modes.md) and
   [Notifications](notifications.md).
 - **UI-30** In the sidebar the views come in eight groups, by what they are for, with a thin line
@@ -175,8 +175,8 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   - **the work and where it is filed** — **Habits**, **Tasks**, **Lists** and **Goals** (GOAL-16);
   - **what pushes it along** — **Level** (LVL-10), **Rewards** and **Modes** (MODE-1);
   - **Organize**, with **Tags** and **Notes** (NOTE-1) under it (UI-81);
-  - **Reflect**, looking back at the day, with **Balance**, the **Activity log**, the **Journal** and
-    the **Assistant** under it (UI-83);
+  - **Reflect**, looking back at the day, with **Balance**, **Areas of life**, the **Activity log**, the
+    **Journal** and the **Assistant** under it (UI-83);
   - **Notifications** (NOTIF-1), with how many notices are waiting (UI-82);
   - **Trash**;
   - **Settings**.
@@ -187,7 +187,7 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   **Organize** and **Reflect** each keep their pages indented under them — the **Inbox** and every
   list (LST-13), the **Cases**, **History**, **Prizes**, **Wishlist** and **Rules** (RWD-30),
   **Procrastination**, **Warm-up**, **Nudge** and **Check-in** (MODE-7), **Tags** and **Notes**
-  (UI-81), and **Balance**, the **Activity log**, the **Journal** and the **Assistant** (UI-83). Each of the five has a
+  (UI-81), and **Balance**, **Areas of life**, the **Activity log**, the **Journal** and the **Assistant** (UI-83). Each of the five has a
   **chevron at its end that folds them away** and
   opens them again, without leaving the view you are on. Open, the page you are on is marked
   itself; folded, the entry above stands for it. All five start open,
@@ -199,7 +199,7 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   a row of pills, each an icon and a name, the section's own page first and then the pages under it
   in the sidebar's order, with the one you are on filled in. Tapping a pill goes to that page. The
   strip is on the section's own page and on each page directly under it: the Inbox and every list,
-  the five rewards pages (RWD-30), each mode's page (MODE-7), Tags and Notes, Balance, the Activity
+  the five rewards pages (RWD-30), each mode's page (MODE-7), Tags and Notes, Balance, Areas of life, the Activity
   log, the Journal and the Assistant. A goal's tasks and a tag's are a step further down, under Goals and Tags, and
   have a link back instead (UI-85). It is on a
   phone and a wide screen alike: a phone has no sidebar, so it is how to step between them there,
@@ -309,9 +309,9 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
 - **UI-88** **Reflect** (UI-83) has a **tab of its own** on a phone, marked with its crescent moon,
   between More and Tasks (UI-32), so the Journal and the Activity log — written in every day — are
   not behind More. A tap goes to Reflect's page, and the tab stays marked there and on **Balance**,
-  the **Activity log**, the **Journal** and the **Assistant**; More does not. It has a menu, opened
+  **Areas of life**, the **Activity log**, the **Journal** and the **Assistant**; More does not. It has a menu, opened
   as the Rewards tab's is (UI-67): held down, or tapped again while Reflect's page is on screen, and
-  closed by a tap on Reflect while open. It holds **Reflect** with its four pages **indented under
+  closed by a tap on Reflect while open. It holds **Reflect** with its five pages **indented under
   it**, each with its icon, so any of them is two taps from anywhere. A screen reader hears what the
   menu holds on the tab. A page switched off is not in the menu, and the tab goes once all four are
   (FEAT-2). Reflect is at the top of the views (UI-37): back from it leaves the app, as from any tab.
@@ -372,16 +372,16 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   before the chevron. A screen reader hears the entry as *Notifications, 3 waiting*. With nothing
   waiting there is no number at all, not a `0`. The count follows the notices as they are, so one
   answered anywhere takes it down at once.
-- **UI-83** **Reflect** gathers **Balance** (BAL-1), the **Activity log** (ACT-1), the
-  **Journal** (JRN-1) and the **Assistant** (AI-1) — looking back at the day, at where the time went
-  and what was good in it, and at what to do next from there, kept apart from the work itself. It is marked with a crescent moon and a star, the evening the day
-  is looked back on from. In the sidebar it is a group of its own, after Organize, with the four
+- **UI-83** **Reflect** gathers **Balance** (BAL-1), **Areas of life** (AREA-1), the **Activity log** (ACT-1), the
+  **Journal** (JRN-1) and the **Assistant** (AI-1) — looking back at the day, at where the time went,
+  which parts of life the work reached and what was good in it, and at what to do next from there, kept apart from the work itself. It is marked with a crescent moon and a star, the evening the day
+  is looked back on from. In the sidebar it is a group of its own, after Organize, with the five
   **indented under it** and a chevron that folds them away (UI-30). Clicking **Reflect** itself opens
-  **its page**, at `#/reflect` (UI-36): four links, **Balance**, **Activity log**, **Journal** and **Assistant**,
+  **its page**, at `#/reflect` (UI-36): five links, **Balance**, **Areas of life**, **Activity log**, **Journal** and **Assistant**,
   in the sidebar's order, drawn as More's are (UI-45). On a phone it has **a tab of its own** in the
   bar, with a menu of its pages (UI-88), and is a row on More's page as well. A
   page under it switched off on Settings is not listed, and Reflect goes from the sidebar, the bar
-  and More once all four are off (FEAT-2) — Balance going with Tags too (FEAT-4).
+  and More once all five are off (FEAT-2) — Balance and Areas of life going with Tags too (FEAT-4).
 - **UI-87** **Settings** ends with a **Contact** section (UI-35): a sentence asking for a question,
   an idea or something that does not work, and under it a button, **Write on Telegram,
   @olexandr13**, with a speech bubble in front of the words. It opens the author's Telegram in a new

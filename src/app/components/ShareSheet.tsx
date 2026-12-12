@@ -14,6 +14,10 @@ interface ShareSheetProps {
   onShare: (email: string) => void
   /** Stops sharing the list with one person. */
   onUnshare: (email: string) => void
+  /** Hands the list to one of the people it is shared with (LST-37). */
+  onHandOver: (email: string) => void
+  /** Takes back a handover not taken up yet. */
+  onKeep: () => void
   onClose: () => void
 }
 
@@ -24,15 +28,24 @@ const button =
 const share = `${button} shrink-0 bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400`
 const done = `${button} w-full bg-neutral-100 text-neutral-800 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700`
 const person = 'flex min-h-9 items-center gap-2 rounded-lg px-2 text-sm text-neutral-800 dark:text-neutral-200'
+const textControl =
+  'flex h-6 shrink-0 items-center rounded-lg px-1.5 text-xs text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100'
+const cancel = `${button} flex-1 bg-neutral-100 text-neutral-800 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700`
+const handOver = `${button} flex-1 bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-950/50 dark:text-red-400 dark:hover:bg-red-950`
 
 /**
  * Sharing one of the account's own lists (LST-28): a box for an address, and
  * everyone the list is shared with, each with a button that stops sharing it
- * with them (LST-29). An address that will not do is answered under the box,
- * which shakes, rather than the button being dimmed with no reason given.
+ * with them (LST-29) and one that hands it to them (LST-37), asked about in the
+ * sheet itself rather than in a second one on top of it. An address that will
+ * not do is answered under the box, which shakes, rather than the button being
+ * dimmed with no reason given.
  */
-export function ShareSheet({ list, ownEmail, onShare, onUnshare, onClose }: ShareSheetProps) {
+export function ShareSheet({ list, ownEmail, onShare, onUnshare, onHandOver, onKeep, onClose }: ShareSheetProps) {
   const [typed, setTyped] = useState('')
+  // The person asked about before the list is handed to them.
+  const [offering, setOffering] = useState<string | null>(null)
+  if (offering !== null && !list.sharedWith.includes(offering)) setOffering(null)
   // Why the last address tried was not added, until the box changes.
   const [refusal, setRefusal] = useState<ShareRefusal | null>(null)
   const { refused, refuse } = useRefusal()
@@ -113,22 +126,85 @@ export function ShareSheet({ list, ownEmail, onShare, onUnshare, onClose }: Shar
               <span className="shrink-0 text-xs text-neutral-400 dark:text-neutral-500">Owner</span>
             </li>
             {list.sharedWith.map((email) => (
-              <li key={email} className={person}>
-                <span className="min-w-0 flex-1 truncate">{email}</span>
-                <button
-                  type="button"
-                  onClick={() => { onUnshare(email) }}
-                  aria-label={`Stop sharing with ${email}`}
-                  title="Stop sharing"
-                  className={`flex h-6 shrink-0 items-center rounded-lg px-1.5 text-base leading-none ${deleteControl}`}
-                >
-                  ×
-                </button>
+              <li key={email} className="flex flex-col">
+                <div className={person}>
+                  <span className="min-w-0 flex-1 truncate">{email}</span>
+                  {list.handingTo === email ? (
+                    <>
+                      <span className="shrink-0 text-xs text-neutral-400 dark:text-neutral-500">Becomes owner</span>
+                      <button
+                        type="button"
+                        onClick={onKeep}
+                        aria-label={`Keep the list yours instead of handing it to ${email}`}
+                        className={textControl}
+                      >
+                        Undo
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => { setOffering(email) }}
+                      aria-label={`Make ${email} the owner`}
+                      aria-expanded={offering === email}
+                      className={textControl}
+                    >
+                      Make owner
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => { onUnshare(email) }}
+                    aria-label={`Stop sharing with ${email}`}
+                    title="Stop sharing"
+                    className={`flex h-6 shrink-0 items-center rounded-lg px-1.5 text-base leading-none ${deleteControl}`}
+                  >
+                    ×
+                  </button>
+                </div>
+
+                {offering === email && (
+                  <div
+                    role="group"
+                    aria-label={`Make ${email} the owner?`}
+                    className="mx-2 mt-1 mb-2 flex flex-col gap-3 rounded-xl bg-neutral-50 p-3 dark:bg-neutral-800/50"
+                  >
+                    <div className="flex flex-col gap-1.5">
+                      <p className="text-sm font-medium text-neutral-900 dark:text-neutral-100">Make {email} the owner?</p>
+                      <p className="text-sm text-neutral-600 dark:text-neutral-400">
+                        The list and all its tasks move to their account the next time they open PickMe.
+                      </p>
+                      <p className="text-sm text-neutral-600 dark:text-neutral-400">
+                        You keep the list, shared with you like everyone else. Only they can rename, share or delete it.
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      <button type="button" onClick={() => { setOffering(null) }} className={cancel}>
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOffering(null)
+                          onHandOver(email)
+                        }}
+                        className={handOver}
+                      >
+                        Make owner
+                      </button>
+                    </div>
+                  </div>
+                )}
               </li>
             ))}
           </ul>
           {list.sharedWith.length === 0 && (
             <p className="px-2 text-sm text-neutral-500 dark:text-neutral-400">Only you can see this list.</p>
+          )}
+          {list.handingTo !== null && (
+            <p className="px-2 pt-1 text-sm text-neutral-500 dark:text-neutral-400">
+              {list.handingTo} becomes the owner the next time they open PickMe. Press “Undo” to keep the list yours.
+            </p>
           )}
         </section>
 

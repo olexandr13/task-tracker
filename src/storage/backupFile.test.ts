@@ -3,6 +3,7 @@ import {
   bindTag,
   completeTask,
   createActivityEntry,
+  createArea,
   createCategory,
   createGoal,
   createList,
@@ -23,6 +24,7 @@ import {
 } from '../core'
 import { backupFileName, BACKUP_FORMAT, BACKUP_VERSION, readBackupFile, writeBackupFile } from './backupFile'
 import { ACTIVITY_SCHEMA_VERSION } from './activitySchema'
+import { AREA_SCHEMA_VERSION } from './areaSchema'
 import type { AccountData } from './backupRepository'
 import { CATEGORY_SCHEMA_VERSION } from './categorySchema'
 import type { CheckInPreference } from './checkInRepository'
@@ -63,6 +65,7 @@ const WARMING_UP = startWarmUp(AT)
 const NUDGING: NudgePreference = { on: true, quietHours: 3, window: { from: '09:00', to: '22:00' } }
 const ASKING: CaseSettings = { countUnpaid: false }
 const REST = bindTag(createCategory('Rest', AT), 'walk')
+const HEALTH = bindTag(createArea('Health', AT), 'gym')
 const READING = createActivityEntry('Reading', 900, { day: '2026-09-18', hour: 14 }, AT)
 const WORKING = createActivityEntry('Work', 2700, { day: '2026-09-18', hour: 14 }, AT)
 const CHECKING_IN: CheckInPreference = { on: true, window: { from: '08:00', to: '20:00' } }
@@ -77,6 +80,7 @@ const DATA: AccountData = {
   tags: [ERRANDS],
   prizes: [CHOCOLATE],
   categories: [REST],
+  areas: [HEALTH],
   activities: [READING, WORKING],
   journal: [SUNNY, THANKS],
   notes: [FILMS],
@@ -94,8 +98,11 @@ const DATA: AccountData = {
   xpProgress: { xp: 42, startedOn: '2026-09-15', settledThrough: '2026-09-18', addsOn: '2026-09-19', adds: 2 },
 }
 
-/** What a file from before goals reads as (BAK-25). */
-const BEFORE_GOALS = { goals: [] }
+/** What a file from before the areas of life reads as (BAK-27). */
+const BEFORE_AREAS = { areas: [] }
+
+/** What a file from before goals reads as (BAK-25), and so before the areas too. */
+const BEFORE_GOALS = { goals: [], ...BEFORE_AREAS }
 
 /** What a file from before XP reads as (BAK-24), and so before goals too. */
 const BEFORE_XP = { xpProgress: null, ...BEFORE_GOALS }
@@ -140,6 +147,7 @@ describe('writing a backup', () => {
       tags: [{ version: TAG_SCHEMA_VERSION, tag: ERRANDS }],
       prizes: [{ version: PRIZE_SCHEMA_VERSION, prize: CHOCOLATE }],
       categories: [{ version: CATEGORY_SCHEMA_VERSION, category: REST }],
+      areas: [{ version: AREA_SCHEMA_VERSION, area: HEALTH }],
       redemptions: [{ version: REWARD_SCHEMA_VERSION, redemption: TREAT }],
       rewardGoals: [
         { version: REWARD_SCHEMA_VERSION, goal: { period: 'today', points: 10 } },
@@ -404,6 +412,12 @@ describe('reading a backup', () => {
     expect(read).toEqual({ data: { ...DATA, ...BEFORE_GOALS }, unreadable: 0 })
   })
 
+  it('reads a file from before the areas of life as holding none (BAK-27)', () => {
+    const read = readBackupFile(fileWith({ version: 14, areas: undefined }))
+
+    expect(read).toEqual({ data: { ...DATA, ...BEFORE_AREAS }, unreadable: 0 })
+  })
+
   it('says so when a backup was made by a newer version of the app (BAK-9)', () => {
     expect(readBackupFile(fileWith({ version: BACKUP_VERSION + 1 }))).toBe('newer-version')
   })
@@ -425,6 +439,7 @@ describe('reading a backup', () => {
         rewardDays: [{ version: REWARD_SCHEMA_VERSION, day: 'someday', entries: {} }],
         redemptions: ['coffee', { version: REWARD_SCHEMA_VERSION, redemption: TREAT }],
         categories: [{ version: CATEGORY_SCHEMA_VERSION, category: { ...REST, tags: ['two words'] } }],
+        areas: [{ version: AREA_SCHEMA_VERSION, area: { ...HEALTH, name: '' } }],
         activityDays: [{ version: ACTIVITY_SCHEMA_VERSION, day: '2026-09-18', entries: { x: { activity: '', seconds: 60, hour: 9 } } }],
         checkIn: [{ version: CHECK_IN_SCHEMA_VERSION, name: 'checkIn', checkIn: { on: true, window: { from: '09:30', to: '22:00' } } }],
         features: [{ version: FEATURES_SCHEMA_VERSION + 1, name: 'features', off: ['quote'] }],
@@ -443,6 +458,7 @@ describe('reading a backup', () => {
         tags: [],
         prizes: [CHOCOLATE],
         categories: [],
+        areas: [],
         activities: [],
         journal: [],
         notes: [],
@@ -459,7 +475,7 @@ describe('reading a backup', () => {
         habitRests: null,
         xpProgress: null,
       },
-      unreadable: 15,
+      unreadable: 16,
     })
   })
 })

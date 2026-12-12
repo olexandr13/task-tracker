@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import { ActivityIcon } from './components/ActivityIcon'
+import { AreasIcon } from './components/AreasIcon'
 import { AssistantIcon } from './components/AssistantIcon'
 import { BalanceIcon } from './components/BalanceIcon'
 import { BellIcon } from './components/BellIcon'
@@ -66,6 +67,7 @@ export const VIEW_ICONS: Record<FixedView, ViewIcon> = {
   tags: TagIcon,
   notes: NotesIcon,
   balance: BalanceIcon,
+  areas: AreasIcon,
   activity: ActivityIcon,
   journal: JournalIcon,
   assistant: AssistantIcon,

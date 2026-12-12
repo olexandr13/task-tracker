@@ -447,7 +447,7 @@ describe('the Reflect tab', () => {
     }
   })
 
-  it('opens its menu on a tap once Reflect is on screen: Reflect with its four pages under it (UI-88)', async () => {
+  it('opens its menu on a tap once Reflect is on screen: Reflect with its five pages under it (UI-88)', async () => {
     const { user, onChange } = setup('reflect')
 
     await user.click(reflectTab())
@@ -456,6 +456,7 @@ describe('the Reflect tab', () => {
     expect(within(under).getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
       'Reflect',
       'Balance',
+      'Areas of life',
       'Activity log',
       'Journal',
       'Assistant',
@@ -487,7 +488,7 @@ describe('the Reflect tab', () => {
 
   it('says what its menu holds, less what is switched off (UI-88, FEAT-2)', () => {
     render(
-      <FeaturesContext value={['activity', 'assistant']}>
+      <FeaturesContext value={['areas', 'activity', 'assistant']}>
         <BottomNav view="today" lists={[]} onChange={vi.fn()} />
       </FeaturesContext>,
     )
@@ -497,7 +498,7 @@ describe('the Reflect tab', () => {
 
   it('is not there once everything under Reflect is switched off (FEAT-2)', () => {
     render(
-      <FeaturesContext value={['balance', 'activity', 'journal', 'assistant']}>
+      <FeaturesContext value={['balance', 'areas', 'activity', 'journal', 'assistant']}>
         <BottomNav view="today" lists={[]} onChange={vi.fn()} />
       </FeaturesContext>,
     )

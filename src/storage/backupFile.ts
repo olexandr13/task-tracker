@@ -3,6 +3,7 @@ import {
   type ActivityEntry,
   NO_BONUSES,
   toLocalDay,
+  type Area,
   type Category,
   type CaseSettings,
   type FeaturesOff,
@@ -22,6 +23,7 @@ import {
 } from '../core'
 import { readActivityDay, toStoredActivityDays, type StoredActivityDay } from './activitySchema'
 import type { AccountData } from './backupRepository'
+import { readArea, toStoredArea, type StoredArea } from './areaSchema'
 import { readCategory, toStoredCategory, type StoredCategory } from './categorySchema'
 import type { CheckInPreference } from './checkInRepository'
 import { readCheckIn, toStoredCheckIn, type StoredCheckIn } from './checkInSchema'
@@ -90,12 +92,13 @@ export const BACKUP_FORMAT = 'task-tracker-backup'
  * made before there were any is read as leaving rests unlimited. Version 12
  * held no XP (LVL-1): a file made before there was any is read as XP not begun.
  * Version 13 held no goals (GOAL-1): a file made before there were any is read
- * as holding none, its tasks serving none.
+ * as holding none, its tasks serving none. Version 14 held no areas of life
+ * (AREA-1): a file made before there were any is read as holding none.
  */
-export const BACKUP_VERSION = 14
+export const BACKUP_VERSION = 15
 
 /** The versions of the wrapper this app can still read, oldest first. */
-const READABLE_VERSIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, BACKUP_VERSION]
+const READABLE_VERSIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, BACKUP_VERSION]
 
 interface BackupFile {
   format: typeof BACKUP_FORMAT
@@ -111,6 +114,8 @@ interface BackupFile {
   prizes: StoredPrize[]
   /** The Balance page's categories, one record each (BAL-12). */
   categories: StoredCategory[]
+  /** The areas of life, one record each (AREA-1). */
+  areas: StoredArea[]
   rewardDays: StoredRewardDay[]
   redemptions: StoredRedemption[]
   /** What clearing a period earns, one record per period that has a bonus (RWD-24, RWD-29). */
@@ -198,6 +203,7 @@ export function writeBackupFile(data: AccountData, now: Date): string {
     tags: data.tags.map(toStoredTag),
     prizes: data.prizes.map(toStoredPrize),
     categories: data.categories.map(toStoredCategory),
+    areas: data.areas.map(toStoredArea),
     rewardDays: toStoredRewardDays(data.entries),
     redemptions: data.redemptions.map(toStoredRedemption),
     rewardGoals: BONUS_PERIODS.flatMap((period) => {
@@ -257,6 +263,7 @@ export function readBackupFile(text: string): BackupRead | BackupFailure {
   const habitSettings = file.version < 12 ? [] : file.habitSettings
   const xpProgress = file.version < 13 ? [] : file.xpProgress
   const goals = file.version < 14 ? [] : file.goals
+  const areas = file.version < 15 ? [] : file.areas
   if (
     !Array.isArray(tasks) ||
     !Array.isArray(lists) ||
@@ -270,6 +277,7 @@ export function readBackupFile(text: string): BackupRead | BackupFailure {
     !Array.isArray(warmUp) ||
     !Array.isArray(nudge) ||
     !Array.isArray(categories) ||
+    !Array.isArray(areas) ||
     !Array.isArray(activityDays) ||
     !Array.isArray(checkIn) ||
     !Array.isArray(features) ||
@@ -316,6 +324,7 @@ export function readBackupFile(text: string): BackupRead | BackupFailure {
     tags: readEach<Tag>(tags, readTag),
     prizes: readEach<Prize>(prizes, readPrize),
     categories: readEach<Category>(categories, readCategory),
+    areas: readEach<Area>(areas, readArea),
     activities: readEach<ActivityEntry[]>(activityDays, readActivityDay).flat(),
     journal: readEach<JournalEntry[]>(journalDays, readJournalDay).flat(),
     notes: readEach<Note>(notes, readNote),

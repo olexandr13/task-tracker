@@ -20,6 +20,7 @@ const DATA: AccountData = {
   tags: [],
   prizes: [],
   categories: [],
+  areas: [],
   activities: [],
   journal: [],
   notes: [],
@@ -38,7 +39,7 @@ const DATA: AccountData = {
 }
 
 const ADDED: ImportSummary = {
-  added: { tasks: 1, lists: 1, goals: 0, tags: 0, prizes: 0, categories: 0, activities: 0, journal: 0, notes: 0, completions: 0, redemptions: 0 },
+  added: { tasks: 1, lists: 1, goals: 0, tags: 0, prizes: 0, categories: 0, areas: 0, activities: 0, journal: 0, notes: 0, completions: 0, redemptions: 0 },
   alreadyHere: 0,
 }
 

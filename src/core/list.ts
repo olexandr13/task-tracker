@@ -56,6 +56,12 @@ export interface List {
    * for the account's own. Only its owner renames, deletes or shares it.
    */
   readonly sharedBy: ListOwner | null
+  /**
+   * Whom its owner is handing it to (LST-37): one of `sharedWith`, whose account
+   * the list and its tasks move to the next time their app is open; null when it
+   * is being handed to no one. Kept apart from the list, as `sharedWith` is.
+   */
+  readonly handingTo: string | null
 }
 
 /** The gap left between neighbours, as tasks have one (./order). */
@@ -108,6 +114,7 @@ export function createList(name: string, now: Date = new Date()): List {
     order: 0,
     sharedWith: [],
     sharedBy: null,
+    handingTo: null,
   }
 }
 

@@ -86,7 +86,7 @@ it is deleted, whether or not a task carries it.
   tag as it was. Deleted, the tag comes off every task carrying it — tasks in the trash too, so
   restoring one does not bring it back — the tasks themselves stay as they were otherwise, and the
   tag is gone from everywhere it was offered. It is
-  unbound from every Balance category too (BAL-11). There is no undo. Reaching every task means
+  unbound from every Balance category and every area of life too (BAL-11, AREA-12). There is no undo. Reaching every task means
   loading the finished ones not loaded yet (STORE-55) first, so the tag goes once they have
   arrived — with no connection, once there is one.
 - **TAG-23** A box at the top of the Tags page, **Add a tag**, makes a tag no task carries yet —
@@ -99,7 +99,7 @@ it is deleted, whether or not a task carries it.
   written on **every task carrying the tag** — tasks in the trash too, so restoring one does not
   bring the old name back — where the old one stood among the task's tags; nothing else about a
   task changes, and a task without the tag is not touched. The tag's record is kept under the new
-  name (STORE-33), and the Balance categories bound to it stay bound under it (BAL-11). A name **another tag has**, in any case, is refused, and the row says so and
+  name (STORE-33), and the Balance categories and areas of life bound to it stay bound under it (BAL-11, AREA-12). A name **another tag has**, in any case, is refused, and the row says so and
   keeps what was typed; the same name in another case is the tag **respelled**, not another tag
   (TAG-4), and goes through. A name a tag cannot have is not taken, and the row says why. As with
   deleting (TAG-22), the new name is written once every task is loaded, so the old one shows until then.

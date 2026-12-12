@@ -5,6 +5,7 @@ const SHARE: ListShare = {
   listId: 'list-1',
   owner: { id: 'owner-account', email: 'owner@example.com', name: 'Olek' },
   members: ['anna@example.com', 'bob@example.com'],
+  handingTo: null,
 }
 
 describe('reading a saved share', () => {
@@ -21,8 +22,24 @@ describe('reading a saved share', () => {
         ownerEmail: 'owner@example.com',
         ownerName: 'Olek',
         members: ['anna@example.com', 'bob@example.com'],
+        handingTo: null,
       },
     })
+  })
+
+  it('reads back whom the list is being handed to', () => {
+    const handed = { ...SHARE, handingTo: 'bob@example.com' }
+    expect(readShare(toStoredShare(handed))).toEqual(handed)
+  })
+
+  it('reads a handover to someone no longer among the members as none', () => {
+    const stored = toStoredShare(SHARE)
+    expect(readShare({ ...stored, share: { ...stored.share, handingTo: 'carol@example.com' } })?.handingTo).toBe(null)
+  })
+
+  it('upgrades a share from before handovers: handed to no one', () => {
+    const { handingTo: _none, ...v1 } = toStoredShare(SHARE).share
+    expect(readShare({ version: 1, share: v1 })).toEqual(SHARE)
   })
 
   it('reads an owner with no name', () => {
@@ -46,6 +63,7 @@ describe('reading a saved share', () => {
       { ...stored, members: 'anna@example.com' },
       { ...stored, members: ['anna'] },
       { ...stored, members: ['Anna@Example.com'] },
+      { ...stored, handingTo: 7 },
     ]
 
     for (const share of broken) {

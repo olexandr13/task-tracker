@@ -7,11 +7,11 @@ in. Both are on **Settings**, under the account in its **Account** section (UI-3
 
 - **BAK-1** **Export** saves a file of the whole account, named for the local day it was made:
   `task-tracker-backup-2026-09-19.json`. Nothing is asked first, and the page then says what went into
-  it — `Exported 12 tasks, 2 lists, 1 goal, 3 tags, 4 prizes, 3 categories, 40 activity records, 9 journal lines, 5 notes, 30 completions and 1 redemption.` — or that the account had nothing
+  it — `Exported 12 tasks, 2 lists, 1 goal, 3 tags, 4 prizes, 3 categories, 8 areas, 40 activity records, 9 journal lines, 5 notes, 30 completions and 1 redemption.` — or that the account had nothing
   in it yet. Offline it still works, from the copy of the account this device keeps (STORE-18).
 - **BAK-2** The file holds **everything the account keeps**: every task, those in the trash too, the
   lists, the goals (BAK-25), the kept tags — those no task carries any more too (TAG-6) — the wishlist (RWD-33), the
-  Balance categories (BAL-12), the activity log (ACT-15), the journal's week (JRN-7), the notes
+  Balance categories (BAL-12), the areas of life (AREA-13), the activity log (ACT-15), the journal's week (JRN-7), the notes
   (NOTE-9), what
   completions earned (a *completion* in the counts is one task's points on one day), the
   redemptions, what clearing each period is worth (RWD-24, RWD-29), what a point is worth
@@ -34,7 +34,7 @@ in. Both are on **Settings**, under the account in its **Account** section (UI-3
   with a click, and the same file can be picked again straight after. While an export or an import
   is under way neither can be started, and the one running reads **Exporting…** or **Importing…**.
 - **BAK-5** An import **adds to the account what it does not have yet**: tasks, lists, tags,
-  prizes, Balance categories, activity records, what completions earned and redemptions. They appear on their own, the way a change made on another
+  prizes, Balance categories, areas of life, activity records, what completions earned and redemptions. They appear on their own, the way a change made on another
   device does, and are not recorded as earning anything again — the points they bring are the ones
   in the file (STORE-25). A file exported from another account works the same, so this is also how
   to copy one account into another.
@@ -137,6 +137,9 @@ in. Both are on **Settings**, under the account in its **Account** section (UI-3
 - **BAK-26** **Sharing is not in the file**: it is between accounts, and a file is one account's. A
   list of the account's own is in it, and comes back from it, shared with no one; a list someone
   else shared is not in it at all, nor are its tasks, which are its owner's to back up (STORE-67).
+- **BAK-27** A file holds the **areas of life** (AREA-13), one record each, with the tags bound to
+  them. They import as the Balance categories do: an area the account has already, by its id, is
+  left as it is. A file made before there were areas holds none (BAK-13).
 ---
 
 **Where it lives:** `src/storage/backupRepository.ts` (the interface, and what an import adds),

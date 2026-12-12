@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createList, createTask, moveToList, renameTask, shareList, unshareList, type List, type ListOwner, type Task } from '../core'
+import { createList, createTask, handOverList, moveToList, renameTask, shareList, unshareList, type List, type ListOwner, type Task } from '../core'
 import type { ListShare } from './shareSchema'
 import {
   asSharedWithMe,
@@ -7,6 +7,7 @@ import {
   NOTHING_SHARED,
   routeListChanges,
   routeTaskChanges,
+  takenOver,
   withSharing,
   type SharedWithMe,
 } from './sharing'
@@ -17,7 +18,7 @@ const AT = new Date('2026-10-15T09:00:00Z')
 
 const work = createList('Work', AT)
 const groceries = createList('Groceries', AT)
-const theirShare: ListShare = { listId: groceries.id, owner: THEM, members: ['me@example.com'] }
+const theirShare: ListShare = { listId: groceries.id, owner: THEM, members: ['me@example.com'], handingTo: null }
 const theirGroceries = asSharedWithMe(groceries, theirShare)
 
 function task(title: string, list: List | null = null): Task {
@@ -29,6 +30,7 @@ function sharedWithMe(tasks: readonly Task[]): SharedWithMe {
     lists: [theirGroceries],
     tasks: tasks.map((each) => ({ accountId: THEM.id, task: each })),
     owners: new Map([[groceries.id, THEM.id]]),
+    handedToMe: [],
   }
 }
 
@@ -40,7 +42,7 @@ describe('the lists an account sees', () => {
   })
 
   it('carries whom each own list is shared with, then the lists shared with it', () => {
-    const shares = new Map([[work.id, { listId: work.id, owner: ME, members: ['anna@example.com'] }]])
+    const shares = new Map([[work.id, { listId: work.id, owner: ME, members: ['anna@example.com'], handingTo: null }]])
     const lists = withSharing([work], shares, sharedWithMe([]))
 
     expect(lists.map((list) => [list.name, list.sharedWith, list.sharedBy?.id ?? null])).toEqual([
@@ -143,7 +145,7 @@ describe('where a change to the lists is written', () => {
     const shared = shareList(work, 'anna@example.com')
     const writes = routeListChanges({ saved: [shared], removed: [] }, ME, none, theirs)
 
-    expect(writes.shares.saved).toEqual([{ listId: work.id, owner: ME, members: ['anna@example.com'] }])
+    expect(writes.shares.saved).toEqual([{ listId: work.id, owner: ME, members: ['anna@example.com'], handingTo: null }])
 
     const known = new Map([[work.id, writes.shares.saved[0]]])
     const renamed = { ...shared, name: 'Office' }
@@ -152,7 +154,7 @@ describe('where a change to the lists is written', () => {
 
   it('deletes the share once the list is shared with no one', () => {
     const shared = shareList(work, 'anna@example.com')
-    const known = new Map([[work.id, { listId: work.id, owner: ME, members: ['anna@example.com'] }]])
+    const known = new Map([[work.id, { listId: work.id, owner: ME, members: ['anna@example.com'], handingTo: null }]])
     const writes = routeListChanges({ saved: [unshareList(shared, 'anna@example.com')], removed: [] }, ME, known, theirs)
 
     expect(writes.shares).toEqual({ saved: [], removed: [work.id] })
@@ -165,9 +167,50 @@ describe('where a change to the lists is written', () => {
     expect(writes.shares.removed).toEqual([work.id])
   })
 
+  it('writes whom an own list is being handed to, and taking it back', () => {
+    const shared = shareList(work, 'anna@example.com')
+    const known = new Map([[work.id, { listId: work.id, owner: ME, members: ['anna@example.com'], handingTo: null }]])
+    const handed = handOverList(shared, 'anna@example.com')
+
+    expect(routeListChanges({ saved: [handed], removed: [] }, ME, known, theirs).shares.saved).toEqual([
+      { listId: work.id, owner: ME, members: ['anna@example.com'], handingTo: 'anna@example.com' },
+    ])
+    const handedKnown = new Map([[work.id, { listId: work.id, owner: ME, members: ['anna@example.com'], handingTo: 'anna@example.com' }]])
+    expect(routeListChanges({ saved: [shared], removed: [] }, ME, handedKnown, theirs).shares.saved).toEqual([
+      { listId: work.id, owner: ME, members: ['anna@example.com'], handingTo: null },
+    ])
+  })
+
   it('never writes someone else’s list, and leaves it when it is taken out', () => {
     const writes = routeListChanges({ saved: [{ ...theirGroceries, name: 'Food' }], removed: [groceries.id] }, ME, none, theirs)
 
     expect(writes).toEqual({ lists: { saved: [], removed: [] }, shares: { saved: [], removed: [] }, left: [groceries.id] })
+  })
+})
+
+describe('taking over a list handed to this account', () => {
+  it('makes it this account’s, shared with everyone else and its old owner last, handed to no one', () => {
+    const handed: ListShare = {
+      listId: groceries.id,
+      owner: THEM,
+      members: ['bob@example.com', 'me@example.com', 'carol@example.com'],
+      handingTo: 'me@example.com',
+    }
+
+    expect(takenOver(handed, { ...ME, email: 'Me@Example.com' })).toEqual({
+      listId: groceries.id,
+      owner: { ...ME, email: 'Me@Example.com' },
+      members: ['bob@example.com', 'carol@example.com', 'them@example.com'],
+      handingTo: null,
+    })
+  })
+
+  it('carries whom an own list is being handed to, and to whom someone else’s is', () => {
+    const own = new Map([[work.id, { listId: work.id, owner: ME, members: ['anna@example.com'], handingTo: 'anna@example.com' }]])
+    const shared = { ...sharedWithMe([]), lists: [asSharedWithMe(groceries, { ...theirShare, handingTo: 'me@example.com' })] }
+    const [mine, theirs] = withSharing([work], own, shared)
+
+    expect(mine?.handingTo).toBe('anna@example.com')
+    expect(theirs?.handingTo).toBe('me@example.com')
   })
 })

@@ -122,6 +122,7 @@ export function isViewOn(view: View, off: FeaturesOff): boolean {
   if (view === 'tags' || isTagView(view)) return on('tags')
   if (view === 'notes') return on('notes')
   if (view === 'balance') return on('balance')
+  if (view === 'areas') return on('areas')
   if (view === 'activity') return on('activity')
   if (view === 'journal') return on('journal')
   if (view === 'assistant') return on('assistant')

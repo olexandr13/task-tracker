@@ -107,6 +107,7 @@ describe('SideNav', () => {
       'Notes',
       'Reflect',
       'Balance',
+      'Areas of life',
       'Activity log',
       'Journal',
       'Assistant',
@@ -598,7 +599,7 @@ describe('SideNav', () => {
       'Trash', '—',
       'Settings',
     ])
-    expect(rows(['balance', 'activity', 'journal', 'assistant'])).toEqual([
+    expect(rows(['balance', 'areas', 'activity', 'journal', 'assistant'])).toEqual([
       'Today', 'Tomorrow', 'Week', 'Month', '—',
       'Habits', 'Tasks', 'Lists', 'Goals', '—',
       'Level', 'Rewards', 'Modes', '—',

@@ -10,6 +10,11 @@
  *
  * Only the owner shares a list or stops sharing it. Someone it is shared with
  * can only leave it, which is removing it from their own lists (LST-30).
+ *
+ * The owner can also hand the list to one of the people it is shared with
+ * (LST-37): it is marked as being handed to them (`handingTo`) until their app
+ * moves it, and its tasks, into their account, and the owner becomes one of the
+ * people it is shared with.
  */
 
 import type { List } from './list'
@@ -91,5 +96,29 @@ export function shareList(list: List, email: string): List {
 export function unshareList(list: List, email: string): List {
   const address = normalizeEmail(email)
   if (!isOwnList(list) || !list.sharedWith.includes(address)) return list
-  return { ...list, sharedWith: list.sharedWith.filter((member) => member !== address) }
+  return {
+    ...list,
+    sharedWith: list.sharedWith.filter((member) => member !== address),
+    // No longer shared with them, it is no longer theirs to be handed.
+    handingTo: list.handingTo === address ? null : list.handingTo,
+  }
+}
+
+/**
+ * Hands the list to one of the people it is shared with (LST-37): from the
+ * moment their app takes it, it is theirs, kept in their account, and the owner
+ * is one of the people it is shared with. Handing it to someone else instead
+ * replaces the one it was being handed to. Hands back the very same list when
+ * it is not the account's own, or not shared with them.
+ */
+export function handOverList(list: List, email: string): List {
+  const address = normalizeEmail(email)
+  if (!isOwnList(list) || !list.sharedWith.includes(address) || list.handingTo === address) return list
+  return { ...list, handingTo: address }
+}
+
+/** Takes back a handover not taken up yet (LST-37): the list stays the owner's. */
+export function keepList(list: List): List {
+  if (!isOwnList(list) || list.handingTo === null) return list
+  return { ...list, handingTo: null }
 }

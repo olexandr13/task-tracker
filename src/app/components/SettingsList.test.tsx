@@ -162,7 +162,7 @@ describe('the features (FEAT-1)', () => {
     ])
     expect(names('Tasks')).toEqual(['Habits', 'Lists', 'Goals', 'Progress bars', 'Daily quote'])
     expect(names('Motivation')).toEqual(['Levels', 'Rewards', 'Cases', 'Modes'])
-    expect(names('Organize')).toEqual(['Tags', 'Balance', 'Notes'])
+    expect(names('Organize')).toEqual(['Tags', 'Balance', 'Areas of life', 'Notes'])
     expect(names('Reflect')).toEqual(['Activity log', 'Journal', 'Assistant'])
     expect(names('Notices')).toEqual(['Notifications', 'Reminders'])
   })

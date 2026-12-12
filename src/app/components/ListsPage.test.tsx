@@ -30,6 +30,8 @@ function setup(lists: readonly ListSummary[] = SUMMARY, inboxOpen = 1, ownEmail:
     onShare: vi.fn(),
     onUnshare: vi.fn(),
     onLeave: vi.fn(),
+    onHandOver: vi.fn(),
+    onKeep: vi.fn(),
   }
   const view = render(<ListsPage lists={lists} inboxOpen={inboxOpen} ownEmail={ownEmail} {...handlers} />)
   const show = (next: readonly ListSummary[]) => {
@@ -287,6 +289,40 @@ describe('sharing a list', () => {
     expect(screen.getByRole('dialog', { name: 'Delete the list "Work"?' }).textContent).toContain(
       'The people it is shared with lose the list and its tasks.',
     )
+  })
+
+  it('hands it to someone it is shared with only once asked in the sheet, which Cancel leaves as it was (LST-37)', async () => {
+    const { user, onHandOver } = setup([{ list: { ...WORK, sharedWith: ['anna@example.com'] }, open: 2 }])
+    await user.click(screen.getByRole('button', { name: 'Share the list "Work"' }))
+
+    await user.click(screen.getByRole('button', { name: 'Make anna@example.com the owner' }))
+    const asking = screen.getByRole('group', { name: 'Make anna@example.com the owner?' })
+    expect(asking.textContent).toContain('move to their account the next time they open PickMe')
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByRole('group', { name: 'Make anna@example.com the owner?' })).toBeNull()
+    expect(onHandOver).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole('button', { name: 'Make anna@example.com the owner' }))
+    await user.click(screen.getByRole('button', { name: 'Make owner' }))
+    expect(onHandOver).toHaveBeenCalledExactlyOnceWith(WORK.id, 'anna@example.com')
+    expect(screen.queryByRole('group', { name: 'Make anna@example.com the owner?' })).toBeNull()
+  })
+
+  it('says whom a list is being handed to, and takes it back on Undo (LST-37)', async () => {
+    const handed = { ...WORK, sharedWith: ['anna@example.com', 'bob@example.com'], handingTo: 'anna@example.com' }
+    const { user, onKeep } = setup([{ list: handed, open: 2 }])
+
+    expect(screen.getByRole('button', { name: 'Work, handing over to anna@example.com: 2 to do' })).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Share the list "Work"' }))
+
+    expect(screen.getByText('Becomes owner')).toBeTruthy()
+    expect(screen.getByText(/anna@example.com becomes the owner the next time they open PickMe/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Make anna@example.com the owner' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Make bob@example.com the owner' })).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: 'Keep the list yours instead of handing it to anna@example.com' }))
+    expect(onKeep).toHaveBeenCalledExactlyOnceWith(WORK.id)
   })
 
   it('offers no sharing to a guest, who has no address to share from (LST-36)', () => {

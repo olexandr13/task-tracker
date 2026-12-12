@@ -1,4 +1,4 @@
-import type { List, ListId, ListOwner, Task, TaskId } from '../core'
+import { normalizeEmail, type List, type ListId, type ListOwner, type Task, type TaskId } from '../core'
 import type { ListChanges } from './listRepository'
 import type { RecordChanges } from './recordChanges'
 import type { ListShare } from './shareSchema'
@@ -27,13 +27,30 @@ export interface SharedWithMe {
   readonly tasks: readonly KeptTask[]
   /** The account each list shared with this one is kept in, read yet or not. */
   readonly owners: ReadonlyMap<ListId, string>
+  /** The shares whose owners are handing their list to this account (LST-37), for it to take. */
+  readonly handedToMe: readonly ListShare[]
 }
 
-export const NOTHING_SHARED: SharedWithMe = { lists: [], tasks: [], owners: new Map() }
+export const NOTHING_SHARED: SharedWithMe = { lists: [], tasks: [], owners: new Map(), handedToMe: [] }
 
 /** A list someone else shared, as read from their account, as this account sees it. */
 export function asSharedWithMe(list: List, share: ListShare): List {
-  return { ...list, sharedWith: share.members, sharedBy: share.owner }
+  return { ...list, sharedWith: share.members, sharedBy: share.owner, handingTo: share.handingTo }
+}
+
+/**
+ * The share once the person it is handed to has taken the list (LST-37): theirs,
+ * shared with everyone it was shared with but them, and with its old owner last,
+ * handed to no one. The access rules (`firestore.rules`) let them write exactly this.
+ */
+export function takenOver(share: ListShare, newOwner: ListOwner): ListShare {
+  const taker = normalizeEmail(newOwner.email)
+  return {
+    listId: share.listId,
+    owner: newOwner,
+    members: [...share.members.filter((member) => member !== taker), normalizeEmail(share.owner.email)],
+    handingTo: null,
+  }
 }
 
 /**
@@ -49,7 +66,7 @@ export function withSharing(
   return [
     ...own.map((list) => {
       const share = ownShares.get(list.id)
-      return share === undefined ? list : { ...list, sharedWith: share.members }
+      return share === undefined ? list : { ...list, sharedWith: share.members, handingTo: share.handingTo }
     }),
     ...shared.lists.filter((list) => !ownIds.has(list.id)),
   ]
@@ -132,10 +149,12 @@ export interface ListWrites {
   readonly left: readonly ListId[]
 }
 
-function sameShare(share: ListShare, members: readonly string[], owner: ListOwner): boolean {
+function sameShare(share: ListShare, list: List, owner: ListOwner): boolean {
+  const members = list.sharedWith
   return (
     share.owner.email === owner.email &&
     share.owner.name === owner.name &&
+    share.handingTo === list.handingTo &&
     share.members.length === members.length &&
     share.members.every((member, index) => member === members[index])
   )
@@ -165,8 +184,8 @@ export function routeListChanges(
     lists.saved.push(list)
     const known = ownShares.get(list.id)
     if (list.sharedWith.length > 0) {
-      if (known === undefined || !sameShare(known, list.sharedWith, owner)) {
-        shares.saved.push({ listId: list.id, owner, members: list.sharedWith })
+      if (known === undefined || !sameShare(known, list, owner)) {
+        shares.saved.push({ listId: list.id, owner, members: list.sharedWith, handingTo: list.handingTo })
       }
     } else if (known !== undefined) {
       shares.removed.push(list.id)

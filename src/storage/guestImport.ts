@@ -1,5 +1,6 @@
 import { BONUS_PERIODS } from '../core'
 import type { ActivityRepository } from './activityRepository'
+import type { AreaRepository } from './areaRepository'
 import type { CategoryRepository } from './categoryRepository'
 import type { CheckInRepository } from './checkInRepository'
 import type { FeatureRepository } from './featureRepository'
@@ -9,6 +10,7 @@ import type { JournalRepository } from './journalRepository'
 import type { ListRepository } from './listRepository'
 import { loadGuestActivities } from './localActivityRepository'
 import { clearGuestAccount } from './localBackupRepository'
+import { loadGuestAreas } from './localAreaRepository'
 import { loadGuestCategories } from './localCategoryRepository'
 import { loadGuestCheckIn } from './localCheckInRepository'
 import { loadGuestFeatures } from './localFeatureRepository'
@@ -48,6 +50,7 @@ export async function importGuestAccount(
   warmUp: WarmUpRepository,
   nudge: NudgeRepository,
   categories: CategoryRepository,
+  areas: AreaRepository,
   activities: ActivityRepository,
   checkIn: CheckInRepository,
   features: FeatureRepository,
@@ -65,6 +68,7 @@ export async function importGuestAccount(
   const guestWarmUp = loadGuestWarmUp()
   const guestNudge = loadGuestNudge()
   const guestCategories = loadGuestCategories()
+  const guestAreas = loadGuestAreas()
   const guestActivities = loadGuestActivities()
   const guestCheckIn = loadGuestCheckIn()
   const guestFeatures = loadGuestFeatures()
@@ -87,6 +91,7 @@ export async function importGuestAccount(
     guestWarmUp === null &&
     guestNudge === null &&
     guestCategories.length === 0 &&
+    guestAreas.length === 0 &&
     guestActivities.length === 0 &&
     guestCheckIn === null &&
     guestFeatures === null &&
@@ -110,6 +115,7 @@ export async function importGuestAccount(
   if (guestTags.length > 0) await tags.save({ saved: guestTags, removed: [] })
   if (guestPrizes.length > 0) await prizes.save({ saved: guestPrizes, removed: [] })
   if (guestCategories.length > 0) await categories.save({ saved: guestCategories, removed: [] })
+  if (guestAreas.length > 0) await areas.save({ saved: guestAreas, removed: [] })
   if (guestActivities.length > 0) await activities.save({ saved: guestActivities, removed: [] })
   if (guestJournal.length > 0) await journal.save({ saved: guestJournal, removed: [] })
   if (guestNotes.length > 0) await notes.save({ saved: guestNotes, removed: [] })

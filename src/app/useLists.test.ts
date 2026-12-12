@@ -209,6 +209,20 @@ describe('changing the lists', () => {
     expect(written[0].saved.map((list) => list.sharedWith)).toEqual([['bob@example.com']])
   })
 
+  it('hands a list to someone it is shared with, and takes it back (LST-37)', () => {
+    const { result, arrive, written } = setUp()
+    arrive([{ ...WORK, sharedWith: ['anna@example.com'] }, HOME])
+
+    act(() => { result.current.handOver(WORK.id, 'bob@example.com') })
+    expect(written).toEqual([])
+
+    act(() => { result.current.handOver(WORK.id, 'anna@example.com') })
+    expect(written[0].saved.map((list) => list.handingTo)).toEqual(['anna@example.com'])
+
+    act(() => { result.current.keep(WORK.id) })
+    expect(written[1].saved.map((list) => list.handingTo)).toEqual([null])
+  })
+
   it('leaves a list someone else shared by taking it out of the lists (LST-30)', () => {
     const { result, arrive, written } = setUp()
     const theirs = { ...createList('Groceries', AT), sharedBy: { id: 'them', email: 'them@example.com', name: 'Anna' } }

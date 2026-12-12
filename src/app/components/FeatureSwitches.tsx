@@ -20,6 +20,7 @@ const FEATURE_ICONS: Readonly<Record<Feature, ViewIcon>> = {
   tags: VIEW_ICONS.tags,
   notes: VIEW_ICONS.notes,
   balance: VIEW_ICONS.balance,
+  areas: VIEW_ICONS.areas,
   activity: VIEW_ICONS.activity,
   journal: VIEW_ICONS.journal,
   assistant: VIEW_ICONS.assistant,

@@ -7,11 +7,12 @@ export function ownerLabel(owner: ListOwner): string {
 
 /**
  * The line under a shared list's name on the Lists page (LST-35): whose it is
- * when it is someone else's, whom it is shared with when it is the account's
- * own, and nothing for a list no one else sees.
+ * when it is someone else's, whom it is being handed to (LST-37) or else
+ * shared with when it is the account's own, and nothing for a list no one else sees.
  */
 export function sharedNote(list: List): string | null {
   if (list.sharedBy !== null) return `Shared by ${ownerLabel(list.sharedBy)}`
+  if (list.handingTo !== null) return `Handing over to ${list.handingTo}`
 
   const [first] = list.sharedWith
   if (first === undefined) return null

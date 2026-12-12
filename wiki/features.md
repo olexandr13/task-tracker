@@ -9,7 +9,7 @@ thing every account keeps.
 
 - **FEAT-1** **Settings** has a **Features** section, under Account (UI-35), with **one switch for each
   part** of the app that can be done without: **Habits**, **Lists**, **Goals** (GOAL-20), **Progress bars**, **Daily
-  quote**, **Levels** (LVL-16), **Rewards**, **Cases**, **Modes**, **Tags**, **Balance**, **Notes**,
+  quote**, **Levels** (LVL-16), **Rewards**, **Cases**, **Modes**, **Tags**, **Balance**, **Areas of life** (AREA-1), **Notes**,
   **Activity log**, **Journal**, **Assistant** (AI-9), **Notifications** (NOTIF-8) and **Reminders**, in groups (FEAT-11). Each carries the glyph its page is
   navigated by — Reminders, with no page, the clock of the hour coming round — its name, and a line saying what it
   is in plain words — *Points for finished tasks, and prizes and a wishlist to spend them on*. A
@@ -22,12 +22,12 @@ thing every account keeps.
   where its page is:
   - **Tasks** — Habits, Lists, Goals, Progress bars and Daily quote;
   - **Motivation** — Levels, Rewards with Cases under it, and Modes;
-  - **Organize** — Tags with Balance under it, and Notes;
+  - **Organize** — Tags with Balance and Areas of life under it, and Notes;
   - **Reflect** — the Activity log, the Journal and the Assistant;
   - **Notices** — Notifications and Reminders.
 
   A part of another sits **right under it** in that one's group (FEAT-4), whatever group its page
-  is in: Balance stays under Tags, and is off with it, though its page is under Reflect. The
+  is in: Balance and Areas of life stay under Tags, and are off with it, though their pages are under Reflect. The
   headings only name the groups; they do not fold, the Features section folding as a whole (UI-35).
 - **FEAT-10** A part with **settings of its own** keeps them **under its switch**, one step down
   the same tree, rather than on a card of its own: **Habits** holds how the habit cards start out
@@ -51,11 +51,11 @@ thing every account keeps.
   the bar between them (UI-32); its entry in the Tasks, Rewards and Reflect tabs' menus (UI-43, UI-67, UI-88) and in
   the strip across its section's pages (UI-84); its row on **More** (UI-45), **Organize** (UI-81) or
   **Reflect** (UI-83) — and Organize itself, once Tags and Notes are both off, Reflect, once
-  Balance, the Activity log, the Journal and the Assistant are, with its tab; More stays, Settings
+  Balance, Areas of life, the Activity log, the Journal and the Assistant are, with its tab; More stays, Settings
   being on it; its pinned tab, which is kept and comes back with it (UI-77); and its letter: **H** with Habits, **R** with Rewards, **C** with Cases (UI-56, UI-57, UI-72), **P** with the modes (UI-58). An **address** naming it — a bookmark,
   a reload, a notification pressed — opens the **nearest page above it** that is on instead (UI-37):
   Rewards for Cases, Tasks for a list or the Inbox, More for Goals or a goal's tasks, Modes for a mode, Organize for Tags or Notes,
-  Reflect for Balance, the Activity log, the Journal or the Assistant, More for Modes, Organize or
+  Reflect for Balance, Areas of life, the Activity log, the Journal or the Assistant, More for Modes, Organize or
   Notifications — or Today, where nothing above it is on — and
   the address is put right to match.
 - **FEAT-3** What a part shows **anywhere else** goes with it:
@@ -105,7 +105,8 @@ thing every account keeps.
 ## Parts of another
 
 - **FEAT-4** **Cases** is a way of earning points, so it is part of **Rewards**; **Balance**
-  divides logged time by the tags (BAL-1), so it is part of **Tags**. Each is **off whenever the
+  divides logged time by the tags (BAL-1), and **Areas of life** gathers tasks by them (AREA-9), so
+  each is part of **Tags**. Each is **off whenever the
   one it is part of is**, whatever its own switch says. On Settings its switch sits **indented under**
   the other and is offered **only while that one is on** — a switch that would do nothing until
   something else were turned on would only puzzle. Its own switch is kept meanwhile, so Cases

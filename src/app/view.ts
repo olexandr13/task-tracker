@@ -68,6 +68,7 @@ export type FixedView =
   | 'tags'
   | 'notes'
   | 'balance'
+  | 'areas'
   | 'activity'
   | 'journal'
   | 'assistant'
@@ -117,6 +118,7 @@ export type TaskView = Exclude<
   | 'tags'
   | 'notes'
   | 'balance'
+  | 'areas'
   | 'activity'
   | 'journal'
   | 'assistant'
@@ -188,13 +190,14 @@ export const UNDER_ORGANIZE = ['tags', 'notes'] as const satisfies readonly Fixe
 
 /**
  * The pages under Reflect, in the order it lists them (UI-83): Balance, where
- * the time logged divides between work and rest (BAL-1), the activity log,
+ * the time logged divides between work and rest (BAL-1), the areas of life,
+ * where the tasks are drawn as a wheel of the areas they serve (AREA-1), the activity log,
  * where each hour of the day is written down (ACT-1), the journal, where
  * the day's good things are (JRN-1), and the assistant, which reads all of it
  * and suggests what to do next (AI-1). Looking back at the day, kept apart from
  * the work itself.
  */
-export const UNDER_REFLECT = ['balance', 'activity', 'journal', 'assistant'] as const satisfies readonly FixedView[]
+export const UNDER_REFLECT = ['balance', 'areas', 'activity', 'journal', 'assistant'] as const satisfies readonly FixedView[]
 
 /**
  * The pages More's own page lists — the ones a phone's bar has no tab for — in
@@ -520,6 +523,7 @@ export const VIEW_LABELS: Record<FixedView, string> = {
   tags: 'Tags',
   notes: 'Notes',
   balance: 'Balance',
+  areas: 'Areas of life',
   activity: 'Activity log',
   journal: 'Journal',
   assistant: 'Assistant',

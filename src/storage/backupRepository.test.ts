@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   createActivityEntry,
+  createArea,
   createCategory,
   createGoal,
   createJournalEntry,
@@ -41,6 +42,7 @@ const WARMING_UP = startWarmUp(AT)
 const NUDGING: NudgePreference = { on: true, quietHours: 3, window: null }
 const ASKING: CaseSettings = { countUnpaid: false }
 const REST = createCategory('Rest', AT)
+const HEALTH = createArea('Health', AT)
 const READING = createActivityEntry('Reading', 900, { day: '2026-09-18', hour: 14 }, AT)
 const CHECKING_IN: CheckInPreference = { on: true, window: { from: '08:00', to: '20:00' } }
 // Written the day before AT, so still kept a week later (JRN-8).
@@ -55,6 +57,7 @@ const EMPTY: AccountData = {
   tags: [],
   prizes: [],
   categories: [],
+  areas: [],
   activities: [],
   journal: [],
   notes: [],
@@ -80,6 +83,7 @@ const NOTHING_KNOWN: KnownRecords = {
   tagNames: [],
   prizeIds: new Set(),
   categoryIds: new Set(),
+  areaIds: new Set(),
   activityIds: new Set(),
   unreadableActivityDays: new Set(),
   journalIds: new Set(),
@@ -108,6 +112,7 @@ describe('what an import adds', () => {
       tags: [ERRANDS],
       prizes: [CHOCOLATE],
       categories: [REST],
+      areas: [HEALTH],
       activities: [READING],
       journal: [SUNNY],
       notes: [FILMS],
@@ -375,6 +380,7 @@ describe('counting records', () => {
       tags: [ERRANDS],
       prizes: [CHOCOLATE],
       categories: [REST],
+      areas: [HEALTH],
       activities: [READING],
       journal: [SUNNY],
       notes: [FILMS],
@@ -403,6 +409,7 @@ describe('counting records', () => {
       tags: 1,
       prizes: 1,
       categories: 1,
+      areas: 1,
       activities: 1,
       journal: 1,
       notes: 1,

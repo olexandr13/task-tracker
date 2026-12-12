@@ -10,7 +10,10 @@ rules_version = '2';
 //   Its owner writes it, for one of their own lists; they and its members read
 //   it; a member may only take themselves off it. While it names someone, they
 //   read that list and read and write the tasks filed under it, which stay in
-//   the owner's account (STORE-66, STORE-67).
+//   the owner's account (STORE-66, STORE-67). Its owner may hand the list to one
+//   of its members (share.handingTo, LST-37): that member then deletes the list
+//   from the owner's account, once it is in their own, and makes the share
+//   theirs, the old owner among its members (STORE-71).
 //
 // - Tasks: one document per task, stored as { version, task }
 //   (src/storage/firestoreTaskRepository.ts), always filed under the task's id.
@@ -42,6 +45,8 @@ rules_version = '2';
 //   under that name, and no document at all is the nudge off at its defaults.
 // - Balance categories: one document per category, stored as { version, category }
 //   (src/storage/firestoreCategoryRepository.ts), always filed under the category's id.
+// - Areas of life: one document per area, stored as { version, area }
+//   (src/storage/firestoreAreaRepository.ts), always filed under the area's id.
 // - The activity log: one document per day, stored as { version, day, entries }
 //   (src/storage/firestoreActivityRepository.ts), always filed under its day.
 // - The check-in's setting: the one document it is ever kept as, stored as
@@ -91,6 +96,12 @@ service cloud.firestore {
       return share.ownerId == accountId && isMemberOf(share);
     }
 
+    // Whether the account's list `listId` is being handed to the signed-in account (LST-37).
+    function isHandedToMe(accountId, listId) {
+      let share = get(/databases/$(database)/documents/shares/$(listId)).data.share;
+      return share.ownerId == accountId && isMemberOf(share) && share.get('handingTo', null) == myEmail();
+    }
+
     // Whether a stored task is filed under a list of the account's shared with the signed-in account.
     function isInListSharedWithMe(accountId, stored) {
       return stored.task.listId is string && isSharedWithMe(accountId, stored.task.listId);
@@ -110,7 +121,8 @@ service cloud.firestore {
 
     match /users/{accountId}/lists/{listId} {
       allow read: if isOwner(accountId) || isSharedWithMe(accountId, listId);
-      allow delete: if isOwner(accountId);
+      // The one it is handed to deletes it here once it is in their own account.
+      allow delete: if isOwner(accountId) || isHandedToMe(accountId, listId);
       allow create, update: if isOwner(accountId) && request.resource.data.list.id == listId;
     }
 
@@ -123,7 +135,8 @@ service cloud.firestore {
       // Written whole by the owner, for a list of their own, never naming them.
       allow create: if isWrittenByOwner(listId);
       allow update: if (resource.data.share.ownerId == request.auth.uid && isWrittenByOwner(listId))
-        || leavesOnly();
+        || leavesOnly()
+        || takesOver(listId);
       // Deleting one that is not there deletes nothing: the owner's app deletes
       // the share with the list, whether or not it knew the list was shared.
       allow delete: if request.auth != null
@@ -137,6 +150,7 @@ service cloud.firestore {
           && share.members is list
           && share.members.size() <= 50
           && !(myEmail() in share.members)
+          && (share.get('handingTo', null) == null || share.handingTo in share.members)
           && existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)/lists/$(listId));
       }
 
@@ -148,6 +162,22 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['share'])
           && after.diff(before).affectedKeys().hasOnly(['members'])
           && after.members == before.members.removeAll([myEmail()]);
+      }
+
+      // The member a list is handed to makes it theirs: owned by them, shared
+      // with everyone it was but them and with the old owner last, handed to no
+      // one, and only once the list is in their own account (STORE-71).
+      function takesOver(listId) {
+        let before = resource.data.share;
+        let after = request.resource.data.share;
+        return isMemberOf(before)
+          && before.get('handingTo', null) == myEmail()
+          && after.listId == listId
+          && after.ownerId == request.auth.uid
+          && after.ownerEmail.lower() == myEmail()
+          && after.members == before.members.removeAll([myEmail()]).concat([before.ownerEmail.lower()])
+          && after.get('handingTo', null) == null
+          && existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)/lists/$(listId));
       }
     }
 
@@ -204,6 +234,11 @@ service cloud.firestore {
     match /users/{accountId}/categories/{categoryId} {
       allow read, delete: if isOwner(accountId);
       allow create, update: if isOwner(accountId) && request.resource.data.category.id == categoryId;
+    }
+
+    match /users/{accountId}/areas/{areaId} {
+      allow read, delete: if isOwner(accountId);
+      allow create, update: if isOwner(accountId) && request.resource.data.area.id == areaId;
     }
 
     match /users/{accountId}/activityDays/{day} {

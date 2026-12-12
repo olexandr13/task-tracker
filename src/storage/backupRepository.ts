@@ -2,6 +2,8 @@ import {
   BONUS_PERIODS,
   type ActivityEntry,
   type ActivityEntryId,
+  type Area,
+  type AreaId,
   isExpired,
   isJournalEntryKept,
   type Category,
@@ -53,6 +55,8 @@ export interface AccountData {
   readonly prizes: readonly Prize[]
   /** The Balance page's categories (./categoryRepository). */
   readonly categories: readonly Category[]
+  /** The areas of life (./areaRepository). */
+  readonly areas: readonly Area[]
   /** The activity log's records (./activityRepository). */
   readonly activities: readonly ActivityEntry[]
   /** The journal's lines, the week it keeps (./journalRepository). */
@@ -127,6 +131,7 @@ export interface RecordCounts {
   readonly tags: number
   readonly prizes: number
   readonly categories: number
+  readonly areas: number
   readonly activities: number
   readonly journal: number
   readonly notes: number
@@ -176,6 +181,7 @@ export interface KnownRecords {
   readonly tagNames: readonly string[]
   readonly prizeIds: ReadonlySet<PrizeId>
   readonly categoryIds: ReadonlySet<CategoryId>
+  readonly areaIds: ReadonlySet<AreaId>
   /** Every activity record the account holds, on days it can read. */
   readonly activityIds: ReadonlySet<ActivityEntryId>
   /** The days of the activity log it cannot read, which are left as they are, so nothing is added to them. */
@@ -221,6 +227,7 @@ export function countRecords(data: AccountData): RecordCounts {
     tags: data.tags.length,
     prizes: data.prizes.length,
     categories: data.categories.length,
+    areas: data.areas.length,
     activities: data.activities.length,
     journal: data.journal.length,
     notes: data.notes.length,
@@ -312,6 +319,7 @@ export function newRecords(
       tags,
       prizes: unseen(incoming.prizes, (prize) => prize.id, known.prizeIds),
       categories: unseen(incoming.categories, (category) => category.id, known.categoryIds),
+      areas: unseen(incoming.areas, (area) => area.id, known.areaIds),
       activities: unseen(incoming.activities, (entry) => entry.id, takenActivities),
       journal: unseen(incoming.journal, (entry) => entry.id, takenJournal).filter((entry) => isJournalEntryKept(entry, now)),
       notes: unseen(incoming.notes, (note) => note.id, known.noteIds),

@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   appendList,
   createList,
+  handOverList,
   isNameTaken,
+  keepList,
   renameList,
   shareList,
   sortLists,
@@ -131,5 +133,24 @@ export function useLists(repository: ListRepository, onProblem: ReportProblem = 
     [apply],
   )
 
-  return { lists, isLoading, add, rename, remove, share, unshare }
+  /**
+   * Hands a list of the account's own to one of the people it is shared with
+   * (LST-37). Their app moves it to their account; until then `keep` takes it back.
+   */
+  const handOver = useCallback(
+    (id: ListId, email: string) => {
+      apply((current) => current.map((list) => (list.id === id ? handOverList(list, email) : list)))
+    },
+    [apply],
+  )
+
+  /** Takes back a handover not taken up yet (LST-37). */
+  const keep = useCallback(
+    (id: ListId) => {
+      apply((current) => current.map((list) => (list.id === id ? keepList(list) : list)))
+    },
+    [apply],
+  )
+
+  return { lists, isLoading, add, rename, remove, share, unshare, handOver, keep }
 }

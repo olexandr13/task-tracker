@@ -30,7 +30,6 @@ import {
   NO_CATEGORIES_HINT,
   NOTHING_COMPLETED,
   NOTHING_LOGGED,
-  PERIOD_CHOICES,
   PERIOD_IN_A_SENTENCE,
   TIME_HEADING,
 } from '../balanceLabels'
@@ -42,6 +41,7 @@ import { BalanceSessionList } from './BalanceSessionList'
 import { CategoryTimePicker } from './CategoryTimePicker'
 import { DayColumnsChart } from './DayColumnsChart'
 import { InfoButton } from './InfoButton'
+import { PeriodChoice } from './PeriodChoice'
 import { PencilIcon } from './PencilIcon'
 import { SplitChart } from './SplitChart'
 import { TagPicker } from './TagPicker'
@@ -56,10 +56,6 @@ const smallControl =
   'flex size-8 shrink-0 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-900 md:size-6 dark:hover:bg-neutral-800 dark:hover:text-neutral-100'
 const chip =
   'flex max-w-40 min-w-0 items-center gap-0.5 rounded-full bg-neutral-100 py-0.5 pr-0.5 pl-2 text-xs text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300'
-
-/** A segment of the period control; its radio is the one it wears the focus ring for (as ThemePicker). */
-const segment =
-  'flex min-h-10 cursor-pointer items-center justify-center rounded-md px-3 text-sm text-neutral-500 transition-colors outline-offset-2 hover:text-neutral-900 has-checked:bg-white has-checked:font-medium has-checked:text-neutral-900 has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-blue-500 md:min-h-8 dark:text-neutral-400 dark:hover:text-neutral-100 dark:has-checked:bg-neutral-700 dark:has-checked:text-neutral-100'
 
 interface BalancePageProps {
   categories: readonly Category[]
@@ -124,7 +120,7 @@ export function BalancePage({
       </div>
 
       <div className="flex flex-col gap-3">
-        <PeriodChoice period={period} onChange={setPeriod} />
+        <PeriodChoice period={period} onChange={setPeriod} name="balance-period" />
 
         {/* Side by side where there is room for both, so the two divisions read across; stacked on a phone. */}
         <div className="grid gap-3 lg:grid-cols-2">
@@ -188,34 +184,6 @@ export function BalancePage({
 /** The category a piece stands for, or null for Other (BAL-5). */
 function categoryOf(key: PieceKey): CategoryId | null {
   return key === 'other' ? null : key
-}
-
-/**
- * Today, Week or Month, for both charts at once (BAL-2): three segments over
- * them, so the time spent and the tasks completed are always of one period.
- */
-function PeriodChoice({ period, onChange }: { period: Period; onChange: (period: Period) => void }) {
-  return (
-    <div
-      role="radiogroup"
-      aria-label="Period"
-      className="grid grid-cols-3 gap-1 rounded-lg bg-neutral-100 p-1 md:max-w-xs dark:bg-neutral-800"
-    >
-      {PERIOD_CHOICES.map((choice) => (
-        <label key={choice.period} className={segment}>
-          <input
-            type="radio"
-            name="balance-period"
-            value={choice.period}
-            checked={period === choice.period}
-            onChange={() => { onChange(choice.period) }}
-            className="sr-only"
-          />
-          {choice.label}
-        </label>
-      ))}
-    </div>
-  )
 }
 
 interface ChartCardProps {

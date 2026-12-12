@@ -6,6 +6,7 @@ import {
   type KnownRecords,
 } from './backupRepository'
 import { clearGuestActivities, createLocalActivityRepository, loadGuestActivities } from './localActivityRepository'
+import { clearGuestAreas, createLocalAreaRepository, loadGuestAreas } from './localAreaRepository'
 import { clearGuestCategories, createLocalCategoryRepository, loadGuestCategories } from './localCategoryRepository'
 import { clearGuestCheckIn, createLocalCheckInRepository, loadGuestCheckIn } from './localCheckInRepository'
 import { clearGuestFeatures, createLocalFeatureRepository, loadGuestFeatures } from './localFeatureRepository'
@@ -39,6 +40,7 @@ export function createLocalBackupRepository(): BackupRepository {
   const tags = createLocalTagRepository()
   const prizes = createLocalPrizeRepository()
   const categories = createLocalCategoryRepository()
+  const areas = createLocalAreaRepository()
   const activities = createLocalActivityRepository()
   const checkIn = createLocalCheckInRepository()
   const warmUp = createLocalWarmUpRepository()
@@ -59,6 +61,7 @@ export function createLocalBackupRepository(): BackupRepository {
         tags: loadGuestTags(),
         prizes: loadGuestPrizes(),
         categories: loadGuestCategories(),
+        areas: loadGuestAreas(),
         activities: loadGuestActivities(),
         journal: loadGuestJournal(),
         notes: loadGuestNotes(),
@@ -88,6 +91,7 @@ export function createLocalBackupRepository(): BackupRepository {
         tagNames: guestTags.map((tag) => tag.name),
         prizeIds: new Set(loadGuestPrizes().map((prize) => prize.id)),
         categoryIds: new Set(loadGuestCategories().map((category) => category.id)),
+        areaIds: new Set(loadGuestAreas().map((area) => area.id)),
         activityIds: new Set(loadGuestActivities().map((entry) => entry.id)),
         unreadableActivityDays: new Set(),
         journalIds: new Set(loadGuestJournal().map((entry) => entry.id)),
@@ -115,6 +119,7 @@ export function createLocalBackupRepository(): BackupRepository {
       await tags.save({ saved: fresh.tags, removed: [] })
       await prizes.save({ saved: fresh.prizes, removed: [] })
       await categories.save({ saved: fresh.categories, removed: [] })
+      await areas.save({ saved: fresh.areas, removed: [] })
       await activities.save({ saved: fresh.activities, removed: [] })
       await journal.save({ saved: fresh.journal, removed: [] })
       await notes.save({ saved: fresh.notes, removed: [] })
@@ -163,6 +168,7 @@ export function clearGuestAccount(): void {
   clearGuestTags()
   clearGuestPrizes()
   clearGuestCategories()
+  clearGuestAreas()
   clearGuestActivities()
   clearGuestJournal()
   clearGuestNotes()

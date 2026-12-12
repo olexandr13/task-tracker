@@ -11,7 +11,7 @@
  *
  * Some are part of another, and are off whenever that one is, whatever their
  * own switch says (FEAT-4): Cases is a way of earning points, and Balance
- * divides logged time by the tags. Their own switch is kept meanwhile, so the
+ * divides logged time by the tags, as Areas of life divides the tasks. Their own switch is kept meanwhile, so the
  * part comes back as it was left when the whole does.
  */
 
@@ -26,6 +26,7 @@ export const FEATURES = [
   'tags',
   'notes',
   'balance',
+  'areas',
   'activity',
   'journal',
   'modes',
@@ -48,6 +49,7 @@ export const ALL_FEATURES_ON: FeaturesOff = []
 export const FEATURE_PARENT: Readonly<Partial<Record<Feature, Feature>>> = {
   cases: 'rewards',
   balance: 'tags',
+  areas: 'tags',
 }
 
 export function isFeature(value: unknown): value is Feature {

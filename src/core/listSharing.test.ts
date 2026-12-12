@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { createList, type List, type ListOwner } from './list'
 import {
+  handOverList,
   isEmailAddress,
+  keepList,
   isOwnList,
   isShared,
   MAX_SHARED_WITH,
@@ -94,5 +96,47 @@ describe('sharing a list', () => {
     const before = structuredClone(groceries)
     shareList(groceries, 'anna@example.com')
     expect(groceries).toEqual(before)
+  })
+})
+
+describe('handing a list to someone it is shared with', () => {
+  const groceries = shareList(shareList(createList('Groceries', AT), 'anna@example.com'), 'bob@example.com')
+
+  it('starts every list handed to no one', () => {
+    expect(createList('Work', AT).handingTo).toBe(null)
+  })
+
+  it('marks it as being handed to one of them, whatever the case typed in', () => {
+    const handed = handOverList(groceries, 'Anna@Example.com')
+
+    expect(handed.handingTo).toBe('anna@example.com')
+    expect(handed.sharedWith).toEqual(groceries.sharedWith)
+    expect(handOverList(handed, 'bob@example.com').handingTo).toBe('bob@example.com')
+    expect(handOverList(handed, 'anna@example.com')).toBe(handed)
+  })
+
+  it('hands it to no one it is not shared with', () => {
+    expect(handOverList(groceries, 'carol@example.com')).toBe(groceries)
+  })
+
+  it('takes the handover back, and keeps a list handed to no one as it was', () => {
+    const handed = handOverList(groceries, 'anna@example.com')
+
+    expect(keepList(handed).handingTo).toBe(null)
+    expect(keepList(groceries)).toBe(groceries)
+  })
+
+  it('stops handing it to someone the list stops being shared with', () => {
+    const handed = handOverList(groceries, 'anna@example.com')
+
+    expect(unshareList(handed, 'anna@example.com').handingTo).toBe(null)
+    expect(unshareList(handed, 'bob@example.com').handingTo).toBe('anna@example.com')
+  })
+
+  it('leaves someone else’s list to its owner to hand over', () => {
+    const list = theirs(groceries)
+
+    expect(handOverList(list, 'me@example.com')).toBe(list)
+    expect(keepList({ ...list, handingTo: 'me@example.com' }).handingTo).toBe('me@example.com')
   })
 })

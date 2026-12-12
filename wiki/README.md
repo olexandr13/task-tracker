@@ -31,6 +31,7 @@ lets this be read as a description of the app rather than a wish list.
 | [Levels](levels.md) | XP for almost everything done, lost for skips, misses, idle days and overdue tasks, and the level it adds up to |
 | [Time goals](time-goals.md) | A length of time a task asks for, sessions logged against it, and the hint to tick it off |
 | [Balance](balance.md) | Where the logged time went: categories named by the owner, bound to tags, and the time each took and the tasks completed in each today, this week or this month |
+| [Areas of life](areas.md) | The areas of life the owner names, each bound to tags, and the wheel of life: each area's tasks today, this week or this month, and how many are done |
 | [Activity log](activity-log.md) | The day hour by hour: what was done and for how long, the records added and changed, and what they add up to over a day, a week or a month |
 | [Journal](journal.md) | Insights, good things, achievements, gratitude, what to change or improve and thoughts, about three of each a day, bold, italic or struck through, and the week before kept to look back on |
 | [Assistant](assistant.md) | A conversation with Gemini that answers anything — what to do, how a day or week went — knowing the tasks, habits, goals, journal, time and notes; a key given on each device |

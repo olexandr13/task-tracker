@@ -18,6 +18,7 @@ export const FEATURE_LABELS: Readonly<Record<Feature, { readonly name: string; r
   tags: { name: 'Tags', description: 'The Tags page, and tags on tasks.' },
   notes: { name: 'Notes', description: 'The Notes page, for anything you want to write down and keep.' },
   balance: { name: 'Balance', description: 'How the time you log splits between your categories.' },
+  areas: { name: 'Areas of life', description: 'The wheel of life: how many tasks each area of your life has, and how many are done.' },
   activity: { name: 'Activity log', description: 'Your day hour by hour: what you did and for how long.' },
   journal: { name: 'Journal', description: 'Insights, good things, achievements, gratitude, what to improve and thoughts, written down each day.' },
   modes: { name: 'Modes', description: 'Procrastination, Warm-up, Nudge and Check-in.' },
@@ -32,13 +33,13 @@ export const FEATURE_LABELS: Readonly<Record<Feature, { readonly name: string; r
  * The switches on Settings in groups, by what each part is for (FEAT-11), in
  * the order the sidebar groups their pages (UI-30), so a part is looked for
  * where its page is. A part of another sits right after it (FEAT-4) — Balance
- * under Tags, as it is drawn — whichever group its page is in. Every feature is
+ * and Areas under Tags, as they are drawn — whichever group its page is in. Every feature is
  * in exactly one.
  */
 export const FEATURE_GROUPS: readonly { readonly name: string; readonly features: readonly Feature[] }[] = [
   { name: 'Tasks', features: ['habits', 'lists', 'goals', 'progress', 'quote'] },
   { name: 'Motivation', features: ['levels', 'rewards', 'cases', 'modes'] },
-  { name: 'Organize', features: ['tags', 'balance', 'notes'] },
+  { name: 'Organize', features: ['tags', 'balance', 'areas', 'notes'] },
   { name: 'Reflect', features: ['activity', 'journal', 'assistant'] },
   { name: 'Notices', features: ['notifications', 'reminders'] },
 ]

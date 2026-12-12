@@ -25,6 +25,7 @@ import {
   type ActivityEntry,
   type JournalEntry,
   type Note,
+  type AreaId,
   type CategoryId,
   type GoalId,
   type HourSlot,
@@ -65,6 +66,7 @@ import { WarmUpPanel } from './components/WarmUpPanel'
 import { WarmUpPause } from './components/WarmUpPause'
 import { ProcrastinationPanel } from './components/ProcrastinationMode'
 import { GoalHeader } from './components/GoalHeader'
+import { AreasPage } from './components/AreasPage'
 import { GoalsPage } from './components/GoalsPage'
 import { ListsPage } from './components/ListsPage'
 import { Loading } from './components/Loading'
@@ -113,6 +115,7 @@ import { useActivities } from './useActivities'
 import { useAssistant, type AssistantTasks } from './useAssistant'
 import { useBackup } from './useBackup'
 import { useCheckIn } from './useCheckIn'
+import { useAreas } from './useAreas'
 import { useCategories } from './useCategories'
 import { FeaturesContext, modesShown, nearestViewOn } from './features'
 import { GoalsContext } from './goals'
@@ -316,6 +319,8 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
   const savedTags = useTags(storage.tags, isLoading ? null : tasks, storageProblem.report)
   // The Balance page's categories, each bound to tags (BAL-1).
   const categories = useCategories(storage.categories, storageProblem.report, xp.record)
+  // The areas of life, each bound to tags, drawn as a wheel (AREA-1).
+  const areas = useAreas(storage.areas, storageProblem.report)
   const backup = useBackup(storage.backup)
   // Where XP stands, once the tasks and the points are in (LVL-3), and the
   // toast when it moves while the app is open (LVL-11).
@@ -757,6 +762,9 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
       case 'category':
         categories.restore(undo.pending.category)
         break
+      case 'area':
+        areas.restore(undo.pending.area)
+        break
       case 'activity':
         activities.restore(undo.pending.entry)
         break
@@ -826,6 +834,8 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
       savedTags.remove(name)
       // Unbound from every Balance category too, rather than left naming a tag that has gone (BAL-11).
       categories.removeTag(name)
+      // And from every area of life (AREA-12).
+      areas.removeTag(name)
     })
   }
 
@@ -848,6 +858,8 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
       renameTagEverywhere(from, to)
       // The categories bound to it stay bound under the new name (BAL-11).
       categories.renameTag(from, to)
+      // So do the areas of life (AREA-12).
+      areas.renameTag(from, to)
       savedTags.rename(from, to)
     })
     return true
@@ -860,6 +872,24 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
   function handleBindTag(id: CategoryId, name: string) {
     if (!tags.some((tag) => sameTag(tag, name))) savedTags.add(name)
     categories.bind(id, name, tags)
+  }
+
+  /**
+   * Binds a tag to an area of life (AREA-9), keeping a tag named for the first
+   * time here, as binding one to a Balance category does.
+   */
+  function handleBindAreaTag(id: AreaId, name: string) {
+    if (!tags.some((tag) => sameTag(tag, name))) savedTags.add(name)
+    areas.bind(id, name, tags)
+  }
+
+  /** Deletes an area of life, with a few seconds to take it back (AREA-4). */
+  function handleDeleteArea(id: AreaId) {
+    const deleted = areas.areas.find((area) => area.id === id)
+    if (deleted === undefined) return
+
+    areas.remove(id)
+    undo.show({ kind: 'area', area: deleted })
   }
 
   /** Deletes a Balance category, with a few seconds to take it back (BAL-10). */
@@ -1344,6 +1374,8 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                           onShare={lists.share}
                           onUnshare={lists.unshare}
                           onLeave={handleLeaveList}
+                          onHandOver={lists.handOver}
+                          onKeep={lists.keep}
                         />
                       )}
                     </section>
@@ -1394,6 +1426,24 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                           onRemoveTime={categories.removeTime}
                           onChangeTime={categories.changeTime}
                           onDelete={handleDeleteCategory}
+                        />
+                      )}
+                    </section>
+                  ) : view === 'areas' ? (
+                    <section aria-label="Areas of life">
+                      {areas.isLoading ? (
+                        <Loading />
+                      ) : (
+                        <AreasPage
+                          areas={areas.areas}
+                          tasks={tasks}
+                          knownTags={tags}
+                          now={now}
+                          onAdd={areas.add}
+                          onRename={areas.rename}
+                          onBind={handleBindAreaTag}
+                          onUnbind={areas.unbind}
+                          onDelete={handleDeleteArea}
                         />
                       )}
                     </section>

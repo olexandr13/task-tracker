@@ -1,12 +1,14 @@
 import type { ActivityRepository } from './activityRepository'
 import type { Account } from './authService'
 import type { BackupRepository } from './backupRepository'
+import type { AreaRepository } from './areaRepository'
 import type { CategoryRepository } from './categoryRepository'
 import type { CheckInRepository } from './checkInRepository'
 import type { FeatureRepository } from './featureRepository'
 import { firestore } from './firebaseApp'
 import { createFirestoreActivityRepository } from './firestoreActivityRepository'
 import { createFirestoreBackupRepository } from './firestoreBackupRepository'
+import { createFirestoreAreaRepository } from './firestoreAreaRepository'
 import { createFirestoreCategoryRepository } from './firestoreCategoryRepository'
 import { createFirestoreCheckInRepository } from './firestoreCheckInRepository'
 import { createFirestoreFeatureRepository } from './firestoreFeatureRepository'
@@ -32,6 +34,7 @@ import type { JournalRepository } from './journalRepository'
 import type { ListRepository } from './listRepository'
 import { createLocalActivityRepository } from './localActivityRepository'
 import { createLocalBackupRepository } from './localBackupRepository'
+import { createLocalAreaRepository } from './localAreaRepository'
 import { createLocalCategoryRepository } from './localCategoryRepository'
 import { createLocalCheckInRepository } from './localCheckInRepository'
 import { createLocalFeatureRepository } from './localFeatureRepository'
@@ -89,6 +92,8 @@ export interface AccountStorage {
   readonly nudge: NudgeRepository
   /** The Balance page's categories (BAL-1). */
   readonly categories: CategoryRepository
+  /** The areas of life, each bound to tags (AREA-1). */
+  readonly areas: AreaRepository
   /** The activity log, a day at a time (ACT-1). */
   readonly activities: ActivityRepository
   /** Whether the check-in is on, and the hours it keeps to (STORE-52). */
@@ -156,6 +161,7 @@ function createFirestoreAccountStorage(account: Account): AccountStorage {
   const warmUp = createFirestoreWarmUpRepository(firestore, accountId)
   const nudge = createFirestoreNudgeRepository(firestore, accountId)
   const categories = createFirestoreCategoryRepository(firestore, accountId)
+  const areas = createFirestoreAreaRepository(firestore, accountId)
   const activities = createFirestoreActivityRepository(firestore, accountId)
   const checkIn = createFirestoreCheckInRepository(firestore, accountId)
   const features = createFirestoreFeatureRepository(firestore, accountId)
@@ -175,6 +181,7 @@ function createFirestoreAccountStorage(account: Account): AccountStorage {
     warmUp,
     nudge,
     categories,
+    areas,
     activities,
     checkIn,
     features,
@@ -190,7 +197,7 @@ function createFirestoreAccountStorage(account: Account): AccountStorage {
         importLocalTasks(tasks).catch((error: unknown) => {
           console.warn('Could not move the tasks kept in this browser into the account; will try again next time.', error)
         }),
-        importGuestAccount(tasks, lists, goals, tags, prizes, rewards, warmUp, nudge, categories, activities, checkIn, features, habitSettings, journal, notes, xp).catch((error: unknown) => {
+        importGuestAccount(tasks, lists, goals, tags, prizes, rewards, warmUp, nudge, categories, areas, activities, checkIn, features, habitSettings, journal, notes, xp).catch((error: unknown) => {
           console.warn('Could not move the guest data into the account; will try again next time.', error)
         }),
       ])
@@ -216,6 +223,7 @@ function createGuestAccountStorage(): AccountStorage {
     warmUp: createLocalWarmUpRepository(),
     nudge,
     categories: createLocalCategoryRepository(),
+    areas: createLocalAreaRepository(),
     activities: createLocalActivityRepository(),
     checkIn: createLocalCheckInRepository(),
     features: createLocalFeatureRepository(),

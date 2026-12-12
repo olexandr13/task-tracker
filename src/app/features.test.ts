@@ -57,7 +57,9 @@ describe('the pages there are (FEAT-2)', () => {
     expect(isViewOn('reflect', ['balance', 'activity'])).toBe(true)
     expect(isViewOn('reflect', ['tags', 'activity'])).toBe(true)
     expect(isViewOn('reflect', ['balance', 'activity', 'journal'])).toBe(true)
-    expect(isViewOn('reflect', ['balance', 'activity', 'journal', 'assistant'])).toBe(false)
+    expect(isViewOn('reflect', ['balance', 'activity', 'journal', 'assistant'])).toBe(true)
+    expect(isViewOn('reflect', ['balance', 'areas', 'activity', 'journal', 'assistant'])).toBe(false)
+    expect(isViewOn('reflect', ['tags', 'activity', 'journal', 'assistant'])).toBe(false)
   })
 
   it('keeps More however much is switched off: Settings is on it (UI-45)', () => {
@@ -94,7 +96,8 @@ describe('where the address of a page switched off lands (FEAT-2)', () => {
     expect(nearestViewOn('journal', ['journal'])).toBe('reflect')
     expect(nearestViewOn('journal', ['balance', 'activity', 'journal'])).toBe('reflect')
     expect(nearestViewOn('assistant', ['assistant'])).toBe('reflect')
-    expect(nearestViewOn('journal', ['balance', 'activity', 'journal', 'assistant'])).toBe('today')
+    expect(nearestViewOn('areas', ['areas'])).toBe('reflect')
+    expect(nearestViewOn('journal', ['balance', 'areas', 'activity', 'journal', 'assistant'])).toBe('today')
     expect(nearestViewOn('notes', ['notes'])).toBe('organize')
     expect(nearestViewOn('tags', ['tags'])).toBe('organize')
     expect(nearestViewOn('notes', ['tags', 'notes'])).toBe('more')
@@ -104,7 +107,7 @@ describe('where the address of a page switched off lands (FEAT-2)', () => {
   it('lands on Today when nothing above it is on', () => {
     expect(nearestViewOn('habits', ['habits'])).toBe('today')
     expect(nearestViewOn('rewards/history', ['rewards'])).toBe('today')
-    expect(nearestViewOn('balance', ['balance', 'activity', 'journal', 'assistant'])).toBe('today')
+    expect(nearestViewOn('balance', ['balance', 'areas', 'activity', 'journal', 'assistant'])).toBe('today')
   })
 
   it('lands on More for Notifications switched off (NOTIF-8)', () => {
@@ -135,11 +138,12 @@ describe('what the lists of pages hold', () => {
     expect(organizePagesShown(['tags', 'notes'])).toEqual([])
   })
 
-  it('leaves out Reflect’s pages that are off, Balance with the tags (UI-83, FEAT-4)', () => {
-    expect(reflectPagesShown([])).toEqual(['balance', 'activity', 'journal', 'assistant'])
+  it('leaves out Reflect’s pages that are off, Balance and Areas with the tags (UI-83, FEAT-4, AREA-1)', () => {
+    expect(reflectPagesShown([])).toEqual(['balance', 'areas', 'activity', 'journal', 'assistant'])
     expect(reflectPagesShown(['tags'])).toEqual(['activity', 'journal', 'assistant'])
-    expect(reflectPagesShown(['assistant'])).toEqual(['balance', 'activity', 'journal'])
-    expect(reflectPagesShown(['balance', 'activity', 'journal', 'assistant'])).toEqual([])
+    expect(reflectPagesShown(['assistant'])).toEqual(['balance', 'areas', 'activity', 'journal'])
+    expect(reflectPagesShown(['areas'])).toEqual(['balance', 'activity', 'journal', 'assistant'])
+    expect(reflectPagesShown(['balance', 'areas', 'activity', 'journal', 'assistant'])).toEqual([])
   })
 
   it('heads each section\'s strip with the section, then what is under it in the sidebar (UI-84)', () => {
@@ -152,7 +156,7 @@ describe('what the lists of pages hold', () => {
     ])
     expect(sectionPagesShown('modes', ['habits'])).toEqual(['modes', 'modes/procrastination', 'modes/nudge', 'modes/check-in'])
     expect(sectionPagesShown('organize', [])).toEqual(['organize', 'tags', 'notes'])
-    expect(sectionPagesShown('reflect', ['journal'])).toEqual(['reflect', 'balance', 'activity', 'assistant'])
+    expect(sectionPagesShown('reflect', ['journal'])).toEqual(['reflect', 'balance', 'areas', 'activity', 'assistant'])
   })
 
   it('lists the Inbox and every list, in the sidebar\'s order, on the Lists strip (UI-84, LST-13)', () => {

@@ -47,5 +47,5 @@ export function readList(data: unknown): List | null {
     return null
   }
 
-  return { id, name, createdAt, order, sharedWith: [], sharedBy: null }
+  return { id, name, createdAt, order, sharedWith: [], sharedBy: null, handingTo: null }
 }

@@ -121,32 +121,41 @@ export function renameCategory(category: Category, name: string): Category {
 }
 
 /**
- * Binds a tag to the category, so the time of every task carrying it counts
- * there. A name already known — `known` is every tag there is — keeps the
- * spelling it has there, as on a task (`addTag`). A category bound to it already
- * is handed back as it is.
+ * Whatever is bound to tags by name — a Balance category, an area of life
+ * (./area) — so the binding is written once for all of them.
  */
-export function bindTag(category: Category, name: string, known: readonly string[] = []): Category {
-  const bare = normalizeTag(name)
-  if (category.tags.some((tag) => sameTag(tag, bare))) return category
-
-  const spelled = known.find((tag) => sameTag(tag, bare)) ?? bare
-  return { ...category, tags: distinctTags([...category.tags, spelled]) }
+export interface TagBound {
+  /** The tags bound, each once, alphabetically. */
+  readonly tags: readonly string[]
 }
 
-/** Unbinds a tag, whatever case it is named in. A category without it is handed back as it is. */
-export function unbindTag(category: Category, name: string): Category {
-  const kept = category.tags.filter((tag) => !sameTag(tag, name))
-  return kept.length === category.tags.length ? category : { ...category, tags: kept }
+/**
+ * Binds a tag to the category (or area), so every task carrying it counts
+ * there. A name already known — `known` is every tag there is — keeps the
+ * spelling it has there, as on a task (`addTag`). One bound to it already
+ * is handed back as it is.
+ */
+export function bindTag<T extends TagBound>(bound: T, name: string, known: readonly string[] = []): T {
+  const bare = normalizeTag(name)
+  if (bound.tags.some((tag) => sameTag(tag, bare))) return bound
+
+  const spelled = known.find((tag) => sameTag(tag, bare)) ?? bare
+  return { ...bound, tags: distinctTags([...bound.tags, spelled]) }
+}
+
+/** Unbinds a tag, whatever case it is named in. One without it is handed back as it is. */
+export function unbindTag<T extends TagBound>(bound: T, name: string): T {
+  const kept = bound.tags.filter((tag) => !sameTag(tag, name))
+  return kept.length === bound.tags.length ? bound : { ...bound, tags: kept }
 }
 
 /**
  * A tag renamed (TAG-24), written through to every category bound to it, which
- * stays bound under the new name (BAL-11). A category bound to both names is
- * left with the tag once. One without the tag is handed back as it was, so only
- * the ones that change are saved.
+ * stays bound under the new name (BAL-11) — or every area (AREA-12). One bound
+ * to both names is left with the tag once. One without the tag is handed back
+ * as it was, so only the ones that change are saved.
  */
-export function renameTagInCategories(categories: readonly Category[], from: string, to: string): Category[] {
+export function renameTagInCategories<T extends TagBound>(categories: readonly T[], from: string, to: string): T[] {
   const name = normalizeTag(to)
 
   return categories.map((category) => {
@@ -156,10 +165,10 @@ export function renameTagInCategories(categories: readonly Category[], from: str
 }
 
 /**
- * A tag deleted (TAG-22), unbound from every category bound to it (BAL-11).
- * One without the tag is handed back as it was.
+ * A tag deleted (TAG-22), unbound from every category bound to it (BAL-11), or
+ * every area (AREA-12). One without the tag is handed back as it was.
  */
-export function removeTagFromCategories(categories: readonly Category[], name: string): Category[] {
+export function removeTagFromCategories<T extends TagBound>(categories: readonly T[], name: string): T[] {
   return categories.map((category) => unbindTag(category, name))
 }
 
