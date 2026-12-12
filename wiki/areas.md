@@ -31,8 +31,10 @@ touches no task.
   line of up to 30 characters — `Family & friends` will do — its spaces squeezed. A name another area
   has already, whatever its case, makes nothing: the box says so and keeps what was typed. **Add**
   with nothing typed says to type a name first rather than being dimmed. There can be **at most
-  eight** areas, one for each colour the wheel has: a ninth is refused the same way, saying so. The
-  areas are listed in the order they were made, a new one at the end, each with its colour's swatch.
+  twelve** areas, as many as the wheel has room to name round its rim: a thirteenth is refused the
+  same way, saying so. The wheel has eight colours; from the ninth area on they come round again,
+  the spokes and the names keeping neighbours of one colour apart. The areas are listed in the order
+  they were made, a new one at the end, each with its colour's swatch.
 - **AREA-3** Beside each area a pencil **renames it in place**, as a Balance category is (BAL-8): the
   name turns into a box with the caret in it, and Enter or leaving the box renames it. Escape, or the
   name unchanged, leaves it as it was. A name another area has is refused, and the row says so and

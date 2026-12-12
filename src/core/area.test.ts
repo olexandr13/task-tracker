@@ -67,7 +67,8 @@ describe('the areas', () => {
     expect(made).toMatchObject({ name: 'Health', tags: [], createdAt: TUE_15.toISOString() })
   })
 
-  it('allows as many as the wheel has colours', () => {
+  it('allows more areas than the wheel has colours, up to as many as it has room to name', () => {
+    expect(MAX_AREAS).toBeGreaterThan(8)
     const full = Array.from({ length: MAX_AREAS }, (_, index) => area(`Area ${String(index)}`))
 
     expect(isAreaLimitReached(full.slice(1))).toBe(false)

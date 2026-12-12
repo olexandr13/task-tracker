@@ -105,7 +105,9 @@ export function WheelOfLifeChart({ wheel, period }: WheelOfLifeChartProps) {
           const middle = -Math.PI / 2 + (index + 0.5) * span
           const cos = Math.cos(middle)
           const sin = Math.sin(middle)
-          const anchor = cos > 0.3 ? 'start' : cos < -0.3 ? 'end' : 'middle'
+          // Centred only right over or under the wheel: a name centred a little to one side would
+          // reach across the top into its neighbour's, as the twelve of a full wheel would.
+          const anchor = cos > 0.1 ? 'start' : cos < -0.1 ? 'end' : 'middle'
           // Under the wheel the two lines hang below their point; above it they stand on it.
           const top = sin > 0.3 ? 4 : sin < -0.3 ? -14 : -4
           const x = CENTRE + LABEL_RADIUS * cos

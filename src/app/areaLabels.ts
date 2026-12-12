@@ -64,5 +64,5 @@ export const AREA_NAME_EMPTY = 'Type a name for the area first.'
 
 export const AREA_NAME_TOO_LONG = `An area name can be at most ${String(MAX_AREA_NAME_LENGTH)} characters, on one line.`
 
-/** Why a ninth area is refused (AREA-2). */
-export const AREA_LIMIT = `You can have up to ${String(MAX_AREAS)} areas, one for each colour on the wheel.`
+/** Why one area more than there can be is refused (AREA-2). */
+export const AREA_LIMIT = `You can have up to ${String(MAX_AREAS)} areas, as many as the wheel has room to name.`

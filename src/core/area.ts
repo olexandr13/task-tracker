@@ -37,8 +37,12 @@ export interface Area {
 /** As long a name as an area is given room for, on the wheel and in its row. */
 export const MAX_AREA_NAME_LENGTH = 30
 
-/** The most areas there can be: one for each colour the wheel has, as a wheel of life has eight spokes. */
-export const MAX_AREAS = 8
+/**
+ * The most areas there can be: as many as the wheel has room to name round its
+ * rim. Past the eighth the colours come round again (the wheel has eight), the
+ * spokes and the names telling neighbours of one colour apart.
+ */
+export const MAX_AREAS = 12
 
 export class InvalidAreaError extends Error {
   constructor(name: string) {

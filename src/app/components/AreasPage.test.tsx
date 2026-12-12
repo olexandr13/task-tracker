@@ -100,14 +100,14 @@ describe('the areas (AREA-2 to AREA-4, AREA-9)', () => {
     expect(screen.getByRole('alert').textContent).toBe('There is an area called that already.')
   })
 
-  it('refuses one more than the wheel has colours, saying so', async () => {
+  it('refuses one more than the wheel has room for, saying so', async () => {
     const full = Array.from({ length: MAX_AREAS }, (_, index) => createArea(`Area ${String(index)}`))
     const { user, onAdd } = setUp({ areas: full })
 
     await user.type(screen.getByRole('textbox', { name: 'Name of the new area' }), 'Fun{Enter}')
 
     expect(onAdd).not.toHaveBeenCalled()
-    expect(screen.getByRole('alert').textContent).toMatch(/up to 8 areas/)
+    expect(screen.getByRole('alert').textContent).toMatch(/up to 12 areas/)
   })
 
   it('renames an area in place, and Escape gives the rename up', async () => {
