@@ -238,7 +238,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
   const journal = useJournal(storage.journal, storageProblem.report, xp.record)
   // Anything written down to keep (NOTE-1).
   const notes = useNotes(storage.notes, storageProblem.report)
-  // Suggestions from Gemini, on a key kept on this device alone (AI-1, AI-2).
+  // The assistant, asked through Gemini on a key kept on this device alone (AI-1, AI-2).
   const assistant = useAssistant(geminiAssistantSource, deviceStorage.assistant)
   // Which parts of the app are in use, switched on Settings (FEAT-1): the
   // account's, so a feature turned off at the laptop is off at the phone.

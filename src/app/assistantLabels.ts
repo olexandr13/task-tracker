@@ -12,7 +12,7 @@ export const ASSISTANT_HEADING = 'Assistant'
 /** What the page is for and how it is used, in plain sentences, one thing each (UI-73). */
 export const ASSISTANT_INTRO = [
   'Ask the assistant anything. It knows your open and finished tasks, habits, goals, journal, logged time and notes, and answers other questions too.',
-  'Press one of the suggestions to ask it straight away, or type your own question and press Enter. Shift+Enter starts a new line; on a phone, Enter starts a new line and the arrow sends. Cmd+Enter (Ctrl+Enter on Windows) always sends.',
+  'Type your question and press Enter. Shift+Enter starts a new line; on a phone, Enter starts a new line and the arrow sends. Cmd+Enter (Ctrl+Enter on Windows) always sends.',
   'You can send another question while it is still answering: it waits its turn and goes once the answer before it is in.',
   'It remembers the conversation, so you can ask a follow-up such as "Why that one first?". Press "New chat" to start over; each new day starts a new chat too.',
   'Your earlier chats are under the clock button beside "New chat". Press one to read it again or carry on with it, or press its bin to delete it.',
@@ -63,21 +63,6 @@ function describeChatDay(at: string, now: Date): string {
     ...(moment.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
   })
 }
-
-/**
- * The questions offered under the box (AI-10), each asked as it reads when
- * pressed: the ones the app is most often opened for.
- */
-export const ASSISTANT_SUGGESTIONS = [
-  'What should I do now?',
-  'Plan my day',
-  'Analyze yesterday',
-  'Analyze this week',
-  'Plan tomorrow',
-  'How are my habits going?',
-  'What am I putting off?',
-  'Review my goals',
-] as const
 
 /** How each side of the conversation is named to a screen reader. */
 export const MESSAGE_LABELS = { user: 'You', model: 'Assistant' } as const

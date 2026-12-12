@@ -13,13 +13,12 @@ the question goes straight from the browser to Google.
 - **AI-1** **Assistant** is a page of its own, at `#/assistant` (UI-36), with sparkles for its
   glyph and an entry in the sidebar under **Reflect**, after the Journal (UI-30, UI-83), and a row
   on Reflect's page. It opens on the heading **Assistant** with an **i** beside it (UI-73), saying
-  in plain sentences that it answers anything and what it knows, how the suggestions and follow-ups
-  work, where the earlier chats are (AI-14), that it can change the tasks when asked and how to
+  in plain sentences that it answers anything and what it knows, how questions and follow-ups
+  are asked, where the earlier chats are (AI-14), that it can change the tasks when asked and how to
   undo that (AI-15, AI-16), that the data and the conversation are sent to Google
   each time, that parts switched off are not, and that the chats stay on the device. Under the heading is the conversation
   (AI-11), in a column at most 48rem wide. Before anything is asked, it is a sparkles glyph in a
-  round blue badge, a line saying anything may be asked, and the suggestions under it (AI-10), all
-  in the middle of the page. At the foot of the screen — above the phone's bar, over the
+  round blue badge and a line saying anything may be asked, in the middle of the page. At the foot of the screen — above the phone's bar, over the
   conversation as it scrolls, fading it out above it — is a rounded box for a question,
   `Ask anything…`, with a round **Send** button inside it at the right, an arrow pointing up: grey
   while the box is empty, blue once something is typed. The box starts one line high and grows with
@@ -44,7 +43,7 @@ the question goes straight from the browser to Google.
   to Google in a request header, not in the address.
 - **AI-3** On a device with **no key**, the page says the assistant needs one and where to give it
   — Settings, Assistant under Features, the arrow in front of it — with an **Open Settings** button,
-  in place of the box and the suggestions. A conversation kept from before still shows above it.
+  in place of the box. A conversation kept from before still shows above it.
 
 ## What it knows
 
@@ -57,7 +56,7 @@ the question goes straight from the browser to Google.
   stalled; for a day or a week, what got done, where the time went, how the habits held, what the
   journal says and what was put off, then one or two things to do differently; for a plan, the day
   in order with the hardest thing early; about 200 words unless more is needed; in the language of
-  the last message, or of the tasks and journal for the app's English suggestions — and then the
+  the last message — and then the
   data, in plain lines, each task, habit and finished task named first by an **id in brackets**
   (AI-15) — the first eight characters of its own id, more where another's starts the same:
   - the day, its weekday and the time;
@@ -110,14 +109,6 @@ the question goes straight from the browser to Google.
   the box, unless something new was typed there meanwhile, to be sent again; so do any waiting
   behind it (AI-13), none of which are sent, each after the one before it with a blank line
   between.
-- **AI-10** The **suggestions** are pills, each a question asked **as it reads
-  the moment it is pressed**: *What should I do now?*, *Plan my day*, *Analyze yesterday*, *Analyze
-  this week*, *Plan tomorrow*, *How are my habits going?*, *What am I putting off?* and *Review my
-  goals*. Before anything is asked they stand in the middle of the page (AI-1); after, they are a
-  row just above the box, held at the foot of the screen with it — on a phone one line that scrolls
-  sideways, on a wide screen wrapping. They are there whatever has been asked, so one can follow
-  anything; one pressed while an answer is on its way waits its turn, as a typed question does
-  (AI-13).
 - **AI-11** It is a **conversation**: each question is sent with the turns before it, so a
   follow-up — *Why that one first?*, *And tomorrow?* — is read in the light of what was said.
   **New chat** — an outlined pill with a pen-on-a-page glyph — beside the heading once anything has been asked, **starts over** at once, with no
@@ -126,7 +117,7 @@ the question goes straight from the browser to Google.
 
 - **AI-12** **Each day starts a new chat.** A chat is over once a new day has begun since its
   latest turn — or since it was opened from the history (AI-14): the page opens on a fresh one, with
-  the suggestions in the middle (AI-1) and no **New chat**, and the next question is sent without
+  no **New chat**, and the next question is sent without
   the old turns. Nothing has to happen at midnight: the old chat simply moves to the history.
   Questions waiting their turn (AI-13) stay in the chat they were asked in, past midnight or not.
 
@@ -205,7 +196,7 @@ and why it failed), `src/storage/assistantDeviceRepository.ts`, `assistantDevice
 `localStorageAssistantDeviceRepository.ts` (the key and the chats, on this device),
 `src/app/useAssistant.ts` (holding them, and asking), `src/app/components/AssistantPage.tsx` (the
 page), `src/app/components/AssistantSettings.tsx` (the key, under its switch),
-`src/app/assistantLabels.ts` (wording and the suggestions), `src/app/components/AssistantIcon.tsx`,
+`src/app/assistantLabels.ts` (wording), `src/app/components/AssistantIcon.tsx`,
 `src/app/TasksScreen.tsx` (what is read, less the parts switched off, and the tasks changed),
 `src/app/useTasks.ts` (`applyChange`), `src/app/view.ts`.
 **Tested in:** `src/core/assistant.test.ts`, `src/core/assistantChats.test.ts`, `src/core/assistantEdits.test.ts`, `src/storage/geminiAssistantSource.test.ts`,

@@ -14,7 +14,6 @@ import {
   ASSISTANT_FAILURES,
   ASSISTANT_HEADING,
   ASSISTANT_INTRO,
-  ASSISTANT_SUGGESTIONS,
   CHAT_DELETED,
   CHAT_HISTORY,
   DELETE_CHAT,
@@ -49,8 +48,6 @@ const primary =
   'inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-700 active:bg-blue-700 md:min-h-9 dark:bg-blue-500 dark:hover:bg-blue-400'
 const newChat =
   'inline-flex min-h-9 items-center gap-1.5 rounded-full border border-neutral-200 bg-white py-1 pr-3.5 pl-3 text-sm font-medium text-neutral-700 shadow-xs transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 active:bg-blue-50 md:min-h-8 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-blue-800 dark:hover:bg-blue-950/40 dark:hover:text-blue-300'
-const suggestion =
-  'inline-flex min-h-9 shrink-0 items-center rounded-full border border-neutral-200 bg-white px-3 text-sm whitespace-nowrap text-neutral-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 active:bg-blue-50 md:min-h-8 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:border-blue-800 dark:hover:bg-blue-950/40 dark:hover:text-blue-300'
 const roundButton =
   'grid size-9 shrink-0 place-items-center rounded-full border border-neutral-200 bg-white text-neutral-600 shadow-xs transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 active:bg-blue-50 md:size-8 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:border-blue-800 dark:hover:bg-blue-950/40 dark:hover:text-blue-300'
 const time = 'px-1 text-xs text-neutral-500 dark:text-neutral-400'
@@ -79,11 +76,9 @@ interface AssistantPageProps {
 }
 
 /**
- * The assistant (AI-1): the conversation, and under it the suggestions
- * (AI-10) and the box to ask in, held at the foot of the screen so a question
- * can be asked wherever the conversation is scrolled to. Before anything is
- * asked the suggestions stand in the middle of the page instead. Without a key
- * it says where to give one (AI-3).
+ * The assistant (AI-1): the conversation, and under it the box to ask in,
+ * held at the foot of the screen so a question can be asked wherever the
+ * conversation is scrolled to. Without a key it says where to give one (AI-3).
  *
  * The box grows with what is typed, empties as a question is sent, and gets it
  * back if no answer came, so it can be sent again as it was. It can be sent
@@ -166,25 +161,6 @@ export function AssistantPage({
     send(draft)
   }
 
-  const suggestions = (inRow: boolean) => (
-    <ul
-      aria-label="Suggestions"
-      className={
-        inRow
-          ? '-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden'
-          : 'flex flex-wrap justify-center gap-2'
-      }
-    >
-      {ASSISTANT_SUGGESTIONS.map((question) => (
-        <li key={question} className="shrink-0">
-          <button type="button" onClick={() => { send(question) }} className={suggestion}>
-            {question}
-          </button>
-        </li>
-      ))}
-    </ul>
-  )
-
   const empty = draft.trim() === ''
 
   return (
@@ -221,7 +197,6 @@ export function AssistantPage({
             <AssistantIcon className="size-6" />
           </span>
           <p className="max-w-xs text-sm text-neutral-600 dark:text-neutral-400">{ASSISTANT_EMPTY}</p>
-          {suggestions(false)}
         </div>
       )}
 
@@ -275,7 +250,6 @@ export function AssistantPage({
         // bar. Its negative margin takes back the page's own bottom space, so it rests where it is
         // held and does not ride up at the end of the scroll.
         <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-4 -mb-8 flex flex-col gap-2.5 bg-linear-to-t from-neutral-50 from-75% to-transparent px-4 pt-6 pb-3 md:bottom-0 md:mx-0 md:px-0 md:pb-5 dark:from-neutral-950">
-          {talking && suggestions(true)}
           <form
             className="flex items-end gap-2 rounded-2xl border border-neutral-300 bg-white py-1.5 pr-1.5 pl-3.5 shadow-sm transition-colors focus-within:border-blue-500 dark:border-neutral-700 dark:bg-neutral-900 dark:focus-within:border-blue-400"
             onSubmit={(event) => {

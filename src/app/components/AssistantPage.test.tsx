@@ -4,10 +4,9 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ComponentProps } from 'react'
 import { createTask, NO_ASSISTANT_CHATS, type AssistantChat, type AssistantChats, type AssistantEdits, type AssistantMessage } from '../../core'
-import { ASSISTANT_SUGGESTIONS } from '../assistantLabels'
 import { AssistantPage } from './AssistantPage'
 
-/* The assistant's page (AI-1, AI-3, AI-6, AI-8, AI-10, AI-11 in wiki/assistant.md). */
+/* The assistant's page (AI-1, AI-3, AI-6, AI-8, AI-11 in wiki/assistant.md). */
 
 afterEach(cleanup)
 
@@ -85,17 +84,6 @@ describe('AssistantPage', () => {
     expect(box).toHaveProperty('value', 'Plan my week')
   })
 
-  it('asks a suggestion as it reads when pressed (AI-10)', async () => {
-    const { user, onAsk } = renderPage()
-
-    expect(within(screen.getByRole('list', { name: 'Suggestions' })).getAllByRole('button').map((chip) => chip.textContent)).toEqual([
-      ...ASSISTANT_SUGGESTIONS,
-    ])
-    await user.click(screen.getByRole('button', { name: 'Analyze yesterday' }))
-
-    expect(onAsk.mock.calls).toEqual([['Analyze yesterday']])
-  })
-
   it('shows the conversation, the answers with their lists and bold, and the question on its way (AI-6, AI-11)', () => {
     renderPage({
       messages: [
@@ -115,8 +103,10 @@ describe('AssistantPage', () => {
   it('sends another question while an answer is on its way (AI-13)', async () => {
     const { user, onAsk } = renderPage({ messages: [{ role: 'user', text: 'Hi', at: NOW.toISOString() }], pending: ['Hi again'] })
 
-    await user.type(screen.getByRole('textbox', { name: 'Your question' }), 'One more{Enter}')
-    await user.click(screen.getByRole('button', { name: 'Plan my day' }))
+    const box = screen.getByRole('textbox', { name: 'Your question' })
+    await user.type(box, 'One more{Enter}')
+    await user.type(box, 'Plan my day')
+    await user.click(screen.getByRole('button', { name: 'Send' }))
 
     expect(onAsk.mock.calls).toEqual([['One more'], ['Plan my day']])
   })
@@ -196,11 +186,10 @@ describe('AssistantPage', () => {
     expect(screen.queryByRole('button', { name: 'Chat history' })).toBeNull()
   })
 
-  it('says where to give a key while the device has none, with no box or suggestions (AI-3)', async () => {
+  it('says where to give a key while the device has none, with no box (AI-3)', async () => {
     const { user, onOpenSettings } = renderPage({ hasKey: false })
 
     expect(screen.queryByRole('textbox')).toBeNull()
-    expect(screen.queryByRole('list', { name: 'Suggestions' })).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Open Settings' }))
 
     expect(onOpenSettings).toHaveBeenCalledOnce()
