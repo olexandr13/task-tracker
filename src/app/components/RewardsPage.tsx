@@ -21,6 +21,7 @@ import { InfoButton } from './InfoButton'
 import { RewardTotals } from './RewardTotals'
 import { StarIcon } from './StarIcon'
 import { TrophyIcon } from './TrophyIcon'
+import { plural, t } from '../language'
 
 interface RewardsPageProps {
   entries: readonly RewardEntry[]
@@ -90,54 +91,54 @@ export function RewardsPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <section aria-label="Balance" className={`${card} flex flex-col gap-1 px-4 py-3.5`}>
+      <section aria-label={t({ en: 'Balance', uk: 'Баланс' })} className={`${card} flex flex-col gap-1 px-4 py-3.5`}>
         <div className="flex items-start justify-between gap-2">
           <p className="flex items-baseline gap-2">
             <span className="text-3xl font-semibold text-neutral-900 tabular-nums dark:text-neutral-100">{describeAmount(balance)}</span>
             <span className="text-sm text-neutral-500 dark:text-neutral-400">
-              {Math.abs(balance) === 1 ? 'point' : 'points'} to spend
+              {t({ en: `${plural(Math.abs(balance), { en: ['point', 'points'], uk: ['бал', 'бали', 'балів'] })} to spend`, uk: `${plural(Math.abs(balance), { en: ['point', 'points'], uk: ['бал', 'бали', 'балів'] })} на витрати` })}
             </span>
           </p>
-          <InfoButton label="Rewards">
+          <InfoButton label={t({ en: 'Rewards', uk: 'Нагороди' })}>
             <p className="flex items-center gap-1.5">
               <StarIcon className="size-3.5 shrink-0" />
-              Give a task a reward with its star, and every time it is done earns its points here.
+              {t({ en: 'Give a task a reward with its star, and every time it is done earns its points here.', uk: 'Дайте завданню нагороду зірочкою, і кожне його виконання приноситиме сюди бали.' })}
             </p>
             <h3 className="mt-1 text-sm font-medium text-neutral-900 dark:text-neutral-100">
-              Finish everything, earn extra
+              {t({ en: 'Finish everything, earn extra', uk: 'Виконайте все — отримайте більше' })}
             </h3>
-            <p>An extra bonus on top of what the tasks themselves earn, paid once everything in the period is done.</p>
+            <p>{t({ en: 'An extra bonus on top of what the tasks themselves earn, paid once everything in the period is done.', uk: 'Додатковий бонус понад те, що дають самі завдання, — нараховується, щойно все за період виконано.' })}</p>
           </InfoButton>
         </div>
         {worth !== null && (
-          <p className="text-sm text-neutral-500 tabular-nums dark:text-neutral-400">worth {worth}</p>
+          <p className="text-sm text-neutral-500 tabular-nums dark:text-neutral-400">{t({ en: `worth ${worth}`, uk: `це ${worth}` })}</p>
         )}
       </section>
 
-      <section aria-label="Earned" className="flex flex-col gap-2">
-        <h2 className={heading}>Earned</h2>
+      <section aria-label={t({ en: 'Earned', uk: 'Зароблено' })} className="flex flex-col gap-2">
+        <h2 className={heading}>{t({ en: 'Earned', uk: 'Зароблено' })}</h2>
         <RewardTotals totals={rewardTotals(entries, redemptions, now)} />
       </section>
 
-      <section aria-label="Bonuses" className="flex flex-col gap-2">
+      <section aria-label={t({ en: 'Bonuses', uk: 'Бонуси' })} className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className={heading}>Finish everything, earn extra</h2>
+          <h2 className={heading}>{t({ en: 'Finish everything, earn extra', uk: 'Виконайте все — отримайте більше' })}</h2>
           <button type="button" onClick={onOpenRules} className={link}>
-            {bonuses.today === null && bonuses.week === null && bonuses.month === null ? 'Set a bonus' : 'Change'}
+            {bonuses.today === null && bonuses.week === null && bonuses.month === null ? t({ en: 'Set a bonus', uk: 'Задати бонус' }) : t({ en: 'Change', uk: 'Змінити' })}
           </button>
         </div>
         <BonusTiles bonuses={bonuses} entries={entries} now={now} />
       </section>
 
       {cases !== null && (
-        <section aria-label="Cases" className="flex flex-col gap-2">
+        <section aria-label={t({ en: 'Cases', uk: 'Кейси' })} className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between gap-3">
             <h2 className={`${heading} flex items-center gap-2`}>
               <CasesIcon className="size-4 shrink-0 text-neutral-400 dark:text-neutral-500" />
               {VIEW_LABELS['rewards/cases']}
             </h2>
             <button type="button" onClick={onOpenCases} className={link}>
-              {cases.waiting ? 'Open it' : 'Open'}
+              {cases.waiting ? t({ en: 'Open it', uk: 'Відкрити його' }) : t({ en: 'Open', uk: 'Відкрити' })}
             </button>
           </div>
           <div
@@ -148,10 +149,10 @@ export function RewardsPage({
             <div className="flex min-w-0 flex-col gap-0.5">
               <p className="text-sm text-neutral-900 dark:text-neutral-100">
                 {cases.gave !== null
-                  ? `Opened today, for ${describePoints(cases.gave)}.`
+                  ? t({ en: `Opened today, for ${describePoints(cases.gave)}.`, uk: `Відкрито сьогодні, отримано ${describePoints(cases.gave)}.` })
                   : cases.waiting
-                    ? 'A case is waiting.'
-                    : 'Finish everything in Today to earn a case.'}
+                    ? t({ en: 'A case is waiting.', uk: 'Кейс чекає.' })
+                    : t({ en: 'Finish everything in Today to earn a case.', uk: 'Виконайте все в «Сьогодні», щоб отримати кейс.' })}
               </p>
               <p className={note}>{describeCasesOffer(cases.today, cases.daily, cases.share)}</p>
             </div>
@@ -159,7 +160,7 @@ export function RewardsPage({
         </section>
       )}
 
-      <section aria-label="Spending" className="grid gap-2 sm:grid-cols-2">
+      <section aria-label={t({ en: 'Spending', uk: 'Витрати' })} className="grid gap-2 sm:grid-cols-2">
         <div className={`${card} flex flex-col gap-1.5 px-4 py-3.5`}>
           <div className="flex items-baseline justify-between gap-3">
             <h2 className={`${heading} flex items-center gap-2`}>
@@ -167,17 +168,17 @@ export function RewardsPage({
               {VIEW_LABELS['rewards/prizes']}
             </h2>
             <button type="button" onClick={onOpenPrizes} className={link}>
-              {withinReach.length > 0 ? 'Spend points' : 'Open'}
+              {withinReach.length > 0 ? t({ en: 'Spend points', uk: 'Витратити бали' }) : t({ en: 'Open', uk: 'Відкрити' })}
             </button>
           </div>
           <p className="text-sm text-neutral-900 dark:text-neutral-100">
             {prizesOfKind(prizes, 'prize', pointValue).length === 0
-              ? 'Nothing to spend points on yet.'
+              ? t({ en: 'Nothing to spend points on yet.', uk: 'Поки нема на що витрачати бали.' })
               : withinReach.length === 0
-                ? 'Nothing within reach yet.'
-                : `Within reach: ${withinReach.map((prize) => prize.name).join(', ')}`}
+                ? t({ en: 'Nothing within reach yet.', uk: 'Поки нічого не по кишені.' })
+                : t({ en: `Within reach: ${withinReach.map((prize) => prize.name).join(', ')}`, uk: `По кишені: ${withinReach.map((prize) => prize.name).join(', ')}` })}
           </p>
-          <p className={note}>Small things, as often as you can afford them.</p>
+          <p className={note}>{t({ en: 'Small things, as often as you can afford them.', uk: 'Дрібниці — так часто, як можете собі дозволити.' })}</p>
         </div>
 
         <div className={`${card} flex flex-col gap-1.5 px-4 py-3.5`}>
@@ -187,17 +188,17 @@ export function RewardsPage({
               {VIEW_LABELS['rewards/wishlist']}
             </h2>
             <button type="button" onClick={onOpenWishlist} className={link}>
-              {wishes.length === 0 ? 'Add a wish' : 'Open'}
+              {wishes.length === 0 ? t({ en: 'Add a wish', uk: 'Додати бажання' }) : t({ en: 'Open', uk: 'Відкрити' })}
             </button>
           </div>
           <p className="text-sm text-neutral-900 dark:text-neutral-100">
             {saving === null
               ? wishes.length === 0
-                ? 'Nothing wished for yet.'
-                : 'Everything on it is within reach.'
-              : `Saving up for ${saving.name}: ${describePoints(pointsShort(saving, balance, pointValue) ?? 0)} to go.`}
+                ? t({ en: 'Nothing wished for yet.', uk: 'Бажань ще немає.' })
+                : t({ en: 'Everything on it is within reach.', uk: 'Усе в ньому по кишені.' })
+              : t({ en: `Saving up for ${saving.name}: ${describePoints(pointsShort(saving, balance, pointValue) ?? 0)} to go.`, uk: `Накопичуєте на «${saving.name}»: ще ${describePoints(pointsShort(saving, balance, pointValue) ?? 0)}.` })}
           </p>
-          <p className={note}>The big ones, bought once.</p>
+          <p className={note}>{t({ en: 'The big ones, bought once.', uk: 'Великі речі, які купують один раз.' })}</p>
         </div>
       </section>
     </div>

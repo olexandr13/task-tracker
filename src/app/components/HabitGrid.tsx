@@ -2,6 +2,7 @@ import { useRef, useState, type KeyboardEvent } from 'react'
 import { habitWeeks, toLocalDay, type LocalDay, type Task } from '../../core'
 import { describeHabitDay, monthStartedBy } from '../habitLabels'
 import { HABIT_DAY_TONES } from '../habitTones'
+import { plural, t } from '../language'
 
 /** A year of weeks is drawn; how many of them show depends on the room there is. */
 const WEEKS = 52
@@ -31,7 +32,7 @@ function weekColumn(weeksBack: number): string {
 }
 
 /** Rows run Monday to Sunday; every other one is named, as a calendar margin would. */
-const WEEKDAY_NAMES = ['Mon', '', 'Wed', '', 'Fri', '', '']
+const WEEKDAY_NAMES = [t({ en: 'Mon', uk: 'Пн' }), '', t({ en: 'Wed', uk: 'Ср' }), '', t({ en: 'Fri', uk: 'Пт' }), '', '']
 
 const margin = 'text-[9px] leading-3 text-neutral-400 dark:text-neutral-500'
 
@@ -92,7 +93,7 @@ export function HabitGrid({ task, now, onSetDay }: HabitGridProps) {
     <div className="@container">
       <div
         role="group"
-        aria-label={`Last ${String(WEEKS)} weeks: done on ${String(done)} ${done === 1 ? 'day' : 'days'}`}
+        aria-label={t({ en: `Last ${String(WEEKS)} weeks: done on ${String(done)} ${done === 1 ? 'day' : 'days'}`, uk: `Останні ${String(WEEKS)} тижнів: виконано ${String(done)} ${plural(done, { en: ['day', 'days'], uk: ['день', 'дні', 'днів'] })}` })}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setCurrent(null)
         }}

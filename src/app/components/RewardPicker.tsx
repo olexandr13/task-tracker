@@ -6,6 +6,7 @@ import { controlOff, controlOn, deleteControl, rowControlIcon, rowControlLabel }
 import { PickerPanel } from './PickerPanel'
 import { StarIcon } from './StarIcon'
 import { TrashIcon } from './TrashIcon'
+import { t } from '../language'
 
 /** What the box can hold: a reward, or 0 for none. */
 function isPoints(points: number): boolean {
@@ -54,12 +55,12 @@ export function RewardPicker({
   reward,
   startAt,
   onChange,
-  label = 'Reward',
+  label = t({ en: 'Reward', uk: 'Нагорода' }),
   hint,
   showAmount = false,
-  addLabel = 'Add reward',
-  noneLabel = 'No reward',
-  removeLabel = 'Remove reward',
+  addLabel = t({ en: 'Add reward', uk: 'Додати нагороду' }),
+  noneLabel = t({ en: 'No reward', uk: 'Без нагороди' }),
+  removeLabel = t({ en: 'Remove reward', uk: 'Прибрати нагороду' }),
   align = 'right',
 }: RewardPickerProps) {
   const [isOpen, setIsOpen] = useState(false)
@@ -173,7 +174,7 @@ export function RewardPicker({
             <p className="min-w-0 flex-1 px-1 pt-0.5 text-sm text-neutral-500 md:text-xs dark:text-neutral-400">
               {hint}
             </p>
-            <button type="button" onClick={finish} aria-label="Close" className={panelClear}>
+            <button type="button" onClick={finish} aria-label={t({ en: 'Close', uk: 'Закрити' })} className={panelClear}>
               ×
             </button>
           </div>
@@ -185,12 +186,12 @@ export function RewardPicker({
             reward to remove, rather than sliding across as the trash comes and goes.
           */}
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 pb-0.5 md:gap-1">
-            <div role="group" aria-label="Points" className="col-start-2 flex items-center gap-1.5 md:gap-1">
+            <div role="group" aria-label={t({ en: 'Points', uk: 'Бали' })} className="col-start-2 flex items-center gap-1.5 md:gap-1">
               <button
                 type="button"
                 onClick={() => { choose(base - 1) }}
                 disabled={base <= 0}
-                aria-label="Fewer points"
+                aria-label={t({ en: 'Fewer points', uk: 'Менше балів' })}
                 className={stepButton}
               >
                 −
@@ -207,7 +208,7 @@ export function RewardPicker({
                 onKeyDown={handleKeyDown}
                 // A number that cannot be points is not kept: the box goes back to what is.
                 onBlur={() => { if (!isValid) setTyped(String(settled)) }}
-                aria-label="Points"
+                aria-label={t({ en: 'Points', uk: 'Бали' })}
                 enterKeyHint="done"
                 className="w-16 [appearance:textfield] rounded-xl border border-neutral-300 bg-transparent px-2.5 py-2 text-center text-base tabular-nums text-neutral-900 focus:border-blue-500 focus:outline-none md:w-14 md:rounded-lg md:px-2 md:py-1 md:text-sm dark:border-neutral-700 dark:text-neutral-100 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               />
@@ -215,7 +216,7 @@ export function RewardPicker({
                 type="button"
                 onClick={() => { choose(base === 0 ? startAt : base + 1) }}
                 disabled={base >= MAX_REWARD}
-                aria-label="More points"
+                aria-label={t({ en: 'More points', uk: 'Більше балів' })}
                 className={stepButton}
               >
                 +

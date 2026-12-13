@@ -28,6 +28,7 @@ import { deleteControl, dragGrip } from '../rowControls'
 import { ChevronIcon } from './ChevronIcon'
 import { EmphasisGlyph, FormatTool } from './FormatTool'
 import { GripIcon } from './GripIcon'
+import { t } from '../language'
 
 const card = 'rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900'
 
@@ -251,8 +252,8 @@ export function JournalSection({ section, lines, folded, onFold, onAdd, onChange
         ref={setActivatorNodeRef}
         {...attributes}
         {...listeners}
-        aria-label={`Move “${labels.title}”`}
-        title="Drag to move"
+        aria-label={t({ en: `Move “${labels.title}”`, uk: `Перемістити «${labels.title}»` })}
+        title={t({ en: 'Drag to move', uk: 'Перетягніть, щоб перемістити' })}
         className={
           isDragging ? `${grip} opacity-100` : `${grip} opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100`
         }
@@ -286,7 +287,7 @@ export function JournalSection({ section, lines, folded, onFold, onAdd, onChange
         </h3>
         <div className="flex shrink-0 items-center gap-2">
         {writing && !folded && (
-          <div role="toolbar" aria-label={`Formatting “${labels.title}”`} className="flex items-center gap-0.5">
+          <div role="toolbar" aria-label={t({ en: `Formatting “${labels.title}”`, uk: `Форматування «${labels.title}»` })} className="flex items-center gap-0.5">
             {LINE_FORMATS.map((command) => (
               // Out of the Tab order: Tab from a line goes on to the next thing, and the keys do the same.
               <FormatTool key={command} command={command} pressed={formats.has(command)} onPress={format} tabIndex={-1}>
@@ -455,7 +456,7 @@ function JournalLine({ entry, number: shown, label, boxRef, onUp, onDown, onChan
       <button
         type="button"
         onClick={() => { onRemove(entry) }}
-        aria-label={`Delete “${journalPlainText(entry)}”`}
+        aria-label={t({ en: `Delete “${journalPlainText(entry)}”`, uk: `Видалити «${journalPlainText(entry)}»` })}
         // A thumb's size on a phone (UI-47); on a wide screen it shows on the line pointed at or being written.
         className={`-mr-2 grid size-10 shrink-0 place-items-center rounded-lg text-lg leading-none md:mr-0 md:size-6 md:rounded md:text-base md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100 md:focus-visible:opacity-100 ${deleteControl}`}
       >

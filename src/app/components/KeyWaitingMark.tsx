@@ -1,3 +1,5 @@
+import { t } from '../language'
+
 /**
  * A key is waiting, said wherever Cases is navigated from (CHST-22). A dot,
  * with the words behind it for a screen reader: a mark that is only a colour
@@ -11,7 +13,7 @@ export function KeyWaitingMark({ className }: { className?: string }) {
         aria-hidden="true"
         className={`size-2 shrink-0 rounded-full bg-amber-500 dark:bg-amber-400 ${className ?? ''}`}
       />
-      <span className="sr-only">a key is waiting</span>
+      <span className="sr-only">{t({ en: 'a key is waiting', uk: 'ключ чекає' })}</span>
     </>
   )
 }

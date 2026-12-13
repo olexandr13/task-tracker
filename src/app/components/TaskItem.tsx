@@ -330,7 +330,7 @@ export function TaskItem({
   // each giving up room to the rest when there is not enough.
   const tags =
     detailed && tagged ? (
-      <ul aria-label="Tags" className="flex min-w-0 gap-1 overflow-hidden">
+      <ul aria-label={t({ en: 'Tags', uk: 'Теги' })} className="flex min-w-0 gap-1 overflow-hidden">
         {task.tags.map((tag) => (
           <li key={tag} className={chip}>
             {tag}
@@ -1226,7 +1226,7 @@ export function TaskItem({
           <InactiveToggle
             inactive={task.inactive}
             onChange={(next) => { actions.changeInactive(task.id, next) }}
-            label={`Inactive: "${task.title}"`}
+            label={t({ en: `Inactive: "${task.title}"`, uk: `Неактивне: «${task.title}»` })}
           />
           <button
             type="button"

@@ -36,3 +36,9 @@ export function forTask(name: string, title: string): string {
 export function describeChecklistDone(done: number, total: number): string {
   return t({ en: `${String(done)} of ${String(total)} done`, uk: `виконано ${String(done)} з ${String(total)}` })
 }
+
+/** What a tag may be, said under its box when it is not. */
+export const TAG_RULE = t({
+  en: 'A tag is one word, without \\ / " # : * ? < > | or commas.',
+  uk: 'Тег — це одне слово без \\ / " # : * ? < > | і ком.',
+})

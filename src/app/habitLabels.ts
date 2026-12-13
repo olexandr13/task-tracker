@@ -9,7 +9,7 @@ import {
   type LocalDay,
   type RestStanding,
 } from '../core'
-import { locale, t } from './language'
+import { locale, plural, t } from './language'
 
 /**
  * How a habit's record reads on screen. The record itself is derived in
@@ -17,28 +17,31 @@ import { locale, t } from './language'
  */
 
 export const HABIT_DAY_LABELS: Record<HabitDayState, string> = {
-  done: 'Done',
-  skipped: 'Skipped',
-  missed: 'Missed',
-  pending: 'Not done yet',
-  untracked: 'Not tracked',
-  future: 'Still to come',
+  done: t({ en: 'Done', uk: 'Виконано' }),
+  skipped: t({ en: 'Skipped', uk: 'Пропущено' }),
+  missed: t({ en: 'Missed', uk: 'Пропущено без позначки' }),
+  pending: t({ en: 'Not done yet', uk: 'Ще не виконано' }),
+  untracked: t({ en: 'Not tracked', uk: 'Не відстежується' }),
+  future: t({ en: 'Still to come', uk: 'Ще попереду' }),
 }
 
 /** "1 day", "5 days". */
 export function describeDays(count: number): string {
-  return count === 1 ? '1 day' : `${String(count)} days`
+  return `${String(count)} ${plural(count, { en: ['day', 'days'], uk: ['день', 'дні', 'днів'] })}`
 }
 
 /** "3 of 7 habits done today": the page's count (HAB-41), as a screen reader hears it. */
 export function describeHabitsToday({ done, due }: HabitsToday): string {
-  return `${String(done)} of ${String(due)} ${due === 1 ? 'habit' : 'habits'} done today`
+  return t({
+    en: `${String(done)} of ${String(due)} ${due === 1 ? 'habit' : 'habits'} done today`,
+    uk: `Сьогодні виконано ${String(done)} з ${String(due)} ${plural(due, { en: ['habit', 'habits'], uk: ['звички', 'звичок', 'звичок'] })}`,
+  })
 }
 
 /** "No rests", "1 rest", "2 rests": what a habit has to spend while rests are limited (HAB-39). */
 export function describeRests(count: number): string {
-  if (count === 0) return 'No rests'
-  return count === 1 ? '1 rest' : `${String(count)} rests`
+  if (count === 0) return t({ en: 'No rests', uk: 'Немає перепочинків' })
+  return `${String(count)} ${plural(count, { en: ['rest', 'rests'], uk: ['перепочинок', 'перепочинки', 'перепочинків'] })}`
 }
 
 /**
@@ -46,7 +49,7 @@ export function describeRests(count: number): string {
  * days are still to be done in a row — or that it holds as many as it can.
  */
 export function describeNextRest({ left, nextIn }: RestStanding): string {
-  return left >= REST_MAX ? 'as many as it holds' : `next in ${describeDays(nextIn)}`
+  return left >= REST_MAX ? t({ en: 'as many as it holds', uk: 'стільки, скільки вміщує' }) : t({ en: `next in ${describeDays(nextIn)}`, uk: `наступний через ${describeDays(nextIn)}` })
 }
 
 /**
@@ -65,7 +68,10 @@ export function describeRestSpentHint(left: number): string {
  * no reward to pay for the skip with instead.
  */
 export function describeNoRest(nextIn: number): string {
-  return `No rests left, and this habit has no reward to pay for a skip with. It earns a rest for every ${String(REST_EVERY)} days in a row — ${String(nextIn)} more to go.`
+  return t({
+    en: `No rests left, and this habit has no reward to pay for a skip with. It earns a rest for every ${String(REST_EVERY)} days in a row — ${String(nextIn)} more to go.`,
+    uk: `Перепочинків не залишилося, а ця звичка не має нагороди, якою можна заплатити за пропуск. Вона отримує перепочинок за кожні ${String(REST_EVERY)} днів поспіль — ще ${String(nextIn)}.`,
+  })
 }
 
 /** The switch under Habits on Settings that limits rests (HAB-36). */

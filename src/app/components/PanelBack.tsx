@@ -1,6 +1,7 @@
 import type { Ref } from 'react'
 import { panelBack } from '../panelControls'
 import { ChevronIcon } from './ChevronIcon'
+import { t } from '../language'
 
 interface PanelBackProps {
   /** The group being looked at, which is the name the row that opened it carries. */
@@ -21,7 +22,7 @@ export function PanelBack({ name, onBack, ref }: PanelBackProps) {
       ref={ref}
       type="button"
       onClick={onBack}
-      aria-label={`Back from ${name.toLowerCase()}`}
+      aria-label={t({ en: `Back from ${name.toLowerCase()}`, uk: `Назад із розділу «${name}»` })}
       className={`${panelBack} text-neutral-900 dark:text-neutral-100`}
     >
       <ChevronIcon className="size-4 shrink-0 rotate-90 text-neutral-400 dark:text-neutral-500" />

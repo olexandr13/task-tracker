@@ -1,4 +1,5 @@
 import { describeLevelChange } from '../levelLabels'
+import { t } from '../language'
 
 interface LevelToastProps {
   from: number
@@ -29,12 +30,12 @@ export function LevelToast({ from, to, onOpen, onDismiss }: LevelToastProps) {
         onClick={onOpen}
         className="shrink-0 rounded-lg px-2 py-1 font-medium transition-colors hover:bg-white/15 dark:hover:bg-black/10"
       >
-        Open
+        {t({ en: 'Open', uk: 'Відкрити' })}
       </button>
       <button
         type="button"
         onClick={onDismiss}
-        aria-label="Dismiss"
+        aria-label={t({ en: 'Dismiss', uk: 'Закрити' })}
         className="shrink-0 rounded-lg px-2 py-1 text-lg leading-none opacity-70 transition-colors hover:bg-white/15 hover:opacity-100 dark:hover:bg-black/10"
       >
         ×

@@ -1,5 +1,6 @@
 import type { PeriodPoints, RewardPeriod } from '../../core'
 import { describeAmount, describePoints } from '../rewardLabels'
+import { t } from '../language'
 
 interface RewardTotalsProps {
   /** As `rewardTotals` gives them. */
@@ -7,10 +8,10 @@ interface RewardTotalsProps {
 }
 
 const PERIODS: readonly { readonly period: RewardPeriod; readonly label: string }[] = [
-  { period: 'today', label: 'Today' },
-  { period: 'week', label: 'This week' },
-  { period: 'month', label: 'This month' },
-  { period: 'year', label: 'This year' },
+  { period: 'today', label: t({ en: 'Today', uk: 'Сьогодні' }) },
+  { period: 'week', label: t({ en: 'This week', uk: 'Цей тиждень' }) },
+  { period: 'month', label: t({ en: 'This month', uk: 'Цей місяць' }) },
+  { period: 'year', label: t({ en: 'This year', uk: 'Цей рік' }) },
 ]
 
 /**

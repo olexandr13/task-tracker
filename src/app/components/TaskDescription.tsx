@@ -302,7 +302,7 @@ export function TaskDescription({ description, title, tags, knownTags, onChange,
         className={`${descriptionText} ${listText} w-full cursor-text break-words whitespace-pre-wrap`}
       >
         {description === '' ? (
-          <span className="text-neutral-400 dark:text-neutral-500">Add a description</span>
+          <span className="text-neutral-400 dark:text-neutral-500">{t({ en: 'Add a description', uk: 'Додати опис' })}</span>
         ) : (
           <FormattedText text={description} />
         )}
@@ -356,7 +356,7 @@ export function TaskDescription({ description, title, tags, knownTags, onChange,
               onMouseEnter={() => { setHighlighted(index) }}
               className={index === active ? `${suggestion} ${suggestionOn}` : `${suggestion} ${suggestionOff}`}
             >
-              <span className="min-w-0 truncate">{option.isNew ? `Create “${option.name}”` : option.name}</span>
+              <span className="min-w-0 truncate">{option.isNew ? t({ en: `Create “${option.name}”`, uk: `Створити «${option.name}»` }) : option.name}</span>
             </li>
           ))}
         </ul>

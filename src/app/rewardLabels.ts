@@ -25,51 +25,51 @@ import { plural, t } from './language'
 
 /** What each period's bonus reads as, where a task's title would be (RWD-28). */
 export const BONUS_TITLES: Record<Period, string> = {
-  today: 'All of Today done',
-  week: 'All of this week done',
-  month: 'All of this month done',
+  today: t({ en: 'All of Today done', uk: 'Усе в «Сьогодні» виконано' }),
+  week: t({ en: 'All of this week done', uk: 'Усе на цей тиждень виконано' }),
+  month: t({ en: 'All of this month done', uk: 'Усе на цей місяць виконано' }),
 }
 
 /** What each period is called in a sentence about it: `clearing This week`. */
 export const PERIOD_NAMES: Record<Period, string> = {
-  today: 'Today',
-  week: 'This week',
-  month: 'This month',
+  today: t({ en: 'Today', uk: 'Сьогодні' }),
+  week: t({ en: 'This week', uk: 'Цей тиждень' }),
+  month: t({ en: 'This month', uk: 'Цей місяць' }),
 }
 
 /** What each period's bonus is called where it is set, and on the tiles (RWD-30). */
 export const BONUS_LABELS: Record<Period, string> = {
-  today: `${PERIOD_NAMES.today} cleared`,
-  week: `${PERIOD_NAMES.week} cleared`,
-  month: `${PERIOD_NAMES.month} cleared`,
+  today: t({ en: `${PERIOD_NAMES.today} cleared`, uk: '«Сьогодні» виконано' }),
+  week: t({ en: `${PERIOD_NAMES.week} cleared`, uk: 'Тиждень виконано' }),
+  month: t({ en: `${PERIOD_NAMES.month} cleared`, uk: 'Місяць виконано' }),
 }
 
 /** What each bonus is for, said in full under its name. */
 export const BONUS_HINTS: Record<Period, string> = {
-  today: 'Earned once a day, the moment everything in Today is done.',
-  week: 'Earned once a week, the moment everything this week asks for is done.',
-  month: 'Earned once a month, the moment everything this month asks for is done.',
+  today: t({ en: 'Earned once a day, the moment everything in Today is done.', uk: 'Нараховується раз на день, щойно все в «Сьогодні» виконано.' }),
+  week: t({ en: 'Earned once a week, the moment everything this week asks for is done.', uk: 'Нараховується раз на тиждень, щойно виконано все, що вимагає цей тиждень.' }),
+  month: t({ en: 'Earned once a month, the moment everything this month asks for is done.', uk: 'Нараховується раз на місяць, щойно виконано все, що вимагає цей місяць.' }),
 }
 
 /** What a bonus row on Rules says beside its name once the period has paid it (RWD-39). */
 export const BONUS_EARNED_TAGS: Record<Period, string> = {
-  today: 'Earned today',
-  week: 'Earned this week',
-  month: 'Earned this month',
+  today: t({ en: 'Earned today', uk: 'Отримано сьогодні' }),
+  week: t({ en: 'Earned this week', uk: 'Отримано цього тижня' }),
+  month: t({ en: 'Earned this month', uk: 'Отримано цього місяця' }),
 }
 
 /** What the reward for new tasks does, under its name on Rules (RWD-45). */
 export const NEW_TASK_REWARD_HINT =
-  'Every task you add starts with these points. You can still change them on the task. Tasks you already have keep theirs.'
+  t({ en: 'Every task you add starts with these points. You can still change them on the task. Tasks you already have keep theirs.', uk: 'Кожне нове завдання починається з цими балами. Їх можна змінити на самому завданні. Наявні завдання зберігають свої.' })
 
 /** What an opened case reads as, where a task's title would be (RWD-44). */
-export const CASE_TODAY_TITLE = 'Payday'
+export const CASE_TODAY_TITLE = t({ en: 'Payday', uk: 'Зарплата' })
 
 /** The Drop, where a task's title would be (RWD-44). */
-export const CASE_DAILY_TITLE = 'Drop'
+export const CASE_DAILY_TITLE = t({ en: 'Drop', uk: 'Сюрприз' })
 
 /** The Haul, where a task's title would be (RWD-44). */
-export const CASE_WEEK_TITLE = 'Haul'
+export const CASE_WEEK_TITLE = t({ en: 'Haul', uk: 'Улов' })
 
 /**
  * The title a ledger row carries: the task's, what the bonus was for (RWD-28),
@@ -81,7 +81,7 @@ export function describeEarningTitle(taskId: TaskId, taskTitles: ReadonlyMap<Tas
   if (taskId === CASE_TODAY_ID) return CASE_TODAY_TITLE
   if (taskId === CASE_DAILY_ID) return CASE_DAILY_TITLE
   if (taskId === CASE_WEEK_ID) return CASE_WEEK_TITLE
-  return taskTitles.get(taskId) ?? 'Deleted task'
+  return taskTitles.get(taskId) ?? t({ en: 'Deleted task', uk: 'Видалене завдання' })
 }
 
 /**
@@ -117,7 +117,7 @@ export function describePoints(points: number): string {
  * there will not be.
  */
 export function describeRewardHint(repeat: Repeat | null): string {
-  return repeat === null ? 'Points when it is done' : 'Points each time it is done'
+  return repeat === null ? t({ en: 'Points when it is done', uk: 'Бали, коли виконано' }) : t({ en: 'Points each time it is done', uk: 'Бали щоразу, коли виконано' })
 }
 
 /** What a completion earns, as a row spells it out under its star: `+5`. */
@@ -139,12 +139,12 @@ export function describeSkipCost(points: number): string {
  * redemption reads as its note.
  */
 export function describeRedemptionTitle(redemption: Redemption): string {
-  return isSkipPenalty(redemption) ? `Skipped “${redemption.note}”` : redemption.note
+  return isSkipPenalty(redemption) ? t({ en: `Skipped “${redemption.note}”`, uk: `Пропущено «${redemption.note}»` }) : redemption.note
 }
 
 /** What the toast says once a skip has cost points (HAB-34): `Skipped “stretch” and lost 2 points`. */
 export function describeSkipCharged(title: string, points: number): string {
-  return `Skipped “${title}” and lost ${describePoints(points)}`
+  return t({ en: `Skipped “${title}” and lost ${describePoints(points)}`, uk: `Пропущено «${title}», втрачено ${describePoints(points)}` })
 }
 
 /** What a skip button says it will cost, for its tooltip and a screen reader: `It costs 2 points`. */
@@ -160,7 +160,7 @@ export function describeRedeemedAt(redeemedAt: string, now: Date): string {
 /** The day a wish was bought: `Bought today`, `Bought 12 Sep` (RWD-40). */
 export function describeBoughtOn(boughtAt: string, now: Date): string {
   const day = describeDueDate(toLocalDay(new Date(boughtAt)), now)
-  return `Bought ${day.toLowerCase()}`
+  return t({ en: `Bought ${day.toLowerCase()}`, uk: `Куплено ${day.toLowerCase()}` })
 }
 
 /** The day a completion earned its points: Today, Yesterday, or a short date. */
@@ -239,7 +239,7 @@ function describeRateAmount(amount: number, currency: string): string {
 
 /** The rate itself, as the rules page says it: `1 point = ₴2.50`. */
 export function describePointValue(value: PointValue): string {
-  return `1 point = ${describeMoney(1, value) ?? ''}`
+  return t({ en: `1 point = ${describeMoney(1, value) ?? ''}`, uk: `1 бал = ${describeMoney(1, value) ?? ''}` })
 }
 
 /** What one of another currency is worth, as Rules and the lists say it: `$1 = ₴41.50` (RWD-49). */

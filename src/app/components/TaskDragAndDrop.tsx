@@ -17,6 +17,8 @@ import { useState, type ReactNode } from 'react'
 import type { ListId, Placement, Task, TaskId } from '../../core'
 import { RowMouseSensor, RowTouchSensor } from '../dragSensors'
 import { dropOutcome, isListDrop, onListOrRow } from '../taskDrop'
+import { t } from '../language'
+import { DRAG_INSTRUCTIONS } from '../dragLabels'
 
 interface TaskDragAndDropProps {
   /** The tasks shown, in the order they are shown: every row that can be picked up. */
@@ -70,24 +72,24 @@ export function TaskDragAndDrop({ tasks, onMove, onFile, children }: TaskDragAnd
   const ids = tasks.map((task) => task.id)
 
   function titleOf(id: UniqueIdentifier): string {
-    return tasks.find((task) => task.id === id)?.title ?? 'task'
+    return tasks.find((task) => task.id === id)?.title ?? t({ en: 'task', uk: 'завдання' })
   }
 
   function placeOf(over: Over): string {
     const data = over.data.current
-    if (isListDrop(data)) return data.listId === null ? 'the Inbox' : `the list ${data.name}`
-    return `position ${String(ids.indexOf(String(over.id)) + 1)} of ${String(ids.length)}`
+    if (isListDrop(data)) return data.listId === null ? t({ en: 'the Inbox', uk: '«Вхідні»' }) : t({ en: `the list ${data.name}`, uk: `список «${data.name}»` })
+    return t({ en: `position ${String(ids.indexOf(String(over.id)) + 1)} of ${String(ids.length)}`, uk: `позиція ${String(ids.indexOf(String(over.id)) + 1)} з ${String(ids.length)}` })
   }
 
   // The defaults read out ids, which are UUIDs; a person needs the title.
   const announcements: Announcements = {
     onDragStart: ({ active }) =>
-      `Picked up "${titleOf(active.id)}", position ${String(ids.indexOf(String(active.id)) + 1)} of ${String(ids.length)}.`,
+      t({ en: `Picked up "${titleOf(active.id)}", position ${String(ids.indexOf(String(active.id)) + 1)} of ${String(ids.length)}.`, uk: `Узято «${titleOf(active.id)}», позиція ${String(ids.indexOf(String(active.id)) + 1)} з ${String(ids.length)}.` }),
     onDragOver: ({ active, over }) =>
-      over === null ? `"${titleOf(active.id)}" is not over the list.` : `"${titleOf(active.id)}" is over ${placeOf(over)}.`,
+      over === null ? t({ en: `"${titleOf(active.id)}" is not over the list.`, uk: `«${titleOf(active.id)}» не над списком.` }) : t({ en: `"${titleOf(active.id)}" is over ${placeOf(over)}.`, uk: `«${titleOf(active.id)}» над: ${placeOf(over)}.` }),
     onDragEnd: ({ active, over }) =>
-      over === null ? `"${titleOf(active.id)}" dropped.` : `"${titleOf(active.id)}" dropped at ${placeOf(over)}.`,
-    onDragCancel: ({ active }) => `Moving "${titleOf(active.id)}" was cancelled.`,
+      over === null ? t({ en: `"${titleOf(active.id)}" dropped.`, uk: `«${titleOf(active.id)}» відпущено.` }) : t({ en: `"${titleOf(active.id)}" dropped at ${placeOf(over)}.`, uk: `«${titleOf(active.id)}» відпущено: ${placeOf(over)}.` }),
+    onDragCancel: ({ active }) => t({ en: `Moving "${titleOf(active.id)}" was cancelled.`, uk: `Переміщення «${titleOf(active.id)}» скасовано.` }),
   }
 
   function handleDragStart({ active }: DragStartEvent) {
@@ -112,7 +114,7 @@ export function TaskDragAndDrop({ tasks, onMove, onFile, children }: TaskDragAnd
     <DndContext
       sensors={sensors}
       collisionDetection={onListOrRow}
-      accessibility={{ announcements }}
+      accessibility={{ announcements, screenReaderInstructions: DRAG_INSTRUCTIONS }}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
       onDragCancel={handleDragCancel}

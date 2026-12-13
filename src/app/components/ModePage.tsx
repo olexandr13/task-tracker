@@ -5,6 +5,7 @@ import { VIEW_LABELS } from '../view'
 import { MODE_PAGE_ICONS } from '../viewIcons'
 import { InfoButton } from './InfoButton'
 import { ModeSwitch } from './ModeSwitch'
+import { t } from '../language'
 
 const card =
   'flex items-center gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-3.5 dark:border-neutral-800 dark:bg-neutral-900'
@@ -43,7 +44,7 @@ export function ModePage({ mode, settings }: { mode: ModeState; settings?: React
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-center gap-1.5 text-lg leading-6">
             {label}
-            <InfoButton label="What it does">
+            <InfoButton label={t({ en: 'What it does', uk: 'Що він робить' })}>
               <ul className="flex flex-col gap-2">
                 {MODE_POINTS[mode.view].map((point) => (
                   <li key={point} className="flex gap-2.5">
@@ -72,8 +73,8 @@ export function ModePage({ mode, settings }: { mode: ModeState; settings?: React
       </div>
 
       {settings !== undefined && (
-        <section aria-label="Settings" className="flex flex-col gap-2">
-          <h2 className={heading}>Settings</h2>
+        <section aria-label={t({ en: 'Settings', uk: 'Налаштування' })} className="flex flex-col gap-2">
+          <h2 className={heading}>{t({ en: 'Settings', uk: 'Налаштування' })}</h2>
           {settings}
         </section>
       )}

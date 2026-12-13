@@ -1,6 +1,7 @@
 import type { HourSlot, HoursWindow, LocalTime } from '../core'
 import type { NotifyPermission } from './browserNotification'
 import { describeTimeOfDay } from './dueLabels'
+import { plural, t } from './language'
 
 /**
  * How the check-in reads on screen: the hours it asks about, the question it
@@ -31,13 +32,16 @@ export function describeSlot(slot: HourSlot): string {
 
 /** What the check-in asks (CHECKIN-4): `What did you do 14:00–15:00?` */
 export function describeCheckInQuestion(slot: HourSlot): string {
-  return `What did you do ${describeSlot(slot)}?`
+  return t({ en: `What did you do ${describeSlot(slot)}?`, uk: `Що ви робили ${describeSlot(slot)}?` })
 }
 
 /** The day's other hours still to log, beside the question: `2 more hours not logged today`. */
 export function describeOthersNotLogged(others: number): string | null {
   if (others === 0) return null
-  return others === 1 ? '1 more hour not logged today' : `${String(others)} more hours not logged today`
+  return t({
+    en: others === 1 ? '1 more hour not logged today' : `${String(others)} more hours not logged today`,
+    uk: `Сьогодні не записано ще ${String(others)} ${plural(others, { en: ['hour', 'hours'], uk: ['годину', 'години', 'годин'] })}`,
+  })
 }
 
 /**
@@ -47,9 +51,15 @@ export function describeOthersNotLogged(others: number): string | null {
  */
 export function describeCheckInSilence({ from, to }: HoursWindow): string {
   if (from === to) {
-    return `Both ends at ${describeTimeOfDay(from)} means every hour: it asks all day and all night.`
+    return t({
+      en: `Both ends at ${describeTimeOfDay(from)} means every hour: it asks all day and all night.`,
+      uk: `Обидві межі о ${describeTimeOfDay(from)} — це щогодини: питає весь день і всю ніч.`,
+    })
   }
-  return `It asks nothing about the hours between ${describeTimeOfDay(to)} and ${describeTimeOfDay(from)}.`
+  return t({
+    en: `It asks nothing about the hours between ${describeTimeOfDay(to)} and ${describeTimeOfDay(from)}.`,
+    uk: `Про години між ${describeTimeOfDay(to)} і ${describeTimeOfDay(from)} не питає.`,
+  })
 }
 
 /**
@@ -60,13 +70,13 @@ export function describeCheckInSilence({ from, to }: HoursWindow): string {
 export function describeCheckInPermission(permission: NotifyPermission): string | null {
   switch (permission) {
     case 'denied':
-      return 'This browser is blocking notifications, so check-ins only show on screen. Allow them in the site’s settings to have them reach you elsewhere.'
+      return t({ en: 'This browser is blocking notifications, so check-ins only show on screen. Allow them in the site’s settings to have them reach you elsewhere.', uk: 'Цей браузер блокує сповіщення, тож чек-іни показуються лише на екрані. Дозвольте їх у налаштуваннях сайту, щоб отримувати їх і деінде.' })
     case 'home-screen':
-      return 'Safari has notifications only in PickMe opened from the Home Screen, so here check-ins only show on screen.'
+      return t({ en: 'Safari has notifications only in PickMe opened from the Home Screen, so here check-ins only show on screen.', uk: 'Safari дає сповіщення лише PickMe, відкритому з початкового екрана, тож тут чек-іни показуються лише на екрані.' })
     case 'unavailable':
-      return 'This browser has no notifications, so check-ins only show on screen.'
+      return t({ en: 'This browser has no notifications, so check-ins only show on screen.', uk: 'Цей браузер не підтримує сповіщень, тож чек-іни показуються лише на екрані.' })
     case 'default':
-      return 'Allow notifications when the browser asks, or check-ins only show on screen.'
+      return t({ en: 'Allow notifications when the browser asks, or check-ins only show on screen.', uk: 'Дозвольте сповіщення, коли браузер запитає, інакше чек-іни показуватимуться лише на екрані.' })
     case 'granted':
       return null
   }

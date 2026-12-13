@@ -1,6 +1,8 @@
 import { useState, type KeyboardEvent } from 'react'
 import { distinctTags, isTagName, matchTags, sameTag } from '../../core'
 import { panelOption as option, panelOptionOff as optionOff, panelOptionOn as optionOn } from '../panelControls'
+import { t } from '../language'
+import { TAG_RULE } from '../taskLabels'
 
 const hint = 'px-2 py-1.5 text-xs text-neutral-400 dark:text-neutral-500'
 
@@ -57,15 +59,15 @@ export function TagPanel({ tags, known, onAdd, onRemove, autoFocus = false }: Ta
         onKeyDown={handleKeyDown}
         // Opening the panel is asking to type a tag, so the caret is put there.
         autoFocus={autoFocus}
-        placeholder="Find or add a tag"
-        aria-label="Tag name"
+        placeholder={t({ en: 'Find or add a tag', uk: 'Знайти або додати тег' })}
+        aria-label={t({ en: 'Tag name', uk: 'Назва тегу' })}
         autoComplete="off"
         enterKeyHint="done"
         className="rounded-lg border border-neutral-300 bg-transparent px-2.5 py-2 text-base text-neutral-900 placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none md:px-2 md:py-1 md:text-sm dark:border-neutral-700 dark:text-neutral-100 dark:placeholder:text-neutral-500"
       />
 
       {shown.length > 0 && (
-        <div role="group" aria-label="Tags" className="flex max-h-60 flex-col overflow-y-auto pt-0.5">
+        <div role="group" aria-label={t({ en: 'Tags', uk: 'Теги' })} className="flex max-h-60 flex-col overflow-y-auto pt-0.5">
           {shown.map((tag) => {
             const chosen = tags.some((name) => sameTag(name, tag))
             return (
@@ -103,10 +105,10 @@ export function TagPanel({ tags, known, onAdd, onRemove, autoFocus = false }: Ta
       )}
 
       {typed !== '' && !isTagName(typed) && (
-        <p className={hint}>A tag is one word, without \ / " # : * ? &lt; &gt; | or commas.</p>
+        <p className={hint}>{TAG_RULE}</p>
       )}
 
-      {typed === '' && shown.length === 0 && <p className={hint}>Type a name to make the first tag.</p>}
+      {typed === '' && shown.length === 0 && <p className={hint}>{t({ en: 'Type a name to make the first tag.', uk: 'Введіть назву, щоб створити перший тег.' })}</p>}
     </>
   )
 }

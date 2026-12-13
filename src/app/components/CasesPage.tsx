@@ -35,6 +35,7 @@ import { CaseOpening } from './CaseOpening'
 import { CaseCards } from './CaseCards'
 import { CaseRules } from './CaseRules'
 import { InfoButton } from './InfoButton'
+import { t } from '../language'
 
 const heading = 'text-sm font-medium text-neutral-700 dark:text-neutral-300'
 const card = 'rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900'
@@ -203,7 +204,7 @@ export function CasesPage({ cases, practising, onPractisingChange }: CasesPagePr
   return (
     <div className="flex flex-col gap-6">
       <div className="flex">
-        <InfoButton label="Cases" heading={CASES_RULES_HEADING}>
+        <InfoButton label={t({ en: 'Cases', uk: 'Кейси' })} heading={CASES_RULES_HEADING}>
           <CaseRules countUnpaid={cases.settings.countUnpaid} />
         </InfoButton>
       </div>

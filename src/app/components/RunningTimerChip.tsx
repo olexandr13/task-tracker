@@ -1,5 +1,6 @@
 import { elapsedSeconds } from '../../core'
 import { describeElapsedClock } from '../durationLabels'
+import { t } from '../language'
 
 interface RunningTimerChipProps {
   title: string
@@ -26,7 +27,7 @@ export function RunningTimerChip({ title, startedAt, clock, onOpen, onStop }: Ru
       <button
         type="button"
         onClick={onOpen}
-        title="Go to the task"
+        title={t({ en: 'Go to the task', uk: 'Перейти до завдання' })}
         className="task-timer-running min-w-0 flex-1 truncate rounded-lg py-2 pr-1 pl-3 text-left transition-colors hover:bg-white/10 active:bg-white/10 dark:hover:bg-black/5 dark:active:bg-black/5"
       >
         Timer on “{title}” · {elapsed}
@@ -36,7 +37,7 @@ export function RunningTimerChip({ title, startedAt, clock, onOpen, onStop }: Ru
         onClick={onStop}
         className="shrink-0 rounded-lg px-3 py-2 font-medium text-red-300 transition-colors hover:bg-white/10 dark:text-red-600 dark:hover:bg-black/5"
       >
-        Stop
+        {t({ en: 'Stop', uk: 'Стоп' })}
       </button>
     </div>
   )

@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
 import { isRedemptionAmount, isRedemptionNote, MAX_REDEMPTION_NOTE } from '../../core'
 import { describePoints } from '../rewardLabels'
+import { t } from '../language'
 
 interface RedeemFormProps {
   /** The points there are to spend. */
@@ -26,11 +27,11 @@ export function RedeemForm({ balance, onRedeem }: RedeemFormProps) {
   const canRedeem = isAmount && amount <= balance && isRedemptionNote(note)
   const hint =
     balance < 1
-      ? 'Nothing to redeem yet: complete a task that has a reward to earn points.'
+      ? t({ en: 'Nothing to redeem yet: complete a task that has a reward to earn points.', uk: 'Поки нічого обмінювати: виконайте завдання з нагородою, щоб заробити бали.' })
       : points.trim() !== '' && !isAmount
-        ? 'Points are redeemed in whole numbers.'
+        ? t({ en: 'Points are redeemed in whole numbers.', uk: 'Бали обмінюються цілими числами.' })
         : isAmount && amount > balance
-          ? `You have ${describePoints(balance)}.`
+          ? t({ en: `You have ${describePoints(balance)}.`, uk: `У вас ${describePoints(balance)}.` })
           : null
 
   function redeem() {
@@ -55,7 +56,7 @@ export function RedeemForm({ balance, onRedeem }: RedeemFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} aria-label="Redeem points" className="flex flex-col gap-1.5">
+    <form onSubmit={handleSubmit} aria-label={t({ en: 'Redeem points', uk: 'Обміняти бали' })} className="flex flex-col gap-1.5">
       <div className="flex flex-col gap-2 sm:flex-row">
         <input
           type="number"
@@ -66,8 +67,8 @@ export function RedeemForm({ balance, onRedeem }: RedeemFormProps) {
           value={points}
           onChange={(event) => { setPoints(event.target.value) }}
           onKeyDown={handleKeyDown}
-          placeholder="Points"
-          aria-label="Points to redeem"
+          placeholder={t({ en: 'Points', uk: 'Бали' })}
+          aria-label={t({ en: 'Points to redeem', uk: 'Бали для обміну' })}
           className={`${field} tabular-nums sm:w-28`}
         />
         <input
@@ -77,8 +78,8 @@ export function RedeemForm({ balance, onRedeem }: RedeemFormProps) {
           onChange={(event) => { setNote(event.target.value) }}
           onKeyDown={handleKeyDown}
           maxLength={MAX_REDEMPTION_NOTE}
-          placeholder="What for?"
-          aria-label="What for"
+          placeholder={t({ en: 'What for?', uk: 'На що?' })}
+          aria-label={t({ en: 'What for', uk: 'На що' })}
           autoComplete="off"
           enterKeyHint="done"
           className={`${field} sm:flex-1`}
@@ -88,7 +89,7 @@ export function RedeemForm({ balance, onRedeem }: RedeemFormProps) {
           disabled={!canRedeem}
           className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:pointer-events-none disabled:opacity-40"
         >
-          Redeem
+          {t({ en: 'Redeem', uk: 'Обміняти' })}
         </button>
       </div>
 

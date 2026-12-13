@@ -16,6 +16,7 @@ import type { XpStanding } from '../useXp'
 import { InfoButton } from './InfoButton'
 import { LevelIcon } from './LevelIcon'
 import { Loading } from './Loading'
+import { t } from '../language'
 
 const card = 'rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900'
 interface LevelPageProps {
@@ -39,9 +40,9 @@ export function LevelPage({ standing, failed, startedOn, now }: LevelPageProps) 
       <div className="flex items-center gap-1.5">
         <h2 className="text-lg leading-6 text-neutral-900 dark:text-neutral-100">{LEVEL_HEADING}</h2>
         <InfoButton label={LEVEL_HEADING} heading={XP_RULES_HEADING}>
-          <p>Almost everything you get done gives a little XP, and more for bigger tasks. XP adds up to your level.</p>
-          <XpRuleTable caption="What gives XP" rules={XP_GAINS} tone="gain" />
-          <XpRuleTable caption="What takes XP away" rules={XP_LOSSES} tone="loss" />
+          <p>{t({ en: 'Almost everything you get done gives a little XP, and more for bigger tasks. XP adds up to your level.', uk: 'Майже все, що ви робите, дає трохи XP, а більші завдання — більше. XP складається у ваш рівень.' })}</p>
+          <XpRuleTable caption={t({ en: 'What gives XP', uk: 'Що дає XP' })} rules={XP_GAINS} tone="gain" />
+          <XpRuleTable caption={t({ en: 'What takes XP away', uk: 'Що забирає XP' })} rules={XP_LOSSES} tone="loss" />
           {XP_NOTES.map((line) => (
             <p key={line}>{line}</p>
           ))}
@@ -54,7 +55,7 @@ export function LevelPage({ standing, failed, startedOn, now }: LevelPageProps) 
       ) : standing === null ? (
         <Loading />
       ) : (
-        <section aria-label="Your level" className={`${card} flex flex-col gap-3 px-4 py-4`}>
+        <section aria-label={t({ en: 'Your level', uk: 'Ваш рівень' })} className={`${card} flex flex-col gap-3 px-4 py-4`}>
           <div className="flex items-center gap-3">
             <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
               <LevelIcon className="size-6" />
@@ -71,7 +72,7 @@ export function LevelPage({ standing, failed, startedOn, now }: LevelPageProps) 
           <div className="flex flex-col gap-1">
             <div
               role="progressbar"
-              aria-label={`Progress to level ${String(standing.level.level + 1)}`}
+              aria-label={t({ en: `Progress to level ${String(standing.level.level + 1)}`, uk: `Прогрес до рівня ${String(standing.level.level + 1)}` })}
               aria-valuenow={standing.level.into}
               aria-valuemin={0}
               aria-valuemax={standing.level.step}

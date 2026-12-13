@@ -5,6 +5,7 @@ import { BulletListIcon } from './BulletListIcon'
 import { EmphasisGlyph, FormatTool as Tool } from './FormatTool'
 import { formattedLists } from './FormattedText'
 import { NumberedListIcon } from './NumberedListIcon'
+import { t } from '../language'
 
 /** The browser's own editing command behind each button, so what it makes is what Enter and Backspace know how to carry on. */
 const COMMANDS: Readonly<Record<FormatCommand, string>> = {
@@ -195,7 +196,7 @@ export function NoteEditor({ text, label, onCommit, onCancel }: NoteEditorProps)
 
   return (
     <div ref={wrapper} onBlur={handleBlur} className="flex flex-col gap-2">
-      <div role="toolbar" aria-label="Formatting" className="-mx-1.5 flex items-center gap-0.5 md:-mx-1">
+      <div role="toolbar" aria-label={t({ en: 'Formatting', uk: 'Форматування' })} className="-mx-1.5 flex items-center gap-0.5 md:-mx-1">
         {(['bold', 'italic', 'strike'] as const).map((command) => (
           <Tool key={command} command={command} pressed={formats.has(command)} onPress={format}>
             <EmphasisGlyph command={command} />

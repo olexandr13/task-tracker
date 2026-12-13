@@ -15,6 +15,7 @@ import { controlOff, deleteControl } from '../rowControls'
 import { CommentIcon } from './CommentIcon'
 import { InfoButton } from './InfoButton'
 import { PencilIcon } from './PencilIcon'
+import { t } from '../language'
 
 /**
  * Logging time by hand and the sessions logged, as a panel lays them out: a
@@ -44,7 +45,7 @@ const quickNames = QUICK_SESSIONS.map((minutes) => `"+${describeDuration(minutes
 const quickList = `${quickNames.slice(0, -1).join(', ')} or ${quickNames.at(-1) ?? ''}`
 
 /** What would do, when a length typed cannot be read (TIME-11). */
-const LENGTH_HINT = 'Try 25m, 1h30 or 1:30, up to 24h.'
+const LENGTH_HINT = t({ en: 'Try 25m, 1h30 or 1:30, up to 24h.', uk: 'Спробуйте 25m, 1h30 або 1:30, до 24 год.' })
 
 /** The line between one part of a time panel and the next. */
 export const timeDivider = 'border-t border-neutral-200 pt-3 md:pt-2 dark:border-neutral-800'
@@ -74,7 +75,7 @@ export function LogTimeFields({
   comment,
   onCommentChange,
   onLog,
-  commentHint = 'Saved with the next time you log, or with Stop.',
+  commentHint = t({ en: 'Saved with the next time you log, or with Stop.', uk: 'Збережеться з наступним записом часу або кнопкою «Стоп».' }),
 }: LogTimeFieldsProps) {
   const [session, setSession] = useState('')
   const [isSessionInvalid, setIsSessionInvalid] = useState(false)
@@ -112,12 +113,12 @@ export function LogTimeFields({
     <div role="group" aria-labelledby={logHeading} className="flex flex-col gap-1.5 md:gap-1">
       <div className="flex items-center gap-1">
         <p id={logHeading} className={heading}>
-          Log time
+          {t({ en: 'Log time', uk: 'Записати час' })}
         </p>
-        <InfoButton label="Log time" heading="Logging time">
-          <p>Press {quickList} to log that much straight away.</p>
-          <p>For any other length, type it in the box under them, then press "Log" or Enter.</p>
-          <h3 className="mt-1 text-sm font-medium text-neutral-900 dark:text-neutral-100">What you can type</h3>
+        <InfoButton label={t({ en: 'Log time', uk: 'Записати час' })} heading={t({ en: 'Logging time', uk: 'Запис часу' })}>
+          <p>{t({ en: 'Press', uk: 'Натисніть' })} {quickList}{t({ en: ' to log that much straight away.', uk: ', щоб одразу записати стільки.' })}</p>
+          <p>{t({ en: 'For any other length, type it in the box under them, then press "Log" or Enter.', uk: 'Для будь-якої іншої тривалості введіть її в поле під ними й натисніть «Записати» або Enter.' })}</p>
+          <h3 className="mt-1 text-sm font-medium text-neutral-900 dark:text-neutral-100">{t({ en: 'What you can type', uk: 'Що можна вводити' })}</h3>
           <ul className="flex flex-col gap-1.5">
             {LENGTH_EXAMPLES.map(({ typed, means }) => (
               <li key={means} className="flex items-baseline gap-3">
@@ -141,7 +142,7 @@ export function LogTimeFields({
             key={minutes}
             type="button"
             onClick={() => { onLog(minutes) }}
-            aria-label={`Log ${describeDuration(minutes)}`}
+            aria-label={t({ en: `Log ${describeDuration(minutes)}`, uk: `Записати ${describeDuration(minutes)}` })}
             className={chip}
           >
             +{describeDuration(minutes)}
@@ -158,7 +159,7 @@ export function LogTimeFields({
             setIsSessionInvalid(false)
           }}
           onKeyDown={handleSessionKeyDown}
-          aria-label="Time to log"
+          aria-label={t({ en: 'Time to log', uk: 'Час для запису' })}
           aria-invalid={isSessionInvalid}
           aria-describedby={isSessionInvalid ? sessionHint : undefined}
           autoComplete="off"
@@ -171,7 +172,7 @@ export function LogTimeFields({
           disabled={session.trim() === ''}
           className={chip}
         >
-          Log
+          {t({ en: 'Log', uk: 'Записати' })}
         </button>
       </div>
       {isSessionInvalid && (
@@ -189,8 +190,8 @@ export function LogTimeFields({
           onChange={(event) => { onCommentChange(event.target.value) }}
           onKeyDown={handleCommentKeyDown}
           maxLength={MAX_TIME_COMMENT_LENGTH}
-          placeholder="Add a comment (optional)"
-          aria-label="Comment on the time logged"
+          placeholder={t({ en: 'Add a comment (optional)', uk: 'Додати коментар (необов’язково)' })}
+          aria-label={t({ en: 'Comment on the time logged', uk: 'Коментар до записаного часу' })}
           title={commentHint}
           autoComplete="off"
           enterKeyHint="done"
@@ -220,7 +221,7 @@ interface SessionListProps {
  * place (TIME-24), and an **×** taking it back. One session is changed at a
  * time. A long list scrolls inside the panel.
  */
-export function SessionList({ sessions, now, onRemove, onChange, label = 'Sessions' }: SessionListProps) {
+export function SessionList({ sessions, now, onRemove, onChange, label = t({ en: 'Sessions', uk: 'Сеанси' }) }: SessionListProps) {
   const headingId = useId()
   // The session being changed, and the one whose pencil has the focus back once it is done.
   const [editingId, setEditingId] = useState<TimeEntryId | null>(null)
@@ -306,8 +307,8 @@ function SessionRow({ entry, now, focusEdit, onEdit, onRemove }: SessionRowProps
         ref={pencil}
         type="button"
         onClick={onEdit}
-        aria-label={`Change ${length} logged at ${at}`}
-        title="Change the length or the comment"
+        aria-label={t({ en: `Change ${length} logged at ${at}`, uk: `Змінити ${length}, записані о ${at}` })}
+        title={t({ en: 'Change the length or the comment', uk: 'Змінити тривалість або коментар' })}
         className={`${sessionControl} ${controlOff} [&>svg]:size-4 md:[&>svg]:size-3`}
       >
         <PencilIcon />
@@ -315,7 +316,7 @@ function SessionRow({ entry, now, focusEdit, onEdit, onRemove }: SessionRowProps
       <button
         type="button"
         onClick={onRemove}
-        aria-label={`Remove ${length} logged at ${at}`}
+        aria-label={t({ en: `Remove ${length} logged at ${at}`, uk: `Прибрати ${length}, записані о ${at}` })}
         className={`${sessionControl} ${deleteControl}`}
       >
         ×
@@ -390,7 +391,7 @@ function SessionEditor({ entry, now, onSave, onCancel }: SessionEditorProps) {
     <li
       ref={root}
       role="group"
-      aria-label={`Change ${describeSessionLength(entry.seconds)} logged at ${at}`}
+      aria-label={t({ en: `Change ${describeSessionLength(entry.seconds)} logged at ${at}`, uk: `Змінити ${describeSessionLength(entry.seconds)}, записані о ${at}` })}
       className={`${panelScrollMargin} my-0.5 flex flex-col gap-1.5 rounded-xl bg-neutral-100/70 p-2 md:gap-1 md:rounded-lg md:p-1.5 dark:bg-white/5`}
     >
       <span className="px-1 text-sm text-neutral-500 tabular-nums md:text-xs dark:text-neutral-400">{at}</span>
@@ -406,7 +407,7 @@ function SessionEditor({ entry, now, onSave, onCancel }: SessionEditorProps) {
           }}
           onKeyDown={handleKeyDown}
           placeholder={underMinute ? describeSessionLength(entry.seconds) : undefined}
-          aria-label="Length of this session"
+          aria-label={t({ en: 'Length of this session', uk: 'Тривалість цього сеансу' })}
           aria-invalid={isLengthInvalid}
           aria-describedby={isLengthInvalid ? hint : undefined}
           autoComplete="off"
@@ -420,8 +421,8 @@ function SessionEditor({ entry, now, onSave, onCancel }: SessionEditorProps) {
           onChange={(event) => { setComment(event.target.value) }}
           onKeyDown={handleKeyDown}
           maxLength={MAX_TIME_COMMENT_LENGTH}
-          placeholder="Add a comment (optional)"
-          aria-label="Comment on this session"
+          placeholder={t({ en: 'Add a comment (optional)', uk: 'Додати коментар (необов’язково)' })}
+          aria-label={t({ en: 'Comment on this session', uk: 'Коментар до цього сеансу' })}
           autoComplete="off"
           enterKeyHint="done"
           className={`${timeField} w-full flex-1`}
@@ -438,14 +439,14 @@ function SessionEditor({ entry, now, onSave, onCancel }: SessionEditorProps) {
           onClick={onCancel}
           className="grid h-10 place-items-center rounded-xl px-3 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-200/70 hover:text-neutral-900 active:bg-neutral-200/70 md:h-7 md:rounded-lg md:px-2 md:text-xs dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-100 dark:active:bg-neutral-800"
         >
-          Cancel
+          {t({ en: 'Cancel', uk: 'Скасувати' })}
         </button>
         <button
           type="button"
           onClick={save}
           className="grid h-10 place-items-center rounded-xl bg-blue-600 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-700 active:bg-blue-700 md:h-7 md:rounded-lg md:px-3 md:text-xs dark:bg-blue-500 dark:hover:bg-blue-400 dark:active:bg-blue-400"
         >
-          Save
+          {t({ en: 'Save', uk: 'Зберегти' })}
         </button>
       </div>
     </li>

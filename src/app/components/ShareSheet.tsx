@@ -4,6 +4,7 @@ import { SHARE_REFUSALS } from '../shareLabels'
 import { useRefusal } from '../useRefusal'
 import { deleteControl } from '../rowControls'
 import { BottomSheet } from './BottomSheet'
+import { t } from '../language'
 
 interface ShareSheetProps {
   /** One of the account's own lists, with whom it is shared already. */
@@ -49,7 +50,7 @@ export function ShareSheet({ list, ownEmail, onShare, onUnshare, onHandOver, onK
   // Why the last address tried was not added, until the box changes.
   const [refusal, setRefusal] = useState<ShareRefusal | null>(null)
   const { refused, refuse } = useRefusal()
-  const heading = `Share "${list.name}"`
+  const heading = t({ en: `Share "${list.name}"`, uk: `Поділитися «${list.name}»` })
 
   function handleShare() {
     const why = shareRefusal(list, typed, ownEmail)
@@ -70,13 +71,13 @@ export function ShareSheet({ list, ownEmail, onShare, onUnshare, onHandOver, onK
         <div className="flex flex-col gap-1.5">
           <h2 className="text-lg leading-6 text-neutral-900 dark:text-neutral-100">{heading}</h2>
           <p className="text-sm text-neutral-600 dark:text-neutral-400">
-            Type someone’s email address and press “Share”.
+            {t({ en: 'Type someone’s email address and press “Share”.', uk: 'Введіть адресу електронної пошти людини й натисніть «Поділитися».' })}
           </p>
           <p className="text-sm text-neutral-600 dark:text-neutral-400">
-            They see this list when they sign in to PickMe with Google using that address.
+            {t({ en: 'They see this list when they sign in to PickMe with Google using that address.', uk: 'Людина побачить цей список, коли увійде в PickMe через Google із цією адресою.' })}
           </p>
           <p className="text-sm text-neutral-600 dark:text-neutral-400">
-            They can add tasks to it, change them, tick them off and delete them, just as you can.
+            {t({ en: 'They can add tasks to it, change them, tick them off and delete them, just as you can.', uk: 'Вона зможе додавати в нього завдання, змінювати, позначати й видаляти їх — так само, як і ви.' })}
           </p>
         </div>
 
@@ -97,8 +98,8 @@ export function ShareSheet({ list, ownEmail, onShare, onUnshare, onHandOver, onK
                 }
               }}
               maxLength={MAX_EMAIL_LENGTH}
-              placeholder="Email address"
-              aria-label="Email address to share the list with"
+              placeholder={t({ en: 'Email address', uk: 'Адреса електронної пошти' })}
+              aria-label={t({ en: 'Email address to share the list with', uk: 'Адреса, з якою поділитися списком' })}
               autoComplete="off"
               autoCapitalize="none"
               spellCheck={false}
@@ -106,7 +107,7 @@ export function ShareSheet({ list, ownEmail, onShare, onUnshare, onHandOver, onK
               className={field}
             />
             <button type="button" onClick={handleShare} className={share}>
-              Share
+              {t({ en: 'Share', uk: 'Поділитися' })}
             </button>
           </div>
           {refusal !== null && (
@@ -116,14 +117,14 @@ export function ShareSheet({ list, ownEmail, onShare, onUnshare, onHandOver, onK
           )}
         </div>
 
-        <section aria-label="People with access" className="flex flex-col gap-1">
+        <section aria-label={t({ en: 'People with access', uk: 'Люди з доступом' })} className="flex flex-col gap-1">
           <h3 className="px-2 text-xs font-medium tracking-wide text-neutral-400 uppercase dark:text-neutral-500">
-            People with access
+            {t({ en: 'People with access', uk: 'Люди з доступом' })}
           </h3>
           <ul className="flex flex-col">
             <li className={person}>
               <span className="min-w-0 flex-1 truncate">{ownEmail}</span>
-              <span className="shrink-0 text-xs text-neutral-400 dark:text-neutral-500">Owner</span>
+              <span className="shrink-0 text-xs text-neutral-400 dark:text-neutral-500">{t({ en: 'Owner', uk: 'Власник' })}</span>
             </li>
             {list.sharedWith.map((email) => (
               <li key={email} className="flex flex-col">
@@ -131,32 +132,32 @@ export function ShareSheet({ list, ownEmail, onShare, onUnshare, onHandOver, onK
                   <span className="min-w-0 flex-1 truncate">{email}</span>
                   {list.handingTo === email ? (
                     <>
-                      <span className="shrink-0 text-xs text-neutral-400 dark:text-neutral-500">Becomes owner</span>
+                      <span className="shrink-0 text-xs text-neutral-400 dark:text-neutral-500">{t({ en: 'Becomes owner', uk: 'Стає власником' })}</span>
                       <button
                         type="button"
                         onClick={onKeep}
-                        aria-label={`Keep the list yours instead of handing it to ${email}`}
+                        aria-label={t({ en: `Keep the list yours instead of handing it to ${email}`, uk: `Лишити список собі й не передавати його ${email}` })}
                         className={textControl}
                       >
-                        Undo
+                        {t({ en: 'Undo', uk: 'Скасувати' })}
                       </button>
                     </>
                   ) : (
                     <button
                       type="button"
                       onClick={() => { setOffering(email) }}
-                      aria-label={`Make ${email} the owner`}
+                      aria-label={t({ en: `Make ${email} the owner`, uk: `Зробити ${email} власником` })}
                       aria-expanded={offering === email}
                       className={textControl}
                     >
-                      Make owner
+                      {t({ en: 'Make owner', uk: 'Зробити власником' })}
                     </button>
                   )}
                   <button
                     type="button"
                     onClick={() => { onUnshare(email) }}
-                    aria-label={`Stop sharing with ${email}`}
-                    title="Stop sharing"
+                    aria-label={t({ en: `Stop sharing with ${email}`, uk: `Припинити спільний доступ для ${email}` })}
+                    title={t({ en: 'Stop sharing', uk: 'Припинити доступ' })}
                     className={`flex h-6 shrink-0 items-center rounded-lg px-1.5 text-base leading-none ${deleteControl}`}
                   >
                     ×
@@ -166,21 +167,21 @@ export function ShareSheet({ list, ownEmail, onShare, onUnshare, onHandOver, onK
                 {offering === email && (
                   <div
                     role="group"
-                    aria-label={`Make ${email} the owner?`}
+                    aria-label={t({ en: `Make ${email} the owner?`, uk: `Зробити ${email} власником?` })}
                     className="mx-2 mt-1 mb-2 flex flex-col gap-3 rounded-xl bg-neutral-50 p-3 dark:bg-neutral-800/50"
                   >
                     <div className="flex flex-col gap-1.5">
-                      <p className="text-sm font-medium text-neutral-900 dark:text-neutral-100">Make {email} the owner?</p>
+                      <p className="text-sm font-medium text-neutral-900 dark:text-neutral-100">{t({ en: `Make ${email} the owner?`, uk: `Зробити ${email} власником?` })}</p>
                       <p className="text-sm text-neutral-600 dark:text-neutral-400">
-                        The list and all its tasks move to their account the next time they open PickMe.
+                        {t({ en: 'The list and all its tasks move to their account the next time they open PickMe.', uk: 'Список і всі його завдання перейдуть до облікового запису цієї людини, коли вона наступного разу відкриє PickMe.' })}
                       </p>
                       <p className="text-sm text-neutral-600 dark:text-neutral-400">
-                        You keep the list, shared with you like everyone else. Only they can rename, share or delete it.
+                        {t({ en: 'You keep the list, shared with you like everyone else. Only they can rename, share or delete it.', uk: 'Список лишиться у вас як спільний, як і в інших. Лише нова власниця чи власник зможе перейменувати його, ділитися ним чи видалити.' })}
                       </p>
                     </div>
                     <div className="flex gap-2">
                       <button type="button" onClick={() => { setOffering(null) }} className={cancel}>
-                        Cancel
+                        {t({ en: 'Cancel', uk: 'Скасувати' })}
                       </button>
                       <button
                         type="button"
@@ -190,7 +191,7 @@ export function ShareSheet({ list, ownEmail, onShare, onUnshare, onHandOver, onK
                         }}
                         className={handOver}
                       >
-                        Make owner
+                        {t({ en: 'Make owner', uk: 'Зробити власником' })}
                       </button>
                     </div>
                   </div>
@@ -199,17 +200,20 @@ export function ShareSheet({ list, ownEmail, onShare, onUnshare, onHandOver, onK
             ))}
           </ul>
           {list.sharedWith.length === 0 && (
-            <p className="px-2 text-sm text-neutral-500 dark:text-neutral-400">Only you can see this list.</p>
+            <p className="px-2 text-sm text-neutral-500 dark:text-neutral-400">{t({ en: 'Only you can see this list.', uk: 'Цей список бачите лише ви.' })}</p>
           )}
           {list.handingTo !== null && (
             <p className="px-2 pt-1 text-sm text-neutral-500 dark:text-neutral-400">
-              {list.handingTo} becomes the owner the next time they open PickMe. Press “Undo” to keep the list yours.
+              {t({
+                en: `${list.handingTo} becomes the owner the next time they open PickMe. Press “Undo” to keep the list yours.`,
+                uk: `${list.handingTo} стане власником, коли наступного разу відкриє PickMe. Натисніть «Скасувати», щоб лишити список собі.`,
+              })}
             </p>
           )}
         </section>
 
         <button type="button" onClick={onClose} className={done}>
-          Done
+          {t({ en: 'Done', uk: 'Готово' })}
         </button>
       </div>
     </BottomSheet>

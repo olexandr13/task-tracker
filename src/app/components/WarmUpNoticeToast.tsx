@@ -1,5 +1,6 @@
 import type { WarmUpProgress } from '../../core'
 import { describeHeldBack } from '../warmUpLabels'
+import { t } from '../language'
 
 interface WarmUpNoticeToastProps {
   /** The warm-up as it stood when the habit was held back. */
@@ -22,7 +23,7 @@ export function WarmUpNoticeToast({ progress, onDismiss }: WarmUpNoticeToastProp
       <button
         type="button"
         onClick={onDismiss}
-        aria-label="Dismiss"
+        aria-label={t({ en: 'Dismiss', uk: 'Закрити' })}
         className="shrink-0 rounded-lg px-2 py-1 text-lg leading-none text-green-200/80 transition-colors hover:bg-white/10 hover:text-white dark:text-green-800 dark:hover:bg-black/5 dark:hover:text-green-950"
       >
         ×

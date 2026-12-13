@@ -11,6 +11,7 @@ lets this be read as a description of the app rather than a wish list.
 | Page | What it covers |
 |---|---|
 | [Account](account.md) | Signing in with Google, continuing as guest, staying signed in, signing out |
+| [Language](language.md) | English or Ukrainian: the device's language, or one picked on Settings for the whole account |
 | [Principles](principles.md) | The rules that hold everywhere: local days, derived time, what is saved, what is not |
 | [Tasks](tasks.md) | The record itself — adding, renaming, completing, ordering |
 | [Checklists](checklists.md) | Subtasks: ticking them off, and what that does and does not finish |

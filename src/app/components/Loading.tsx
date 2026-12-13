@@ -1,4 +1,5 @@
 import { useHoldPageSnapshot } from '../pageSnapshot'
+import { t } from '../language'
 
 interface LoadingProps {
   /** `page` stands in for a page's content; `line` for one setting among others. */
@@ -17,5 +18,5 @@ const SIZE_CLASSES = {
  */
 export function Loading({ size = 'page' }: LoadingProps) {
   useHoldPageSnapshot()
-  return <p className={SIZE_CLASSES[size]}>Loading…</p>
+  return <p className={SIZE_CLASSES[size]}>{t({ en: 'Loading…', uk: 'Завантаження…' })}</p>
 }

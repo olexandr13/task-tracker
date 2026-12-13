@@ -35,6 +35,8 @@ import { ChevronIcon } from './ChevronIcon'
 import { FormattedLine } from './FormattedText'
 import { InfoButton } from './InfoButton'
 import { JournalSection } from './JournalSection'
+import { t } from '../language'
+import { DRAG_INSTRUCTIONS } from '../dragLabels'
 
 const card = 'rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900'
 const reveal =
@@ -81,17 +83,17 @@ export function JournalPage({ entries, now, layout, onMove, onFold, onAdd, onCha
   const titleOf = (id: string | number) => JOURNAL_SECTION_LABELS[id as Section].title
   /** Where a section is, as a person counts. */
   const placeOf = (id: string | number) =>
-    `position ${String(order.indexOf(id as Section) + 1)} of ${String(order.length)}`
+    t({ en: `position ${String(order.indexOf(id as Section) + 1)} of ${String(order.length)}`, uk: `позиція ${String(order.indexOf(id as Section) + 1)} з ${String(order.length)}` })
 
   const announcements: Announcements = {
-    onDragStart: ({ active }) => `Picked up “${titleOf(active.id)}”, ${placeOf(active.id)}.`,
+    onDragStart: ({ active }) => t({ en: `Picked up “${titleOf(active.id)}”, ${placeOf(active.id)}.`, uk: `Узято «${titleOf(active.id)}», ${placeOf(active.id)}.` }),
     onDragOver: ({ active, over }) =>
       over === null
-        ? `“${titleOf(active.id)}” is not over the sections.`
-        : `“${titleOf(active.id)}” is over ${placeOf(over.id)}.`,
+        ? t({ en: `“${titleOf(active.id)}” is not over the sections.`, uk: `«${titleOf(active.id)}» не над розділами.` })
+        : t({ en: `“${titleOf(active.id)}” is over ${placeOf(over.id)}.`, uk: `«${titleOf(active.id)}» над: ${placeOf(over.id)}.` }),
     onDragEnd: ({ active, over }) =>
-      over === null ? `“${titleOf(active.id)}” dropped.` : `“${titleOf(active.id)}” dropped at ${placeOf(over.id)}.`,
-    onDragCancel: ({ active }) => `Moving “${titleOf(active.id)}” was cancelled.`,
+      over === null ? t({ en: `“${titleOf(active.id)}” dropped.`, uk: `«${titleOf(active.id)}» відпущено.` }) : t({ en: `“${titleOf(active.id)}” dropped at ${placeOf(over.id)}.`, uk: `«${titleOf(active.id)}» відпущено: ${placeOf(over.id)}.` }),
+    onDragCancel: ({ active }) => t({ en: `Moving “${titleOf(active.id)}” was cancelled.`, uk: `Переміщення «${titleOf(active.id)}» скасовано.` }),
   }
 
   function handleDragEnd({ active, over }: DragEndEvent) {
@@ -117,7 +119,7 @@ export function JournalPage({ entries, now, layout, onMove, onFold, onAdd, onCha
         sensors={sensors}
         collisionDetection={closestCenter}
         modifiers={[straightUpAndDown]}
-        accessibility={{ announcements }}
+        accessibility={{ announcements, screenReaderInstructions: DRAG_INSTRUCTIONS }}
         onDragEnd={handleDragEnd}
       >
         <SortableContext items={[...order]} strategy={verticalListSortingStrategy}>

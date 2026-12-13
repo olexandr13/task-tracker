@@ -1,5 +1,6 @@
 import { controlOff, controlOn, rowControlIcon } from '../rowControls'
 import { FlagIcon } from './FlagIcon'
+import { t } from '../language'
 
 interface UrgentToggleProps {
   urgent: boolean
@@ -19,7 +20,7 @@ interface UrgentToggleProps {
 export function UrgentToggle({
   urgent,
   onChange,
-  label = 'Urgent',
+  label = t({ en: 'Urgent', uk: 'Терміново' }),
 }: UrgentToggleProps) {
   return (
     <button
@@ -27,7 +28,7 @@ export function UrgentToggle({
       onClick={() => { onChange(!urgent) }}
       aria-pressed={urgent}
       aria-label={label}
-      title={urgent ? 'Urgent' : 'Mark as urgent'}
+      title={urgent ? t({ en: 'Urgent', uk: 'Терміново' }) : t({ en: 'Mark as urgent', uk: 'Позначити як термінове' })}
       className={urgent ? `${rowControlIcon} ${controlOn}` : `${rowControlIcon} ${controlOff}`}
     >
       <FlagIcon />

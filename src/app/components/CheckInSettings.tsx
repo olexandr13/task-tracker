@@ -2,6 +2,7 @@ import type { HoursWindow } from '../../core'
 import type { NotifyPermission } from '../browserNotification'
 import { describeCheckInPermission, describeCheckInSilence } from '../checkInLabels'
 import { TimeOfDayPicker } from './TimeOfDayPicker'
+import { t } from '../language'
 
 const note = 'text-xs text-neutral-500 dark:text-neutral-400'
 
@@ -27,18 +28,18 @@ export function CheckInSettings({ window, permission, now, onWindowChange }: Che
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <p className={note}>Asks about the hours from</p>
+        <p className={note}>{t({ en: 'Asks about the hours from', uk: 'Питає про години з' })}</p>
         {/* Started at the top: an open face makes its own side of the row taller. */}
         <div className="mt-1.5 flex items-start gap-2 md:max-w-xs">
           <TimeOfDayPicker
-            label="From"
+            label={t({ en: 'From', uk: 'З' })}
             value={window.from}
             now={now}
             hoursOnly
             onChange={(from) => { onWindowChange({ ...window, from }) }}
           />
           <TimeOfDayPicker
-            label="To"
+            label={t({ en: 'To', uk: 'До' })}
             value={window.to}
             now={now}
             align="right"

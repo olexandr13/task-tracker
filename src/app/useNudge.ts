@@ -14,6 +14,7 @@ import { NUDGE_OFF, type NudgePreference, type NudgeRepository } from '../storag
 import { askToNotify, notifyBrowser, type NotifyPermission } from './browserNotification'
 import { ignoreProblems, type ReportProblem } from './storageProblem'
 import { useNotifyPermission } from './useNotifyPermission'
+import { t } from './language'
 
 /** How often the quiet is measured again. A minute is finer than any span offered. */
 const TICK_MS = 60 * 1000
@@ -166,7 +167,7 @@ export function useNudge(
       nudgedAt: clock.toISOString(),
       standing: { taskId: found.taskId, quietHours: found.quietHours },
     })
-    notifyBrowser('Nothing done for a while', `Next up: “${found.title}”`)
+    notifyBrowser(t({ en: 'Nothing done for a while', uk: 'Давно нічого не виконано' }), t({ en: `Next up: “${found.title}”`, uk: `Далі: «${found.title}»` }))
   }, [isLoading, preference, tasks, clock, remember, deviceState])
 
   const nudgedAt = deviceState.nudgedAt === null ? null : new Date(deviceState.nudgedAt)

@@ -40,6 +40,7 @@ import { InfoButton } from './InfoButton'
 import { RedeemForm } from './RedeemForm'
 import { PencilIcon } from './PencilIcon'
 import { TrophyIcon } from './TrophyIcon'
+import { plural, t } from '../language'
 
 /**
  * The list is one grid, each row a share of its columns — the glyph, the name,
@@ -82,9 +83,9 @@ const addButton =
  */
 function askDelete(prize: Prize, words: PrizeKindWords): Confirmation {
   return {
-    question: `Delete the ${words.one} "${prize.name}"?`,
-    lines: ['It comes off this list.', `The times you redeemed it stay in "${VIEW_LABELS['rewards/history']}".`],
-    confirm: 'Delete',
+    question: t({ en: `Delete the ${words.one} "${prize.name}"?`, uk: `Видалити ${words.one} «${prize.name}»?` }),
+    lines: [t({ en: 'It comes off this list.', uk: 'Його буде прибрано з цього списку.' }), t({ en: `The times you redeemed it stay in "${VIEW_LABELS['rewards/history']}".`, uk: `Ваші обміни лишаться в «${VIEW_LABELS['rewards/history']}».` })],
+    confirm: t({ en: 'Delete', uk: 'Видалити' }),
   }
 }
 
@@ -122,7 +123,7 @@ function CurrencySwitch({ currencies, chosen, onChoose, of }: CurrencySwitchProp
   return (
     <div
       role="radiogroup"
-      aria-label={`Currency of ${of}`}
+      aria-label={t({ en: `Currency of ${of}`, uk: `Валюта ${of}` })}
       className="flex shrink-0 gap-0.5 rounded-lg bg-neutral-100 p-0.5 dark:bg-neutral-800"
     >
       {currencies.map((currency) => (
@@ -383,24 +384,24 @@ export function PrizeListPage({
             <span className="font-medium text-neutral-900 tabular-nums dark:text-neutral-100">
               {describeAmount(balance)}
             </span>{' '}
-            {Math.abs(balance) === 1 ? 'point' : 'points'} to spend
-            {worth !== null && ` — worth ${worth}`}
+            {t({ en: `${plural(Math.abs(balance), { en: ['point', 'points'], uk: ['бал', 'бали', 'балів'] })} to spend`, uk: `${plural(Math.abs(balance), { en: ['point', 'points'], uk: ['бал', 'бали', 'балів'] })} на витрати` })}
+            {worth !== null && t({ en: ` — worth ${worth}`, uk: ` — це ${worth}` })}
           </p>
           {/* The rate the money is counted at, so a price in money can be checked
               against the points (RWD-32); it is set on Rules, a click away. */}
           {pointValue !== null && (
             <p className="text-xs text-neutral-500 tabular-nums dark:text-neutral-400">
-              Rate: {[describePointValue(pointValue), ...pointValue.otherCurrencies.map((rate) => describeCurrencyRate(rate, pointValue))].join(' · ')}
+              {t({ en: 'Rate:', uk: 'Курс:' })} {[describePointValue(pointValue), ...pointValue.otherCurrencies.map((rate) => describeCurrencyRate(rate, pointValue))].join(' · ')}
               {onOpenRules !== undefined && (
                 <>
                   {' · '}
                   <button
                     type="button"
                     onClick={onOpenRules}
-                    aria-label={`Change what a point is worth, on "${VIEW_LABELS['rewards/rules']}"`}
+                    aria-label={t({ en: `Change what a point is worth, on "${VIEW_LABELS['rewards/rules']}"`, uk: `Змінити вартість бала на сторінці «${VIEW_LABELS['rewards/rules']}»` })}
                     className={link}
                   >
-                    Change
+                    {t({ en: 'Change', uk: 'Змінити' })}
                   </button>
                 </>
               )}
@@ -430,7 +431,7 @@ export function PrizeListPage({
             }}
             maxLength={MAX_PRIZE_NAME_LENGTH}
             placeholder={words.addPlaceholder}
-            aria-label={`Name of the new ${words.one}`}
+            aria-label={t({ en: `Name of the new ${words.one}`, uk: `Назва нового ${words.oneOf}` })}
             autoComplete="off"
             className={`${field} min-w-32 flex-1`}
           />
@@ -438,7 +439,7 @@ export function PrizeListPage({
             unit={unit}
             currencies={currencies}
             onCurrency={setCurrency}
-            of={`the new ${words.one}`}
+            of={t({ en: `the new ${words.one}`, uk: `нового ${words.oneOf}` })}
             value={price}
             onChange={setPrice}
             onKeyDown={(event) => {
@@ -447,12 +448,12 @@ export function PrizeListPage({
                 handleAdd()
               }
             }}
-            placeholder={unit.in === 'points' ? 'Points' : 'Price'}
-            label={unit.in === 'points' ? `Points the new ${words.one} costs` : `Price of the new ${words.one}, in ${unit.currency}`}
+            placeholder={unit.in === 'points' ? t({ en: 'Points', uk: 'Бали' }) : t({ en: 'Price', uk: 'Ціна' })}
+            label={unit.in === 'points' ? t({ en: `Points the new ${words.one} costs`, uk: `Ціна в балах для нового ${words.oneOf}` }) : t({ en: `Price of the new ${words.one}, in ${unit.currency}`, uk: `Ціна нового ${words.oneOf}, у ${unit.currency}` })}
             className="w-24"
           />
           <button type="button" onClick={handleAdd} disabled={!canAdd} className={addButton}>
-            Add
+            {t({ en: 'Add', uk: 'Додати' })}
           </button>
         </div>
         {taken === 'new' && (
@@ -504,7 +505,7 @@ export function PrizeListPage({
                         maxLength={MAX_PRIZE_NAME_LENGTH}
                         // Asking to change one is asking to type: the caret goes there, over its name.
                         autoFocus
-                        aria-label={`Name of the ${words.one} "${prize.name}"`}
+                        aria-label={t({ en: `Name of the ${words.one} "${prize.name}"`, uk: `Назва ${words.oneOf} «${prize.name}»` })}
                         autoComplete="off"
                         className={`${field} min-w-32 flex-1`}
                       />
@@ -512,14 +513,14 @@ export function PrizeListPage({
                         unit={editing.unit}
                         currencies={currencies}
                         onCurrency={(chosen) => { setEditing({ ...editing, unit: { in: 'money', currency: chosen } }) }}
-                        of={`the ${words.one} "${prize.name}"`}
+                        of={t({ en: `the ${words.one} "${prize.name}"`, uk: `${words.oneOf} «${prize.name}»` })}
                         value={editing.price}
                         onChange={(typedNow) => { setEditing({ ...editing, price: typedNow }) }}
                         onKeyDown={handleEditKeys}
                         label={
                           editing.unit.in === 'points'
-                            ? `Points the ${words.one} "${prize.name}" costs`
-                            : `Price of the ${words.one} "${prize.name}", in ${editing.unit.currency}`
+                            ? t({ en: `Points the ${words.one} "${prize.name}" costs`, uk: `Ціна в балах для ${words.oneOf} «${prize.name}»` })
+                            : t({ en: `Price of the ${words.one} "${prize.name}", in ${editing.unit.currency}`, uk: `Ціна ${words.oneOf} «${prize.name}», у ${editing.unit.currency}` })
                         }
                         className="w-24 shrink-0"
                       />
@@ -540,12 +541,12 @@ export function PrizeListPage({
                           // money, has the money here instead.
                           <>
                             <span className="sm:hidden">{money}</span>
-                            <span className="hidden sm:inline">— points</span>
+                            <span className="hidden sm:inline">{t({ en: '— points', uk: '— балів' })}</span>
                           </>
                         ) : (
                           <>
                             {describeAmount(points)}
-                            <span className="hidden sm:inline"> {points === 1 ? 'point' : 'points'}</span>
+                            <span className="hidden sm:inline"> {plural(points, { en: ['point', 'points'], uk: ['бал', 'бали', 'балів'] })}</span>
                           </>
                         )}
                       </span>
@@ -565,10 +566,10 @@ export function PrizeListPage({
                             type="button"
                             onClick={() => { onRedeem(prize) }}
                             disabled={!affordable}
-                            aria-label={points === null ? `Redeem ${prize.name}` : `Redeem ${prize.name} for ${describePoints(points)}`}
+                            aria-label={points === null ? t({ en: `Redeem ${prize.name}`, uk: `Обміняти «${prize.name}»` }) : t({ en: `Redeem ${prize.name} for ${describePoints(points)}`, uk: `Обміняти «${prize.name}» за ${describePoints(points)}` })}
                             className={redeemButton}
                           >
-                            Redeem
+                            {t({ en: 'Redeem', uk: 'Обміняти' })}
                           </button>
 
                           {short && (
@@ -583,8 +584,8 @@ export function PrizeListPage({
                         <button
                           type="button"
                           onClick={() => { startEditing(prize) }}
-                          aria-label={`Change the ${words.one} "${prize.name}"`}
-                          title={`Change ${words.one}`}
+                          aria-label={t({ en: `Change the ${words.one} "${prize.name}"`, uk: `Змінити ${words.one} «${prize.name}»` })}
+                          title={t({ en: `Change ${words.one}`, uk: `Змінити ${words.one}` })}
                           className={`col-start-7 ${besideBoth} ml-2 ${smallControl}`}
                         >
                           <PencilIcon className="size-3.5 shrink-0" />
@@ -595,8 +596,8 @@ export function PrizeListPage({
                         type="button"
                         // It goes for good, with nothing to undo it from, so it asks first.
                         onClick={() => { setAsking(prize.id) }}
-                        aria-label={`Delete the ${words.one} "${prize.name}"`}
-                        title={`Delete ${words.one}`}
+                        aria-label={t({ en: `Delete the ${words.one} "${prize.name}"`, uk: `Видалити ${words.one} «${prize.name}»` })}
+                        title={t({ en: `Delete ${words.one}`, uk: `Видалити ${words.one}` })}
                         className={`col-start-8 ${besideBoth} ml-1 flex h-6 shrink-0 items-center rounded-lg px-1.5 text-base leading-none ${deleteControl}`}
                       >
                         ×
@@ -634,10 +635,10 @@ export function PrizeListPage({
 
       {onRedeemOther !== undefined && (
         <section
-          aria-label="Something else"
+          aria-label={t({ en: 'Something else', uk: 'Щось інше' })}
           className="flex flex-col gap-2 border-t border-neutral-200 pt-4 dark:border-neutral-800"
         >
-          <h2 className={heading}>Something else</h2>
+          <h2 className={heading}>{t({ en: 'Something else', uk: 'Щось інше' })}</h2>
           <RedeemForm balance={balance} onRedeem={onRedeemOther} />
         </section>
       )}

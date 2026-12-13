@@ -61,6 +61,7 @@ import { FormattedText, formattedLists } from './FormattedText'
 import { HistoryIcon } from './HistoryIcon'
 import { InfoButton } from './InfoButton'
 import { TrashIcon } from './TrashIcon'
+import { t } from '../language'
 
 const card = 'rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900'
 const primary =
@@ -235,7 +236,7 @@ export function AssistantPage({
       )}
 
       {talking && (
-        <ol aria-label="Conversation" className="flex flex-col gap-4">
+        <ol aria-label={t({ en: 'Conversation', uk: 'Розмова' })} className="flex flex-col gap-4">
           {messages.map((message, index) => (
             <li key={`${message.at}-${String(index)}`}>
               <div ref={index === messages.length - 1 ? latest : undefined} className="scroll-mt-4">

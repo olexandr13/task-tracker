@@ -1,5 +1,6 @@
 import type { Period } from '../../core'
 import { PERIOD_CHOICES } from '../balanceLabels'
+import { t } from '../language'
 
 /** A segment of the period control; its radio is the one it wears the focus ring for (as ThemePicker). */
 const segment =
@@ -20,7 +21,7 @@ export function PeriodChoice({ period, onChange, name }: PeriodChoiceProps) {
   return (
     <div
       role="radiogroup"
-      aria-label="Period"
+      aria-label={t({ en: 'Period', uk: 'Період' })}
       className="grid grid-cols-3 gap-1 rounded-lg bg-neutral-100 p-1 md:max-w-xs dark:bg-neutral-800"
     >
       {PERIOD_CHOICES.map((choice) => (

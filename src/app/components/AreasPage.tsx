@@ -44,6 +44,8 @@ import { PencilIcon } from './PencilIcon'
 import { PeriodChoice } from './PeriodChoice'
 import { TagPicker } from './TagPicker'
 import { WheelOfLifeChart } from './WheelOfLifeChart'
+import { t } from '../language'
+import { DRAG_INSTRUCTIONS } from '../dragLabels'
 
 const heading = 'text-sm font-medium text-neutral-700 dark:text-neutral-300'
 const card = 'rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900'
@@ -186,17 +188,17 @@ function AreaList({ areas, knownTags, onAdd, onRename, onMove, onRecolor, onBind
   const nameOf = (id: string | number) => areas.find((area) => area.id === id)?.name ?? ''
   /** Where an area is, as a person counts. */
   const placeOf = (id: string | number) =>
-    `position ${String(areas.findIndex((area) => area.id === id) + 1)} of ${String(areas.length)}`
+    t({ en: `position ${String(areas.findIndex((area) => area.id === id) + 1)} of ${String(areas.length)}`, uk: `позиція ${String(areas.findIndex((area) => area.id === id) + 1)} з ${String(areas.length)}` })
 
   const announcements: Announcements = {
-    onDragStart: ({ active }) => `Picked up “${nameOf(active.id)}”, ${placeOf(active.id)}.`,
+    onDragStart: ({ active }) => t({ en: `Picked up “${nameOf(active.id)}”, ${placeOf(active.id)}.`, uk: `Узято «${nameOf(active.id)}», ${placeOf(active.id)}.` }),
     onDragOver: ({ active, over }) =>
       over === null
-        ? `“${nameOf(active.id)}” is not over the areas.`
-        : `“${nameOf(active.id)}” is over ${placeOf(over.id)}.`,
+        ? t({ en: `“${nameOf(active.id)}” is not over the areas.`, uk: `«${nameOf(active.id)}» не над сферами.` })
+        : t({ en: `“${nameOf(active.id)}” is over ${placeOf(over.id)}.`, uk: `«${nameOf(active.id)}» над: ${placeOf(over.id)}.` }),
     onDragEnd: ({ active, over }) =>
-      over === null ? `“${nameOf(active.id)}” dropped.` : `“${nameOf(active.id)}” dropped at ${placeOf(over.id)}.`,
-    onDragCancel: ({ active }) => `Moving “${nameOf(active.id)}” was cancelled.`,
+      over === null ? t({ en: `“${nameOf(active.id)}” dropped.`, uk: `«${nameOf(active.id)}» відпущено.` }) : t({ en: `“${nameOf(active.id)}” dropped at ${placeOf(over.id)}.`, uk: `«${nameOf(active.id)}» відпущено: ${placeOf(over.id)}.` }),
+    onDragCancel: ({ active }) => t({ en: `Moving “${nameOf(active.id)}” was cancelled.`, uk: `Переміщення «${nameOf(active.id)}» скасовано.` }),
   }
 
   function handleAdd() {
@@ -270,8 +272,8 @@ function AreaList({ areas, knownTags, onAdd, onRename, onMove, onRecolor, onBind
                 handleAdd()
               }
             }}
-            placeholder="Add an area"
-            aria-label="Name of the new area"
+            placeholder={t({ en: 'Add an area', uk: 'Додати сферу' })}
+            aria-label={t({ en: 'Name of the new area', uk: 'Назва нової сфери' })}
             aria-invalid={refused !== null}
             autoComplete="off"
             enterKeyHint="done"
@@ -282,7 +284,7 @@ function AreaList({ areas, knownTags, onAdd, onRename, onMove, onRecolor, onBind
             onClick={handleAdd}
             className="shrink-0 self-stretch rounded-lg px-3 text-base text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 active:bg-neutral-100 md:self-auto md:px-2.5 md:py-1 md:text-sm dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-100 dark:active:bg-neutral-800"
           >
-            Add
+            {t({ en: 'Add', uk: 'Додати' })}
           </button>
         </div>
         {refused !== null && (
@@ -299,7 +301,7 @@ function AreaList({ areas, knownTags, onAdd, onRename, onMove, onRecolor, onBind
           sensors={sensors}
           collisionDetection={closestCenter}
           modifiers={[straightUpAndDown]}
-          accessibility={{ announcements }}
+          accessibility={{ announcements, screenReaderInstructions: DRAG_INSTRUCTIONS }}
           onDragEnd={({ active, over }) => {
             if (over !== null && active.id !== over.id) onMove(String(active.id), String(over.id))
           }}
@@ -385,8 +387,8 @@ function AreaRow({
         ref={setActivatorNodeRef}
         {...attributes}
         {...listeners}
-        aria-label={`Move the area “${area.name}”`}
-        title="Drag to move"
+        aria-label={t({ en: `Move the area “${area.name}”`, uk: `Перемістити сферу «${area.name}»` })}
+        title={t({ en: 'Drag to move', uk: 'Перетягніть, щоб перемістити' })}
         className={
           isDragging ? `${grip} opacity-100` : `${grip} opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100`
         }
@@ -418,7 +420,7 @@ function AreaRow({
             onBlur={onCommitRename}
             // Asking to rename is asking to type: the caret goes there, over the old name.
             autoFocus
-            aria-label={`Name of the area "${area.name}"`}
+            aria-label={t({ en: `Name of the area "${area.name}"`, uk: `Назва сфери «${area.name}»` })}
             aria-invalid={editing.refused !== null}
             autoComplete="off"
             enterKeyHint="done"
@@ -434,8 +436,8 @@ function AreaRow({
           <button
             type="button"
             onClick={onStartRename}
-            aria-label={`Rename the area "${area.name}"`}
-            title="Rename area"
+            aria-label={t({ en: `Rename the area "${area.name}"`, uk: `Перейменувати сферу «${area.name}»` })}
+            title={t({ en: 'Rename area', uk: 'Перейменувати сферу' })}
             className={smallControl}
           >
             <PencilIcon className="size-3.5 shrink-0" />
@@ -445,8 +447,8 @@ function AreaRow({
         <button
           type="button"
           onClick={() => { onDelete(area.id) }}
-          aria-label={`Delete the area "${area.name}"`}
-          title="Delete area"
+          aria-label={t({ en: `Delete the area "${area.name}"`, uk: `Видалити сферу «${area.name}»` })}
+          title={t({ en: 'Delete area', uk: 'Видалити сферу' })}
           className={`flex h-8 shrink-0 items-center rounded-lg px-2 text-base leading-none md:h-6 md:px-1.5 ${deleteControl}`}
         >
           ×
@@ -463,15 +465,15 @@ function AreaRow({
         {area.tags.length === 0 ? (
           <span className={note}>{NO_AREA_TAGS}</span>
         ) : (
-          <ul aria-label={`Tags bound to ${area.name}`} className="flex min-w-0 flex-wrap gap-1">
+          <ul aria-label={t({ en: `Tags bound to ${area.name}`, uk: `Теги, прив’язані до «${area.name}»` })} className="flex min-w-0 flex-wrap gap-1">
             {area.tags.map((tag) => (
               <li key={tag} className={chip}>
                 <span className="min-w-0 truncate">#{tag}</span>
                 <button
                   type="button"
                   onClick={() => { onUnbind(area.id, tag) }}
-                  aria-label={`Unbind "${tag}" from ${area.name}`}
-                  title="Unbind tag"
+                  aria-label={t({ en: `Unbind "${tag}" from ${area.name}`, uk: `Відв’язати «${tag}» від «${area.name}»` })}
+                  title={t({ en: 'Unbind tag', uk: 'Відв’язати тег' })}
                   className={`flex size-5 shrink-0 items-center justify-center rounded-full leading-none ${deleteControl}`}
                 >
                   ×
@@ -486,7 +488,7 @@ function AreaRow({
           known={knownTags}
           onAdd={(tag) => { onBind(area.id, tag) }}
           onRemove={(tag) => { onUnbind(area.id, tag) }}
-          label={`Tags bound to ${area.name}`}
+          label={t({ en: `Tags bound to ${area.name}`, uk: `Теги, прив’язані до «${area.name}»` })}
           align="left"
         />
       </div>

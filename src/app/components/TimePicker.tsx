@@ -15,6 +15,7 @@ import { PickerPanel } from './PickerPanel'
 import { PlayIcon } from './PlayIcon'
 import { StopIcon } from './StopIcon'
 import { LogTimeFields, SessionList, timeDivider, timeField } from './TimeLogFields'
+import { t } from '../language'
 
 interface TimePickerProps {
   /** The minutes the task asks for, or null for none. */
@@ -69,7 +70,7 @@ export function TimePicker({
   onRemove,
   onChangeSession,
   onChangeGoal,
-  label = 'Time',
+  label = t({ en: 'Time', uk: 'Час' }),
   align = 'right',
   timer,
   startOpen = false,
@@ -151,7 +152,7 @@ export function TimePicker({
   }
 
   const amountLabel = running
-    ? `${summary}, timer running ${describeElapsedClock(liveSeconds)}`
+    ? t({ en: `${summary}, timer running ${describeElapsedClock(liveSeconds)}`, uk: `${summary}, таймер іде ${describeElapsedClock(liveSeconds)}` })
     : summary
 
   return (
@@ -172,7 +173,7 @@ export function TimePicker({
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-label={`${label}: ${amountLabel}`}
-        title={isSet ? amountLabel : 'Log time'}
+        title={isSet ? amountLabel : t({ en: 'Log time', uk: 'Записати час' })}
         className={`${button} ${buttonTone}`}
       >
         <ClockIcon />
@@ -202,7 +203,7 @@ export function TimePicker({
                 <p
                   className={`ml-auto text-sm tabular-nums md:text-xs ${reached ? `font-medium ${detailReached}` : 'text-neutral-500 dark:text-neutral-400'}`}
                 >
-                  {reached ? 'Goal reached ✓' : `${describeDuration(goal - shownSpent)} left`}
+                  {reached ? t({ en: 'Goal reached ✓', uk: 'Ціль досягнуто ✓' }) : t({ en: `${describeDuration(goal - shownSpent)} left`, uk: `Залишилось ${describeDuration(goal - shownSpent)}` })}
                 </p>
               )}
             </div>
@@ -210,7 +211,7 @@ export function TimePicker({
             {goal !== null && (
               <div
                 role="progressbar"
-                aria-label="Toward the goal"
+                aria-label={t({ en: 'Toward the goal', uk: 'До цілі' })}
                 aria-valuemin={0}
                 aria-valuemax={goal}
                 aria-valuenow={Math.min(shownSpent, goal)}
@@ -229,7 +230,7 @@ export function TimePicker({
             (running ? (
               <div
                 role="group"
-                aria-label="Timer"
+                aria-label={t({ en: 'Timer', uk: 'Таймер' })}
                 className="flex h-11 items-center gap-2.5 rounded-xl bg-blue-600/10 pr-1.5 pl-3.5 md:h-8 md:gap-2 md:rounded-lg md:pr-1 md:pl-2.5 dark:bg-blue-400/10"
               >
                 <span aria-hidden="true" className="task-timer-running size-2 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400" />
@@ -248,18 +249,18 @@ export function TimePicker({
                   className="ml-auto flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-red-600 px-3 text-sm font-medium text-white transition-colors hover:bg-red-700 active:bg-red-700 md:h-6 md:rounded-md md:px-2 md:text-xs dark:bg-red-500 dark:hover:bg-red-400 [&>svg]:size-3.5 md:[&>svg]:size-3"
                 >
                   <StopIcon />
-                  Stop
+                  {t({ en: 'Stop', uk: 'Стоп' })}
                 </button>
               </div>
             ) : (
-              <div role="group" aria-label="Timer">
+              <div role="group" aria-label={t({ en: 'Timer', uk: 'Таймер' })}>
                 <button
                   type="button"
                   onClick={() => { timer.onStart() }}
                   className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-base font-medium text-white transition-colors hover:bg-blue-700 active:bg-blue-700 md:h-8 md:gap-1.5 md:rounded-lg md:text-sm dark:bg-blue-500 dark:hover:bg-blue-400 dark:active:bg-blue-400 [&>svg]:size-4 md:[&>svg]:size-3.5"
                 >
                   <PlayIcon />
-                  Start timer
+                  {t({ en: 'Start timer', uk: 'Запустити таймер' })}
                 </button>
               </div>
             ))}
@@ -271,16 +272,16 @@ export function TimePicker({
           )}
 
           <label className={`flex items-center gap-2 px-1 text-sm text-neutral-600 md:text-xs dark:text-neutral-300 ${timeDivider}`}>
-            Goal
+            {t({ en: 'Goal', uk: 'Ціль' })}
             <input
               type="text"
               name="time-goal"
               value={goalText}
               onChange={(event) => { setGoalText(event.target.value) }}
               onKeyDown={handleGoalKeyDown}
-              placeholder="None"
+              placeholder={t({ en: 'None', uk: 'Немає' })}
               aria-invalid={isGoalInvalid}
-              title="How long it takes, such as 1h. Empty for none."
+              title={t({ en: 'How long it takes, such as 1h. Empty for none.', uk: 'Скільки це триває, як-от 1h. Порожньо — без цілі.' })}
               autoComplete="off"
               enterKeyHint="done"
               className={`${timeField} ml-auto w-24 text-right md:w-20`}

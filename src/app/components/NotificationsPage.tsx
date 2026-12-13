@@ -12,6 +12,7 @@ import { BellIcon } from './BellIcon'
 import { CheckInIcon } from './CheckInIcon'
 import { ClockIcon } from './ClockIcon'
 import { NudgeIcon } from './NudgeIcon'
+import { t } from '../language'
 
 const heading = 'text-sm font-medium text-neutral-700 dark:text-neutral-300'
 
@@ -68,8 +69,8 @@ export function NotificationsPage({ permission, onAllow, notices, onOpen, onDism
 
   return (
     <div className="flex flex-col gap-6">
-      <section aria-label="This browser" className="flex flex-col gap-2">
-        <h2 className={heading}>This browser</h2>
+      <section aria-label={t({ en: 'This browser', uk: 'Цей браузер' })} className="flex flex-col gap-2">
+        <h2 className={heading}>{t({ en: 'This browser', uk: 'Цей браузер' })}</h2>
         <div className={card}>
           <BellIcon className={glyph} />
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -85,8 +86,8 @@ export function NotificationsPage({ permission, onAllow, notices, onOpen, onDism
         </div>
       </section>
 
-      <section aria-label="Waiting" className="flex flex-col gap-2">
-        <h2 className={heading}>Waiting</h2>
+      <section aria-label={t({ en: 'Waiting', uk: 'Очікують' })} className="flex flex-col gap-2">
+        <h2 className={heading}>{t({ en: 'Waiting', uk: 'Очікують' })}</h2>
         {notices.length === 0 ? (
           <p className="py-6 text-center text-sm text-neutral-400 dark:text-neutral-500">{NOTHING_STANDING}</p>
         ) : (
@@ -108,7 +109,7 @@ export function NotificationsPage({ permission, onAllow, notices, onOpen, onDism
                   <button
                     type="button"
                     onClick={() => { onDismiss(notice) }}
-                    aria-label={`Dismiss: ${words.text}`}
+                    aria-label={t({ en: `Dismiss: ${words.text}`, uk: `Закрити: ${words.text}` })}
                     className={dismissButton}
                   >
                     ×

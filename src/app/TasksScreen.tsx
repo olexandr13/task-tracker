@@ -180,6 +180,7 @@ import {
   type RevealPart,
   type View,
 } from './view'
+import { t } from './language'
 
 interface TasksScreenProps {
   account: Account
@@ -1121,7 +1122,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                   {/* A goal's or a tag's tasks have no strip: a link back to the page they were opened from (UI-85). */}
                   {upLink !== null && <UpLink to={upLink} onChange={setView} />}
                   {view === 'settings' ? (
-                    <section aria-label="Settings">
+                    <section aria-label={VIEW_LABELS.settings}>
                       <SettingsList
                         account={account}
                         onSignOut={onSignOut}
@@ -1159,19 +1160,19 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                       />
                     </section>
                   ) : view === 'more' ? (
-                    <section aria-label="More">
+                    <section aria-label={VIEW_LABELS.more}>
                       <MorePage onOpen={setView} notices={notices.length} modesOn={modesOn} />
                     </section>
                   ) : view === 'organize' ? (
-                    <section aria-label="Organize">
+                    <section aria-label={VIEW_LABELS.organize}>
                       <OrganizePage onOpen={setView} />
                     </section>
                   ) : view === 'reflect' ? (
-                    <section aria-label="Reflect">
+                    <section aria-label={VIEW_LABELS.reflect}>
                       <ReflectPage onOpen={setView} />
                     </section>
                   ) : view === 'modes' ? (
-                    <section aria-label="Modes">
+                    <section aria-label={VIEW_LABELS.modes}>
                       <ModesPage modes={modes} onOpen={setView} />
                     </section>
                   ) : isModesView(view) ? (
@@ -1352,7 +1353,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                       {/* A phone's bar has no room for the lists or the trash, so they are kept at
                           the foot of every task. The tags are on its More page. */}
                       {view === 'tasks' && (
-                        <nav aria-label="Under Tasks" className="flex flex-wrap gap-1 md:hidden">
+                        <nav aria-label={t({ en: 'Under Tasks', uk: 'Під завданнями' })} className="flex flex-wrap gap-1 md:hidden">
                           {on.lists && (
                             <button type="button" onClick={() => { setView('lists') }} className={footLink}>
                               <FolderIcon />
@@ -1367,7 +1368,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                       )}
                     </>
                   ) : view === 'lists' ? (
-                    <section aria-label="Lists">
+                    <section aria-label={VIEW_LABELS.lists}>
                       {lists.isLoading ? (
                         <Loading />
                       ) : (
@@ -1391,7 +1392,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                       )}
                     </section>
                   ) : view === 'goals' ? (
-                    <section aria-label="Goals">
+                    <section aria-label={VIEW_LABELS.goals}>
                       {goals.isLoading ? (
                         <Loading />
                       ) : (
@@ -1405,7 +1406,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                       )}
                     </section>
                   ) : view === 'tags' ? (
-                    <section aria-label="Tags">
+                    <section aria-label={VIEW_LABELS.tags}>
                       {savedTags.isLoading ? (
                         <Loading />
                       ) : (
@@ -1419,7 +1420,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                       )}
                     </section>
                   ) : view === 'balance' ? (
-                    <section aria-label="Balance">
+                    <section aria-label={VIEW_LABELS.balance}>
                       {categories.isLoading ? (
                         <Loading />
                       ) : (
@@ -1441,7 +1442,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                       )}
                     </section>
                   ) : view === 'areas' ? (
-                    <section aria-label="Areas of life">
+                    <section aria-label={VIEW_LABELS.areas}>
                       {areas.isLoading ? (
                         <Loading />
                       ) : (
@@ -1461,7 +1462,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                       )}
                     </section>
                   ) : view === 'activity' ? (
-                    <section aria-label="Activity log">
+                    <section aria-label={VIEW_LABELS.activity}>
                       {activities.isLoading || checkIn.isLoading ? (
                         <Loading />
                       ) : (
@@ -1481,7 +1482,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                       )}
                     </section>
                   ) : view === 'notes' ? (
-                    <section aria-label="Notes">
+                    <section aria-label={VIEW_LABELS.notes}>
                       {notes.isLoading ? (
                         <Loading />
                       ) : (
@@ -1495,7 +1496,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                       )}
                     </section>
                   ) : view === 'journal' ? (
-                    <section aria-label="Journal">
+                    <section aria-label={VIEW_LABELS.journal}>
                       {journal.isLoading ? (
                         <Loading />
                       ) : (
@@ -1516,7 +1517,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                       )}
                     </section>
                   ) : view === 'assistant' ? (
-                    <section aria-label="Assistant">
+                    <section aria-label={VIEW_LABELS.assistant}>
                       <AssistantPage
                         hasKey={assistant.hasKey}
                         model={assistant.model}
@@ -1538,7 +1539,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                       />
                     </section>
                   ) : view === 'notifications' ? (
-                    <section aria-label="Notifications">
+                    <section aria-label={VIEW_LABELS.notifications}>
                       <NotificationsPage
                         permission={notifyPermission}
                         onAllow={() => { void askToNotify() }}
@@ -1563,14 +1564,14 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                         now={now}
                         defaultDueDate={null}
                         defaultRepeat={{ kind: 'daily' }}
-                        label="Add habit"
+                        label={t({ en: 'Add habit', uk: 'Додати звичку' })}
                         onOpenSheet={() => { setAdding(true) }}
                         onAdd={(title, repeat, dueDate, dueTime) => {
                           handleAddTask(title, repeat ?? { kind: 'daily' }, dueDate, dueTime, [], null)
                         }}
                       />
 
-                      <section aria-label="Habits">
+                      <section aria-label={VIEW_LABELS.habits}>
                         <HabitList
                           habits={habits}
                           now={now}
@@ -1586,7 +1587,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                       </section>
                     </>
                   ) : (
-                    <section aria-label="Trash">
+                    <section aria-label={VIEW_LABELS.trash}>
                       <TrashList
                         tasks={trashed}
                         onRestore={restore}
@@ -1603,7 +1604,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                 {isPeriodView(view) && (on.progress || on.quote) && (
                   <div className="flex flex-col gap-5 md:w-64 md:shrink-0">
                     {on.progress && (
-                      <aside aria-label="Progress">
+                      <aside aria-label={t({ en: 'Progress', uk: 'Прогрес' })}>
                         {!isLoading && <ProgressPanel tasks={live} now={now} dimmed={dimChrome} />}
                       </aside>
                     )}
@@ -1624,7 +1625,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
           <AddTaskSheet
             key={view}
             now={now}
-            label={view === 'habits' ? 'Add habit' : 'Add task'}
+            label={view === 'habits' ? t({ en: 'Add habit', uk: 'Додати звичку' }) : t({ en: 'Add task', uk: 'Додати завдання' })}
             defaultDueDate={isTaskView(view) ? newTaskDueDay(view, now) : null}
             defaultRepeat={view === 'habits' ? { kind: 'daily' } : undefined}
             defaultTags={isTaskView(view) ? newTaskTags(view) : []}

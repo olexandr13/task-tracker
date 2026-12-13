@@ -1,5 +1,6 @@
 import { describeSplit, type ChartMeasure } from '../chartLabels'
 import type { ChartPiece } from '../chartPieces'
+import { t } from '../language'
 
 /** A share is written inside its piece only from this size up, where it fits even on a phone. */
 const LABELLED_SHARE = 12
@@ -61,7 +62,7 @@ export function SplitChart({ pieces, total, measure, when, active, pinned, onPin
         ))}
       </div>
 
-      <ul aria-label="Legend" className="-mx-2 flex flex-col">
+      <ul aria-label={t({ en: 'Legend', uk: 'Легенда' })} className="-mx-2 flex flex-col">
         {pieces.map((piece) => (
           <li key={piece.key}>
             <button

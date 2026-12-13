@@ -140,13 +140,17 @@ in. Both are on **Settings**, under the account in its **Account** section (UI-3
 - **BAK-27** A file holds the **areas of life** (AREA-13), one record each, with the tags bound to
   them. They import as the Balance categories do: an area the account has already, by its id, is
   left as it is. A file made before there were areas holds none (BAK-13).
+- **BAK-28** A file holds the **language** picked on Settings (LANG-3), as its one record, or
+  nothing where the device's is followed. A file made before the language could be picked holds
+  none (BAK-13). It is **no record** the same way as the switches (BAK-14), and an import takes the
+  file's language only where the account has **none of its own**.
 ---
 
 **Where it lives:** `src/storage/backupRepository.ts` (the interface, and what an import adds),
 `firestoreBackupRepository.ts` (reading and adding to the account in Firestore), `localBackupRepository.ts`
 (the guest's), `backupFile.ts` (the file and its version), `taskSchema.ts`, `listSchema.ts`, `goalSchema.ts`, `tagSchema.ts`,
 `prizeSchema.ts`, `categorySchema.ts`, `activitySchema.ts`, `journalSchema.ts`, `noteSchema.ts`, `rewardSchema.ts`, `warmUpSchema.ts`,
-`nudgeSchema.ts`, `checkInSchema.ts`, `featureSchema.ts`, `habitSettingsSchema.ts`, `xpSchema.ts` (each record's own shape),
+`nudgeSchema.ts`, `checkInSchema.ts`, `featureSchema.ts`, `languageSchema.ts`, `habitSettingsSchema.ts`, `xpSchema.ts` (each record's own shape),
 `src/app/useBackup.ts` (running them), `src/app/backupLabels.ts` (what is said),
 `src/app/downloadFile.ts`, `src/app/components/BackupActions.tsx`, `SettingsList.tsx`.
 **Tested in:** `src/storage/backupFile.test.ts` (the file, and reading one back),

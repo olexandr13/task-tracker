@@ -15,6 +15,7 @@ import { describeChartTime } from '../chartLabels'
 import { describeHour, describeSlot } from '../checkInLabels'
 import { deleteControl } from '../rowControls'
 import { PlusIcon } from './PlusIcon'
+import { t } from '../language'
 
 const HOUR_SECONDS = 3600
 
@@ -95,7 +96,7 @@ export function ActivityHours({
     <ul
       ref={list}
       id={id}
-      aria-label="Hours"
+      aria-label={t({ en: 'Hours', uk: 'Години' })}
       className="relative -mx-1 flex max-h-[min(26rem,60dvh)] flex-col gap-0.5 overflow-y-auto overscroll-y-contain px-1 py-0.5"
     >
       {hours.map((hour) => {
@@ -112,12 +113,12 @@ export function ActivityHours({
               type="button"
               onClick={() => { onPickHour(hour) }}
               aria-pressed={picked}
-              aria-label={`Log into ${describeSlot(slot)}`}
-              title={`Log into ${describeSlot(slot)}`}
+              aria-label={t({ en: `Log into ${describeSlot(slot)}`, uk: `Записати в ${describeSlot(slot)}` })}
+              title={t({ en: `Log into ${describeSlot(slot)}`, uk: `Записати в ${describeSlot(slot)}` })}
               className={hourButton}
             >
               <span className="leading-4">{describeHour(hour)}</span>
-              {isNow && <span className="text-[10px] leading-3 font-medium text-blue-600 dark:text-blue-400">now</span>}
+              {isNow && <span className="text-[10px] leading-3 font-medium text-blue-600 dark:text-blue-400">{t({ en: 'now', uk: 'зараз' })}</span>}
             </button>
 
             <div className="flex min-w-0 flex-1 flex-col gap-1 pt-1.5">
@@ -126,20 +127,20 @@ export function ActivityHours({
               {logged.length === 0 ? (
                 <div className="flex min-h-7 items-center justify-between gap-2">
                   <span className="text-sm text-neutral-400 dark:text-neutral-500">
-                    {isExpectedSlot(window, slot) ? NOT_LOGGED : 'nothing logged'}
+                    {isExpectedSlot(window, slot) ? NOT_LOGGED : t({ en: 'nothing logged', uk: 'нічого не записано' })}
                   </span>
                   <button
                     type="button"
                     onClick={() => { onPickHour(hour) }}
-                    aria-label={`Log into ${describeSlot(slot)}`}
+                    aria-label={t({ en: `Log into ${describeSlot(slot)}`, uk: `Записати в ${describeSlot(slot)}` })}
                     className={addButton}
                   >
                     <PlusIcon className="size-3.5" />
-                    Log
+                    {t({ en: 'Log', uk: 'Записати' })}
                   </button>
                 </div>
               ) : (
-                <ul aria-label={`Logged ${describeSlot(slot)}`} className="flex flex-wrap gap-1">
+                <ul aria-label={t({ en: `Logged ${describeSlot(slot)}`, uk: `Записано ${describeSlot(slot)}` })} className="flex flex-wrap gap-1">
                   {logged.map((entry) => {
                     const times = describeEntryTimes(entry)
                     return (
@@ -151,8 +152,8 @@ export function ActivityHours({
                         <button
                           type="button"
                           onClick={() => { onEdit(entry) }}
-                          aria-label={`Change ${describeEntryFully(entry)}`}
-                          title="Change it"
+                          aria-label={t({ en: `Change ${describeEntryFully(entry)}`, uk: `Змінити ${describeEntryFully(entry)}` })}
+                          title={t({ en: 'Change it', uk: 'Змінити' })}
                           className={chipText}
                         >
                           {describeEntry(entry)}
@@ -163,8 +164,8 @@ export function ActivityHours({
                         <button
                           type="button"
                           onClick={() => { onRemove(entry) }}
-                          aria-label={`Delete ${describeEntryFully(entry)}`}
-                          title="Delete it"
+                          aria-label={t({ en: `Delete ${describeEntryFully(entry)}`, uk: `Видалити ${describeEntryFully(entry)}` })}
+                          title={t({ en: 'Delete it', uk: 'Видалити' })}
                           className={`mr-0.5 flex size-7 shrink-0 items-center justify-center rounded-full text-base leading-none md:size-5 ${deleteControl}`}
                         >
                           ×

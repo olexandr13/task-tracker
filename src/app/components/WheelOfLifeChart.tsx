@@ -1,6 +1,7 @@
 import { areaColors, type Period, type WheelOfLife } from '../../core'
 import { describeAreaProgress, describeWheel, describeWheelCentre } from '../areaLabels'
 import { areaChartColor } from '../chartColors'
+import { t } from '../language'
 
 const SIZE = 360
 const CENTRE = SIZE / 2
@@ -127,7 +128,7 @@ export function WheelOfLifeChart({ wheel, period }: WheelOfLifeChartProps) {
         })}
       </svg>
 
-      <ul aria-label="Areas on the wheel" className="grid w-full max-w-md gap-x-6 gap-y-1.5 sm:grid-cols-2">
+      <ul aria-label={t({ en: 'Areas on the wheel', uk: 'Сфери на колесі' })} className="grid w-full max-w-md gap-x-6 gap-y-1.5 sm:grid-cols-2">
         {wheel.areas.map(({ area, progress }, index) => (
           <li key={area.id} className="flex min-w-0 items-center gap-2 text-sm">
             <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-sm ${areaChartColor(colors[index]).fill}`} />

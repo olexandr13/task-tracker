@@ -145,7 +145,7 @@ export function SideNav({
   )
 
   return (
-    <nav aria-label="Views" className="hidden md:block md:w-44 md:shrink-0">
+    <nav aria-label={t({ en: 'Views', uk: 'Розділи' })} className="hidden md:block md:w-44 md:shrink-0">
       <AppLogo className={`mb-3 flex items-center gap-2.5 px-3${dimmed ? ` ${dim}` : ''}`} />
       <ul className="flex flex-col gap-0.5">
         {groups.map((group, index) => (

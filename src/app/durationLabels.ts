@@ -1,4 +1,4 @@
-import { locale } from './language'
+import { currentLanguage, locale, t } from './language'
 
 /**
  * How time spent reads on screen, and how it is typed. The rules for goals and
@@ -9,6 +9,11 @@ import { locale } from './language'
 export function describeDuration(minutes: number): string {
   const hours = Math.floor(minutes / 60)
   const rest = minutes % 60
+  // Typed back into a box as it reads, so whatever it says is read again (`readDuration`).
+  if (currentLanguage() === 'uk') {
+    if (hours === 0) return `${String(rest)} хв`
+    return rest === 0 ? `${String(hours)} год` : `${String(hours)} год ${String(rest)} хв`
+  }
   if (hours === 0) return `${String(rest)}m`
   return rest === 0 ? `${String(hours)}h` : `${String(hours)}h ${String(rest)}m`
 }
@@ -18,13 +23,17 @@ export function describeDuration(minutes: number): string {
  * count toward the total, not on screen. A timer's run under a minute is `<1m`.
  */
 export function describeSessionLength(seconds: number): string {
-  return seconds < 60 ? '<1m' : describeDuration(Math.floor(seconds / 60))
+  return seconds < 60 ? t({ en: '<1m', uk: '<1 хв' }) : describeDuration(Math.floor(seconds / 60))
 }
 
 /** As `describeDuration`, closed up to fit under a row's control: `1h30`. */
 function describeDurationShort(minutes: number): string {
   const hours = Math.floor(minutes / 60)
   const rest = minutes % 60
+  if (currentLanguage() === 'uk') {
+    if (hours === 0) return `${String(rest)}хв`
+    return rest === 0 ? `${String(hours)}год` : `${String(hours)}:${String(rest).padStart(2, '0')}`
+  }
   if (hours === 0) return `${String(rest)}m`
   return rest === 0 ? `${String(hours)}h` : `${String(hours)}h${String(rest).padStart(2, '0')}`
 }
@@ -36,8 +45,12 @@ export function describeTimeProgress(spent: number, goal: number | null): string
 
 /** What the clock says about itself, to a screen reader and as its tooltip: `20m of 1h`. */
 export function describeTimeSummary(spent: number, goal: number | null): string {
-  if (goal === null) return spent === 0 ? 'No time goal' : `${describeDuration(spent)} spent`
-  return `${describeDuration(spent)} of ${describeDuration(goal)}`
+  if (goal === null) {
+    return spent === 0
+      ? t({ en: 'No time goal', uk: 'Без цілі за часом' })
+      : t({ en: `${describeDuration(spent)} spent`, uk: `Витрачено ${describeDuration(spent)}` })
+  }
+  return t({ en: `${describeDuration(spent)} of ${describeDuration(goal)}`, uk: `${describeDuration(spent)} з ${describeDuration(goal)}` })
 }
 
 /**
@@ -57,7 +70,7 @@ export function describeElapsedClock(totalSeconds: number): string {
 /** What a row says while a timer is running: `12m running`. */
 export function describeTimerRunning(elapsedSeconds: number): string {
   const minutes = Math.floor(elapsedSeconds / 60)
-  return `${describeDurationShort(minutes)} running`
+  return t({ en: `${describeDurationShort(minutes)} running`, uk: `Триває ${describeDurationShort(minutes)}` })
 }
 
 /** When a session was logged: its time today, or the day and time before that. */
@@ -70,8 +83,9 @@ export function describeLoggedAt(loggedAt: string, now: Date): string {
   return `${new Intl.DateTimeFormat(locale(), { month: 'short', day: 'numeric' }).format(at)}, ${time}`
 }
 
-const MINUTES = String.raw`(?:m|min|mins|minutes?)`
-const HOURS = String.raw`(?:h|hr|hrs|hours?)`
+// English units, and the Ukrainian the boxes are filled with when the app is in Ukrainian (LANG-1).
+const MINUTES = String.raw`(?:m|min|mins|minutes?|хв|хвилин[аи]?)`
+const HOURS = String.raw`(?:h|hr|hrs|hours?|г|год|годин[аи]?)`
 
 /** `90`, `90m`, `90 min`. */
 const JUST_MINUTES = new RegExp(String.raw`^(\d+)\s*${MINUTES}?$`)
@@ -85,12 +99,12 @@ const CLOCK = /^(\d+):([0-5]\d)$/
  * and what it means. Each one parses to a session (durationLabels.test.ts).
  */
 export const LENGTH_EXAMPLES: ReadonlyArray<{ typed: readonly string[]; means: string }> = [
-  { typed: ['25'], means: 'A number on its own is minutes.' },
-  { typed: ['25m', '25 min'], means: 'Minutes.' },
-  { typed: ['2h', '2 hours'], means: 'Hours.' },
-  { typed: ['1.5h'], means: 'Part of an hour: this is 1 hour 30 minutes.' },
-  { typed: ['1h30', '1h 30m'], means: 'Hours and minutes.' },
-  { typed: ['1:30'], means: 'Hours and minutes, written as on a clock.' },
+  { typed: ['25'], means: t({ en: 'A number on its own is minutes.', uk: 'Просто число — це хвилини.' }) },
+  { typed: currentLanguage() === 'uk' ? ['25m', '25 хв'] : ['25m', '25 min'], means: t({ en: 'Minutes.', uk: 'Хвилини.' }) },
+  { typed: currentLanguage() === 'uk' ? ['2h', '2 год'] : ['2h', '2 hours'], means: t({ en: 'Hours.', uk: 'Години.' }) },
+  { typed: ['1.5h'], means: t({ en: 'Part of an hour: this is 1 hour 30 minutes.', uk: 'Частина години: це 1 година 30 хвилин.' }) },
+  { typed: currentLanguage() === 'uk' ? ['1h30', '1 год 30 хв'] : ['1h30', '1h 30m'], means: t({ en: 'Hours and minutes.', uk: 'Години й хвилини.' }) },
+  { typed: ['1:30'], means: t({ en: 'Hours and minutes, written as on a clock.', uk: 'Години й хвилини, як на годиннику.' }) },
 ]
 
 /**

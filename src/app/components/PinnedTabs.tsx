@@ -24,6 +24,7 @@ import { KeyWaitingMark } from './KeyWaitingMark'
 import { PinIcon } from './PinIcon'
 import { ViewGlyph } from './ViewGlyph'
 import { t } from '../language'
+import { DRAG_INSTRUCTIONS } from '../dragLabels'
 
 /**
  * One tab: wide enough for a name, and narrowing with the rest when there are
@@ -128,19 +129,19 @@ export function PinnedTabs({
 
   /** Where a tab is, as a person counts: the defaults would read out its address. */
   const placeOf = (id: string | number) =>
-    `position ${String(tabs.indexOf(id as View) + 1)} of ${String(tabs.length)}`
+    t({ en: `position ${String(tabs.indexOf(id as View) + 1)} of ${String(tabs.length)}`, uk: `позиція ${String(tabs.indexOf(id as View) + 1)} з ${String(tabs.length)}` })
 
   const announcements: Announcements = {
-    onDragStart: ({ active }) => `Picked up the ${nameOf(active.id as View)} tab, ${placeOf(active.id)}.`,
+    onDragStart: ({ active }) => t({ en: `Picked up the ${nameOf(active.id as View)} tab, ${placeOf(active.id)}.`, uk: `Узято вкладку «${nameOf(active.id as View)}», ${placeOf(active.id)}.` }),
     onDragOver: ({ active, over }) =>
       over === null
-        ? `The ${nameOf(active.id as View)} tab is not over the tabs.`
-        : `The ${nameOf(active.id as View)} tab is over ${placeOf(over.id)}.`,
+        ? t({ en: `The ${nameOf(active.id as View)} tab is not over the tabs.`, uk: `Вкладка «${nameOf(active.id as View)}» не над вкладками.` })
+        : t({ en: `The ${nameOf(active.id as View)} tab is over ${placeOf(over.id)}.`, uk: `Вкладка «${nameOf(active.id as View)}» над: ${placeOf(over.id)}.` }),
     onDragEnd: ({ active, over }) =>
       over === null
-        ? `The ${nameOf(active.id as View)} tab dropped.`
-        : `The ${nameOf(active.id as View)} tab dropped at ${placeOf(over.id)}.`,
-    onDragCancel: ({ active }) => `Moving the ${nameOf(active.id as View)} tab was cancelled.`,
+        ? t({ en: `The ${nameOf(active.id as View)} tab dropped.`, uk: `Вкладку «${nameOf(active.id as View)}» відпущено.` })
+        : t({ en: `The ${nameOf(active.id as View)} tab dropped at ${placeOf(over.id)}.`, uk: `Вкладку «${nameOf(active.id as View)}» відпущено: ${placeOf(over.id)}.` }),
+    onDragCancel: ({ active }) => t({ en: `Moving the ${nameOf(active.id as View)} tab was cancelled.`, uk: `Переміщення вкладки «${nameOf(active.id as View)}» скасовано.` }),
   }
 
   function handleDragEnd({ active, over }: DragEndEvent) {
@@ -151,12 +152,12 @@ export function PinnedTabs({
   const soften = (tabView: View) => (dimmed && tabView !== 'today' ? dim : '')
 
   return (
-    <nav aria-label="Pinned tabs" className="hidden border-b border-neutral-200 pb-1.5 md:block dark:border-neutral-800">
+    <nav aria-label={t({ en: 'Pinned tabs', uk: 'Закріплені вкладки' })} className="hidden border-b border-neutral-200 pb-1.5 md:block dark:border-neutral-800">
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
         modifiers={[alongTheStrip]}
-        accessibility={{ announcements }}
+        accessibility={{ announcements, screenReaderInstructions: DRAG_INSTRUCTIONS }}
         onDragEnd={handleDragEnd}
       >
         <SortableContext items={tabs} strategy={horizontalListSortingStrategy}>

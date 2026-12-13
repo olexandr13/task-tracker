@@ -1,3 +1,5 @@
+import { t } from '../language'
+
 interface ReminderToastProps {
   /** The task whose hour has come round — the first, where several have. */
   title: string
@@ -26,16 +28,16 @@ export function ReminderToast({ title, more, onOpen, onDismiss }: ReminderToastP
       <button
         type="button"
         onClick={onOpen}
-        title="Go to the task"
+        title={t({ en: 'Go to the task', uk: 'Перейти до завдання' })}
         className="min-w-0 flex-1 truncate rounded-lg py-2 pr-1 pl-3 text-left transition-colors hover:bg-white/10 active:bg-white/10 dark:hover:bg-black/5 dark:active:bg-black/5"
       >
-        Due now · “{title}”
-        {more > 0 && ` and ${String(more)} more`}
+        {t({ en: `Due now · “${title}”`, uk: `Час настав · «${title}»` })}
+        {more > 0 && t({ en: ` and ${String(more)} more`, uk: ` і ще ${String(more)}` })}
       </button>
       <button
         type="button"
         onClick={onDismiss}
-        aria-label="Dismiss"
+        aria-label={t({ en: 'Dismiss', uk: 'Закрити' })}
         className="shrink-0 rounded-lg px-2 py-1 text-lg leading-none text-neutral-400 transition-colors hover:bg-white/10 hover:text-white dark:text-neutral-500 dark:hover:bg-black/5 dark:hover:text-neutral-900"
       >
         ×

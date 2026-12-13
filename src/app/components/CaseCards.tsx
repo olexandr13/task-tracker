@@ -14,6 +14,7 @@ import { CaseLock } from './CaseLock'
 import { CaseTag } from './CaseTag'
 import { KeyTimer } from './KeyTimer'
 import { TickIcon } from './TickIcon'
+import { t } from '../language'
 
 interface CaseCardsProps {
   /** What each case can pay. Practice passes the number typed in; a real day passes `caseSpan`. */
@@ -57,7 +58,7 @@ export function CaseCards({ ranges, slots, busy, countUnpaid, onOpen }: CaseCard
 
   return (
     <ul
-      aria-label="Cases"
+      aria-label={t({ en: 'Cases', uk: 'Кейси' })}
       className={`mx-auto grid w-full gap-x-3 gap-y-1.5 ${wide ? 'max-w-2xl grid-cols-2 sm:grid-cols-3' : 'max-w-md grid-cols-2'}`}
     >
       {slots.map((slot) => {

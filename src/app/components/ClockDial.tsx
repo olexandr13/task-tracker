@@ -23,6 +23,7 @@ import {
   type DialRing,
   type DialUnit,
 } from '../clockDial'
+import { t } from '../language'
 
 /** A number on the face. Sized for a thumb, and smaller on a wide screen as panels are (UI-40). */
 const label =
@@ -298,7 +299,7 @@ export function ClockDial({ value, now, hoursOnly = false, onChange, onSubmit }:
     <div className="flex flex-col items-center gap-2 py-1 md:gap-1.5">
       {/* What the two halves make, for a reader that is following the face rather than reading it. */}
       <p aria-live="polite" className="sr-only">
-        {isSet ? describeTimeOfDay(base) : 'No time set'}
+        {isSet ? describeTimeOfDay(base) : t({ en: 'No time set', uk: 'Час не задано' })}
       </p>
 
       <div className="flex items-baseline">
@@ -314,8 +315,8 @@ export function ClockDial({ value, now, hoursOnly = false, onChange, onSubmit }:
           onBlur={() => { setTyping(null) }}
           onChange={(event) => { handleTyped(event, 'hour') }}
           onKeyDown={(event) => { handleBoxKeyDown(event, 'hour') }}
-          aria-label="Hour"
-          title="Type the hour, or pick it on the face"
+          aria-label={t({ en: 'Hour', uk: 'Година' })}
+          title={t({ en: 'Type the hour, or pick it on the face', uk: 'Введіть годину або виберіть її на циферблаті' })}
           className={`${readout} ${shown === 'hour' ? readoutOn : readoutOff}`}
         />
         <span aria-hidden="true" className="text-2xl font-semibold text-neutral-400 md:text-xl dark:text-neutral-500">
@@ -341,8 +342,8 @@ export function ClockDial({ value, now, hoursOnly = false, onChange, onSubmit }:
             onChange={(event) => { handleTyped(event, 'minute') }}
             onKeyDown={(event) => { handleBoxKeyDown(event, 'minute') }}
             disabled={!isSet}
-            aria-label="Minutes"
-            title={isSet ? 'Type the minutes, or pick them on the face' : 'Pick an hour first'}
+            aria-label={t({ en: 'Minutes', uk: 'Хвилини' })}
+            title={isSet ? t({ en: 'Type the minutes, or pick them on the face', uk: 'Введіть хвилини або виберіть їх на циферблаті' }) : t({ en: 'Pick an hour first', uk: 'Спершу виберіть годину' })}
             className={`${readout} ${shown === 'minute' ? readoutOn : readoutOff} disabled:pointer-events-none disabled:opacity-40`}
           />
         )}
@@ -351,7 +352,7 @@ export function ClockDial({ value, now, hoursOnly = false, onChange, onSubmit }:
       <div
         ref={face}
         role="group"
-        aria-label={shown === 'hour' ? 'Hour' : 'Minutes'}
+        aria-label={shown === 'hour' ? t({ en: 'Hour', uk: 'Година' }) : t({ en: 'Minutes', uk: 'Хвилини' })}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}

@@ -1,4 +1,5 @@
 import { summarize, type Period, type Progress, type Task } from '../../core'
+import { t } from '../language'
 
 interface ProgressPanelProps {
   tasks: Task[]
@@ -9,9 +10,9 @@ interface ProgressPanelProps {
 }
 
 const PERIODS: readonly { readonly period: Period; readonly label: string }[] = [
-  { period: 'today', label: 'Today' },
-  { period: 'week', label: 'Week' },
-  { period: 'month', label: 'Month' },
+  { period: 'today', label: t({ en: 'Today', uk: 'Сьогодні' }) },
+  { period: 'week', label: t({ en: 'Week', uk: 'Тиждень' }) },
+  { period: 'month', label: t({ en: 'Month', uk: 'Місяць' }) },
 ]
 
 /** How today, this week and this month are going, one bar each. */
@@ -30,7 +31,7 @@ export function ProgressPanel({ tasks, now, dimmed = false }: ProgressPanelProps
 function ProgressBar({ label, progress }: { label: string; progress: Progress }) {
   const { completed, total, remaining, percent } = progress
   const empty = total === 0
-  const caption = empty ? 'Nothing due' : `${String(completed)}/${String(total)} · ${describeRemaining(remaining)}`
+  const caption = empty ? t({ en: 'Nothing due', uk: 'Нічого не заплановано' }) : `${String(completed)}/${String(total)} · ${describeRemaining(remaining)}`
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -64,5 +65,5 @@ function ProgressBar({ label, progress }: { label: string; progress: Progress })
 }
 
 function describeRemaining(remaining: number): string {
-  return remaining === 0 ? 'all done' : `${String(remaining)} left`
+  return remaining === 0 ? t({ en: 'all done', uk: 'усе виконано' }) : t({ en: `${String(remaining)} left`, uk: `залишилось ${String(remaining)}` })
 }

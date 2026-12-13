@@ -39,6 +39,7 @@ import { TaskSheet } from './TaskSheet'
 import type { TaskActions } from '../taskActions'
 import type { TaskTimer } from '../useTaskTimer'
 import type { Reveal, RevealPart } from '../view'
+import { t } from '../language'
 
 interface HabitListProps {
   /** Already chosen and ordered by `habitTasks`. */
@@ -78,9 +79,9 @@ const GLANCE_STREAK_WIDTH = 'min-w-[5.25rem]'
 
 /** How far back each rate looks, in days, today included, and what it is called. */
 const RATE_WINDOWS: readonly (readonly [days: number, label: string])[] = [
-  [7, 'Last 7 days'],
-  [30, 'Last 30 days'],
-  [365, 'Last year'],
+  [7, t({ en: 'Last 7 days', uk: 'Останні 7 днів' })],
+  [30, t({ en: 'Last 30 days', uk: 'Останні 30 днів' })],
+  [365, t({ en: 'Last year', uk: 'Останній рік' })],
 ]
 
 /** The title and the box that replaces it, at the head of the habit's sheet: the size is the caller's. */
@@ -149,7 +150,7 @@ export function HabitList({
   if (habits.length === 0) {
     return (
       <p className="py-10 text-center text-neutral-400 dark:text-neutral-600">
-        No habits yet. Give a task a daily repeat and it is tracked here.
+        {t({ en: 'No habits yet. Give a task a daily repeat and it is tracked here.', uk: 'Звичок ще немає. Задайте завданню щоденний повтор, і воно відстежуватиметься тут.' })}
       </p>
     )
   }
@@ -199,11 +200,11 @@ export function HabitList({
       </SortableTasks>
 
       <p className="text-xs text-neutral-500 dark:text-neutral-400">
-        Tasks that repeat every day.
+        {t({ en: 'Tasks that repeat every day.', uk: 'Завдання, що повторюються щодня.' })}
       </p>
 
       {anyOpen && (
-        <ul aria-label="Legend" className="flex items-center gap-3 self-end">
+        <ul aria-label={t({ en: 'Legend', uk: 'Легенда' })} className="flex items-center gap-3 self-end">
           {LEGEND.map((state) => (
             <li key={state} className="flex items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
               <span className={`size-3 rounded-[3px] ring-1 ring-neutral-900/5 ring-inset dark:ring-white/5 ${HABIT_DAY_TONES[state]}`} />
@@ -368,7 +369,7 @@ function HabitCard({
     : `${titleBox} cursor-text pr-[13px] break-words text-neutral-900 dark:text-neutral-100`
   const titleEditor =
     editedTitle === null ? (
-      <button type="button" onClick={startEdit} aria-label={`Edit "${habit.title}"`} className={`${titleClass} text-lg`}>
+      <button type="button" onClick={startEdit} aria-label={t({ en: `Edit "${habit.title}"`, uk: `Редагувати «${habit.title}»` })} className={`${titleClass} text-lg`}>
         {habit.title}
       </button>
     ) : (
@@ -380,7 +381,7 @@ function HabitCard({
         onChange={(event) => { setEditedTitle(event.target.value) }}
         onKeyDown={handleKeyDown}
         onBlur={commitEdit}
-        aria-label={`Title of "${habit.title}"`}
+        aria-label={t({ en: `Title of "${habit.title}"`, uk: `Назва «${habit.title}»` })}
         autoComplete="off"
         enterKeyHint="done"
         className={`${titleBox} flex-1 bg-transparent text-lg text-neutral-900 focus:outline-none dark:text-neutral-100`}
@@ -433,8 +434,8 @@ function HabitCard({
         type="button"
         ref={setActivatorNodeRef}
         {...attributes}
-        aria-label={`Move "${habit.title}"`}
-        title="Drag to move"
+        aria-label={t({ en: `Move "${habit.title}"`, uk: `Перемістити «${habit.title}»` })}
+        title={t({ en: 'Drag to move', uk: 'Перетягніть, щоб перемістити' })}
         className={
           isDragging ? `${grip} opacity-100` : `${grip} opacity-0 group-hover:opacity-100 focus-visible:opacity-100`
         }
@@ -477,8 +478,8 @@ function HabitCard({
             aria-expanded={isEditing}
             aria-hidden={isEditing ? true : undefined}
             tabIndex={isEditing ? -1 : undefined}
-            aria-label={`Edit "${habit.title}"`}
-            title="Edit"
+            aria-label={t({ en: `Edit "${habit.title}"`, uk: `Редагувати «${habit.title}»` })}
+            title={t({ en: 'Edit', uk: 'Редагувати' })}
             className={lineControl}
           >
             <MoreVerticalIcon className="size-4" />
@@ -489,7 +490,7 @@ function HabitCard({
             onClick={onToggleOpen}
             aria-expanded={isOpen}
             aria-controls={recordId}
-            aria-label={`Record of "${habit.title}"`}
+            aria-label={t({ en: `Record of "${habit.title}"`, uk: `Історія «${habit.title}»` })}
             className="grid size-6 shrink-0 place-items-center rounded-md text-neutral-400 outline-offset-2 after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-neutral-500"
           >
             <ChevronIcon className={`size-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
@@ -504,15 +505,15 @@ function HabitCard({
         <dl
           className={`grid grid-cols-2 gap-x-4 gap-y-3 @xs:grid-cols-3 ${standing === null ? '@lg:grid-cols-5' : '@lg:grid-cols-6'}`}
         >
-          <Stat label="Current streak">
+          <Stat label={t({ en: 'Current streak', uk: 'Поточна серія' })}>
             <span className="flex items-center gap-1">
               <Flame streak={currentStreak} />
               {describeDays(currentStreak)}
             </span>
           </Stat>
-          <Stat label="Best streak">{describeDays(bestStreak)}</Stat>
+          <Stat label={t({ en: 'Best streak', uk: 'Найкраща серія' })}>{describeDays(bestStreak)}</Stat>
           {standing !== null && (
-            <Stat label="Rests">
+            <Stat label={t({ en: 'Rests', uk: 'Перепочинки' })}>
               {String(standing.left)}
               <span className="ml-1.5 text-xs font-normal text-neutral-500 dark:text-neutral-400">
                 {describeNextRest(standing)}
@@ -583,12 +584,12 @@ function Glance({
         className={`flex items-center gap-1 text-sm font-medium whitespace-nowrap tabular-nums text-neutral-700 dark:text-neutral-300 ${GLANCE_STREAK_WIDTH}`}
       >
         <Flame streak={streak} />
-        <span className="sr-only">Current streak: </span>
+        <span className="sr-only">{t({ en: 'Current streak: ', uk: 'Поточна серія: ' })}</span>
         {describeDays(streak)}
       </span>
       <span
         role="img"
-        aria-label={`Last ${String(GLANCE_DAYS)} days: done on ${describeDays(kept)}`}
+        aria-label={t({ en: `Last ${String(GLANCE_DAYS)} days: done on ${describeDays(kept)}`, uk: `Останні ${String(GLANCE_DAYS)} днів: виконано ${describeDays(kept)}` })}
         className="flex items-center gap-[3px]"
       >
         {days.map(({ day, state }) => (

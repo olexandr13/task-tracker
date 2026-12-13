@@ -5,6 +5,7 @@ import { describeNotifyPermission, describeNudgeSilence, describeQuietSpan } fro
 import { ClockIcon } from './ClockIcon'
 import { OptionSwitch } from './OptionSwitch'
 import { TimeOfDayPicker } from './TimeOfDayPicker'
+import { t } from '../language'
 
 /** A segment of the span control; its radio is the one it wears the focus ring for. */
 const segment =
@@ -48,7 +49,7 @@ export function NudgeSettings({
     <div className="flex flex-col gap-4">
       <div>
         <p id={spanId} className={note}>
-          After this long with nothing finished
+          {t({ en: 'After this long with nothing finished', uk: 'Через стільки часу без виконаних завдань' })}
         </p>
         <div
           role="radiogroup"
@@ -75,8 +76,8 @@ export function NudgeSettings({
         <div className="-mx-2">
           <OptionSwitch
             icon={<ClockIcon />}
-            label="Only at certain hours"
-            description="Outside them nothing is said at all, so the night stays quiet."
+            label={t({ en: 'Only at certain hours', uk: 'Лише в певні години' })}
+            description={t({ en: 'Outside them nothing is said at all, so the night stays quiet.', uk: 'Поза ними нічого не кажеться, тож уночі тихо.' })}
             checked={window !== null}
             onChange={(on) => { onWindowChange(on ? DEFAULT_NUDGE_WINDOW : null) }}
           />
@@ -88,13 +89,13 @@ export function NudgeSettings({
                 taller, and the other hour is not to drift down the middle of it. */}
             <div className="mt-1.5 flex items-start gap-2 md:max-w-xs">
               <TimeOfDayPicker
-                label="From"
+                label={t({ en: 'From', uk: 'З' })}
                 value={window.from}
                 now={now}
                 onChange={(from) => { onWindowChange({ ...window, from }) }}
               />
               <TimeOfDayPicker
-                label="To"
+                label={t({ en: 'To', uk: 'До' })}
                 value={window.to}
                 now={now}
                 align="right"

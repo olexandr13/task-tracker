@@ -34,6 +34,8 @@ import { NestPicker } from './NestPicker'
 import { PencilIcon } from './PencilIcon'
 import { PeopleIcon } from './PeopleIcon'
 import { ShareSheet } from './ShareSheet'
+import { t } from '../language'
+import { DRAG_INSTRUCTIONS } from '../dragLabels'
 
 const row =
   'flex items-center rounded-xl border border-neutral-200 bg-white pr-1.5 transition-colors hover:border-neutral-300 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-700'
@@ -55,8 +57,10 @@ const grip = `${dragGrip} top-1.5`
 const straightUpAndDown: Modifier = ({ transform }) => ({ ...transform, x: 0 })
 
 /** Said above the lists while there are two of the account's own side by side to put in order (LST-42). */
-export const LISTS_ORDER_HINT =
-  'Drag a list by its name to move it up or down among the lists beside it. To put it inside another list, use its folder button.'
+const LISTS_ORDER_HINT = t({
+  en: 'Drag a list by its name to move it up or down among the lists beside it. To put it inside another list, use its folder button.',
+  uk: 'Перетягніть список за назву, щоб перемістити його вгору чи вниз серед сусідніх списків. Щоб покласти його в інший список, скористайтеся кнопкою з текою.',
+})
 
 /**
  * Asked before a list is deleted, there being nothing to undo it from (LST-19),
@@ -66,21 +70,21 @@ export const LISTS_ORDER_HINT =
 function askDelete(list: List, holdsLists: boolean): Confirmation {
   if (list.sharedBy !== null) {
     return {
-      question: `Leave the list "${list.name}"?`,
-      lines: ['It and its tasks stop showing in your lists.', `${ownerLabel(list.sharedBy)} can share it with you again.`],
-      confirm: 'Leave',
+      question: t({ en: `Leave the list "${list.name}"?`, uk: `Вийти зі списку «${list.name}»?` }),
+      lines: [t({ en: 'It and its tasks stop showing in your lists.', uk: 'Він і його завдання зникнуть із ваших списків.' }), t({ en: `${ownerLabel(list.sharedBy)} can share it with you again.`, uk: `${ownerLabel(list.sharedBy)} може знову поділитися ним із вами.` })],
+      confirm: t({ en: 'Leave', uk: 'Вийти' }),
     }
   }
 
   return {
-    question: `Delete the list "${list.name}"?`,
+    question: t({ en: `Delete the list "${list.name}"?`, uk: `Видалити список «${list.name}»?` }),
     lines: [
-      'Its tasks go back to the Inbox.',
-      'The tasks themselves are not deleted.',
-      ...(holdsLists ? ['The lists inside it move up a level and are not deleted.'] : []),
-      ...(list.sharedWith.length > 0 ? ['The people it is shared with lose the list and its tasks.'] : []),
+      t({ en: 'Its tasks go back to the Inbox.', uk: 'Його завдання повернуться у «Вхідні».' }),
+      t({ en: 'The tasks themselves are not deleted.', uk: 'Самі завдання не видаляються.' }),
+      ...(holdsLists ? [t({ en: 'The lists inside it move up a level and are not deleted.', uk: 'Списки всередині нього піднімуться на рівень вище й не видаляться.' })] : []),
+      ...(list.sharedWith.length > 0 ? [t({ en: 'The people it is shared with lose the list and its tasks.', uk: 'Люди, з якими ним поділилися, втратять список і його завдання.' })] : []),
     ],
-    confirm: 'Delete',
+    confirm: t({ en: 'Delete', uk: 'Видалити' }),
   }
 }
 
@@ -207,17 +211,17 @@ export function ListsPage({
   /** Where a list is among those beside it, as a person counts. */
   const placeOf = (id: string | number) => {
     const beside = besideOf(id)
-    return `position ${String(beside.findIndex((list) => list.id === id) + 1)} of ${String(beside.length)}`
+    return t({ en: `position ${String(beside.findIndex((list) => list.id === id) + 1)} of ${String(beside.length)}`, uk: `позиція ${String(beside.findIndex((list) => list.id === id) + 1)} з ${String(beside.length)}` })
   }
   const announcements: Announcements = {
-    onDragStart: ({ active }) => `Picked up “${nameOf(active.id)}”, ${placeOf(active.id)}.`,
+    onDragStart: ({ active }) => t({ en: `Picked up “${nameOf(active.id)}”, ${placeOf(active.id)}.`, uk: `Узято «${nameOf(active.id)}», ${placeOf(active.id)}.` }),
     onDragOver: ({ active, over }) =>
       over === null
-        ? `“${nameOf(active.id)}” is not over the lists beside it.`
-        : `“${nameOf(active.id)}” is over ${placeOf(over.id)}.`,
+        ? t({ en: `“${nameOf(active.id)}” is not over the lists beside it.`, uk: `«${nameOf(active.id)}» не над сусідніми списками.` })
+        : t({ en: `“${nameOf(active.id)}” is over ${placeOf(over.id)}.`, uk: `«${nameOf(active.id)}» над: ${placeOf(over.id)}.` }),
     onDragEnd: ({ active, over }) =>
-      over === null ? `“${nameOf(active.id)}” dropped.` : `“${nameOf(active.id)}” dropped at ${placeOf(over.id)}.`,
-    onDragCancel: ({ active }) => `Moving “${nameOf(active.id)}” was cancelled.`,
+      over === null ? t({ en: `“${nameOf(active.id)}” dropped.`, uk: `«${nameOf(active.id)}» відпущено.` }) : t({ en: `“${nameOf(active.id)}” dropped at ${placeOf(over.id)}.`, uk: `«${nameOf(active.id)}» відпущено: ${placeOf(over.id)}.` }),
+    onDragCancel: ({ active }) => t({ en: `Moving “${nameOf(active.id)}” was cancelled.`, uk: `Переміщення «${nameOf(active.id)}» скасовано.` }),
   }
   // Worth a word only while there are two of the account's own side by side.
   const canReorder = all.some((list) => isOwnList(list) && siblingsOf(all, list).length > 1)
@@ -280,8 +284,8 @@ export function ListsPage({
                   ref={drag.setActivatorNodeRef}
                   {...drag.attributes}
                   {...drag.listeners}
-                  aria-label={`Move the list “${list.name}” up or down`}
-                  title="Drag to move"
+                  aria-label={t({ en: `Move the list “${list.name}” up or down`, uk: `Перемістити список «${list.name}» вгору чи вниз` })}
+                  title={t({ en: 'Drag to move', uk: 'Перетягніть, щоб перемістити' })}
                   className={
                     drag.isDragging
                       ? `${grip} opacity-100`
@@ -308,7 +312,7 @@ export function ListsPage({
                       maxLength={MAX_LIST_NAME_LENGTH}
                       // Asking to rename is asking to type: the caret goes there, over the old name.
                       autoFocus
-                      aria-label={`Name of the list "${list.name}"`}
+                      aria-label={t({ en: `Name of the list "${list.name}"`, uk: `Назва списку «${list.name}»` })}
                       autoComplete="off"
                       enterKeyHint="done"
                       className={field}
@@ -347,8 +351,8 @@ export function ListsPage({
                           <button
                             type="button"
                             onClick={() => { setSharing(list.id) }}
-                            aria-label={`Share the list "${list.name}"`}
-                            title="Share list"
+                            aria-label={t({ en: `Share the list "${list.name}"`, uk: `Поділитися списком «${list.name}»` })}
+                            title={t({ en: 'Share list', uk: 'Поділитися списком' })}
                             className={smallControl}
                           >
                             <PeopleIcon className="size-3.5 shrink-0" />
@@ -365,8 +369,8 @@ export function ListsPage({
                         <button
                           type="button"
                           onClick={() => { startRename(list.id, list.name) }}
-                          aria-label={`Rename the list "${list.name}"`}
-                          title="Rename list"
+                          aria-label={t({ en: `Rename the list "${list.name}"`, uk: `Перейменувати список «${list.name}»` })}
+                          title={t({ en: 'Rename list', uk: 'Перейменувати список' })}
                           className={smallControl}
                         >
                           <PencilIcon className="size-3.5 shrink-0" />
@@ -376,8 +380,8 @@ export function ListsPage({
                           type="button"
                           // The list goes for good, with nothing to undo it from, so it asks first.
                           onClick={() => { setAsking(list.id) }}
-                          aria-label={`Delete the list "${list.name}"`}
-                          title="Delete list"
+                          aria-label={t({ en: `Delete the list "${list.name}"`, uk: `Видалити список «${list.name}»` })}
+                          title={t({ en: 'Delete list', uk: 'Видалити список' })}
                           className={`flex h-6 shrink-0 items-center rounded-lg px-1.5 text-base leading-none ${deleteControl}`}
                         >
                           ×
@@ -388,8 +392,8 @@ export function ListsPage({
                         type="button"
                         // Only its owner can share it again, so it asks first.
                         onClick={() => { setAsking(list.id) }}
-                        aria-label={`Leave the list "${list.name}"`}
-                        title="Leave list"
+                        aria-label={t({ en: `Leave the list "${list.name}"`, uk: `Вийти зі списку «${list.name}»` })}
+                        title={t({ en: 'Leave list', uk: 'Вийти зі списку' })}
                         className={`flex h-6 shrink-0 items-center rounded-lg px-1.5 text-base leading-none ${deleteControl}`}
                       >
                         ×
@@ -402,7 +406,7 @@ export function ListsPage({
 
             {taken === list.id && (
               <p role="alert" className="px-1 text-xs text-red-600 dark:text-red-400">
-                There is a list called that already.
+                {t({ en: 'There is a list called that already.', uk: 'Список із такою назвою вже є.' })}
               </p>
             )}
 
@@ -459,8 +463,8 @@ export function ListsPage({
               }
             }}
             maxLength={MAX_LIST_NAME_LENGTH}
-            placeholder="Add a list"
-            aria-label="Name of the new list"
+            placeholder={t({ en: 'Add a list', uk: 'Додати список' })}
+            aria-label={t({ en: 'Name of the new list', uk: 'Назва нового списку' })}
             autoComplete="off"
             enterKeyHint="done"
             className={field}
@@ -471,12 +475,12 @@ export function ListsPage({
             disabled={!isListName(typed)}
             className="shrink-0 self-stretch rounded-lg px-3 text-base text-neutral-600 transition-colors hover:bg-neutral-100 active:bg-neutral-100 md:self-auto md:px-2.5 md:py-1 md:text-sm dark:active:bg-neutral-800 hover:text-neutral-900 disabled:pointer-events-none disabled:opacity-40 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
           >
-            Add
+            {t({ en: 'Add', uk: 'Додати' })}
           </button>
         </div>
         {taken === 'new' && (
           <p role="alert" className="px-1 text-xs text-red-600 dark:text-red-400">
-            There is a list called that already.
+            {t({ en: 'There is a list called that already.', uk: 'Список із такою назвою вже є.' })}
           </p>
         )}
       </div>
@@ -487,7 +491,7 @@ export function ListsPage({
         sensors={sensors}
         collisionDetection={besideActive}
         modifiers={[straightUpAndDown]}
-        accessibility={{ announcements }}
+        accessibility={{ announcements, screenReaderInstructions: DRAG_INSTRUCTIONS }}
         onDragEnd={({ active, over }) => {
           if (over !== null && active.id !== over.id) onMove(String(active.id), String(over.id))
         }}
@@ -497,11 +501,11 @@ export function ListsPage({
             <button
               type="button"
               onClick={onOpenInbox}
-              aria-label={inboxOpen === 0 ? 'Inbox' : `Inbox: ${String(inboxOpen)} to do`}
+              aria-label={inboxOpen === 0 ? t({ en: 'Inbox', uk: 'Вхідні' }) : t({ en: `Inbox: ${String(inboxOpen)} to do`, uk: `Вхідні: ${String(inboxOpen)} до виконання` })}
               className={open}
             >
               <InboxIcon className={glyph} />
-              <span className="min-w-0 flex-1 truncate">Inbox</span>
+              <span className="min-w-0 flex-1 truncate">{t({ en: 'Inbox', uk: 'Вхідні' })}</span>
               {inboxOpen > 0 && (
                 <span aria-hidden="true" className={count}>
                   {inboxOpen}
@@ -516,7 +520,7 @@ export function ListsPage({
 
       {lists.length === 0 && (
         <p className="py-6 text-center text-neutral-400 dark:text-neutral-600">
-          No lists yet. Name one above — Work, Home — and file your tasks under it.
+          {t({ en: 'No lists yet. Name one above — Work, Home — and file your tasks under it.', uk: 'Списків ще немає. Назвіть один угорі — Робота, Дім — і розкладайте в нього завдання.' })}
         </p>
       )}
 

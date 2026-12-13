@@ -7,6 +7,7 @@ import { GoalProgressBar } from './GoalProgressBar'
 import { InfoButton } from './InfoButton'
 import { PencilIcon } from './PencilIcon'
 import { TargetIcon } from './TargetIcon'
+import { t } from '../language'
 
 const row =
   'flex items-center rounded-xl border border-neutral-200 bg-white pr-1.5 transition-colors hover:border-neutral-300 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-700'
@@ -112,8 +113,8 @@ export function GoalsPage({ goals, onOpen, onAdd, onRename, onDelete }: GoalsPag
               }
             }}
             maxLength={MAX_GOAL_NAME_LENGTH}
-            placeholder="Add a goal"
-            aria-label="Name of the new goal"
+            placeholder={t({ en: 'Add a goal', uk: 'Додати ціль' })}
+            aria-label={t({ en: 'Name of the new goal', uk: 'Назва нової цілі' })}
             autoComplete="off"
             enterKeyHint="done"
             className={field}
@@ -124,7 +125,7 @@ export function GoalsPage({ goals, onOpen, onAdd, onRename, onDelete }: GoalsPag
             disabled={!isGoalName(typed)}
             className="shrink-0 self-stretch rounded-lg px-3 text-base text-neutral-600 transition-colors hover:bg-neutral-100 active:bg-neutral-100 md:self-auto md:px-2.5 md:py-1 md:text-sm dark:active:bg-neutral-800 hover:text-neutral-900 disabled:pointer-events-none disabled:opacity-40 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
           >
-            Add
+            {t({ en: 'Add', uk: 'Додати' })}
           </button>
         </div>
         {taken === 'new' && (
@@ -154,7 +155,7 @@ export function GoalsPage({ goals, onOpen, onAdd, onRename, onDelete }: GoalsPag
                     maxLength={MAX_GOAL_NAME_LENGTH}
                     // Asking to rename is asking to type: the caret goes there, over the old name.
                     autoFocus
-                    aria-label={`Name of the goal "${goal.name}"`}
+                    aria-label={t({ en: `Name of the goal "${goal.name}"`, uk: `Назва цілі «${goal.name}»` })}
                     autoComplete="off"
                     enterKeyHint="done"
                     className={field}
@@ -183,8 +184,8 @@ export function GoalsPage({ goals, onOpen, onAdd, onRename, onDelete }: GoalsPag
                       setEditing({ id: goal.id, name: goal.name })
                       setTaken(null)
                     }}
-                    aria-label={`Rename the goal "${goal.name}"`}
-                    title="Rename goal"
+                    aria-label={t({ en: `Rename the goal "${goal.name}"`, uk: `Перейменувати ціль «${goal.name}»` })}
+                    title={t({ en: 'Rename goal', uk: 'Перейменувати ціль' })}
                     className={smallControl}
                   >
                     <PencilIcon className="size-3.5 shrink-0" />
@@ -194,8 +195,8 @@ export function GoalsPage({ goals, onOpen, onAdd, onRename, onDelete }: GoalsPag
                     type="button"
                     // The goal goes for good, with nothing to undo it from, so it asks first.
                     onClick={() => { setAsking(goal.id) }}
-                    aria-label={`Delete the goal "${goal.name}"`}
-                    title="Delete goal"
+                    aria-label={t({ en: `Delete the goal "${goal.name}"`, uk: `Видалити ціль «${goal.name}»` })}
+                    title={t({ en: 'Delete goal', uk: 'Видалити ціль' })}
                     className={`flex h-6 shrink-0 items-center rounded-lg px-1.5 text-base leading-none ${deleteControl}`}
                   >
                     ×

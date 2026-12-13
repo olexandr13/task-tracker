@@ -11,6 +11,8 @@ import {
   type TaskTimerState,
 } from '../storage/taskTimerRepository'
 import { askToNotify, notifyBrowser } from './browserNotification'
+import { describeGoalReached } from './notificationLabels'
+import { t } from './language'
 
 export type TaskTimerInfo = {
   readonly title: string
@@ -105,7 +107,7 @@ export function useTaskTimer(
     const next: TaskTimerState = { ...state, goalNotified: true }
     persist(next)
     setGoalNotice({ taskId: state.taskId, title: info.title })
-    notifyBrowser('Time goal reached', `Time goal reached for “${info.title}”`)
+    notifyBrowser(t({ en: 'Time goal reached', uk: 'Ціль за часом досягнуто' }), describeGoalReached(info.title))
   }, [state, clock, persist])
 
   const stop = useCallback((comment: string | null) => {
@@ -138,7 +140,7 @@ export function useTaskTimer(
       setClock(now)
       if (alreadyExceeded && info !== null) {
         setGoalNotice({ taskId, title: info.title })
-        notifyBrowser('Time goal reached', `Time goal reached for “${info.title}”`)
+        notifyBrowser(t({ en: 'Time goal reached', uk: 'Ціль за часом досягнуто' }), describeGoalReached(info.title))
       }
     },
     [persist],

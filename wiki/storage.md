@@ -306,6 +306,18 @@ changes shape.
   guess. Until it has arrived the limit reads as off, and Settings says `Loading…` in place of its
   switch. It is **in the backup** (BAK-23).
 
+## The language
+
+- **STORE-73** The **language picked on Settings** (LANG-3) is kept in the account as **one
+  record**, `preferences/language`, under **its own version**. **No record is no choice**: the device's
+  language is followed (LANG-2). A record the app cannot read, or one naming a language it is not
+  written in, is read as no choice (STORE-7). It is readable and writable by the account alone
+  (STORE-17). A guest's is kept in the browser (STORE-38) and moved in on signing in, only where the
+  account has none of its own. This device also keeps **a copy** of the account's choice in
+  `localStorage`, so the page opens in the right language at once, before the account has loaded. An
+  account that turns out to differ from the copy reloads the page in its language. It is **in the
+  backup** (BAK-28).
+
 ## XP
 
 - **STORE-64** **Where XP stands** (LVL-1) is kept in the account as **one record**, named for

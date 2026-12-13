@@ -1,7 +1,7 @@
 import { startOfLocalDay, type LocalDay } from '../core'
 import type { ChartPiece, DayColumn } from './chartPieces'
 import { describeDuration, describeSessionLength } from './durationLabels'
-import { locale } from './language'
+import { locale, plural, t } from './language'
 
 /**
  * How the charts read — the Balance page's of time spent and of tasks
@@ -11,7 +11,7 @@ import { locale } from './language'
  */
 
 /** The heading over the day-by-day chart (BAL-13). */
-export const BY_DAY_HEADING = 'By day'
+export const BY_DAY_HEADING = t({ en: 'By day', uk: 'По днях' })
 
 /**
  * What a chart counts, and how its amounts read. The charts are drawn the same
@@ -91,11 +91,11 @@ export function describeGridline(seconds: number): string {
 
 /** Time spent, in seconds (BAL-6, BAL-13, ACT-13, ACT-14). */
 export const TIME_MEASURE: ChartMeasure = {
-  name: 'Time spent',
+  name: t({ en: 'Time spent', uk: 'Витрачений час' }),
   describe: describeChartTime,
   describeTotal: describeChartTime,
-  nothing: 'nothing logged',
-  hint: 'Point at a day, or press it, to see how its time divided.',
+  nothing: t({ en: 'nothing logged', uk: 'нічого не записано' }),
+  hint: t({ en: 'Point at a day, or press it, to see how its time divided.', uk: 'Наведіть на день або натисніть його, щоб побачити, як розподілився час.' }),
   ceiling: chartCeiling,
   describeGridline,
 }
@@ -110,7 +110,7 @@ export function describeCount(amount: number): string {
 
 /** `1 task`, `5 tasks`. */
 export function describeTasks(amount: number): string {
-  return `${describeCount(amount)} ${amount === 1 ? 'task' : 'tasks'}`
+  return `${describeCount(amount)} ${plural(amount, { en: ['task', 'tasks'], uk: ['завдання', 'завдання', 'завдань'] })}`
 }
 
 /** The counts the day-by-day chart of tasks reaches up to; each halves to a whole number for the middle gridline. */
@@ -123,11 +123,11 @@ export function countCeiling(busiest: number): number {
 
 /** Tasks completed, one each (BAL-17, BAL-18). */
 export const TASKS_MEASURE: ChartMeasure = {
-  name: 'Tasks completed',
+  name: t({ en: 'Tasks completed', uk: 'Виконані завдання' }),
   describe: describeCount,
   describeTotal: describeTasks,
-  nothing: 'nothing completed',
-  hint: 'Point at a day, or press it, to see how its tasks divided.',
+  nothing: t({ en: 'nothing completed', uk: 'нічого не виконано' }),
+  hint: t({ en: 'Point at a day, or press it, to see how its tasks divided.', uk: 'Наведіть на день або натисніть його, щоб побачити, як розподілилися завдання.' }),
   ceiling: countCeiling,
   describeGridline: describeCount,
 }

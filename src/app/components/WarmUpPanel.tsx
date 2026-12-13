@@ -1,6 +1,7 @@
 import type { WarmUpProgress } from '../../core'
 import { describeAllowance, describeWarmUpDayShort } from '../warmUpLabels'
 import { WarmUpIcon } from './WarmUpIcon'
+import { t } from '../language'
 
 /** A growing thing, not a warning: the warm-up is encouragement, not a telling-off. */
 const banner =
@@ -39,7 +40,7 @@ export function WarmUpPanel({ progress, onMoreInfo }: WarmUpPanelProps) {
         <span className="font-normal"> · {describeAllowance(progress)}</span>
       </p>
       <button type="button" onClick={onMoreInfo} className={action}>
-        More info
+        {t({ en: 'More info', uk: 'Докладніше' })}
       </button>
     </div>
   )

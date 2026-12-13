@@ -35,6 +35,7 @@ import {
 import { deleteControl } from '../rowControls'
 import { RewardPicker } from './RewardPicker'
 import { TickIcon } from './TickIcon'
+import { t } from '../language'
 
 interface RewardRulesPageProps {
   /** What clearing each period earns (RWD-24, RWD-29). */
@@ -87,11 +88,11 @@ export function RewardRulesPage({
 }: RewardRulesPageProps) {
   return (
     <div className="flex flex-col gap-6">
-      <section aria-label="New tasks" className="flex flex-col gap-2">
-        <h2 className={heading}>New tasks</h2>
+      <section aria-label={t({ en: 'New tasks', uk: 'Нові завдання' })} className="flex flex-col gap-2">
+        <h2 className={heading}>{t({ en: 'New tasks', uk: 'Нові завдання' })}</h2>
         <div className={`${card} flex items-center justify-between gap-3 px-4 py-3`}>
           <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="text-sm text-neutral-900 dark:text-neutral-100">Reward for a new task</span>
+            <span className="text-sm text-neutral-900 dark:text-neutral-100">{t({ en: 'Reward for a new task', uk: 'Нагорода за нове завдання' })}</span>
             <span className="text-xs text-neutral-500 dark:text-neutral-400">{NEW_TASK_REWARD_HINT}</span>
           </div>
           <div className="w-32 shrink-0">
@@ -99,18 +100,18 @@ export function RewardRulesPage({
               reward={newTaskReward}
               startAt={defaultReward(null)}
               onChange={onChangeNewTaskReward}
-              label="Reward for a new task"
-              hint="Points a new task starts with"
+              label={t({ en: 'Reward for a new task', uk: 'Нагорода за нове завдання' })}
+              hint={t({ en: 'Points a new task starts with', uk: 'Бали, з якими починається нове завдання' })}
               showAmount
-              noneLabel="No reward"
-              removeLabel="Remove reward for new tasks"
+              noneLabel={t({ en: 'No reward', uk: 'Без нагороди' })}
+              removeLabel={t({ en: 'Remove reward for new tasks', uk: 'Прибрати нагороду для нових завдань' })}
             />
           </div>
         </div>
       </section>
 
-      <section aria-label="Bonuses" className="flex flex-col gap-2">
-        <h2 className={heading}>Finish everything, earn extra</h2>
+      <section aria-label={t({ en: 'Bonuses', uk: 'Бонуси' })} className="flex flex-col gap-2">
+        <h2 className={heading}>{t({ en: 'Finish everything, earn extra', uk: 'Виконайте все — отримайте більше' })}</h2>
         <ul className="flex flex-col gap-1">
           {BONUS_PERIODS.map((period) => (
             <li key={period} className={`${card} flex items-center justify-between gap-3 px-4 py-3`}>
@@ -131,12 +132,12 @@ export function RewardRulesPage({
                   reward={bonuses[period]}
                   startAt={DEFAULT_BONUS[period]}
                   onChange={(points) => { onChangeBonus(period, points) }}
-                  label={`Bonus for clearing ${PERIOD_NAMES[period]}`}
-                  hint={`Points for clearing ${PERIOD_NAMES[period]}`}
+                  label={t({ en: `Bonus for clearing ${PERIOD_NAMES[period]}`, uk: `Бонус за виконання: ${PERIOD_NAMES[period]}` })}
+                  hint={t({ en: `Points for clearing ${PERIOD_NAMES[period]}`, uk: `Бали за виконання: ${PERIOD_NAMES[period]}` })}
                   showAmount
-                  addLabel="Add bonus"
-                  noneLabel="No bonus"
-                  removeLabel="Remove bonus"
+                  addLabel={t({ en: 'Add bonus', uk: 'Додати бонус' })}
+                  noneLabel={t({ en: 'No bonus', uk: 'Без бонусу' })}
+                  removeLabel={t({ en: 'Remove bonus', uk: 'Прибрати бонус' })}
                 />
               </div>
             </li>
@@ -144,8 +145,8 @@ export function RewardRulesPage({
         </ul>
       </section>
 
-      <section aria-label="What a point is worth" className="flex flex-col gap-2">
-        <h2 className={heading}>What a point is worth</h2>
+      <section aria-label={t({ en: 'What a point is worth', uk: 'Вартість бала' })} className="flex flex-col gap-2">
+        <h2 className={heading}>{t({ en: 'What a point is worth', uk: 'Вартість бала' })}</h2>
         <PointValueRow value={pointValue} onChange={onChangePointValue} />
       </section>
     </div>
@@ -211,7 +212,7 @@ function PointValueRow({ value, onChange }: { value: PointValue | null; onChange
   return (
     <div className={`${card} flex flex-col gap-2 px-4 py-3.5`}>
       <div className="flex items-center gap-2">
-        <span className="shrink-0 text-sm text-neutral-500 dark:text-neutral-400">1 point =</span>
+        <span className="shrink-0 text-sm text-neutral-500 dark:text-neutral-400">{t({ en: '1 point =', uk: '1 бал =' })}</span>
         <input
           type="number"
           name="point-amount"
@@ -226,7 +227,7 @@ function PointValueRow({ value, onChange }: { value: PointValue | null; onChange
           }}
           onBlur={settle}
           placeholder={String(DEFAULT_POINT_AMOUNT)}
-          aria-label="Money one point is worth"
+          aria-label={t({ en: 'Money one point is worth', uk: 'Сума, яку вартує один бал' })}
           className={`${field} w-24 tabular-nums`}
         />
         <input
@@ -240,7 +241,7 @@ function PointValueRow({ value, onChange }: { value: PointValue | null; onChange
           onBlur={settle}
           maxLength={MAX_CURRENCY_LENGTH}
           placeholder={DEFAULT_CURRENCY}
-          aria-label="What that money is"
+          aria-label={t({ en: 'What that money is', uk: 'Що це за гроші' })}
           autoComplete="off"
           enterKeyHint="done"
           className={`${field} w-24`}
@@ -249,8 +250,8 @@ function PointValueRow({ value, onChange }: { value: PointValue | null; onChange
           <button
             type="button"
             onClick={() => { onChange(null) }}
-            aria-label="Forget what a point is worth"
-            title="Forget what a point is worth"
+            aria-label={t({ en: 'Forget what a point is worth', uk: 'Скинути вартість бала' })}
+            title={t({ en: 'Forget what a point is worth', uk: 'Скинути вартість бала' })}
             className={`flex h-8 shrink-0 items-center rounded-lg px-2 text-base leading-none ${deleteControl}`}
           >
             ×
@@ -259,8 +260,8 @@ function PointValueRow({ value, onChange }: { value: PointValue | null; onChange
       </div>
       <p className="text-xs text-neutral-500 dark:text-neutral-400">
         {value === null
-          ? 'Nothing set: points are counted in points alone, and prizes and wishes are priced in points.'
-          : `100 points are ${String(describeMoney(100, value))}. A prize or a wish priced in money costs as many points as its money comes to.`}
+          ? t({ en: 'Nothing set: points are counted in points alone, and prizes and wishes are priced in points.', uk: 'Нічого не задано: бали рахуються лише в балах, а призи й бажання оцінюються в балах.' })
+          : t({ en: `100 points are ${String(describeMoney(100, value))}. A prize or a wish priced in money costs as many points as its money comes to.`, uk: `100 балів = ${String(describeMoney(100, value))}. Приз чи бажання з ціною в грошах коштує стільки балів, скільки становить ця сума.` })}
       </p>
 
       {value !== null && <OtherCurrencies value={value} onChange={onChange} />}
@@ -290,8 +291,8 @@ function OtherCurrencies({ value, onChange }: { value: PointValue; onChange: (va
   }
 
   return (
-    <section aria-label="Other currencies" className="flex flex-col gap-2 border-t border-neutral-200 pt-3 dark:border-neutral-800">
-      <h3 className="text-sm text-neutral-700 dark:text-neutral-300">Other currencies</h3>
+    <section aria-label={t({ en: 'Other currencies', uk: 'Інші валюти' })} className="flex flex-col gap-2 border-t border-neutral-200 pt-3 dark:border-neutral-800">
+      <h3 className="text-sm text-neutral-700 dark:text-neutral-300">{t({ en: 'Other currencies', uk: 'Інші валюти' })}</h3>
       {others.map((rate, index) => (
         <OtherCurrencyRow
           // By place, so typing over a currency's name keeps the row and its caret.
@@ -318,14 +319,14 @@ function OtherCurrencies({ value, onChange }: { value: PointValue; onChange: (va
       ) : (
         others.length < MAX_OTHER_CURRENCIES && (
           <button type="button" onClick={() => { setAdding(true) }} className={`${link} self-start text-sm`}>
-            Add a currency
+            {t({ en: 'Add a currency', uk: 'Додати валюту' })}
           </button>
         )
       )}
       <p className="text-xs text-neutral-500 dark:text-neutral-400">
         {others.length === 0
-          ? `To price prizes and wishes in another currency too, add it and say what one of it is worth in ${currencySign(value.currency)}.`
-          : `Prizes and wishes can be priced in any of these. Each costs as many points as its money comes to in ${currencySign(value.currency)}.`}
+          ? t({ en: `To price prizes and wishes in another currency too, add it and say what one of it is worth in ${currencySign(value.currency)}.`, uk: `Щоб оцінювати призи й бажання ще й в іншій валюті, додайте її та вкажіть, скільки одна її одиниця вартує в ${currencySign(value.currency)}.` })
+          : t({ en: `Prizes and wishes can be priced in any of these. Each costs as many points as its money comes to in ${currencySign(value.currency)}.`, uk: `Призи й бажання можна оцінювати в будь-якій із цих валют. Кожен коштує стільки балів, скільки становить його сума в ${currencySign(value.currency)}.` })}
       </p>
     </section>
   )
@@ -380,7 +381,7 @@ function OtherCurrencyRow({ number, rate, main, onChange, onRemove }: OtherCurre
         }}
         onBlur={settle}
         maxLength={MAX_CURRENCY_LENGTH}
-        aria-label={`Other currency ${String(number)}`}
+        aria-label={t({ en: `Other currency ${String(number)}`, uk: `Інша валюта ${String(number)}` })}
         autoComplete="off"
         className={`${field} w-20`}
       />
@@ -398,7 +399,7 @@ function OtherCurrencyRow({ number, rate, main, onChange, onRemove }: OtherCurre
           save(currency, event.target.value)
         }}
         onBlur={settle}
-        aria-label={`What one ${rate.currency} is worth in ${main}`}
+        aria-label={t({ en: `What one ${rate.currency} is worth in ${main}`, uk: `Скільки 1 ${rate.currency} вартує в ${main}` })}
         className={`${field} w-24 tabular-nums`}
       />
       <span title={main} className="shrink-0 text-sm text-neutral-500 dark:text-neutral-400">
@@ -407,8 +408,8 @@ function OtherCurrencyRow({ number, rate, main, onChange, onRemove }: OtherCurre
       <button
         type="button"
         onClick={onRemove}
-        aria-label={`Remove ${rate.currency}`}
-        title={`Remove ${rate.currency}`}
+        aria-label={t({ en: `Remove ${rate.currency}`, uk: `Прибрати ${rate.currency}` })}
+        title={t({ en: `Remove ${rate.currency}`, uk: `Прибрати ${rate.currency}` })}
         className={`flex h-8 shrink-0 items-center rounded-lg px-2 text-base leading-none ${deleteControl}`}
       >
         ×
@@ -448,13 +449,13 @@ function NewCurrencyRow({ value, onAdd, onCancel }: NewCurrencyRowProps) {
   function add() {
     const rate = typedRate(currency, amount)
     if (!isCurrency(currency)) {
-      setProblem('Name the currency: USD, EUR, or however you write it.')
+      setProblem(t({ en: 'Name the currency: USD, EUR, or however you write it.', uk: 'Назвіть валюту: USD, EUR чи як ви її пишете.' }))
     } else if (knownCurrency(value, currency) !== null) {
-      setProblem(`There is ${currency.trim()} here already.`)
+      setProblem(t({ en: `There is ${currency.trim()} here already.`, uk: `${currency.trim()} тут уже є.` }))
     } else if (rate === null) {
-      setProblem(`Say what one ${currency.trim()} is worth in ${currencySign(value.currency)}: more than nothing, to four decimal places.`)
+      setProblem(t({ en: `Say what one ${currency.trim()} is worth in ${currencySign(value.currency)}: more than nothing, to four decimal places.`, uk: `Вкажіть, скільки 1 ${currency.trim()} вартує в ${currencySign(value.currency)}: більше за нуль, до чотирьох знаків після коми.` }))
     } else if (!onAdd(rate)) {
-      setProblem(`There is ${currency.trim()} here already.`)
+      setProblem(t({ en: `There is ${currency.trim()} here already.`, uk: `${currency.trim()} тут уже є.` }))
     }
   }
 
@@ -483,7 +484,7 @@ function NewCurrencyRow({ value, onAdd, onCancel }: NewCurrencyRowProps) {
           onKeyDown={handleKeys}
           maxLength={MAX_CURRENCY_LENGTH}
           placeholder="USD"
-          aria-label="New currency"
+          aria-label={t({ en: 'New currency', uk: 'Нова валюта' })}
           autoComplete="off"
           // Asking to add one is asking to name it.
           autoFocus
@@ -503,7 +504,7 @@ function NewCurrencyRow({ value, onAdd, onCancel }: NewCurrencyRowProps) {
             setProblem(null)
           }}
           onKeyDown={handleKeys}
-          aria-label={`What one of it is worth in ${value.currency}`}
+          aria-label={t({ en: `What one of it is worth in ${value.currency}`, uk: `Скільки одна її одиниця вартує в ${value.currency}` })}
           enterKeyHint="done"
           className={`${field} w-24 tabular-nums`}
         />
@@ -516,8 +517,8 @@ function NewCurrencyRow({ value, onAdd, onCancel }: NewCurrencyRowProps) {
         <button
           type="button"
           onClick={onCancel}
-          aria-label="Don't add a currency"
-          title="Don't add a currency"
+          aria-label={t({ en: 'Don\'t add a currency', uk: 'Не додавати валюту' })}
+          title={t({ en: 'Don\'t add a currency', uk: 'Не додавати валюту' })}
           className={`flex h-8 shrink-0 items-center rounded-lg px-2 text-base leading-none ${deleteControl}`}
         >
           ×

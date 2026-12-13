@@ -1,5 +1,6 @@
 import { controlOff, controlOn, rowControlIcon } from '../rowControls'
 import { PauseIcon } from './PauseIcon'
+import { t } from '../language'
 
 interface InactiveToggleProps {
   inactive: boolean
@@ -15,14 +16,14 @@ interface InactiveToggleProps {
  * Lives on a woken wide-screen row and in a sheet's row of icons, beside
  * Urgent, not on the resting row, which shows it by being faded (TASK-78).
  */
-export function InactiveToggle({ inactive, onChange, label = 'Inactive' }: InactiveToggleProps) {
+export function InactiveToggle({ inactive, onChange, label = t({ en: 'Inactive', uk: 'Неактивне' }) }: InactiveToggleProps) {
   return (
     <button
       type="button"
       onClick={() => { onChange(!inactive) }}
       aria-pressed={inactive}
       aria-label={label}
-      title={inactive ? 'Inactive' : 'Make inactive'}
+      title={inactive ? t({ en: 'Inactive', uk: 'Неактивне' }) : t({ en: 'Make inactive', uk: 'Зробити неактивним' })}
       className={inactive ? `${rowControlIcon} ${controlOn}` : `${rowControlIcon} ${controlOff}`}
     >
       <PauseIcon />

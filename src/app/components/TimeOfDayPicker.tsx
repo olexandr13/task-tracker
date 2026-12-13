@@ -3,6 +3,7 @@ import type { LocalTime } from '../../core'
 import { describeTimeOfDay } from '../dueLabels'
 import { ClockDial } from './ClockDial'
 import { PickerPanel } from './PickerPanel'
+import { t } from '../language'
 
 /** The hour as it stands, and what opens the face to change it. A whole line is the target. */
 const box =
@@ -52,7 +53,7 @@ export function TimeOfDayPicker({ label, value, now, align = 'left', hoursOnly =
         onClick={() => { setIsOpen(!isOpen) }}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
-        title={`Pick the hour to ${label.toLowerCase()}`}
+        title={t({ en: `Pick the hour to ${label.toLowerCase()}`, uk: `Виберіть годину: ${label.toLowerCase()}` })}
         className={box}
       >
         <span className="text-xs text-neutral-500 dark:text-neutral-400">{label}</span>

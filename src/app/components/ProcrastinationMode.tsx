@@ -4,6 +4,7 @@ import { useFeatureOn } from '../features'
 import { describePoints, describeReward } from '../rewardLabels'
 import { CalmIcon } from './CalmIcon'
 import { CelebrateIcon } from './CelebrateIcon'
+import { t } from '../language'
 
 const action =
   'rounded-lg border border-neutral-200 px-3 py-1.5 text-sm text-neutral-700 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-100'
@@ -89,19 +90,19 @@ export function ProcrastinationPanel({
     return (
       <ModeBanner
         icon={<CalmIcon className="inline-flex size-4 shrink-0 items-center justify-center text-base leading-none" />}
-        title="Resting"
-        hint="No rush — pick another only if you want to."
+        title={t({ en: 'Resting', uk: 'Відпочинок' })}
+        hint={t({ en: 'No rush — pick another only if you want to.', uk: 'Без поспіху — беріть інше, лише якщо хочете.' })}
       >
         {canPick && (
           <button type="button" onClick={onGetOneMore} className={bannerAction}>
-            Choose another task
+            {t({ en: 'Choose another task', uk: 'Вибрати інше завдання' })}
           </button>
         )}
         <button type="button" onClick={onMoreInfo} className={bannerAction}>
-          More info
+          {t({ en: 'More info', uk: 'Докладніше' })}
         </button>
         <button type="button" onClick={onEnd} className={bannerAction}>
-          End mode
+          {t({ en: 'End mode', uk: 'Завершити режим' })}
         </button>
       </ModeBanner>
     )
@@ -110,20 +111,20 @@ export function ProcrastinationPanel({
   if (phase === 'focus') {
     return (
       <ModeBanner
-        title="Procrastination mode"
-        hint="Do just the highlighted task"
+        title={t({ en: 'Procrastination mode', uk: 'Режим прокрастинації' })}
+        hint={t({ en: 'Do just the highlighted task', uk: 'Виконайте лише виділене завдання' })}
       >
         {hasOtherTask ? (
           <button type="button" onClick={onOtherTask} className={bannerAction}>
-            Other task
+            {t({ en: 'Other task', uk: 'Інше завдання' })}
           </button>
         ) : (
           <button type="button" onClick={onCreateTask} className={bannerAction}>
-            Create new task
+            {t({ en: 'Create new task', uk: 'Створити нове завдання' })}
           </button>
         )}
         <button type="button" onClick={onMoreInfo} className={bannerAction}>
-          More info
+          {t({ en: 'More info', uk: 'Докладніше' })}
         </button>
       </ModeBanner>
     )
@@ -206,10 +207,10 @@ function ProcrastinationWin({
       <div className="procrastination-win-burst flex items-center gap-2">
         <CelebrateIcon className="size-6 shrink-0 text-amber-500 dark:text-amber-300" />
         <p className="min-w-0 flex-1 text-sm font-medium text-green-900 dark:text-green-100">
-          Well done!
+          {t({ en: 'Well done!', uk: 'Чудово!' })}
         </p>
         <button type="button" onClick={onEnd} className={`shrink-0 ${actionSmall}`}>
-          End mode
+          {t({ en: 'End mode', uk: 'Завершити режим' })}
         </button>
       </div>
 
@@ -225,12 +226,12 @@ function ProcrastinationWin({
             className={`inline-flex flex-1 items-center justify-center gap-1.5 ${pointsChip}`}
             aria-label={
               pointsEarned > 0
-                ? `Reward +1, ${describePoints(pointsEarned)} so far`
-                : 'Reward +1'
+                ? t({ en: `Reward +1, ${describePoints(pointsEarned)} so far`, uk: `Нагорода +1, уже ${describePoints(pointsEarned)}` })
+                : t({ en: 'Reward +1', uk: 'Нагорода +1' })
             }
           >
             <span aria-hidden="true">⭐</span>
-            Reward +1
+            {t({ en: 'Reward +1', uk: 'Нагорода +1' })}
             {pointsEarned > 0 && (
               <span className="tabular-nums text-green-700/75 dark:text-green-200/70">
                 · {describePoints(pointsEarned)}
@@ -251,20 +252,20 @@ function ProcrastinationWin({
             type="button"
             onClick={onGetOneMore}
             className={`inline-flex min-w-0 flex-1 items-center justify-center gap-1.5 ${action}`}
-            aria-label="Get one more task"
+            aria-label={t({ en: 'Get one more task', uk: 'Ще одне завдання' })}
           >
             <span aria-hidden="true">➕</span>
-            <span className="truncate">Get one more task</span>
+            <span className="truncate">{t({ en: 'Get one more task', uk: 'Ще одне завдання' })}</span>
           </button>
         )}
         <button
           type="button"
           onClick={onRest}
           className={`inline-flex flex-1 items-center justify-center gap-1.5 ${actionPrimary}`}
-          aria-label="Rest"
+          aria-label={t({ en: 'Rest', uk: 'Відпочити' })}
         >
           <CalmIcon />
-          Rest
+          {t({ en: 'Rest', uk: 'Відпочити' })}
         </button>
       </div>
     </div>

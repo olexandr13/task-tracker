@@ -41,6 +41,7 @@ import { DayColumnsChart } from './DayColumnsChart'
 import { InfoButton } from './InfoButton'
 import { ModeRow } from './ModesPage'
 import { SplitChart } from './SplitChart'
+import { t } from '../language'
 
 const card = 'rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900'
 const reveal =
@@ -53,7 +54,14 @@ const segment =
   'flex min-h-10 cursor-pointer items-center justify-center rounded-md px-3 text-sm text-neutral-500 transition-colors outline-offset-2 hover:text-neutral-900 has-checked:bg-white has-checked:font-medium has-checked:text-neutral-900 has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-blue-500 md:min-h-8 dark:text-neutral-400 dark:hover:text-neutral-100 dark:has-checked:bg-neutral-700 dark:has-checked:text-neutral-100'
 
 /** What the day-by-day chart says before a day is pointed at, where pressing one opens it (ACT-14). */
-const OPEN_DAY_HINT = 'Point at a day to see how its time divided, or press it to open it.'
+/** What the arrows beside the date say, for each period they step through. */
+const STEP_LABELS: Record<ActivityPeriod, { readonly before: string; readonly after: string }> = {
+  day: { before: t({ en: 'The day before', uk: 'Попередній день' }), after: t({ en: 'The day after', uk: 'Наступний день' }) },
+  week: { before: t({ en: 'The week before', uk: 'Попередній тиждень' }), after: t({ en: 'The week after', uk: 'Наступний тиждень' }) },
+  month: { before: t({ en: 'The month before', uk: 'Попередній місяць' }), after: t({ en: 'The month after', uk: 'Наступний місяць' }) },
+}
+
+const OPEN_DAY_HINT = t({ en: 'Point at a day to see how its time divided, or press it to open it.', uk: 'Наведіть на день, щоб побачити, як розподілився час, або натисніть, щоб відкрити його.' })
 
 interface ActivityPageProps {
   entries: readonly ActivityEntry[]
@@ -172,13 +180,13 @@ export function ActivityPage({
 
       <section aria-labelledby={headingId} className={`${card} flex flex-col gap-3 px-4 py-3.5`}>
         <h2 id={headingId} className="sr-only">
-          Time spent
+          {t({ en: 'Time spent', uk: 'Витрачений час' })}
         </h2>
 
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div
             role="radiogroup"
-            aria-label="Period"
+            aria-label={t({ en: 'Period', uk: 'Період' })}
             className="grid grid-cols-3 gap-1 rounded-lg bg-neutral-100 p-1 md:w-72 dark:bg-neutral-800"
           >
             {PERIOD_CHOICES.map((choice) => (
@@ -200,8 +208,8 @@ export function ActivityPage({
             <button
               type="button"
               onClick={() => { show(period, shiftActivityPeriod(period, anchor, -1)) }}
-              aria-label={`The ${period} before`}
-              title={`The ${period} before`}
+              aria-label={STEP_LABELS[period].before}
+              title={STEP_LABELS[period].before}
               className={stepper}
             >
               <ChevronIcon className="size-4 rotate-90" />
@@ -213,8 +221,8 @@ export function ActivityPage({
             <button
               type="button"
               onClick={() => { show(period, shiftActivityPeriod(period, anchor, 1)) }}
-              aria-label={`The ${period} after`}
-              title={`The ${period} after`}
+              aria-label={STEP_LABELS[period].after}
+              title={STEP_LABELS[period].after}
               className={`${stepper}${isCurrentPeriod(period, anchor, now) ? ' invisible' : ''}`}
             >
               <ChevronIcon className="size-4 -rotate-90" />
@@ -265,7 +273,7 @@ export function ActivityPage({
       </section>
 
       {period === 'day' && (
-        <section aria-label="The day, hour by hour" className={`${card} flex flex-col gap-3 px-3 py-3 md:px-4`}>
+        <section aria-label={t({ en: 'The day, hour by hour', uk: 'День, година за годиною' })} className={`${card} flex flex-col gap-3 px-3 py-3 md:px-4`}>
           <div ref={form}>
             <ActivityForm
               // Keyed by the record being changed, so the boxes start from it — or empty for a new one.

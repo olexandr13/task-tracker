@@ -1,5 +1,6 @@
 import type { PendingCheckIn } from '../../core'
 import { describeCheckInQuestion, describeOthersNotLogged } from '../checkInLabels'
+import { t } from '../language'
 
 interface CheckInToastProps {
   checkIn: PendingCheckIn
@@ -34,12 +35,12 @@ export function CheckInToast({ checkIn, onLog, onDismiss }: CheckInToastProps) {
         onClick={onLog}
         className="shrink-0 rounded-lg px-2 py-1 font-medium text-blue-400 transition-colors hover:bg-white/10 dark:text-blue-600 dark:hover:bg-black/5"
       >
-        Log it
+        {t({ en: 'Log it', uk: 'Записати' })}
       </button>
       <button
         type="button"
         onClick={onDismiss}
-        aria-label="Dismiss"
+        aria-label={t({ en: 'Dismiss', uk: 'Закрити' })}
         className="shrink-0 rounded-lg px-2 py-1 text-lg leading-none text-neutral-400 transition-colors hover:bg-white/10 hover:text-white dark:text-neutral-500 dark:hover:bg-black/5 dark:hover:text-neutral-900"
       >
         ×

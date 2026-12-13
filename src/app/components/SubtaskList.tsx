@@ -16,6 +16,7 @@ import { placementFor } from '../taskDrop'
 import { SubtaskDraft } from './SubtaskDraft'
 import { SubtaskItem, subtaskRow } from './SubtaskItem'
 import { t } from '../language'
+import { DRAG_INSTRUCTIONS } from '../dragLabels'
 
 interface SubtaskListProps {
   subtasks: readonly Subtask[]
@@ -152,20 +153,20 @@ export function SubtaskList({
 
   /** Where an item is, as a person counts: the defaults would read out its UUID. */
   function placeOf(id: string): string {
-    return `position ${String(subtasks.findIndex((subtask) => subtask.id === id) + 1)} of ${String(subtasks.length)}`
+    return t({ en: `position ${String(subtasks.findIndex((subtask) => subtask.id === id) + 1)} of ${String(subtasks.length)}`, uk: `позиція ${String(subtasks.findIndex((subtask) => subtask.id === id) + 1)} з ${String(subtasks.length)}` })
   }
 
   const announcements: Announcements = {
-    onDragStart: ({ active }) => `Picked up "${titleOf(String(active.id))}", ${placeOf(String(active.id))}.`,
+    onDragStart: ({ active }) => t({ en: `Picked up "${titleOf(String(active.id))}", ${placeOf(String(active.id))}.`, uk: `Узято «${titleOf(String(active.id))}», ${placeOf(String(active.id))}.` }),
     onDragOver: ({ active, over }) =>
       over === null
-        ? `"${titleOf(String(active.id))}" is not over the checklist.`
-        : `"${titleOf(String(active.id))}" is over ${placeOf(String(over.id))}.`,
+        ? t({ en: `"${titleOf(String(active.id))}" is not over the checklist.`, uk: `«${titleOf(String(active.id))}» не над чеклістом.` })
+        : t({ en: `"${titleOf(String(active.id))}" is over ${placeOf(String(over.id))}.`, uk: `«${titleOf(String(active.id))}» над: ${placeOf(String(over.id))}.` }),
     onDragEnd: ({ active, over }) =>
       over === null
-        ? `"${titleOf(String(active.id))}" dropped.`
-        : `"${titleOf(String(active.id))}" dropped at ${placeOf(String(over.id))}.`,
-    onDragCancel: ({ active }) => `Moving "${titleOf(String(active.id))}" was cancelled.`,
+        ? t({ en: `"${titleOf(String(active.id))}" dropped.`, uk: `«${titleOf(String(active.id))}» відпущено.` })
+        : t({ en: `"${titleOf(String(active.id))}" dropped at ${placeOf(String(over.id))}.`, uk: `«${titleOf(String(active.id))}» відпущено: ${placeOf(String(over.id))}.` }),
+    onDragCancel: ({ active }) => t({ en: `Moving "${titleOf(String(active.id))}" was cancelled.`, uk: `Переміщення «${titleOf(String(active.id))}» скасовано.` }),
   }
 
   function handleDragEnd({ active, over }: DragEndEvent) {
@@ -219,11 +220,11 @@ export function SubtaskList({
           sensors={sensors}
           collisionDetection={closestCenter}
           modifiers={[straightUpAndDown]}
-          accessibility={{ announcements }}
+          accessibility={{ announcements, screenReaderInstructions: DRAG_INSTRUCTIONS }}
           onDragEnd={handleDragEnd}
         >
           <SortableContext items={subtasks.map((subtask) => subtask.id)} strategy={verticalListSortingStrategy}>
-            <ul aria-label={`Checklist for "${taskTitle}"`} className="flex flex-col">
+            <ul aria-label={t({ en: `Checklist for "${taskTitle}"`, uk: `Чекліст для «${taskTitle}»` })} className="flex flex-col">
               {rows}
             </ul>
           </SortableContext>

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useOverlayHistory } from '../overlayHistory'
 import { usePageLock } from '../usePageLock'
 import { useSheetDrag } from '../useSheetDrag'
+import { t } from '../language'
 
 interface BottomSheetProps {
   /** What the sheet is for, when there could be more than one on screen. */
@@ -115,7 +116,7 @@ export function BottomSheet({ label, onClose, children }: BottomSheetProps) {
             screen's dialog has no handle — Escape or a click outside closes it. */}
         <button
           type="button"
-          aria-label="Close"
+          aria-label={t({ en: 'Close', uk: 'Закрити' })}
           onClick={() => {
             if (!drag.takePulled()) onClose()
           }}

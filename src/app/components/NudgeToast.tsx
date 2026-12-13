@@ -1,5 +1,6 @@
 import type { QuietHours } from '../../core'
 import { describeNudgeNotice } from '../nudgeLabels'
+import { t } from '../language'
 
 interface NudgeToastProps {
   title: string
@@ -24,7 +25,7 @@ export function NudgeToast({ title, quietHours, onOpen, onDismiss }: NudgeToastP
       <button
         type="button"
         onClick={onOpen}
-        title="Go to the task"
+        title={t({ en: 'Go to the task', uk: 'Перейти до завдання' })}
         className="min-w-0 flex-1 truncate rounded-lg py-2 pr-1 pl-3 text-left transition-colors hover:bg-white/10 active:bg-white/10 dark:hover:bg-black/5 dark:active:bg-black/5"
       >
         {describeNudgeNotice(title, quietHours)}
@@ -32,7 +33,7 @@ export function NudgeToast({ title, quietHours, onOpen, onDismiss }: NudgeToastP
       <button
         type="button"
         onClick={onDismiss}
-        aria-label="Dismiss"
+        aria-label={t({ en: 'Dismiss', uk: 'Закрити' })}
         className="shrink-0 rounded-lg px-2 py-1 text-lg leading-none text-neutral-400 transition-colors hover:bg-white/10 hover:text-white dark:text-neutral-500 dark:hover:bg-black/5 dark:hover:text-neutral-900"
       >
         ×

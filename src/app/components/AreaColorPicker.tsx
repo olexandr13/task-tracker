@@ -4,6 +4,7 @@ import { AREA_COLOR_AUTOMATIC, AREA_COLOR_HINT, AREA_COLOR_NAMES } from '../area
 import { areaChartColor } from '../chartColors'
 import { panelOption as option, panelOptionOff as optionOff, panelOptionOn as optionOn } from '../panelControls'
 import { PickerPanel } from './PickerPanel'
+import { t } from '../language'
 
 interface AreaColorPickerProps {
   /** The area's name, for what the button and the panel are called. */
@@ -23,7 +24,7 @@ interface AreaColorPickerProps {
 export function AreaColorPicker({ name, chosen, shown, onChange }: AreaColorPickerProps) {
   const [isOpen, setIsOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
-  const label = `Color of ${name}`
+  const label = t({ en: `Color of ${name}`, uk: `Колір «${name}»` })
 
   function choose(color: AreaColor | null) {
     onChange(color)
@@ -47,7 +48,7 @@ export function AreaColorPicker({ name, chosen, shown, onChange }: AreaColorPick
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-label={`${label}: ${chosen === null ? `${AREA_COLOR_AUTOMATIC}, ${AREA_COLOR_NAMES[shown].toLowerCase()}` : AREA_COLOR_NAMES[shown]}`}
-        title="Change color"
+        title={t({ en: 'Change color', uk: 'Змінити колір' })}
         className="-mx-1 grid size-8 place-items-center rounded-lg transition-colors hover:bg-neutral-100 md:size-6 dark:hover:bg-neutral-800"
       >
         <span aria-hidden="true" className={`size-3 rounded-sm ${areaChartColor(shown).fill}`} />
@@ -62,7 +63,7 @@ export function AreaColorPicker({ name, chosen, shown, onChange }: AreaColorPick
           content="gap-1.5 p-2 md:p-1.5"
           onClose={() => { setIsOpen(false) }}
         >
-          <div role="group" aria-label="Colors" className="grid grid-cols-4 gap-1.5">
+          <div role="group" aria-label={t({ en: 'Colors', uk: 'Кольори' })} className="grid grid-cols-4 gap-1.5">
             {AREA_COLORS.map((color) => (
               <button
                 key={color}

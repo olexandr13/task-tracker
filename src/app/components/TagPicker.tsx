@@ -3,6 +3,7 @@ import { controlOff, controlOn, rowControlIcon } from '../rowControls'
 import { PickerPanel } from './PickerPanel'
 import { TagIcon } from './TagIcon'
 import { TagPanel } from './TagPanel'
+import { t } from '../language'
 
 interface TagPickerProps {
   /** The tags the task carries. */
@@ -30,13 +31,13 @@ export function TagPicker({
   known,
   onAdd,
   onRemove,
-  label = 'Tags',
+  label = t({ en: 'Tags', uk: 'Теги' }),
   align = 'right',
 }: TagPickerProps) {
   const [isOpen, setIsOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
 
-  const summary = tags.length === 0 ? 'No tags' : tags.join(', ')
+  const summary = tags.length === 0 ? t({ en: 'No tags', uk: 'Без тегів' }) : tags.join(', ')
 
   const button = `${rowControlIcon} w-full`
 
@@ -57,7 +58,7 @@ export function TagPicker({
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-label={`${label}: ${summary}`}
-        title={tags.length === 0 ? 'Add a tag' : summary}
+        title={tags.length === 0 ? t({ en: 'Add a tag', uk: 'Додати тег' }) : summary}
         className={tags.length === 0 ? `${button} ${controlOff}` : `${button} ${controlOn}`}
       >
         <TagIcon />

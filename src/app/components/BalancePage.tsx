@@ -45,6 +45,7 @@ import { PeriodChoice } from './PeriodChoice'
 import { PencilIcon } from './PencilIcon'
 import { SplitChart } from './SplitChart'
 import { TagPicker } from './TagPicker'
+import { t } from '../language'
 
 const heading = 'text-sm font-medium text-neutral-700 dark:text-neutral-300'
 const card = 'rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900'
@@ -372,7 +373,7 @@ function Categories({
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-3">
       <h2 id={headingId} className={heading}>
-        Categories
+        {t({ en: 'Categories', uk: 'Категорії' })}
       </h2>
 
       <div className="flex flex-col gap-1">
@@ -391,8 +392,8 @@ function Categories({
                 handleAdd()
               }
             }}
-            placeholder="Add a category"
-            aria-label="Name of the new category"
+            placeholder={t({ en: 'Add a category', uk: 'Додати категорію' })}
+            aria-label={t({ en: 'Name of the new category', uk: 'Назва нової категорії' })}
             aria-invalid={refused !== null}
             autoComplete="off"
             enterKeyHint="done"
@@ -403,7 +404,7 @@ function Categories({
             onClick={handleAdd}
             className="shrink-0 self-stretch rounded-lg px-3 text-base text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 active:bg-neutral-100 md:self-auto md:px-2.5 md:py-1 md:text-sm dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-100 dark:active:bg-neutral-800"
           >
-            Add
+            {t({ en: 'Add', uk: 'Додати' })}
           </button>
         </div>
         {refused !== null && (
@@ -415,7 +416,7 @@ function Categories({
 
       {categories.length === 0 ? (
         <p className="py-4 text-center text-sm text-neutral-400 dark:text-neutral-600">
-          No categories yet. Add one above, such as Work or Rest.
+          {t({ en: 'No categories yet. Add one above, such as Work or Rest.', uk: 'Категорій ще немає. Додайте одну вгорі, як-от Робота чи Відпочинок.' })}
         </p>
       ) : (
         <ul className="flex flex-col gap-1.5">
@@ -432,7 +433,7 @@ function Categories({
                     onBlur={commitRename}
                     // Asking to rename is asking to type: the caret goes there, over the old name.
                     autoFocus
-                    aria-label={`Name of the category "${category.name}"`}
+                    aria-label={t({ en: `Name of the category "${category.name}"`, uk: `Назва категорії «${category.name}»` })}
                     aria-invalid={editing.refused !== null}
                     autoComplete="off"
                     enterKeyHint="done"
@@ -458,8 +459,8 @@ function Categories({
                   <button
                     type="button"
                     onClick={() => { setEditing({ id: category.id, name: category.name, refused: null }) }}
-                    aria-label={`Rename the category "${category.name}"`}
-                    title="Rename category"
+                    aria-label={t({ en: `Rename the category "${category.name}"`, uk: `Перейменувати категорію «${category.name}»` })}
+                    title={t({ en: 'Rename category', uk: 'Перейменувати категорію' })}
                     className={smallControl}
                   >
                     <PencilIcon className="size-3.5 shrink-0" />
@@ -469,8 +470,8 @@ function Categories({
                 <button
                   type="button"
                   onClick={() => { onDelete(category.id) }}
-                  aria-label={`Delete the category "${category.name}"`}
-                  title="Delete category"
+                  aria-label={t({ en: `Delete the category "${category.name}"`, uk: `Видалити категорію «${category.name}»` })}
+                  title={t({ en: 'Delete category', uk: 'Видалити категорію' })}
                   className={`flex h-8 shrink-0 items-center rounded-lg px-2 text-base leading-none md:h-6 md:px-1.5 ${deleteControl}`}
                 >
                   ×
@@ -485,17 +486,17 @@ function Categories({
 
               <div className="flex flex-wrap items-center gap-1.5">
                 {category.tags.length === 0 ? (
-                  <span className={note}>No tags bound yet.</span>
+                  <span className={note}>{t({ en: 'No tags bound yet.', uk: 'Теги ще не прив’язано.' })}</span>
                 ) : (
-                  <ul aria-label={`Tags bound to ${category.name}`} className="flex min-w-0 flex-wrap gap-1">
+                  <ul aria-label={t({ en: `Tags bound to ${category.name}`, uk: `Теги, прив’язані до «${category.name}»` })} className="flex min-w-0 flex-wrap gap-1">
                     {category.tags.map((tag) => (
                       <li key={tag} className={chip}>
                         <span className="min-w-0 truncate">#{tag}</span>
                         <button
                           type="button"
                           onClick={() => { onUnbind(category.id, tag) }}
-                          aria-label={`Unbind "${tag}" from ${category.name}`}
-                          title="Unbind tag"
+                          aria-label={t({ en: `Unbind "${tag}" from ${category.name}`, uk: `Відв’язати «${tag}» від «${category.name}»` })}
+                          title={t({ en: 'Unbind tag', uk: 'Відв’язати тег' })}
                           className={`flex size-5 shrink-0 items-center justify-center rounded-full leading-none ${deleteControl}`}
                         >
                           ×
@@ -510,7 +511,7 @@ function Categories({
                   known={knownTags}
                   onAdd={(tag) => { onBind(category.id, tag) }}
                   onRemove={(tag) => { onUnbind(category.id, tag) }}
-                  label={`Tags bound to ${category.name}`}
+                  label={t({ en: `Tags bound to ${category.name}`, uk: `Теги, прив’язані до «${category.name}»` })}
                   align="left"
                 />
               </div>

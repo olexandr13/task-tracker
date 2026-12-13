@@ -7,6 +7,7 @@ import {
   SOURCE_LABEL,
 } from '../caseLabels'
 import { CASE_STRIPE } from '../caseTones'
+import { t } from '../language'
 
 /** The arithmetic in a rule, set apart from the words between it. */
 const OPERATOR = /(÷ \d+|\+)/
@@ -63,7 +64,7 @@ function formula(text: string): ReactNode[] {
 
 /** Sets the list name apart where a line names it, so it reads as the list. */
 function emphasizeToday(text: string): ReactNode {
-  const name = 'Today'
+  const name = t({ en: 'Today', uk: 'Сьогодні' })
   const at = text.indexOf(name)
   if (at < 0) return text
   return (

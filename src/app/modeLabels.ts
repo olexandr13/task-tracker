@@ -17,10 +17,10 @@ import { t } from './language'
 
 /** What a mode is for, in the one line its row on the Modes page has (MODE-2). */
 export const MODE_SUMMARY: Record<ModeView, string> = {
-  'modes/procrastination': 'One task out of Today, and everything else dimmed until it is done.',
-  'modes/warm-up': 'Increase your productivity gradually: one new habit a day, for thirty days.',
-  'modes/nudge': 'Speaks up when nothing has been finished for a while, and names the task to pick up.',
-  'modes/check-in': 'Asks at the top of every hour what you did, so your day gets logged as it goes.',
+  'modes/procrastination': t({ en: 'One task out of Today, and everything else dimmed until it is done.', uk: 'Одне завдання з «Сьогодні», а все інше приглушено, доки його не виконано.' }),
+  'modes/warm-up': t({ en: 'Increase your productivity gradually: one new habit a day, for thirty days.', uk: 'Підвищуйте продуктивність поступово: одна нова звичка на день упродовж тридцяти днів.' }),
+  'modes/nudge': t({ en: 'Speaks up when nothing has been finished for a while, and names the task to pick up.', uk: 'Озивається, коли якийсь час нічого не виконано, і називає завдання, за яке взятися.' }),
+  'modes/check-in': t({ en: 'Asks at the top of every hour what you did, so your day gets logged as it goes.', uk: 'На початку кожної години питає, що ви робили, тож день записується сам собою.' }),
 }
 
 /**
@@ -31,29 +31,29 @@ export const MODE_SUMMARY: Record<ModeView, string> = {
  */
 export const MODE_POINTS: Record<ModeView, readonly string[]> = {
   'modes/procrastination': [
-    'Focus on just one important task.',
-    'Dims everything else — the other tasks, the progress bars, the quote, and the menu apart from "Today", which stays lit as the way back to the task.',
-    'Could be activated by pressing "P" button.',
+    t({ en: 'Focus on just one important task.', uk: 'Зосередьтеся лише на одному важливому завданні.' }),
+    t({ en: 'Dims everything else — the other tasks, the progress bars, the quote, and the menu apart from "Today", which stays lit as the way back to the task.', uk: 'Приглушує все інше — інші завдання, смуги прогресу, цитату й меню, крім «Сьогодні», яке лишається яскравим як шлях назад до завдання.' }),
+    t({ en: 'Could be activated by pressing "P" button.', uk: 'Можна ввімкнути клавішею «P».' }),
   ],
   'modes/warm-up': [
-    'Lets you increase your productivity gradually. No rush, no extra effort, and no promises to yourself you end up breaking.',
-    'Allows only one new habit a day: 1 habit on day one, 2 habits on day two and so on.',
-    'Turn on "Pause" to hold the allowance where it is. Days on pause add no habit, and the habits you already have stay.',
-    'Ends automatically after 30 days.',
+    t({ en: 'Lets you increase your productivity gradually. No rush, no extra effort, and no promises to yourself you end up breaking.', uk: 'Дає змогу підвищувати продуктивність поступово. Без поспіху, без зайвих зусиль і без обіцянок собі, які потім порушуєш.' }),
+    t({ en: 'Allows only one new habit a day: 1 habit on day one, 2 habits on day two and so on.', uk: 'Дозволяє лише одну нову звичку на день: 1 звичка першого дня, 2 звички другого і так далі.' }),
+    t({ en: 'Turn on "Pause" to hold the allowance where it is. Days on pause add no habit, and the habits you already have stay.', uk: 'Увімкніть «Пауза», щоб зупинити ліміт на місці. Дні на паузі не додають звичок, а наявні звички лишаються.' }),
+    t({ en: 'Ends automatically after 30 days.', uk: 'Завершується автоматично через 30 днів.' }),
   ],
   // What the nudge watches for and what it names is the line it is summed up in
   // (`MODE_SUMMARY`), and what there is to set is the "Settings" below; this is
   // the rest of it — how it arrives, and how far its reach goes.
   'modes/nudge': [
-    'Shows a notice at the foot of the app — press it to go straight to that task — and a browser notification too, but only while the app is open.',
+    t({ en: 'Shows a notice at the foot of the app — press it to go straight to that task — and a browser notification too, but only while the app is open.', uk: 'Показує сповіщення внизу застосунку — натисніть його, щоб одразу перейти до завдання, — а також сповіщення браузера, але лише поки застосунок відкрито.' }),
   ],
   // The hours it keeps to are the "Settings" below; this is what it asks, when,
   // and how it arrives.
   'modes/check-in': [
-    'At 10:00, 11:00, 12:00 and so on, it asks what you did in the hour that just ended.',
-    'It only asks about the hours between "From" and "To" below, and skips an hour you have already logged.',
-    'It shows a notice at the foot of the app. Press "Log it" to open the Activity log on that hour.',
-    'While PickMe is open, it sends a browser notification too. Nothing reaches you while PickMe is closed.',
+    t({ en: 'At 10:00, 11:00, 12:00 and so on, it asks what you did in the hour that just ended.', uk: 'О 10:00, 11:00, 12:00 і так далі питає, що ви робили впродовж години, що щойно минула.' }),
+    t({ en: 'It only asks about the hours between "From" and "To" below, and skips an hour you have already logged.', uk: 'Питає лише про години між «З» і «До» нижче й пропускає вже записані години.' }),
+    t({ en: 'It shows a notice at the foot of the app. Press "Log it" to open the Activity log on that hour.', uk: 'Показує сповіщення внизу застосунку. Натисніть «Записати», щоб відкрити журнал активності на цій годині.' }),
+    t({ en: 'While PickMe is open, it sends a browser notification too. Nothing reaches you while PickMe is closed.', uk: 'Поки PickMe відкрито, надсилає й сповіщення браузера. Коли PickMe закрито, нічого не надходить.' }),
   ],
 }
 
@@ -80,8 +80,8 @@ export interface ModeStatus {
 }
 
 /** A mode turned on and off, in the word under its switch (MODE-3). */
-export const MODE_ENABLED = 'Enabled'
-export const MODE_DISABLED = 'Disabled'
+export const MODE_ENABLED = t({ en: 'Enabled', uk: 'Увімкнено' })
+export const MODE_DISABLED = t({ en: 'Disabled', uk: 'Вимкнено' })
 
 /** Where Procrastination mode stands, for its row and the head of its page (MODE-3). */
 export function describeProcrastinationStatus(
@@ -90,26 +90,26 @@ export function describeProcrastinationStatus(
 ): ModeStatus {
   switch (phase) {
     case 'focus':
-      return { state: MODE_ENABLED, detail: 'One task in front of you' }
+      return { state: MODE_ENABLED, detail: t({ en: 'One task in front of you', uk: 'Одне завдання перед вами' }) }
     case 'won':
-      return { state: MODE_ENABLED, detail: 'A win to enjoy' }
+      return { state: MODE_ENABLED, detail: t({ en: 'A win to enjoy', uk: 'Перемога, якою варто насолодитися' }) }
     case 'idle':
-      return { state: MODE_ENABLED, detail: 'Resting' }
+      return { state: MODE_ENABLED, detail: t({ en: 'Resting', uk: 'Відпочинок' }) }
     default:
       return { state: MODE_DISABLED, detail: available ? null : NOTHING_TO_FOCUS_ON }
   }
 }
 
 /** Why Procrastination mode cannot be turned on just now (JUST-2). */
-export const NOTHING_TO_FOCUS_ON = 'Nothing to do in Today'
+export const NOTHING_TO_FOCUS_ON = t({ en: 'Nothing to do in Today', uk: 'У «Сьогодні» нічого робити' })
 
 /**
  * Where a mode stands while its data is still on its way, and why it cannot be
  * switched yet (MODE-8). `Disabled` would be a lie — and worse than a lie on the
  * warm-up, whose switch would start a fresh month over the one already running.
  */
-export const MODE_LOADING: ModeStatus = { state: 'Loading…', detail: null }
-export const MODE_NOT_LOADED = 'Still loading.'
+export const MODE_LOADING: ModeStatus = { state: t({ en: 'Loading…', uk: 'Завантаження…' }), detail: null }
+export const MODE_NOT_LOADED = t({ en: 'Still loading.', uk: 'Ще завантажується.' })
 
 /**
  * Where the nudge stands: the span it is waiting for, and the hours it keeps to
@@ -123,7 +123,7 @@ export function describeNudgeStatus(
 ): ModeStatus {
   if (!on) return { state: MODE_DISABLED, detail: null }
 
-  const span = `After ${describeQuietSpan(quietHours)} with nothing done`
+  const span = t({ en: `After ${describeQuietSpan(quietHours)} with nothing done`, uk: `Після ${describeQuietSpan(quietHours)} без виконаних завдань` })
   return {
     state: MODE_ENABLED,
     detail: window === null ? span : `${span} · ${describeNudgeWindow(window)}`,
@@ -133,12 +133,12 @@ export function describeNudgeStatus(
 /** Where the check-in stands: the hours it asks about, while it is on (MODE-3). */
 export function describeCheckInStatus(on: boolean, window: HoursWindow): ModeStatus {
   if (!on) return { state: MODE_DISABLED, detail: null }
-  return { state: MODE_ENABLED, detail: `Every hour · ${describeHours(window)}` }
+  return { state: MODE_ENABLED, detail: t({ en: `Every hour · ${describeHours(window)}`, uk: `Щогодини · ${describeHours(window)}` }) }
 }
 
 /** Where the warm-up stands: how far through its month it is, or that there is none (MODE-3). */
 export function describeWarmUpStatus(progress: WarmUpProgress | null): ModeStatus {
   if (progress === null) return { state: MODE_DISABLED, detail: null }
   const place = `${describeWarmUpDay(progress)} · ${describeDaysLeft(progress)}`
-  return { state: MODE_ENABLED, detail: progress.paused ? `Paused · ${place}` : place }
+  return { state: MODE_ENABLED, detail: progress.paused ? t({ en: `Paused · ${place}`, uk: `Пауза · ${place}` }) : place }
 }

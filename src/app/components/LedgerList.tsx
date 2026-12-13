@@ -7,6 +7,7 @@ import {
   describeRedemptionTitle,
 } from '../rewardLabels'
 import { deleteControl } from '../rowControls'
+import { t } from '../language'
 
 interface LedgerListProps {
   /** Most recent day first, as `ledgerHistory` gives them. */
@@ -40,7 +41,7 @@ export function LedgerList({ rows, taskTitles, now, onRemoveEarning, onRemoveRed
   if (rows.length === 0) {
     return (
       <p className="py-6 text-center text-sm text-neutral-400 dark:text-neutral-600">
-        Nothing yet. Finish a task that has a reward, and it shows up here.
+        {t({ en: 'Nothing yet. Finish a task that has a reward, and it shows up here.', uk: 'Поки нічого. Виконайте завдання з нагородою, і воно з’явиться тут.' })}
       </p>
     )
   }
@@ -52,7 +53,11 @@ export function LedgerList({ rows, taskTitles, now, onRemoveEarning, onRemoveRed
         const lost = row.kind === 'redeemed' && isSkipPenalty(row.redemption)
         const title = earned ? describeEarningTitle(row.entry.taskId, taskTitles) : describeRedemptionTitle(row.redemption)
         const points = earned ? row.entry.points : row.redemption.points
-        const kind = earned ? 'earning' : lost ? 'penalty' : 'redemption'
+        const kind = earned
+          ? t({ en: 'earning', uk: 'нарахування' })
+          : lost
+            ? t({ en: 'penalty', uk: 'штраф' })
+            : t({ en: 'redemption', uk: 'обмін' })
         return (
           <li
             key={earned ? `earned/${row.entry.day}/${row.entry.taskId}` : `redeemed/${row.redemption.id}`}
@@ -63,7 +68,7 @@ export function LedgerList({ rows, taskTitles, now, onRemoveEarning, onRemoveRed
             </span>
             <span className="min-w-0 flex-1 break-words text-neutral-900 dark:text-neutral-100">{title}</span>
             <span
-              aria-label={`${describePoints(points)} ${earned ? 'earned' : lost ? 'lost' : 'redeemed'}`}
+              aria-label={`${describePoints(points)} ${earned ? t({ en: 'earned', uk: 'зароблено' }) : lost ? t({ en: 'lost', uk: 'втрачено' }) : t({ en: 'redeemed', uk: 'обміняно' })}`}
               className={`shrink-0 tabular-nums ${
                 earned ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'
               }`}
@@ -77,8 +82,8 @@ export function LedgerList({ rows, taskTitles, now, onRemoveEarning, onRemoveRed
                 if (row.kind === 'earned') onRemoveEarning({ taskId: row.entry.taskId, day: row.entry.day })
                 else onRemoveRedemption(row.redemption.id)
               }}
-              aria-label={`Delete the ${kind} "${title}"`}
-              title={`Delete ${kind}`}
+              aria-label={t({ en: `Delete the ${kind} "${title}"`, uk: `Видалити ${kind} «${title}»` })}
+              title={t({ en: `Delete ${kind}`, uk: `Видалити ${kind}` })}
               className={`flex h-6 shrink-0 items-center rounded-lg px-1.5 text-base leading-none ${deleteControl}`}
             >
               ×

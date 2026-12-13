@@ -1,5 +1,6 @@
 import { goalPercent, isGoalReached, type GoalProgress } from '../../core'
 import { describeGoalPercent, describeGoalProgress } from '../goalLabels'
+import { t } from '../language'
 
 interface GoalProgressBarProps {
   progress: GoalProgress
@@ -23,7 +24,7 @@ export function GoalProgressBar({ progress, name }: GoalProgressBarProps) {
     <div className="flex items-center gap-2">
       <div
         role="progressbar"
-        aria-label={`Progress of "${name}"`}
+        aria-label={t({ en: `Progress of "${name}"`, uk: `Прогрес «${name}»` })}
         aria-valuenow={percent}
         aria-valuemin={0}
         aria-valuemax={100}

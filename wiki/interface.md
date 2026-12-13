@@ -255,7 +255,7 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
     part with settings of its own, those settings, folded under its switch (FEAT-10): **Show habit
     details by default** under Habits (HAB-23); **Count unrewarded tasks** (CHST-32) under Cases,
     and **Practice mode** (CHST-21) after it only where a build offers it.
-  - **Appearance** — the **Theme** (UI-63).
+  - **Appearance** — the **Theme** (UI-63) and the **Language** (LANG-3).
   - **Contact** — how to write to the author (UI-87).
 
   Every section starts **open**, so the page shows everything the first time it is opened, and a

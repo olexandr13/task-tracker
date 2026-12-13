@@ -1,4 +1,5 @@
 import { describeGoalReached } from '../notificationLabels'
+import { t } from '../language'
 
 interface GoalNoticeToastProps {
   title: string
@@ -20,7 +21,7 @@ export function GoalNoticeToast({ title, onDismiss }: GoalNoticeToastProps) {
       <button
         type="button"
         onClick={onDismiss}
-        aria-label="Dismiss"
+        aria-label={t({ en: 'Dismiss', uk: 'Закрити' })}
         className="shrink-0 rounded-lg px-2 py-1 text-lg leading-none text-green-200/80 transition-colors hover:bg-white/10 hover:text-white dark:text-green-800 dark:hover:bg-black/5 dark:hover:text-green-950"
       >
         ×

@@ -1,6 +1,7 @@
 import type { ReactNode, Ref } from 'react'
 import { panelClear, panelOptionOn, panelRow } from '../panelControls'
 import { ChevronIcon } from './ChevronIcon'
+import { t } from '../language'
 
 interface PanelRowProps {
   /** The glyph the group is marked with wherever it appears. */
@@ -68,8 +69,8 @@ export function PanelRow({ icon, name, value, empty, hint, onOpen, onClear, ref 
         <button
           type="button"
           onClick={onClear}
-          aria-label={`Remove ${name.toLowerCase()}`}
-          title={`Remove ${name.toLowerCase()}`}
+          aria-label={t({ en: `Remove ${name.toLowerCase()}`, uk: `Прибрати: ${name.toLowerCase()}` })}
+          title={t({ en: `Remove ${name.toLowerCase()}`, uk: `Прибрати: ${name.toLowerCase()}` })}
           className={panelClear}
         >
           ×

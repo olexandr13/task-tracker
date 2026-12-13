@@ -1,5 +1,6 @@
 import { bonusEarned, BONUS_PERIODS, type PeriodBonuses, type RewardEntry } from '../../core'
 import { PERIOD_NAMES } from '../rewardLabels'
+import { t } from '../language'
 
 interface BonusTilesProps {
   /** What clearing each period earns (RWD-24, RWD-29). */
@@ -40,7 +41,7 @@ export function BonusTiles({ bonuses, entries, now }: BonusTilesProps) {
                 {bonus === null ? '—' : `+${bonus}`}
               </span>
               <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                {bonus === null ? 'no bonus' : given !== null ? 'earned' : 'all done = earned'}
+                {bonus === null ? t({ en: 'no bonus', uk: 'без бонусу' }) : given !== null ? t({ en: 'earned', uk: 'отримано' }) : t({ en: 'all done = earned', uk: 'усе виконано = отримано' })}
               </span>
             </dd>
           </div>

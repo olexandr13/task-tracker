@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { SkipIcon } from './SkipIcon'
 import { TickIcon } from './TickIcon'
+import { t } from '../language'
 
 /**
  * The box that ticks a task off, wherever a task can be ticked off — a row, a
@@ -60,18 +61,18 @@ function boxLabel(
     today,
   }: { done: boolean; ready: 'time' | 'subtasks' | undefined; skipped: boolean; today: boolean },
 ): string {
-  const mark = done ? 'as not done' : 'as done'
-  const when = today ? ' today' : ''
+  const mark = done ? t({ en: 'as not done', uk: 'як невиконане' }) : t({ en: 'as done', uk: 'як виконане' })
+  const when = today ? t({ en: ' today', uk: ' сьогодні' }) : ''
   const why = done
     ? ''
     : skipped
-      ? ': skipped today'
+      ? t({ en: ': skipped today', uk: ': сьогодні пропущено' })
       : ready === 'time'
-        ? ': its time goal is reached'
+        ? t({ en: ': its time goal is reached', uk: ': ціль за часом досягнуто' })
         : ready === 'subtasks'
-          ? ': its checklist is done'
+          ? t({ en: ': its checklist is done', uk: ': чекліст виконано' })
           : ''
-  return `Mark "${title}" ${mark}${when}${why}`
+  return t({ en: `Mark "${title}" ${mark}${when}${why}`, uk: `Позначити «${title}» ${mark}${when}${why}` })
 }
 
 interface CompletionBoxProps {
@@ -191,11 +192,11 @@ export function CompletionBox({
         ticked
           ? undefined
           : skipped
-            ? 'Skipped today: tick to do it after all'
+            ? t({ en: 'Skipped today: tick to do it after all', uk: 'Сьогодні пропущено: позначте, щоб усе ж виконати' })
             : ready === 'time'
-              ? 'Time goal reached: ready to tick off'
+              ? t({ en: 'Time goal reached: ready to tick off', uk: 'Ціль за часом досягнуто: можна позначати' })
               : ready === 'subtasks'
-                ? 'Checklist done: ready to tick off'
+                ? t({ en: 'Checklist done: ready to tick off', uk: 'Чекліст виконано: можна позначати' })
                 : undefined
       }
       aria-hidden={inert ? true : undefined}

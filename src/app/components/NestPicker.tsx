@@ -6,6 +6,7 @@ import { FolderIcon } from './FolderIcon'
 import { NestIcon } from './NestIcon'
 import { PeopleIcon } from './PeopleIcon'
 import { PickerPanel } from './PickerPanel'
+import { t } from '../language'
 
 const hint = 'px-2 py-1.5 text-xs text-neutral-400 dark:text-neutral-500'
 
@@ -34,7 +35,7 @@ interface NestPickerProps {
 export function NestPicker({ list, lists, onNest, className }: NestPickerProps) {
   const [isOpen, setIsOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
-  const label = `Move the list "${list.name}"`
+  const label = t({ en: `Move the list "${list.name}"`, uk: `Перемістити список «${list.name}»` })
   const current = parentOf(list, lists)?.id ?? null
   const choices = nestingChoices(lists, list.id)
   const TopIcon = VIEW_ICONS.lists
@@ -61,7 +62,7 @@ export function NestPicker({ list, lists, onNest, className }: NestPickerProps) 
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-label={label}
-        title="Move into another list"
+        title={t({ en: 'Move into another list', uk: 'Перемістити в інший список' })}
         className={className}
       >
         <NestIcon className="size-3.5 shrink-0" />
@@ -76,7 +77,7 @@ export function NestPicker({ list, lists, onNest, className }: NestPickerProps) 
           onClose={() => { setIsOpen(false) }}
         >
           <p className={hint}>Put "{list.name}" inside another list, or keep it at the top.</p>
-          <div role="group" aria-label="Places" className="flex max-h-60 flex-col overflow-y-auto">
+          <div role="group" aria-label={t({ en: 'Places', uk: 'Місця' })} className="flex max-h-60 flex-col overflow-y-auto">
             <Choice name="At the top" icon={<TopIcon />} depth={0} chosen={current === null} onSelect={() => { choose(null) }} />
             {choices.map((parent) => (
               <Choice
@@ -92,8 +93,8 @@ export function NestPicker({ list, lists, onNest, className }: NestPickerProps) 
           {choices.length === 0 && (
             <p className={hint}>
               {lists.filter((other) => other.sharedBy === null).length < 2
-                ? 'There is no other list of yours to put it in yet.'
-                : `No list can hold it: lists go ${String(MAX_LIST_DEPTH)} deep at most, and a list cannot go inside itself.`}
+                ? t({ en: 'There is no other list of yours to put it in yet.', uk: 'Поки немає іншого вашого списку, куди його покласти.' })
+                : t({ en: `No list can hold it: lists go ${String(MAX_LIST_DEPTH)} deep at most, and a list cannot go inside itself.`, uk: `Жоден список не може його вмістити: списки вкладаються щонайбільше на ${String(MAX_LIST_DEPTH)} рівні, і список не може бути всередині себе.` })}
             </p>
           )}
         </PickerPanel>

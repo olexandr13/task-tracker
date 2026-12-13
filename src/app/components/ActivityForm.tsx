@@ -12,6 +12,7 @@ import {
 import { ACTIVITY_REFUSALS, describeEntry, MOVE_HINT, type ActivityRefusal } from '../activityLabels'
 import { describeSlot } from '../checkInLabels'
 import { describeDuration, parseDuration } from '../durationLabels'
+import { t } from '../language'
 
 const field =
   'w-full min-w-0 rounded-lg border border-neutral-300 bg-transparent px-2.5 py-2 text-base text-neutral-900 placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none md:px-2 md:py-1 md:text-sm dark:border-neutral-700 dark:text-neutral-100 dark:placeholder:text-neutral-500'
@@ -161,7 +162,7 @@ export function ActivityForm({
   const slot = describeSlot({ day, hour })
 
   return (
-    <section aria-label={editing === null ? 'Add to the log' : 'Change a record'} className="flex flex-col gap-2">
+    <section aria-label={editing === null ? t({ en: 'Add to the log', uk: 'Додати в журнал' }) : t({ en: 'Change a record', uk: 'Змінити запис' })} className="flex flex-col gap-2">
       {/* Changing a record says which, and how to move it; adding needs no line of its own,
           the hour being the one picked out in the list and named in the box. */}
       {editing !== null && (
@@ -172,10 +173,10 @@ export function ActivityForm({
           <span className="text-xs text-neutral-500 dark:text-neutral-400">{MOVE_HINT}</span>
           <span className="ml-auto flex items-center gap-1">
             <button type="button" onClick={onCancel} className={quiet}>
-              Cancel
+              {t({ en: 'Cancel', uk: 'Скасувати' })}
             </button>
             <button type="button" onClick={() => { onDelete(editing) }} className={danger}>
-              Delete
+              {t({ en: 'Delete', uk: 'Видалити' })}
             </button>
           </span>
         </div>
@@ -198,8 +199,8 @@ export function ActivityForm({
             onFocus={() => { setOffering(true) }}
             onBlur={() => { setOffering(false) }}
             onKeyDown={handleActivityKeys}
-            placeholder={`What did you do ${slot}?`}
-            aria-label={`What you did, ${slot}`}
+            placeholder={t({ en: `What did you do ${slot}?`, uk: `Що ви робили ${slot}?` })}
+            aria-label={t({ en: `What you did, ${slot}`, uk: `Що ви робили, ${slot}` })}
             aria-autocomplete="list"
             aria-expanded={isSuggesting}
             aria-controls={isSuggesting ? listId : undefined}
@@ -215,7 +216,7 @@ export function ActivityForm({
             <ul
               id={listId}
               role="listbox"
-              aria-label="Activities used before"
+              aria-label={t({ en: 'Activities used before', uk: 'Раніше вживані заняття' })}
               onMouseDown={(event) => { event.preventDefault() }}
               className="absolute inset-x-0 top-full z-30 mt-1 flex max-h-60 flex-col gap-0.5 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1 shadow-xl dark:border-neutral-700 dark:bg-neutral-900"
             >
@@ -248,15 +249,15 @@ export function ActivityForm({
               setRefused(null)
             }}
             onKeyDown={handleDurationKeys}
-            placeholder="Minutes"
-            aria-label={`How long, ${slot}`}
+            placeholder={t({ en: 'Minutes', uk: 'Хвилини' })}
+            aria-label={t({ en: `How long, ${slot}`, uk: `Скільки тривало, ${slot}` })}
             aria-invalid={refused === 'noDuration' || refused === 'badDuration' || refused === 'tooLong'}
             autoComplete="off"
             enterKeyHint="done"
             className={`${field} md:w-28${refused === 'noDuration' || refused === 'badDuration' || refused === 'tooLong' ? ` ${fieldRefused}` : ''}`}
           />
           <button type="button" onClick={submit} className={primary}>
-            {editing === null ? 'Add' : 'Save'}
+            {editing === null ? t({ en: 'Add', uk: 'Додати' }) : t({ en: 'Save', uk: 'Зберегти' })}
           </button>
         </div>
       </div>

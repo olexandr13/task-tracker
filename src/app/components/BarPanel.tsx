@@ -9,6 +9,7 @@ import {
 import { createPortal } from 'react-dom'
 import { usePageLock } from '../usePageLock'
 import { useSheetDrag } from '../useSheetDrag'
+import { t } from '../language'
 
 interface BarPanelProps {
   /** The top edge of the bar it rises from, in window pixels: where the panel ends. */
@@ -117,7 +118,7 @@ export function BarPanel({ top, role, label, focusFirst, onClose, onKeyDown, chi
             outside the menu itself, which holds nothing but the things to choose. */}
         <button
           type="button"
-          aria-label="Close"
+          aria-label={t({ en: 'Close', uk: 'Закрити' })}
           onClick={() => {
             if (!drag.takePulled()) onClose()
           }}

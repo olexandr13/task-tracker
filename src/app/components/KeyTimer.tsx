@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CaseLock } from './CaseLock'
+import { t } from '../language'
 
 interface KeyTimerProps {
   /** When the case arrives, or null when there is nothing to wait for. */
@@ -50,7 +51,7 @@ export function KeyTimer({ at, label }: KeyTimerProps) {
 
   return (
     <CaseLock role="timer" label={label}>
-      <span className="text-[11px] text-neutral-300">Arrives in</span>{' '}
+      <span className="text-[11px] text-neutral-300">{t({ en: 'Arrives in', uk: 'Прийде через' })}</span>{' '}
       <span className="text-[13px] font-semibold text-amber-300 tabular-nums">{describeRemaining(due - now)}</span>
     </CaseLock>
   )

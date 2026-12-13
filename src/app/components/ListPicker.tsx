@@ -92,7 +92,7 @@ export function ListPicker({
           content="gap-0.5 p-1.5 md:p-1"
           onClose={() => { setIsOpen(false) }}
         >
-          <div role="group" aria-label="Lists" className="flex max-h-60 flex-col overflow-y-auto">
+          <div role="group" aria-label={t({ en: 'Lists', uk: 'Списки' })} className="flex max-h-60 flex-col overflow-y-auto">
             <Choice
               name={VIEW_LABELS.inbox}
               icon={<InboxIcon />}
@@ -111,7 +111,7 @@ export function ListPicker({
             ))}
           </div>
 
-          {shown.length === 0 && <p className={hint}>No lists yet. Make one on the Lists page.</p>}
+          {shown.length === 0 && <p className={hint}>{t({ en: 'No lists yet. Make one on the Lists page.', uk: 'Списків ще немає. Створіть один на сторінці «Списки».' })}</p>}
         </PickerPanel>
       )}
     </div>

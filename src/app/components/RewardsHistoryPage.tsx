@@ -7,6 +7,7 @@ import {
   type TaskId,
 } from '../../core'
 import { LedgerList } from './LedgerList'
+import { t } from '../language'
 
 interface RewardsHistoryPageProps {
   entries: readonly RewardEntry[]
@@ -36,7 +37,7 @@ export function RewardsHistoryPage({
   onRemoveRedemption,
 }: RewardsHistoryPageProps) {
   return (
-    <section aria-label="History" className="flex flex-col gap-2">
+    <section aria-label={t({ en: 'History', uk: 'Історія' })} className="flex flex-col gap-2">
       <LedgerList
         rows={ledgerHistory(entries, redemptions)}
         taskTitles={taskTitles}

@@ -1,4 +1,5 @@
 import { OptionSwitch } from './OptionSwitch'
+import { t } from '../language'
 
 interface WarmUpPauseProps {
   /** Whether the allowance is frozen (WARM-11). */
@@ -14,12 +15,12 @@ interface WarmUpPauseProps {
 export function WarmUpPause({ paused, onChange }: WarmUpPauseProps) {
   return (
     <section
-      aria-label="Pause"
+      aria-label={t({ en: 'Pause', uk: 'Пауза' })}
       className="rounded-xl border border-neutral-200 bg-white p-1 dark:border-neutral-800 dark:bg-neutral-900"
     >
       <OptionSwitch
-        label="Pause"
-        description="Days on pause add no habit. The habits you have stay, and a later day you resume allows one more."
+        label={t({ en: 'Pause', uk: 'Пауза' })}
+        description={t({ en: 'Days on pause add no habit. The habits you have stay, and a later day you resume allows one more.', uk: 'Дні на паузі не додають звичок. Наявні звички лишаються, а день після відновлення дозволить на одну більше.' })}
         checked={paused}
         onChange={onChange}
       />
