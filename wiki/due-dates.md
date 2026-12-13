@@ -89,7 +89,8 @@ puts a task in front of you on the right day instead of in a long list of everyt
   mark says the same as the schedule button: a daily task's Today until it is skipped, and Tomorrow
   from then on. A row left with **one choice** — a habit that has begun offers its skip alone — has
   room for words, so the menu draws it as an item rather than an icon: the glyph and what its
-  tooltip would say, "Skip to Sep 20 · It uses 1 of 2 rests", or "Skipped today · Take it back".
+  tooltip would say, "Skip to Sep 20 · It uses 1 of 2 rests", or "Skipped today · Take it back",
+  wrapping onto further lines where it is longer than the menu is wide — the menu never scrolls sideways.
   Choosing an icon does it and closes the menu. **Select date** opens the date half of the schedule panel (DUE-9),
   quick choices and calendar, in the menu's place, the focus on the calendar's day in reach (DUE-16),
   so the arrow keys and Enter pick a day straight away. The menu has no lines to open (DUE-23): the

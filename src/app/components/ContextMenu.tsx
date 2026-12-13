@@ -91,15 +91,17 @@ interface ContextMenuProps {
 const ITEMS = '[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]'
 
 const itemLook =
-  'group touch-manipulation whitespace-nowrap transition-colors hover:bg-neutral-100 focus-visible:bg-neutral-100 focus-visible:outline-none dark:hover:bg-neutral-800 dark:focus-visible:bg-neutral-800'
+  'group touch-manipulation transition-colors hover:bg-neutral-100 focus-visible:bg-neutral-100 focus-visible:outline-none dark:hover:bg-neutral-800 dark:focus-visible:bg-neutral-800'
 
 /**
  * Compact on a wide screen, as every panel is (UI-40). On a phone tall and
  * wide enough for a thumb, so the bottom bar's menus and a task's menu are not
- * a precise tap (UI-49).
+ * a precise tap (UI-49). Whether its words wrap is left to each kind of item.
  */
-const item =
+const itemBox =
   `flex min-h-14 w-full min-w-0 items-center gap-3 rounded-xl px-3.5 py-3.5 text-left text-lg md:min-h-0 md:gap-1.5 md:rounded-lg md:px-2 md:py-1 md:text-sm ${itemLook}`
+/** A name on one line, cut short where it runs out of room. */
+const item = `${itemBox} whitespace-nowrap`
 
 /**
  * Indented to start where the line above it starts its name, as the sidebar
@@ -107,7 +109,7 @@ const item =
  * gap of the line above, at both sizes.
  */
 const subItem =
-  `flex min-h-14 w-full min-w-0 items-center gap-3 rounded-xl py-3.5 pr-3.5 pl-[3.125rem] text-left text-lg md:min-h-0 md:gap-1.5 md:rounded-lg md:py-1 md:pr-2 md:pl-[1.875rem] md:text-sm ${itemLook}`
+  `flex min-h-14 w-full min-w-0 items-center gap-3 rounded-xl py-3.5 pr-3.5 pl-[3.125rem] text-left text-lg md:min-h-0 md:gap-1.5 md:rounded-lg md:py-1 md:pr-2 md:pl-[1.875rem] md:text-sm whitespace-nowrap ${itemLook}`
 const itemOff =
   'text-neutral-700 hover:text-neutral-900 focus-visible:text-neutral-900 dark:text-neutral-200 dark:hover:text-neutral-100 dark:focus-visible:text-neutral-100'
 const iconItem = `${panelIcon} focus-visible:bg-neutral-100 focus-visible:outline-none dark:focus-visible:bg-neutral-800`
@@ -207,9 +209,10 @@ export function ContextMenu({ place, label, items, fromKeyboard = false, onClose
       focusFirst={focusFirst}
       onClose={onClose}
       onKeyDown={handleKeyDown}
-      // A long run of choices scrolls inside it rather than running off the window.
+      // A long run of choices scrolls inside it rather than running off the window,
+      // but only up and down: a long name is cut short or wraps, never scrolled to.
       // On a phone it is wider, so the larger items (UI-49) have room for their names.
-      className="max-w-[min(22rem,calc(100vw-1.5rem))] min-w-64 overflow-y-auto md:max-w-72 md:min-w-40"
+      className="max-w-[min(22rem,calc(100vw-1.5rem))] min-w-64 overflow-x-hidden overflow-y-auto md:max-w-72 md:min-w-40"
     >
       {choices}
     </FloatingPanel>
@@ -329,12 +332,12 @@ function MenuIconNamed({ label, hint, icon, onSelect, checked, onClose }: Contex
         onClose()
         onSelect()
       }}
-      className={`${item} whitespace-normal ${checked === true ? panelOptionOn : itemOff}`}
+      className={`${itemBox} ${checked === true ? panelOptionOn : itemOff}`}
     >
       <span aria-hidden="true" className={checked === true ? itemIcon : `${itemIcon} ${itemIconOff}`}>
         {icon}
       </span>
-      <span aria-hidden="true" className="min-w-0">
+      <span aria-hidden="true" className="min-w-0 break-words">
         {hint ?? label}
       </span>
     </button>
