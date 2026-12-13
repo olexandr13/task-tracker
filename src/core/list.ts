@@ -16,6 +16,7 @@
  * Not the lists written inside a description — those are ./descriptionLists.
  */
 
+import { orderBetween } from './order'
 import { isComplete, type Task } from './task'
 
 export type ListId = string
@@ -269,6 +270,53 @@ export function nestList(lists: readonly List[], id: ListId, parentId: ListId | 
 
   const order = Math.max(...lists.map((existing) => existing.order)) + LIST_ORDER_STEP
   return lists.map((existing) => (existing.id === id ? { ...existing, parentId, order } : existing))
+}
+
+/**
+ * The lists sitting beside `list`, itself among them, in the order shown: inside
+ * the same list, or at the top of the same account's lists. Only these does it
+ * move among (LST-42).
+ */
+export function siblingsOf(lists: readonly List[], list: List): List[] {
+  const parent = parentOf(list, lists)?.id ?? null
+  return lists
+    .filter((other) => keeperOf(other) === keeperOf(list) && (parentOf(other, lists)?.id ?? null) === parent)
+    .sort(bySiblingOrder)
+}
+
+/**
+ * Moves a list to where another beside it is, as a dragged row lands (LST-42):
+ * moved down, it goes just after `overId`; moved up, just before. The lists
+ * inside it go with it, being in it by its id. Only the moved list changes —
+ * unless its new neighbours' numbers are too close to split, when the lists
+ * beside it are numbered afresh, once, in the new order.
+ *
+ * Nothing changes for a list someone else shared, where it sits being its
+ * owner's to say, nor for one moved onto itself or onto a list not beside it:
+ * putting a list inside another is `nestList`'s.
+ *
+ * Returns a new array; the one passed in is never modified.
+ */
+export function moveList(lists: readonly List[], id: ListId, overId: ListId): List[] {
+  const list = findList(lists, id)
+  if (list === null || list.sharedBy !== null || id === overId) return [...lists]
+
+  const siblings = siblingsOf(lists, list)
+  const from = siblings.findIndex((sibling) => sibling.id === id)
+  const to = siblings.findIndex((sibling) => sibling.id === overId)
+  if (to === -1 || from === to) return [...lists]
+
+  const rest = siblings.filter((sibling) => sibling.id !== id)
+  const sequence = [...rest.slice(0, to), list, ...rest.slice(to)]
+  const order = orderBetween(sequence[to - 1]?.order, sequence[to + 1]?.order)
+  const orders = new Map<ListId, number>(
+    order !== null ? [[id, order]] : sequence.map((sibling, index) => [sibling.id, index * LIST_ORDER_STEP]),
+  )
+
+  return lists.map((existing) => {
+    const moved = orders.get(existing.id)
+    return moved === undefined || moved === existing.order ? existing : { ...existing, order: moved }
+  })
 }
 
 /**

@@ -20,14 +20,17 @@ import {
   isNameTaken,
   listOf,
   MAX_LIST_NAME_LENGTH,
+  moveList,
   moveToList,
   normalizeListName,
   renameList,
   sameListName,
+  siblingsOf,
   sortLists,
   summarizeLists,
 } from './list'
 import { completeTask, createTask, deleteTask, type Task } from './task'
+import type { List } from './list'
 
 const AT = new Date('2026-09-17T09:00:00Z')
 
@@ -364,5 +367,81 @@ describe('a list inside another', () => {
       ['Hiring', 0, 1],
       ['Home', 1, 0],
     ])
+  })
+})
+
+describe('moving a list among the lists beside it (LST-42)', () => {
+  /** Work holding Clients and Hiring, then Home and Reading at the top. */
+  function folders() {
+    let lists = [list('Work'), list('Home'), list('Reading'), list('Clients'), list('Hiring')].reduce<List[]>(appendList, [])
+    const [work, home, reading, clients, hiring] = lists
+    lists = nestList(lists, clients.id, work.id)
+    lists = nestList(lists, hiring.id, work.id)
+    return { lists, work, home, reading, clients, hiring }
+  }
+  const names = (lists: readonly List[]) => sortLists(lists).map((shown) => shown.name)
+
+  it('moved down, goes just after the one it is dropped on, taking the lists inside it along', () => {
+    const { lists, work, reading } = folders()
+
+    expect(names(moveList(lists, work.id, reading.id))).toEqual(['Home', 'Reading', 'Work', 'Clients', 'Hiring'])
+  })
+
+  it('moved up, goes just before', () => {
+    const { lists, work, reading } = folders()
+
+    expect(names(moveList(lists, reading.id, work.id))).toEqual(['Reading', 'Work', 'Clients', 'Hiring', 'Home'])
+  })
+
+  it('moves inside the list that holds it', () => {
+    const { lists, clients, hiring } = folders()
+
+    expect(names(moveList(lists, hiring.id, clients.id))).toEqual(['Work', 'Hiring', 'Clients', 'Home', 'Reading'])
+  })
+
+  it('changes only the moved list', () => {
+    const { lists, reading, work } = folders()
+    const moved = moveList(lists, reading.id, work.id)
+
+    expect(moved.filter((one, index) => one !== lists[index]).map((one) => one.name)).toEqual(['Reading'])
+  })
+
+  it('numbers the lists beside it afresh when there is no room between two, and nothing else', () => {
+    const { lists, work, home, reading, clients } = folders()
+    // Halfway between these two is no number of its own.
+    const crowded = lists.map((one) =>
+      one.id === work.id
+        ? { ...one, order: 2 ** 53 }
+        : one.id === home.id
+          ? { ...one, order: 2 ** 53 + 2 }
+          : one.id === reading.id
+            ? { ...one, order: 2 ** 53 + 4 }
+            : one,
+    )
+    const moved = moveList(crowded, reading.id, home.id)
+
+    expect(names(moved)).toEqual(['Work', 'Clients', 'Hiring', 'Reading', 'Home'])
+    expect(findList(moved, work.id)?.order).toBe(0)
+    expect(findList(moved, clients.id)).toBe(findList(crowded, clients.id))
+  })
+
+  it('does not move into another list, onto itself, or a list someone else shared', () => {
+    const { lists, home, clients } = folders()
+    const theirs = { ...list('Groceries'), sharedBy: { id: 'them', email: 'them@example.com', name: null } }
+    const all = [...lists, theirs]
+
+    expect(names(moveList(all, home.id, clients.id))).toEqual(names(all))
+    expect(names(moveList(all, home.id, home.id))).toEqual(names(all))
+    expect(names(moveList(all, theirs.id, home.id))).toEqual(names(all))
+    expect(siblingsOf(all, home).map((one) => one.name)).toEqual(['Work', 'Home', 'Reading'])
+  })
+
+  it('leaves the lists passed in as they were', () => {
+    const { lists, work, reading } = folders()
+    const before = structuredClone(lists)
+
+    moveList(lists, work.id, reading.id)
+
+    expect(lists).toEqual(before)
   })
 })

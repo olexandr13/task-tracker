@@ -176,6 +176,17 @@ describe('changing the lists', () => {
     expect(done.ok).toBe(true)
   })
 
+  it('moves a list among the lists beside it, and writes that list alone (LST-42)', () => {
+    const { result, arrive, written } = setUp()
+    arrive(LISTS)
+
+    act(() => { result.current.move(HOME.id, WORK.id) })
+
+    expect(result.current.lists.map((list) => list.name)).toEqual(['Home', 'Work'])
+    expect(written).toHaveLength(1)
+    expect(written[0].saved.map((list) => list.name)).toEqual(['Home'])
+  })
+
   it('removes a deleted list, and writes that it is gone (LST-19)', () => {
     const { result, arrive, written } = setUp()
     arrive(LISTS)

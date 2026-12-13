@@ -1,9 +1,34 @@
-import { useState, type KeyboardEvent } from 'react'
-import { isListName, isOwnList, isShared, MAX_LIST_NAME_LENGTH, parentOf, type List, type ListId, type ListSummary } from '../../core'
-import { deleteControl } from '../rowControls'
+import {
+  closestCenter,
+  DndContext,
+  KeyboardSensor,
+  useSensor,
+  useSensors,
+  type Announcements,
+  type CollisionDetection,
+  type Modifier,
+} from '@dnd-kit/core'
+import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { useState, type KeyboardEvent, type ReactNode } from 'react'
+import {
+  findList,
+  isListName,
+  isOwnList,
+  isShared,
+  MAX_LIST_NAME_LENGTH,
+  parentOf,
+  siblingsOf,
+  type List,
+  type ListId,
+  type ListSummary,
+} from '../../core'
+import { NestedMouseSensor, NestedTouchSensor } from '../dragSensors'
+import { deleteControl, dragGrip } from '../rowControls'
 import { ownerLabel, sharedNote } from '../shareLabels'
 import { ConfirmSheet, type Confirmation } from './ConfirmSheet'
 import { FolderIcon } from './FolderIcon'
+import { GripIcon } from './GripIcon'
 import { InboxIcon } from './InboxIcon'
 import { NestPicker } from './NestPicker'
 import { PencilIcon } from './PencilIcon'
@@ -22,6 +47,16 @@ const field =
 
 /** How far in a list inside another is drawn, per level (LST-39). */
 const NEST_INDENT_REM = 1.25
+
+/** In the page's gutter, level with the name, so it takes nothing from the row. */
+const grip = `${dragGrip} top-1.5`
+
+/** A row rides straight up and down: the lists are one column. */
+const straightUpAndDown: Modifier = ({ transform }) => ({ ...transform, x: 0 })
+
+/** Said above the lists while there are two of the account's own side by side to put in order (LST-42). */
+export const LISTS_ORDER_HINT =
+  'Drag a list by its name to move it up or down among the lists beside it. To put it inside another list, use its folder button.'
 
 /**
  * Asked before a list is deleted, there being nothing to undo it from (LST-19),
@@ -69,6 +104,8 @@ interface ListsPageProps {
   onRename: (id: ListId, name: string) => boolean
   /** Deletes the list; its tasks go back to the Inbox, the lists inside it move up. */
   onDelete: (id: ListId) => void
+  /** Moves one of the account's own lists to where another beside it is (LST-42). */
+  onMove?: (id: ListId, overId: ListId) => void
   /** Puts one of the account's own lists inside another, or at the top with null (LST-40). */
   onNest?: (id: ListId, parentId: ListId | null) => void
   /**
@@ -110,6 +147,9 @@ function ignore(): void {}
  * A list can sit inside another (LST-39) — Work holding Clients and Hiring — and
  * is drawn in under it. Each of the account's own lists has a button that puts
  * it inside another, or back at the top (LST-40).
+ *
+ * The account's own lists are dragged up and down among the lists beside them
+ * (LST-42), as areas are (AREA-14), the lists inside one riding along with it.
  */
 export function ListsPage({
   lists,
@@ -119,6 +159,7 @@ export function ListsPage({
   onAdd,
   onRename,
   onDelete,
+  onMove = ignore,
   onNest = ignore,
   ownEmail = null,
   onShare = ignore,
@@ -142,6 +183,47 @@ export function ListsPage({
   const [sharing, setSharing] = useState<ListId | null>(null)
   const shared = lists.find(({ list }) => list.id === sharing)?.list
   if (sharing !== null && (shared === undefined || !isOwnList(shared))) setSharing(null)
+
+  // A few pixels with a mouse, a held moment with a finger, as an area asks
+  // (AREA-14), so a click still opens the list and a swipe still scrolls.
+  const sensors = useSensors(
+    useSensor(NestedMouseSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(NestedTouchSensor, { activationConstraint: { delay: 250, tolerance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
+
+  /** The lists beside the one with this id, itself among them: the only places it can go. */
+  const besideOf = (id: string | number): List[] => {
+    const moving = findList(all, String(id))
+    return moving === null ? [] : siblingsOf(all, moving)
+  }
+  // Only the lists beside it are somewhere to drop it; inside another is the folder button's.
+  const besideActive: CollisionDetection = (args) => {
+    const beside = new Set(besideOf(args.active.id).map((list) => list.id))
+    return closestCenter({ ...args, droppableContainers: args.droppableContainers.filter(({ id }) => beside.has(String(id))) })
+  }
+
+  const nameOf = (id: string | number) => findList(all, String(id))?.name ?? ''
+  /** Where a list is among those beside it, as a person counts. */
+  const placeOf = (id: string | number) => {
+    const beside = besideOf(id)
+    return `position ${String(beside.findIndex((list) => list.id === id) + 1)} of ${String(beside.length)}`
+  }
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => `Picked up “${nameOf(active.id)}”, ${placeOf(active.id)}.`,
+    onDragOver: ({ active, over }) =>
+      over === null
+        ? `“${nameOf(active.id)}” is not over the lists beside it.`
+        : `“${nameOf(active.id)}” is over ${placeOf(over.id)}.`,
+    onDragEnd: ({ active, over }) =>
+      over === null ? `“${nameOf(active.id)}” dropped.` : `“${nameOf(active.id)}” dropped at ${placeOf(over.id)}.`,
+    onDragCancel: ({ active }) => `Moving “${nameOf(active.id)}” was cancelled.`,
+  }
+  // Worth a word only while there are two of the account's own side by side.
+  const canReorder = all.some((list) => isOwnList(list) && siblingsOf(all, list).length > 1)
+
+  /** The lists straight inside `parentId`, or at the top with null, in the order shown. */
+  const inside = (parentId: ListId | null) => lists.filter(({ list }) => (parentOf(list, all)?.id ?? null) === parentId)
 
   function handleAdd() {
     if (!isListName(typed)) return
@@ -182,6 +264,180 @@ export function ListsPage({
       setEditing(null)
       setTaken(null)
     }
+  }
+
+  /** One list's row, with the lists inside it drawn in under it (LST-39). */
+  function renderList({ list, open: todo }: ListSummary): ReactNode {
+    return (
+      <SortableListItem key={list.id} id={list.id} disabled={!isOwnList(list) || editing?.id === list.id}>
+        {(drag) => (
+          <>
+            <div className="group/list relative">
+              {isOwnList(list) && editing?.id !== list.id && (
+                // Shown on hover, and where the keyboard reaches it; a phone holds the name instead.
+                <button
+                  type="button"
+                  ref={drag.setActivatorNodeRef}
+                  {...drag.attributes}
+                  {...drag.listeners}
+                  aria-label={`Move the list “${list.name}” up or down`}
+                  title="Drag to move"
+                  className={
+                    drag.isDragging
+                      ? `${grip} opacity-100`
+                      : `${grip} opacity-0 group-hover/list:opacity-100 focus-visible:opacity-100`
+                  }
+                >
+                  <GripIcon className="size-3.5" />
+                </button>
+              )}
+              <div className={row}>
+                {editing?.id === list.id ? (
+                  <div className="flex min-w-0 flex-1 items-center gap-1.5 px-1.5 py-1">
+                    <FolderIcon className={glyph} />
+                    <input
+                      type="text"
+                      name="list-name"
+                      value={editing.name}
+                      onChange={(event) => {
+                        setEditing({ id: list.id, name: event.target.value })
+                        if (taken === list.id) setTaken(null)
+                      }}
+                      onKeyDown={handleRenameKeys}
+                      onBlur={commitRename}
+                      maxLength={MAX_LIST_NAME_LENGTH}
+                      // Asking to rename is asking to type: the caret goes there, over the old name.
+                      autoFocus
+                      aria-label={`Name of the list "${list.name}"`}
+                      autoComplete="off"
+                      enterKeyHint="done"
+                      className={field}
+                    />
+                  </div>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => { onOpen(list.id) }}
+                      // A pointer picks the list up anywhere on its name: a few pixels
+                      // with a mouse, a held moment with a finger, so a tap still opens
+                      // it. The keys only move it from the grip; here Enter opens it.
+                      {...drag.listeners}
+                      onContextMenu={isOwnList(list) ? (event) => { event.preventDefault() } : undefined}
+                      aria-label={openLabel(list, todo)}
+                      className={isOwnList(list) ? `${open} touch-manipulation select-none` : open}
+                    >
+                      {isShared(list) ? <PeopleIcon className={glyph} /> : <FolderIcon className={glyph} />}
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="truncate">{list.name}</span>
+                        {sharedNote(list) !== null && (
+                          <span className="truncate text-xs text-neutral-400 dark:text-neutral-500">{sharedNote(list)}</span>
+                        )}
+                      </span>
+                      {todo > 0 && (
+                        <span aria-hidden="true" className={count}>
+                          {todo}
+                        </span>
+                      )}
+                    </button>
+
+                    {isOwnList(list) ? (
+                      <>
+                        {ownEmail !== null && (
+                          <button
+                            type="button"
+                            onClick={() => { setSharing(list.id) }}
+                            aria-label={`Share the list "${list.name}"`}
+                            title="Share list"
+                            className={smallControl}
+                          >
+                            <PeopleIcon className="size-3.5 shrink-0" />
+                          </button>
+                        )}
+
+                        <NestPicker
+                          list={list}
+                          lists={all}
+                          onNest={(parentId) => { onNest(list.id, parentId) }}
+                          className={smallControl}
+                        />
+
+                        <button
+                          type="button"
+                          onClick={() => { startRename(list.id, list.name) }}
+                          aria-label={`Rename the list "${list.name}"`}
+                          title="Rename list"
+                          className={smallControl}
+                        >
+                          <PencilIcon className="size-3.5 shrink-0" />
+                        </button>
+
+                        <button
+                          type="button"
+                          // The list goes for good, with nothing to undo it from, so it asks first.
+                          onClick={() => { setAsking(list.id) }}
+                          aria-label={`Delete the list "${list.name}"`}
+                          title="Delete list"
+                          className={`flex h-6 shrink-0 items-center rounded-lg px-1.5 text-base leading-none ${deleteControl}`}
+                        >
+                          ×
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        // Only its owner can share it again, so it asks first.
+                        onClick={() => { setAsking(list.id) }}
+                        aria-label={`Leave the list "${list.name}"`}
+                        title="Leave list"
+                        className={`flex h-6 shrink-0 items-center rounded-lg px-1.5 text-base leading-none ${deleteControl}`}
+                      >
+                        ×
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+
+            {taken === list.id && (
+              <p role="alert" className="px-1 text-xs text-red-600 dark:text-red-400">
+                There is a list called that already.
+              </p>
+            )}
+
+            {renderGroup(list.id)}
+          </>
+        )}
+      </SortableListItem>
+    )
+  }
+
+  /**
+   * The lists straight inside one, or at the top, each followed by what is
+   * inside it — so dragging a list carries those along (LST-42).
+   */
+  function renderGroup(parentId: ListId | null): ReactNode {
+    const group = inside(parentId)
+    if (group.length === 0) return null
+
+    const items = group.map(renderList)
+    if (parentId === null) {
+      return (
+        <SortableContext items={group.map(({ list }) => list.id)} strategy={verticalListSortingStrategy}>
+          {items}
+        </SortableContext>
+      )
+    }
+
+    return (
+      // Inside another list, it is drawn in under it (LST-39).
+      <ul className="flex flex-col gap-1" style={{ marginLeft: `${String(NEST_INDENT_REM)}rem` }}>
+        <SortableContext items={group.map(({ list }) => list.id)} strategy={verticalListSortingStrategy}>
+          {items}
+        </SortableContext>
+      </ul>
+    )
   }
 
   return (
@@ -225,142 +481,38 @@ export function ListsPage({
         )}
       </div>
 
-      <ul className="flex flex-col gap-1">
-        <li className={row}>
-          <button
-            type="button"
-            onClick={onOpenInbox}
-            aria-label={inboxOpen === 0 ? 'Inbox' : `Inbox: ${String(inboxOpen)} to do`}
-            className={open}
-          >
-            <InboxIcon className={glyph} />
-            <span className="min-w-0 flex-1 truncate">Inbox</span>
-            {inboxOpen > 0 && (
-              <span aria-hidden="true" className={count}>
-                {inboxOpen}
-              </span>
-            )}
-          </button>
-        </li>
+      {canReorder && <p className="px-1 text-xs text-neutral-500 dark:text-neutral-400">{LISTS_ORDER_HINT}</p>}
 
-        {lists.map(({ list, open: todo, depth }) => (
-          <li
-            key={list.id}
-            className="flex flex-col gap-1"
-            // Inside another list, it is drawn in under it (LST-39).
-            style={depth > 0 ? { marginLeft: `${String(depth * NEST_INDENT_REM)}rem` } : undefined}
-          >
-            <div className={row}>
-              {editing?.id === list.id ? (
-                <div className="flex min-w-0 flex-1 items-center gap-1.5 px-1.5 py-1">
-                  <FolderIcon className={glyph} />
-                  <input
-                    type="text"
-                    name="list-name"
-                    value={editing.name}
-                    onChange={(event) => {
-                      setEditing({ id: list.id, name: event.target.value })
-                      if (taken === list.id) setTaken(null)
-                    }}
-                    onKeyDown={handleRenameKeys}
-                    onBlur={commitRename}
-                    maxLength={MAX_LIST_NAME_LENGTH}
-                    // Asking to rename is asking to type: the caret goes there, over the old name.
-                    autoFocus
-                    aria-label={`Name of the list "${list.name}"`}
-                    autoComplete="off"
-                    enterKeyHint="done"
-                    className={field}
-                  />
-                </div>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => { onOpen(list.id) }}
-                    aria-label={openLabel(list, todo)}
-                    className={open}
-                  >
-                    {isShared(list) ? <PeopleIcon className={glyph} /> : <FolderIcon className={glyph} />}
-                    <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="truncate">{list.name}</span>
-                      {sharedNote(list) !== null && (
-                        <span className="truncate text-xs text-neutral-400 dark:text-neutral-500">{sharedNote(list)}</span>
-                      )}
-                    </span>
-                    {todo > 0 && (
-                      <span aria-hidden="true" className={count}>
-                        {todo}
-                      </span>
-                    )}
-                  </button>
-
-                  {isOwnList(list) ? (
-                    <>
-                      {ownEmail !== null && (
-                        <button
-                          type="button"
-                          onClick={() => { setSharing(list.id) }}
-                          aria-label={`Share the list "${list.name}"`}
-                          title="Share list"
-                          className={smallControl}
-                        >
-                          <PeopleIcon className="size-3.5 shrink-0" />
-                        </button>
-                      )}
-
-                      <NestPicker
-                        list={list}
-                        lists={all}
-                        onNest={(parentId) => { onNest(list.id, parentId) }}
-                        className={smallControl}
-                      />
-
-                      <button
-                        type="button"
-                        onClick={() => { startRename(list.id, list.name) }}
-                        aria-label={`Rename the list "${list.name}"`}
-                        title="Rename list"
-                        className={smallControl}
-                      >
-                        <PencilIcon className="size-3.5 shrink-0" />
-                      </button>
-
-                      <button
-                        type="button"
-                        // The list goes for good, with nothing to undo it from, so it asks first.
-                        onClick={() => { setAsking(list.id) }}
-                        aria-label={`Delete the list "${list.name}"`}
-                        title="Delete list"
-                        className={`flex h-6 shrink-0 items-center rounded-lg px-1.5 text-base leading-none ${deleteControl}`}
-                      >
-                        ×
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      // Only its owner can share it again, so it asks first.
-                      onClick={() => { setAsking(list.id) }}
-                      aria-label={`Leave the list "${list.name}"`}
-                      title="Leave list"
-                      className={`flex h-6 shrink-0 items-center rounded-lg px-1.5 text-base leading-none ${deleteControl}`}
-                    >
-                      ×
-                    </button>
-                  )}
-                </>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={besideActive}
+        modifiers={[straightUpAndDown]}
+        accessibility={{ announcements }}
+        onDragEnd={({ active, over }) => {
+          if (over !== null && active.id !== over.id) onMove(String(active.id), String(over.id))
+        }}
+      >
+        <ul className="flex flex-col gap-1">
+          <li className={row}>
+            <button
+              type="button"
+              onClick={onOpenInbox}
+              aria-label={inboxOpen === 0 ? 'Inbox' : `Inbox: ${String(inboxOpen)} to do`}
+              className={open}
+            >
+              <InboxIcon className={glyph} />
+              <span className="min-w-0 flex-1 truncate">Inbox</span>
+              {inboxOpen > 0 && (
+                <span aria-hidden="true" className={count}>
+                  {inboxOpen}
+                </span>
               )}
-            </div>
-
-            {taken === list.id && (
-              <p role="alert" className="px-1 text-xs text-red-600 dark:text-red-400">
-                There is a list called that already.
-              </p>
-            )}
+            </button>
           </li>
-        ))}
-      </ul>
+
+          {renderGroup(null)}
+        </ul>
+      </DndContext>
 
       {lists.length === 0 && (
         <p className="py-6 text-center text-neutral-400 dark:text-neutral-600">
@@ -392,5 +544,33 @@ export function ListsPage({
         />
       )}
     </div>
+  )
+}
+
+/** What a row needs to be picked up by: its grip, and its name for a pointer. */
+type ListDrag = Pick<ReturnType<typeof useSortable>, 'setActivatorNodeRef' | 'listeners' | 'attributes' | 'isDragging'>
+
+interface SortableListItemProps {
+  id: ListId
+  /** A list someone else shared, or one being renamed, stays where it is. */
+  disabled: boolean
+  children: (drag: ListDrag) => ReactNode
+}
+
+/** A list's place on the page, dragged up and down among the lists beside it (LST-42). */
+function SortableListItem({ id, disabled, children }: SortableListItemProps) {
+  const { setNodeRef, setActivatorNodeRef, listeners, attributes, isDragging, transform, transition } = useSortable({
+    id,
+    disabled,
+  })
+
+  return (
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={`relative flex flex-col gap-1${isDragging ? ' z-10 rounded-xl shadow-lg' : ''}`}
+    >
+      {children({ setActivatorNodeRef, listeners, attributes, isDragging })}
+    </li>
   )
 }

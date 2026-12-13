@@ -27,6 +27,7 @@ function setup(lists: readonly ListSummary[] = SUMMARY, inboxOpen = 1, ownEmail:
     onAdd: vi.fn(() => true),
     onRename: vi.fn(() => true),
     onDelete: vi.fn(),
+    onMove: vi.fn(),
     onNest: vi.fn(),
     onShare: vi.fn(),
     onUnshare: vi.fn(),
@@ -389,7 +390,9 @@ describe('a list inside another', () => {
     const names = screen.getAllByRole('button', { name: /^(Work|Clients|Home)$/u }).map((button) => button.textContent)
     expect(names).toEqual(['Work', 'Clients', 'Home'])
     const clients = screen.getByRole('button', { name: 'Clients' }).closest('li')
-    expect(clients?.style.marginLeft).toBe('1.25rem')
+    expect(clients?.closest('ul')?.style.marginLeft).toBe('1.25rem')
+    // Inside Work's own row, so dragging Work carries it along (LST-42).
+    expect(clients?.parentElement?.closest('li')).toBe(screen.getByRole('button', { name: 'Work' }).closest('li'))
   })
 
   it('puts a list inside another from the button beside it, offering neither itself nor what is inside it (LST-40)', async () => {
@@ -438,5 +441,36 @@ describe('a list inside another', () => {
     expect([...sheet.querySelectorAll('p')].map((line) => line.textContent)).toContain(
       'The lists inside it move up a level and are not deleted.',
     )
+  })
+})
+
+describe('putting the lists in order (LST-42)', () => {
+  it('says how, and offers each list of the account’s own a grip to move it by', () => {
+    setup()
+
+    expect(screen.getByText(/Drag a list by its name to move it up or down/u)).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Move the list “Work” up or down' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Move the list “Home” up or down' })).toBeTruthy()
+  })
+
+  it('says nothing of an order while no list has another beside it', () => {
+    setup([{ list: WORK, open: 0, depth: 0 }])
+
+    expect(screen.queryByText(/Drag a list by its name/u)).toBeNull()
+  })
+
+  it('offers no grip on a list someone else shared: where it sits is its owner’s to say', () => {
+    setup([...SUMMARY, { list: THEIRS, open: 0, depth: 0 }])
+
+    expect(screen.queryByRole('button', { name: /Move the list “Groceries”/u })).toBeNull()
+  })
+
+  it('still opens a list on a click of its name, which a drag also starts from', async () => {
+    const { user, onOpen, onMove } = setup()
+
+    await user.click(screen.getByRole('button', { name: 'Work: 2 to do' }))
+
+    expect(onOpen).toHaveBeenCalledWith(WORK.id)
+    expect(onMove).not.toHaveBeenCalled()
   })
 })

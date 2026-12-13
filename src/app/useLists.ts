@@ -5,6 +5,7 @@ import {
   handOverList,
   isNameTaken,
   keepList,
+  moveList,
   nestList,
   removeList,
   renameList,
@@ -118,6 +119,14 @@ export function useLists(repository: ListRepository, onProblem: ReportProblem = 
     [apply],
   )
 
+  /** Moves a list to where another beside it is, as a dragged row lands (LST-42). */
+  const move = useCallback(
+    (id: ListId, overId: ListId) => {
+      apply((current) => moveList(current, id, overId))
+    },
+    [apply],
+  )
+
   /** Puts a list inside another, or at the top with null (LST-40). */
   const nest = useCallback(
     (id: ListId, parentId: ListId | null) => {
@@ -165,5 +174,5 @@ export function useLists(repository: ListRepository, onProblem: ReportProblem = 
     [apply],
   )
 
-  return { lists, isLoading, add, rename, remove, nest, share, unshare, handOver, keep }
+  return { lists, isLoading, add, rename, remove, move, nest, share, unshare, handOver, keep }
 }

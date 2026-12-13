@@ -84,7 +84,7 @@ reasons; requirements here are `LST-`.
 ## The Lists page
 
 - **LST-13** **Lists** has an entry of its own in the navigation, between Tasks and Tags (UI-30).
-  Its page is the Inbox (LST-11) and then every list, in the order they were made — the lists
+  Its page is the Inbox (LST-11) and then every list, in the order the account keeps them (LST-42) — the lists
   shared with the account after its own (LST-31), a list inside another straight after it and drawn
   in under it (LST-39) — each opening its own view (LST-8). In the sidebar, Lists opens onto the Inbox and then every list, in the
   same order, indented under it, and a list inside another indented further, each going straight to its view and marked while it is open
@@ -118,6 +118,21 @@ reasons; requirements here are `LST-`.
   **opens the new list** so the next thing typed goes into it. The box is cleared for the next one.
 - **LST-22** The Lists page is not a list of tasks, so it has no box for adding one and no rail
   (UI-2).
+- **LST-42** The account's own lists are kept in **an order of its choosing**; with two of them side
+  by side, a line above them says how: `Drag a list by its name to move it up or down among the
+  lists beside it. To put it inside another list, use its folder button.` A list is moved by
+  **dragging** it by its name, as an area is (AREA-14): with a mouse once it has moved a few pixels,
+  with a finger after holding it a moment, so a click or a tap still opens it and a swipe still
+  scrolls; a list being renamed stays put. A **grip** in the margin to the row's left shows when the
+  pointer is over it, and is where the keyboard reaches it: Space or Enter picks it up, the arrow
+  keys move it, Space or Enter drops it and Escape puts it back, a screen reader hearing the list's
+  name and its place among those beside it — `position 2 of 4`. A list moves only **among the lists
+  beside it** — at the top, or inside the same list — and the lists inside it **ride along**; it is
+  put inside another with the folder button (LST-40), never by dropping it there. The sidebar, the
+  strip atop the Lists pages and the List menus (LST-14, LST-23, LST-24) follow the same order. The
+  order is the **account's**, every device showing the same; lists made before there was a way to
+  move them keep the order they were made in. A list someone else shared has no grip: where it sits
+  is its owner's to say (LST-31).
 
 ## Lists inside lists
 
@@ -235,7 +250,7 @@ reasons; requirements here are `LST-`.
 
 ---
 
-**Where it lives:** `src/core/list.ts` (the record, names, lists inside lists, filing a task, emptying a list, the
+**Where it lives:** `src/core/list.ts` (the record, names, their order, lists inside lists, filing a task, emptying a list, the
 counts), `src/app/components/TaskItem.tsx` (the List group in a task's menu),
 `src/app/components/ContextMenu.tsx` (a menu's groups and checked choices),
 `src/app/components/SideNav.tsx` (the lists under Lists, and folding them), `src/app/useDeviceSetting.ts`
@@ -243,7 +258,7 @@ counts), `src/app/components/TaskItem.tsx` (the List group in a task's menu),
 place to drop a task), `src/app/components/TaskDragAndDrop.tsx` and `src/app/taskDrop.ts` (carrying a
 task, and what dropping it does),
 `src/app/components/ListPicker.tsx` (the panel on a woken row and a phone's task sheet),
-`src/app/components/ListsPage.tsx` (the Lists page), `src/app/components/NestPicker.tsx` and
+`src/app/components/ListsPage.tsx` (the Lists page, and dragging the lists into order), `src/app/components/NestPicker.tsx` and
 `src/app/components/NestIcon.tsx` (putting a list inside another), `src/app/useLists.ts` (the lists on screen,
 sharing one), `src/app/useTasks.ts` (filing a task, emptying a list),
 `src/core/listSharing.ts` (who a list is shared with, the addresses it can be, and handing it over),
