@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent } from 'react'
-import { isTagName, type Hue, type TagSummary } from '../../core'
+import { HUES, isTagName, type Hue, type TagSummary } from '../../core'
 import { colorOf, HUE_NAMES } from '../colorLabels'
 import { tagColorOf, useTagColors } from '../tagColors'
 import { tagGlyphTone } from '../tagTones'
@@ -204,6 +204,7 @@ export function TagList({ tags, onOpen, onAdd, onRename, onDelete, onRecolor }: 
                   <>
                     <div className="pl-2.5 md:pl-3">
                       <ColorPicker
+                        hues={HUES}
                         label={colorOf(tag)}
                         buttonLabel={`${colorOf(tag)}: ${color === null ? NO_COLOR : HUE_NAMES[color]}`}
                         chosen={color}

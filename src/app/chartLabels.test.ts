@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { AREA_COLORS, MAX_CATEGORIES } from '../core'
-import { areaChartColor, CHART_COLORS, chartColor, OTHER_COLOR } from './chartColors'
+import { AREA_COLORS, HUES, MAX_CATEGORIES } from '../core'
+import { areaChartColor, CHART_COLORS, chartColor, hueChartColor, OTHER_COLOR } from './chartColors'
 import { chartCeiling, countCeiling, dayAxisLabel, describeCount, describeDay, describeGridline, describeTasks } from './chartLabels'
 import { chartPieces } from './chartPieces'
 
@@ -81,5 +81,13 @@ describe('the areas’ colours (AREA-15)', () => {
     AREA_COLORS.forEach((color, index) => {
       expect(areaChartColor(color)).toBe(CHART_COLORS[index])
     })
+  })
+})
+
+describe('the tags’ colours (TAG-26)', () => {
+  it('gives every hue a colour of its own, the wheel’s eight first as the charts have them', () => {
+    const fills = HUES.map((hue) => hueChartColor(hue).fill)
+    expect(new Set(fills).size).toBe(HUES.length)
+    expect(fills.slice(0, CHART_COLORS.length)).toEqual(CHART_COLORS.map((color) => color.fill))
   })
 })

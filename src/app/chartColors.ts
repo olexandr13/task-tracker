@@ -53,11 +53,29 @@ export function chartColor(index: number): ChartColor {
 }
 
 /**
+ * The hues past the wheel's eight (./hue), a tag's to choose (TAG-26) and in no
+ * chart, in the order of `HUES` after them.
+ */
+const TAG_ONLY_COLORS: readonly ChartColor[] = [
+  { fill: 'bg-[#2f9fe0] dark:bg-[#45b0ee]', ink: 'text-neutral-950', shape: 'fill-[#2f9fe0] dark:fill-[#45b0ee]' },
+  { fill: 'bg-[#0f9aae] dark:bg-[#1fb3c8]', ink: 'text-neutral-950', shape: 'fill-[#0f9aae] dark:fill-[#1fb3c8]' },
+  { fill: 'bg-[#7aad1a] dark:bg-[#8cc33a]', ink: 'text-neutral-950', shape: 'fill-[#7aad1a] dark:fill-[#8cc33a]' },
+  { fill: 'bg-[#e3c02a] dark:bg-[#d4b42a]', ink: 'text-neutral-950', shape: 'fill-[#e3c02a] dark:fill-[#d4b42a]' },
+  { fill: 'bg-[#9447c9] dark:bg-[#ad78e0]', ink: 'text-white dark:text-neutral-950', shape: 'fill-[#9447c9] dark:fill-[#ad78e0]' },
+  { fill: 'bg-[#c43aa6] dark:bg-[#d665bf]', ink: 'text-white dark:text-neutral-950', shape: 'fill-[#c43aa6] dark:fill-[#d665bf]' },
+  { fill: 'bg-[#8f5b35] dark:bg-[#a8764c]', ink: 'text-white dark:text-neutral-950', shape: 'fill-[#8f5b35] dark:fill-[#a8764c]' },
+  { fill: 'bg-[#64748b] dark:bg-[#8794a8]', ink: 'text-white dark:text-neutral-950', shape: 'fill-[#64748b] dark:fill-[#8794a8]' },
+]
+
+/** Every hue's colour, in the order of `HUES`: the charts' eight, then the tags' own. */
+const HUE_COLORS: readonly ChartColor[] = [...CHART_COLORS, ...TAG_ONLY_COLORS]
+
+/**
  * What one of the app's hues looks like (AREA-15, TAG-26): the colour of that
- * name, the palette above being in the order of `HUES`.
+ * name, the palettes above being in the order of `HUES`.
  */
 export function hueChartColor(hue: Hue): ChartColor {
-  return CHART_COLORS[HUES.indexOf(hue)]
+  return HUE_COLORS[HUES.indexOf(hue)]
 }
 
 /** What an area's colour looks like (AREA-15). */

@@ -28,8 +28,8 @@ describe('lockSwipeAxis', () => {
 })
 
 describe('swipeActionAt', () => {
-  it('commits complete past the right threshold', () => {
-    expect(swipeActionAt(SWIPE_COMMIT)).toBe('complete')
+  it('commits postpone past the right threshold', () => {
+    expect(swipeActionAt(SWIPE_COMMIT)).toBe('postpone')
     expect(swipeActionAt(SWIPE_COMMIT - 1)).toBeNull()
   })
 

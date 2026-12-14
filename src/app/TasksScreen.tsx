@@ -1138,6 +1138,8 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                         onThemeChange={onThemeChange}
                         language={{ choice: language.choice, loading: language.isLoading }}
                         onLanguageChange={language.pick}
+                        view={viewOptions}
+                        onViewChange={setViewOptions}
                         habitView={habitViewOptions}
                         onHabitViewChange={setHabitViewOptions}
                         habitRests={{ on: habitRests.rests !== null, loading: habitRests.isLoading }}

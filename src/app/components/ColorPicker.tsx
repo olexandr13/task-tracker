@@ -1,38 +1,40 @@
 import { useRef, useState, type ReactNode } from 'react'
-import { HUES, type Hue } from '../../core'
+import type { Hue } from '../../core'
 import { HUE_NAMES } from '../colorLabels'
 import { hueChartColor } from '../chartColors'
 import { panelOption as option, panelOptionOff as optionOff, panelOptionOn as optionOn } from '../panelControls'
 import { PickerPanel } from './PickerPanel'
 import { t } from '../language'
 
-interface ColorPickerProps {
+interface ColorPickerProps<H extends Hue> {
+  /** The hues to choose from, in their order: the wheel's eight for an area, every one for a tag. */
+  hues: readonly H[]
   /** What the panel is called: `Color of Health`. */
   label: string
   /** What the button is called, saying the colour it is now. */
   buttonLabel: string
   /** The colour chosen, or null for the choice that is no colour of its own. */
-  chosen: Hue | null
+  chosen: H | null
   /** What that choice is called: `Automatic` for an area, `No color` for a tag. */
   noneLabel: string
   /** A line under the choices, saying what that choice does; none when it says itself. */
   hint?: string
   /** What the button shows: a swatch of the colour in use, a tag's glyph. */
   children: ReactNode
-  onChange: (color: Hue | null) => void
+  onChange: (color: H | null) => void
 }
 
 /**
- * A colour, chosen from a button that opens a panel of the app's eight hues and
- * one choice for none of them — an area's Automatic (AREA-15), a tag's No color
+ * A colour, chosen from a button that opens a panel of hues — the wheel's eight
+ * for an area, all sixteen for a tag — and one choice for none of them — an area's Automatic (AREA-15), a tag's No color
  * (TAG-26) — the one in use marked. Like the goal picker it closes on a choice,
  * a colour being the whole of the job.
  */
-export function ColorPicker({ label, buttonLabel, chosen, noneLabel, hint, children, onChange }: ColorPickerProps) {
+export function ColorPicker<H extends Hue>({ hues, label, buttonLabel, chosen, noneLabel, hint, children, onChange }: ColorPickerProps<H>) {
   const [isOpen, setIsOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
 
-  function choose(color: Hue | null) {
+  function choose(color: H | null) {
     onChange(color)
     setIsOpen(false)
   }
@@ -70,7 +72,7 @@ export function ColorPicker({ label, buttonLabel, chosen, noneLabel, hint, child
           onClose={() => { setIsOpen(false) }}
         >
           <div role="group" aria-label={t({ en: 'Colors', uk: 'Кольори' })} className="grid grid-cols-4 gap-1.5">
-            {HUES.map((color) => (
+            {hues.map((color) => (
               <button
                 key={color}
                 type="button"

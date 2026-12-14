@@ -50,7 +50,8 @@ it is deleted, whether or not a task carries it.
 
 - **TAG-12** A task's tags are **not on its line**: they show as **small labels on its line of
   details** (UI-27), under the title and starting where it does — so on the woken row, or on every
-  row with Show task details on (UI-42), and never on a resting row otherwise. They keep to one
+  row with Show task details on (UI-42), and never on a resting row otherwise. On a phone they are
+  on that line only with Show task details on, first on it (UI-42). On a wide screen they keep to one
   line, each giving up room when there is not enough, and give up room to a repeat rule running
   left under the title (UI-27). They are labels, not controls: a click on one is a click on the
   row (UI-28).
@@ -112,12 +113,14 @@ it is deleted, whether or not a task carries it.
 - **TAG-26** A tag may have a **colour**, or none. A tag has **none** until one is given: its labels
   stay the plain grey they always were. On the Tags page the `#` glyph at the start of each tag's
   row is drawn in the tag's colour, grey while it has none, and clicking it opens a small panel of
-  the app's **eight colours** — Blue, Orange, Teal, Amber, Pink, Green, Violet, Red, the wheel of
-  life's (AREA-15) — and **No color**, the one in use marked; a choice closes it, and No color
+  **sixteen colours**, four rows of four — the wheel of life's eight (AREA-15), Blue, Orange, Teal,
+  Amber, Pink, Green, Violet, Red, then the tags' own, Sky, Cyan, Lime, Yellow, Purple, Fuchsia,
+  Brown, Slate — and **No color**, the one in use marked; a choice closes it, and No color
   takes the colour away again. The glyph tells a screen reader the tag's colour, `Color of work:
   Teal` or `Color of work: No color`. Wherever the tag then shows as a label — on a task's line of
   details (TAG-12), and bound to a Balance category or an area of life (BAL-11, AREA-9) — the
-  label is **tinted** with its colour, the name in the usual ink; in the tag panel (TAG-7) a dot
+  label is **filled** with its colour, the very one of its swatch in the panel, the name in white
+  or near-black, whichever reads on it; in the tag panel (TAG-7) a dot
   of the colour follows the tag's name. Several tags may share a colour. The colour is the tag's
   own, kept on its record (STORE-33): giving or changing it writes no task, it reaches other
   devices as the tag does, it stays with the tag when it is renamed (TAG-24), and it goes when the
@@ -129,7 +132,8 @@ it is deleted, whether or not a task carries it.
   (UI-63) — tinted when the task carries any, the tags themselves left to the panel it opens, a row
   of icons having no width for them — and that is the same panel (TAG-7), a tap away rather than a
   menu away (UI-44). A resting row shows **no tag mark**: tags are in the sheet, as urgent is
-  (TASK-62), not among the tinted icons for what is set (UI-50).
+  (TASK-62), not among the tinted icons for what is set (UI-50) — and spelled out under the title
+  once Show task details is on (TAG-12, UI-42).
 - **TAG-17** In the sidebar the Tags page has an entry of its own, under Organize (UI-30, UI-81),
   which stays marked while the Tags page or a tag's list is open — or Organize does, while what is
   under it is folded away. On a phone it is reached from **Organize** on More's page (UI-45,
@@ -144,7 +148,7 @@ deleting, every tag there is, matching and suggesting, the tag being typed), `sr
 `src/app/components/TagPanel.tsx` (the panel), `src/app/components/TagPicker.tsx` (the woken row's
 and the phone's button), `src/app/components/TaskDescription.tsx` and `src/app/descriptionBox.ts` (typing `#`),
 `src/app/components/TaskItem.tsx` (labels on the line of details, the menu's Tags, the woken strip and the phone's sheet), `src/app/components/TaskSheet.tsx`, `src/app/components/TagList.tsx`
-(the Tags page, its box, renaming, deleting and colouring), `src/core/hue.ts` (the eight colours),
+(the Tags page, its box, renaming, deleting and colouring), `src/core/hue.ts` (the sixteen colours, the wheel's eight first),
 `src/app/tagColors.ts` (each tag's colour, for whatever draws one), `src/app/tagTones.ts` (what a
 coloured tag looks like), `src/app/components/ColorPicker.tsx` (the colour panel), `src/app/view.ts` (the Tags page and a tag's list, their addresses and what they say), `src/app/useTasks.ts`, `src/app/TasksScreen.tsx`,
 `src/app/components/SideNav.tsx`, `src/app/components/BottomNav.tsx`, `src/app/components/OrganizePage.tsx`,

@@ -128,12 +128,15 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   Modes would (JUST-1), and ends it while the mode is on (JUST-8). Elsewhere, or while there is
   nothing to focus on (MODE-6), `P` does nothing. Typing in a box, or holding a modifier, leaves
   `P` alone, as with the other letter shortcuts (UI-55, UI-56, UI-57).
-- **UI-60** On a phone, **swiping a task row** is a shortcut to finish or remove it: **right**
-  completes it (or takes a done one back), **left** deletes it the same way the sheet's Delete does
-  — into the trash, with the undo toast (TRASH-1, TRASH-3). A short swipe snaps back and does
-  nothing. Vertical still scrolls the list, and a hold still picks the row up to move it (TASK-39).
-  The box and the sheet keep doing the same jobs; the swipe is the thumb's way on a resting row —
-  and it is turned down where the box would be, the checklist still having a part to do (CHK-11).
+- **UI-60** On a phone, **swiping a task row** is a shortcut to put it off or remove it: **right**
+  uncovers an orange calendar and, let go there, opens a sheet of the task's **day choices** — the
+  same quick days, calendar and hour as the menu's date panel (DUE-14) — so the task can be moved
+  to another day. Picking a day saves it and closes the sheet; closing it any other way changes
+  nothing. Where no day can be picked, the sheet says why (DUE-27). A swipe right never completes
+  a task: that is the box's job. **Left** deletes it the same way the sheet's Delete does — into
+  the trash, with the undo toast (TRASH-1, TRASH-3). A short swipe snaps back and does nothing.
+  Vertical still scrolls the list, and a hold still picks the row up to move it (TASK-39). The first
+  tap in the day sheet counts, though the swipe that opened it ended on the row.
 - **UI-61** On a phone the app runs to the edges of the screen and keeps clear of what is in the way
   there: the page starts below the notch and keeps off the rounded corners when the phone is turned,
   the bottom bar (UI-4) grows by the height of the home indicator so its tabs sit above it, and the
@@ -255,7 +258,8 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
     part with settings of its own, those settings, folded under its switch (FEAT-10): **Show habit
     details by default** under Habits (HAB-23); **Count unrewarded tasks** (CHST-32) under Cases,
     and **Practice mode** (CHST-21) after it only where a build offers it.
-  - **Appearance** — the **Theme** (UI-63) and the **Language** (LANG-3).
+  - **Appearance** — the **Theme** (UI-63), the **Language** (LANG-3) and **Show task details**
+    (UI-42), this device's alone (STORE-30).
   - **Contact** — how to write to the author (UI-87).
 
   Every section starts **open**, so the page shows everything the first time it is opened, and a
@@ -474,7 +478,8 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   box and the title alone. Tags have no resting mark: they are in the sheet (TAG-16), as urgent is
   (TASK-62). An overdue date is red, as on a wide screen (DUE-10). A task put off again and again
   carries its **Put off 2×** beside the title, as on a wide screen (DUE-29). The words those
-  icons stand for are not spelled out on the row at all: the words are inside the sheet (UI-42, UI-48).
+  icons stand for are inside the sheet (UI-48), and on the row only once **Show task details** is
+  on (UI-42).
 - **UI-27** The controls **line up down the list**: each is its icon alone, in a slot of its own
   that sits in the same place on every row, whatever the rows beside it hold — and whether or not
   the control is there, an unset one other than the clock leaving its slot empty at rest (UI-18). A slot is **no wider than the button in it** — an icon with no words
@@ -491,9 +496,9 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   detail **under its own button**, centred on it and free to run wider than it. The task's tags and
   urgent, having no button at rest, are on that line under the title, starting where it does (TAG-12,
   TASK-62). The line belongs
-  to the **woken row** only, unless **Show task details** is on (UI-42) — and on a phone to no row at
-  all: at rest the tinted icons say
-  what is set, so every resting row is the same single line high, dated or not. The schedule's detail, the first,
+  to the **woken row** only, unless **Show task details** is on (UI-42) — and on a phone, where a
+  tap opens the sheet rather than waking the row, to that option alone: without it the tinted icons
+  say what is set, so every resting row is the same single line high, dated or not. The schedule's detail, the first,
   ends under its button instead of centring on it and runs left over the title's column, the tags
   there giving up room to it, so however long a rule is it never reaches the details beside it. A woken row with nothing to
   spell out has no such line. The line is part of the task's own line (UI-28).
@@ -571,7 +576,7 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
 
 - **UI-41** On a wide screen, every view that lists tasks has a **View settings** button beside the add box: a square as tall
   as the box, marked with sliders, opening a panel of how the tasks are shown. A phone has neither the
-  box (UI-54) nor this button: what it holds is a wide screen's (UI-42). The options hold for
+  box (UI-54) nor this button: its option is on **Settings → Appearance** instead (UI-42). The options hold for
   **every** such view at once — Today, Week, Month, Tasks, the Inbox, each list and each tag — and
   are kept on this device (STORE-30). Each option is a **switch**: the whole line is the switch —
   an icon, its name, a line under the name saying what it does, and the track at the end, blue when
@@ -582,10 +587,16 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
 - **UI-42** **Show task details** puts the line of details (UI-27) under **every row**, at rest as
   well as woken: the date or the repeat rule, the checklist count, the time, the reward and the tags. Nothing
   else changes — a row's checklist and description still come up only when it is clicked into
-  (UI-17). Off, which is how the app starts, the details are the woken row's alone. It is a **wide
-  screen's** option: a phone's row has no room for a line of words, so it never spells them out
-  whatever is set here. There the tinted marks say what a task carries (UI-50) and the words are in
-  the sheet a tap opens (UI-48, UI-6).
+  (UI-17). Off, which is how the app starts, the details are the woken row's alone. It is set from
+  the View settings button (UI-41) and from **Settings → Appearance** (UI-35), the same option in
+  both, kept on this device (STORE-30) — so a phone, which has no View settings button, turns it on
+  there, and a phone and a desktop can each be set their own way. On a **phone** the details are a
+  **line of their own under the title**, starting where it does, in small grey words a size up from a
+  wide screen's: the **tags** first, then urgent and inactive, then the date or rule, the checklist
+  count, the time and the reward, wrapping onto a second line rather than cutting any off. The tinted
+  marks stay beside the title (UI-50); the line is labels, not controls, so a tap on it opens the
+  sheet as a tap on the row does (UI-48). Off, a phone's row is the box, the title and its marks,
+  and the words are in the sheet (UI-6).
 
 ## Everywhere
 
@@ -668,8 +679,7 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   (CHK-31). Taking a tick
   back from a task already done (TASK-15) happens at once and without the flourish: undoing
   something is quiet. A device asking for less motion is given neither the flourish nor the wait —
-  its tick is done as it is clicked. Finishing a task the other way — a swipe (UI-60) — moves it as
-  it always did.
+  its tick is done as it is clicked.
 
 ---
 
@@ -692,7 +702,7 @@ Procrastination mode), `src/app/components/MorePage.tsx`, `OrganizePage.tsx` and
 Organize's and Reflect's lists of links, drawn by `PageLinks.tsx`), `src/app/components/SectionNav.tsx` (the strip across a section's pages, UI-84, its sections from `sectionOf` in `src/app/view.ts`), `src/app/components/UpLink.tsx` (the link back atop a goal's or a tag's tasks, UI-85, its page from `upLinkOf` in `src/app/view.ts`), `src/app/components/ModesPage.tsx` and `ModePage.tsx` (the modes), `src/app/components/ViewMenu.tsx` (the View
 button and its panel), `src/app/components/ViewOptionsMenu.tsx` (the
 task views' options), `src/app/useDeviceSetting.ts` (keeping them on this device), `src/app/components/TagPicker.tsx` (the tag panel), `src/app/components/RewardPicker.tsx` (the reward panel), `src/app/components/TimePicker.tsx` (the time panel), `src/app/components/PickerPanel.tsx` (what all of them open: the aside beside a row, the sheet inside a sheet, UI-64), `src/app/usePanelPlacement.ts` (an aside kept inside the window, brought into view, and kept in its place on the screen as its row moves), `src/app/useLongPress.ts` (a press told from a
-long press), `src/app/useRowSwipe.ts` and `src/app/rowSwipe.ts` (a phone's swipe to complete or
+long press), `src/app/useRowSwipe.ts` and `src/app/rowSwipe.ts` (a phone's swipe to postpone or
 delete), `src/app/components/SettingsList.tsx` (and the version on it, from `package.json` via
 `vite.config.ts`), `src/app/components/SettingsSection.tsx` (a section that folds),
 `src/storage/settingsLayoutRepository.ts`, `settingsLayoutSchema.ts` and
@@ -712,14 +722,14 @@ line standing for a group of choices, and the way back out of the ones it opens)
 **Tested in:** `src/app/pageSnapshot.test.ts` (the page kept through a reload), `src/app/components/SheetActions.test.tsx` (the row of icons and its **i**), `src/app/components/InfoButton.test.tsx` (the **i** beside a heading and the sheet it opens), `src/app/components/PickerPanel.test.tsx` (the aside and the sheet), `src/app/components/BottomNav.test.tsx` (the bottom bar, and that a phone's menu
 items are large enough for a finger), `src/app/components/MorePage.test.tsx`, `OrganizePage.test.tsx` and `ReflectPage.test.tsx` (More's, Organize's and Reflect's links), `src/app/components/SectionNav.test.tsx` (the strip across a section's pages), `src/app/components/UpLink.test.tsx` (the link back atop a goal's or a tag's tasks), `src/app/components/SideNav.test.tsx` (the sidebar, and the mark on it), `src/app/useView.test.ts` (the
 view in the address, and back going a level up), `src/app/overlayHistory.test.ts` (back closing a sheet, and a sheet over a sheet first), `src/app/view.test.ts` (which view is above which), `src/app/components/ViewOptionsMenu.test.tsx` (the View panel),
-`src/app/components/SettingsList.test.tsx` (the sections and their folding, the version, and the settings under Habits and Cases),
+`src/app/components/SettingsList.test.tsx` (the sections and their folding, the version, Show task details under Appearance, and the settings under Habits and Cases),
 `src/storage/settingsLayoutSchema.test.ts` (what is folded, read back), `src/app/useDeviceSetting.test.ts`,
 `src/app/components/ThemePicker.test.tsx` (picking a theme, by click and by arrow keys),
 `src/app/theme.test.ts` (the theme on the page and the bar, and `index.html` reading it back), `src/test/formFields.test.ts`
 (that every box in `src/app` carries a name for the browser, UI-69, read from the components' source by
 `src/test/formFields.ts`), `src/app/components/TaskItem.test.tsx`
 (a row with Show task details on, a finger on a row, a phone's sheet and the sizes a thumb needs on
-it, and a swipe to complete or delete), `src/app/rowSwipe.test.ts` (how far a swipe must travel),
+it, and a swipe to postpone or delete), `src/app/rowSwipe.test.ts` (how far a swipe must travel),
 `src/app/components/CompletionBox.test.tsx` (a tick landing where it was clicked, taken back before
 it lands, and gone through at once where less motion is asked for),
 `src/app/components/AddTaskForm.test.tsx` (the one-line box, the Plus, what a phone is left with, and

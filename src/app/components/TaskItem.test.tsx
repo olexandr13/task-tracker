@@ -760,7 +760,7 @@ describe('the tags on a task row', () => {
     renderTagged(true, new Map([['health', 'teal']]))
 
     const [health, morning] = within(screen.getByRole('list', { name: 'Tags' })).getAllByRole('listitem')
-    expect(health.className).toContain('bg-[#1baf7a]/15')
+    expect(health.className).toContain('bg-[#1baf7a] dark:bg-[#199e70]')
     expect(morning.className).toContain('bg-neutral-100')
   })
 
@@ -2027,7 +2027,7 @@ describe('on a phone, tapping a task', () => {
     expect(within(sheet()).getByRole('button', { name: `Tags for "${TASK}": home` })).toBeDefined()
   })
 
-  it('keeps the details in the sheet, whatever the view asks for (UI-42)', async () => {
+  it('spells out the tags and the rest under the title once Show task details is on (UI-42)', async () => {
     const user = userEvent.setup()
     let task = setTimeGoal(createTask(TASK, { kind: 'daily' }, NOW), 30)
     task = { ...task, reward: 5, tags: ['home'] }
@@ -2037,14 +2037,29 @@ describe('on a phone, tapping a task', () => {
       </ul>,
     )
 
-    // The marks say what is set (UI-50); the words are nowhere on the row.
+    // The marks still say what is set (UI-50); the line under them spells it out.
+    expect(screen.getByRole('group', { name: /^Daily/ })).toBeDefined()
+    expect(within(screen.getByRole('list', { name: 'Tags' })).getByText('home')).toBeDefined()
+    expect(screen.getByText('Daily')).toBeDefined()
+    expect(screen.getByText('+5')).toBeDefined()
+
+    // A tap on the line is a tap on the row: it opens the sheet.
+    await user.click(screen.getByText('home'))
+    expect(within(sheet()).getByRole('button', { name: `Tags for "${TASK}": home` })).toBeDefined()
+  })
+
+  it('keeps a phone\'s row to its marks with Show task details off (UI-42, UI-50)', () => {
+    const task = { ...createTask(TASK, { kind: 'daily' }, NOW), reward: 5, tags: ['home'] }
+    render(
+      <ul>
+        <TaskItem actions={NO_TASK_ACTIONS} task={task} now={NOW} knownTags={['home']} lists={[]} />
+      </ul>,
+    )
+
     expect(screen.getByRole('group', { name: /^Daily/ })).toBeDefined()
     expect(screen.queryByText('Daily')).toBeNull()
     expect(screen.queryByText('+5')).toBeNull()
     expect(screen.queryByRole('list', { name: 'Tags' })).toBeNull()
-
-    await user.click(screen.getByRole('listitem'))
-    expect(within(sheet()).getByText(/\+5/)).toBeDefined()
   })
 
   describe('swiping a row (UI-60)', () => {
@@ -2054,49 +2069,34 @@ describe('on a phone, tapping a task', () => {
       fireEvent.touchEnd(row, { touches: [], changedTouches: [{ clientX: 100 + dx, clientY: 40 }] })
     }
 
-    it('completes on a swipe right', () => {
+    it('opens the day choices on a swipe right, without completing the task', async () => {
       const onComplete = vi.fn()
+      const onChangeDay = vi.fn()
+      const user = userEvent.setup()
       const task = createTask(TASK, null, NOW)
       render(
         <ul>
-          <TaskItem actions={{ ...NO_TASK_ACTIONS, complete: onComplete }} task={task} now={NOW} knownTags={[]} lists={[]} />
+          <TaskItem
+            actions={{ ...NO_TASK_ACTIONS, complete: onComplete, changeDay: onChangeDay }}
+            task={task}
+            now={NOW}
+            knownTags={[]}
+            lists={[]}
+          />
         </ul>,
       )
 
       swipe(screen.getByRole('listitem'), 80)
 
-      expect(onComplete).toHaveBeenCalledWith(task.id)
-      expect(screen.queryByRole('dialog', { name: `Details of "${TASK}"` })).toBeNull()
-    })
-
-    it('refuses a swipe right while the checklist has a part to do (CHK-11)', () => {
-      const onComplete = vi.fn()
-      const task: Task = { ...createTask(TASK, null, NOW), subtasks: [createSubtask('part one', NOW)] }
-      render(
-        <ul>
-          <TaskItem actions={{ ...NO_TASK_ACTIONS, complete: onComplete }} task={task} now={NOW} knownTags={[]} lists={[]} />
-        </ul>,
-      )
-
-      swipe(screen.getByRole('listitem'), 80)
-
-      // The swipe is the same ask as the box, and gets the same answer.
       expect(onComplete).not.toHaveBeenCalled()
-      expect(screen.getByRole('alert')).toHaveProperty('textContent', 'Complete subtasks first')
-    })
+      expect(screen.queryByRole('dialog', { name: `Details of "${TASK}"` })).toBeNull()
+      const sheet = screen.getByRole('dialog', { name: `Date for "${TASK}"` })
 
-    it('takes a done task back on a swipe right', () => {
-      const onUncomplete = vi.fn()
-      const task = completeTask(createTask(TASK, null, NOW), NOW)
-      render(
-        <ul>
-          <TaskItem actions={{ ...NO_TASK_ACTIONS, uncomplete: onUncomplete }} task={task} now={NOW} knownTags={[]} lists={[]} />
-        </ul>,
-      )
-
-      swipe(screen.getByRole('listitem'), 80)
-
-      expect(onUncomplete).toHaveBeenCalledWith(task.id)
+      // A day picked is saved and the sheet goes, the row left resting.
+      await user.click(within(sheet).getByRole('button', { name: /^Tomorrow/ }))
+      expect(onChangeDay).toHaveBeenCalledWith(task.id, '2026-09-16')
+      expect(screen.queryByRole('dialog', { name: `Date for "${TASK}"` })).toBeNull()
+      expect(screen.queryByRole('dialog', { name: `Details of "${TASK}"` })).toBeNull()
     })
 
     it('deletes on a swipe left', () => {
@@ -2135,6 +2135,7 @@ describe('on a phone, tapping a task', () => {
       expect(onComplete).not.toHaveBeenCalled()
       expect(onRemove).not.toHaveBeenCalled()
       expect(screen.queryByRole('dialog', { name: `Details of "${TASK}"` })).toBeNull()
+      expect(screen.queryByRole('dialog', { name: `Date for "${TASK}"` })).toBeNull()
     })
   })
 })

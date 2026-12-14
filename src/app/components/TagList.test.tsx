@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Hue, TagSummary } from '../../core'
@@ -54,6 +54,9 @@ describe('TagList', () => {
 
     await user.click(screen.getByRole('button', { name: 'Color of work: Teal' }))
     expect(screen.getByRole('button', { name: 'Teal', pressed: true })).toBeDefined()
+    // Sixteen: the wheel's eight, then the tags' own.
+    expect(within(screen.getByRole('group', { name: 'Colors' })).getAllByRole('button')).toHaveLength(16)
+    expect(screen.getByRole('button', { name: 'Fuchsia' })).toBeDefined()
     await user.click(screen.getByRole('button', { name: 'Pink' }))
     expect(onRecolor).toHaveBeenLastCalledWith('work', 'pink')
     expect(screen.queryByRole('dialog')).toBeNull()

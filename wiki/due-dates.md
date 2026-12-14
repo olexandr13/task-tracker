@@ -35,7 +35,8 @@ puts a task in front of you on the right day instead of in a long list of everyt
   **under the button**
   only on the woken row, like the other details (UI-27), so a dated row at rest is no taller than
   any other — or under every row once **Show task details** is on (UI-42). On a phone the schedule
-  *button* is in the sheet (UI-48); a resting row still shows its icon as a mark when set (UI-50).
+  *button* is in the sheet (UI-48); a resting row still shows its icon as a mark when set (UI-50),
+  and the date in words under the title once Show task details is on (UI-42).
   A change is saved straight away.
 - **DUE-6** Choosing a repeat rule in the add row clears the day it held, the list's own included:
   the rule says which days the task will be due, so the list's day is not one the owner picked for

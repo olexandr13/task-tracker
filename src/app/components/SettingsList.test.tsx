@@ -38,6 +38,8 @@ function Settings({ from, onFoldChange, ...props }: Partial<Props> & { from: Set
       onThemeChange={vi.fn()}
       language={{ choice: null, loading: false }}
       onLanguageChange={vi.fn()}
+      view={{ showDetails: false }}
+      onViewChange={vi.fn()}
       habitView={{ showDetails: false }}
       onHabitViewChange={vi.fn()}
       habitRests={{ on: false, loading: false }}
@@ -95,6 +97,18 @@ describe('the sections (UI-35)', () => {
     renderSettings()
 
     expect(section('Appearance').getByRole('radiogroup', { name: 'Theme' })).not.toBeNull()
+  })
+
+  it('turns Show task details on and off under Appearance, as the View settings button does (UI-42)', async () => {
+    const onViewChange = vi.fn()
+    const user = renderSettings({ view: { showDetails: false }, onViewChange })
+
+    const option = section('Appearance').getByRole('switch', { name: 'Show task details' })
+    expect(option.getAttribute('aria-checked')).toBe('false')
+
+    await user.click(option)
+
+    expect(onViewChange).toHaveBeenLastCalledWith({ showDetails: true })
   })
 
   it('links to the author\'s Telegram under Contact, in a new tab (UI-87)', () => {

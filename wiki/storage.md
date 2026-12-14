@@ -407,7 +407,8 @@ changes shape.
 
 ## Kept on this device
 
-- **STORE-30** How the task views are shown — the View options (UI-41) — is kept in this browser's
+- **STORE-30** How the task views are shown — the View options (UI-41), also set from Settings →
+  Appearance (UI-42) — is kept in this browser's
   `localStorage`, **not in the account**: a phone and a desktop have different room, so each is set
   its own way. The options are there the moment the app opens, offline too. They have **their own
   version**, apart from everything else's. Options the app cannot read — an unknown version, or

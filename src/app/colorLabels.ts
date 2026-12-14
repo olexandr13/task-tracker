@@ -11,6 +11,14 @@ export const HUE_NAMES: Readonly<Record<Hue, string>> = {
   green: t({ en: 'Green', uk: 'Зелений' }),
   violet: t({ en: 'Violet', uk: 'Фіолетовий' }),
   red: t({ en: 'Red', uk: 'Червоний' }),
+  sky: t({ en: 'Sky', uk: 'Блакитний' }),
+  cyan: t({ en: 'Cyan', uk: 'Ціановий' }),
+  lime: t({ en: 'Lime', uk: 'Лаймовий' }),
+  yellow: t({ en: 'Yellow', uk: 'Жовтий' }),
+  purple: t({ en: 'Purple', uk: 'Пурпуровий' }),
+  fuchsia: t({ en: 'Fuchsia', uk: 'Фуксія' }),
+  brown: t({ en: 'Brown', uk: 'Коричневий' }),
+  slate: t({ en: 'Slate', uk: 'Сірий' }),
 }
 
 /** What a colour picker's button and panel are called, for what it colours. */

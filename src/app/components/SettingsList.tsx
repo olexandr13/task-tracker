@@ -3,6 +3,7 @@ import type { Account } from '../../storage/authService'
 import type { HabitViewOptions } from '../../storage/habitViewOptionsRepository'
 import { isSettingsFoldOpen, type SettingsFold, type SettingsLayout } from '../../storage/settingsLayoutRepository'
 import type { Theme } from '../../storage/themeRepository'
+import type { ViewOptions } from '../../storage/viewOptionsRepository'
 import { FEATURES_HINT } from '../featureLabels'
 import { LIMIT_RESTS_DESCRIPTION, LIMIT_RESTS_LABEL } from '../habitLabels'
 import type { BackupStatus } from '../useBackup'
@@ -11,6 +12,7 @@ import type { AssistantKeys, AssistantProvider } from '../../storage/assistantMo
 import { AssistantSettings } from './AssistantSettings'
 import { BackupActions } from './BackupActions'
 import { CasesSettings, type CasesPractice } from './CasesSettings'
+import { DetailsIcon } from './DetailsIcon'
 import { FeatureSwitches, type FeatureSettings } from './FeatureSwitches'
 import { LanguagePicker } from './LanguagePicker'
 import { Loading } from './Loading'
@@ -31,6 +33,9 @@ interface SettingsListProps {
   /** The language the account picked (LANG-3), and whether it has said yet. */
   language: { readonly choice: LanguageChoice; readonly loading: boolean }
   onLanguageChange: (choice: LanguageChoice) => void
+  /** How the task views are shown on this device (UI-42), as the View settings button sets them. */
+  view: ViewOptions
+  onViewChange: (options: ViewOptions) => void
   habitView: HabitViewOptions
   onHabitViewChange: (options: HabitViewOptions) => void
   /** Whether habits' rests are limited (HAB-36), and whether the account has said yet. */
@@ -56,7 +61,8 @@ interface SettingsListProps {
  * The settings page (UI-35), in sections that fold away: **Account** — who is
  * signed in and the way out, and the account's data as a file to keep and a
  * file to bring back — then **Features**, which parts of the app are in use
- * (FEAT-1), then **Appearance**, the theme and the language (LANG-3), then **Contact**, how to write to
+ * (FEAT-1), then **Appearance**, the theme, the language (LANG-3) and whether every task spells out its
+ * details (UI-42) — a phone's one way to that, having no View settings button — then **Contact**, how to write to
  * the author (UI-87). Under them, which build of the app this is. Anything else there is to set goes in the section it belongs to,
  * and a setting of one feature goes under that feature's switch (FEAT-10):
  * how the habit cards start out and whether rests are limited under Habits
@@ -80,6 +86,8 @@ export function SettingsList({
   onThemeChange,
   language,
   onLanguageChange,
+  view,
+  onViewChange,
   habitView,
   onHabitViewChange,
   habitRests,
@@ -168,6 +176,18 @@ export function SettingsList({
         <div className="mt-5">
           {/* The account's: until it has said, no control whose press would save a guess over it. */}
           {language.loading ? <Loading size="line" /> : <LanguagePicker choice={language.choice} onChange={onLanguageChange} />}
+        </div>
+        <div className="mt-5">
+          <OptionSwitch
+            icon={<DetailsIcon />}
+            label={t({ en: 'Show task details', uk: 'Показувати деталі завдань' })}
+            description={t({
+              en: 'Tags, date, checklist, time and reward written out under every task, on this device',
+              uk: 'Теги, дата, чекліст, час і нагорода під кожним завданням, на цьому пристрої',
+            })}
+            checked={view.showDetails}
+            onChange={(showDetails) => { onViewChange({ ...view, showDetails }) }}
+          />
         </div>
       </SettingsSection>
 

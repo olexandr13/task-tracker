@@ -24,14 +24,14 @@ export function lockSwipeAxis(dx: number, dy: number, lock: number = SWIPE_AXIS_
   return Math.abs(dx) >= Math.abs(dy) ? 'horizontal' : 'vertical'
 }
 
-export type SwipeAction = 'complete' | 'delete'
+export type SwipeAction = 'postpone' | 'delete'
 
 /**
  * Which action a horizontal offset commits to on release, or null while it is
  * still a preview that should snap back.
  */
 export function swipeActionAt(offset: number, commit: number = SWIPE_COMMIT): SwipeAction | null {
-  if (offset >= commit) return 'complete'
+  if (offset >= commit) return 'postpone'
   if (offset <= -commit) return 'delete'
   return null
 }

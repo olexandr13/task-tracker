@@ -166,6 +166,8 @@ describe('area colours (AREA-15)', () => {
 
     await user.click(screen.getByRole('button', { name: 'Color of Health: Automatic, blue' }))
     expect(screen.getByRole('button', { name: 'Automatic', pressed: true })).toBeDefined()
+    // The wheel's eight alone: the tags' own colours are not an area's.
+    expect(screen.queryByRole('button', { name: 'Fuchsia' })).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Pink' }))
     expect(onRecolor).toHaveBeenCalledWith(HEALTH.id, 'pink')
     expect(screen.queryByRole('button', { name: 'Pink' })).toBeNull()

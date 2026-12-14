@@ -64,8 +64,7 @@ than allowed to speak past the parts (CHK-11).
   what the task is now, and a box that ticked them all off with one click would be finishing work
   nobody had done — the vague lump back again, with a tick on it. Ticking the last item is the way
   through (CHK-9), which is one click more than the box alone and the honest one. This holds wherever the
-  task can be ticked off: a row's box, a habit card's, the head of a phone's sheet, and a swipe
-  right on a phone (UI-60). A repeating task's list comes back open with each occurrence (CHK-16),
+  task can be ticked off: a row's box, a habit card's, and the head of a phone's sheet. A repeating task's list comes back open with each occurrence (CHK-16),
   so a daily routine with a checklist is ticked item by item every day.
 - **CHK-12** Un-ticking the task's own box leaves the checklist **exactly as it was**: every part
   still ticked is still ticked. A task whose parts are all done while the task itself is not is the

@@ -68,6 +68,7 @@ import { useSortableTask } from '../useSortableTask'
 import type { TaskActions } from '../taskActions'
 import type { TaskTimer } from '../useTaskTimer'
 import { VIEW_LABELS, type RevealPart } from '../view'
+import { BottomSheet } from './BottomSheet'
 import { CalendarIcon } from './CalendarIcon'
 import { ChecklistIcon } from './ChecklistIcon'
 import { ClockIcon } from './ClockIcon'
@@ -189,6 +190,9 @@ const putOffChip =
 /** What a control holds, on the second line under it. */
 const detail = 'row-start-2 pb-1 text-[10px] leading-3 whitespace-nowrap text-neutral-400 tabular-nums dark:text-neutral-500'
 
+/** The same on a phone's own line under the title, a size up to sit under a larger title. */
+const phoneDetail = 'text-xs leading-4 whitespace-nowrap text-neutral-500 tabular-nums dark:text-neutral-400'
+
 /** Shares the shape of the pickers beside them: small controls, not a row. */
 const rowButton = `${rowControlIcon} shrink-0`
 /** Level with the row's single line. */
@@ -286,14 +290,16 @@ export function TaskItem({
   const [tagsAt, setTagsAt] = useState<{ x: number; y: number } | null>(null)
   // Where the date panel opens from the menu, the same way.
   const [dateAt, setDateAt] = useState<{ x: number; y: number } | null>(null)
+  // A phone's swipe right asks for another day: its own sheet of day choices (UI-60).
+  const [postponing, setPostponing] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const row = useRef<HTMLLIElement>(null)
   const line = useRef<HTMLDivElement>(null)
   const { setNodeRef, setActivatorNodeRef, listeners, attributes, isDragging, transform, transition } =
     useSortableTask(task, now)
   // The tick this row turned down, its checklist still having a part to do
-  // (CHK-11). Every way of ticking the task off goes through it — the box, and
-  // the swipe on a phone — so the row answers the same however it was asked.
+  // (CHK-11). Every way of ticking the task off goes through it, so the row
+  // answers the same however it was asked.
   const { refused, refuse } = useRefusal()
   // A skip from the row's menu turned down for want of a rest (HAB-38), answered the same way.
   const restRefusal = useRefusal()
@@ -301,14 +307,10 @@ export function TaskItem({
   // Every part ticked, task still not: the box offers the same green invitation
   // a reached time goal does (CHK-32), just for a different reason.
   const subtasksReady = !done && hasSubtasks(task) && !hasOpenSubtasks(task, now)
-  // Right completes (or takes back), left deletes — phone only, and not while the
-  // sheet is open or the row is being dragged to a new place.
-  const swipe = useRowSwipe(phone && !isActive && !isDragging, row, {
-    onComplete: () => {
-      if (done) actions.uncomplete(task.id)
-      else if (blocked) refuse()
-      else actions.complete(task.id)
-    },
+  // Right postpones (opens the day choices), left deletes — phone only, and not
+  // while a sheet is open or the row is being dragged to a new place.
+  const swipe = useRowSwipe(phone && !isActive && !postponing && !isDragging, row, {
+    onPostpone: () => { setPostponing(true) },
     onDelete: () => { actions.remove(task.id) },
   })
   const isEditing = editedTitle !== null
@@ -318,11 +320,11 @@ export function TaskItem({
   // icons say what is set, so every resting row is one line high. A repeating task's
   // day is its rule's, and the rule is what is spelled out, so the date is a one-off's
   // alone here.
-  // On a phone there is no detailed row at all: the sheet a tap opens holds the words,
-  // the action buttons and the rest (UI-48), and the resting row says what is set with
-  // tinted marks alone (UI-50). Spelling them out there would need a line the phone has
-  // no room for, so the view's option is a wide screen's (UI-42) and is not asked here.
-  const detailed = phone ? false : isActive || showDetails
+  // On a phone a tap opens the sheet rather than waking the row (UI-48), so only the
+  // option spells them out, on a line of their own under the title (UI-42). Off, the
+  // resting row says what is set with tinted marks alone (UI-50). The line stays while
+  // the sheet is open, so the row behind it keeps its height.
+  const detailed = phone ? showDetails : isActive || showDetails
   const day = dueDay(task, now)
   const scheduled = task.repeat !== null || day !== null
   const timed = task.timeGoal !== null || spentSeconds > 0 || timerRunning
@@ -789,10 +791,10 @@ export function TaskItem({
   const fade = dimmed ? ' opacity-25' : task.inactive ? ' opacity-50' : ''
   // The card surface: dashed and faded while dragged; marked while its menu or
   // sheet is open. On a phone the same classes ride the sliding face so a swipe
-  // can reveal complete and delete underneath.
+  // can reveal postpone and delete underneath.
   const surface = isDragging
     ? 'rounded-xl border border-dashed border-neutral-300 bg-white opacity-50 dark:border-neutral-700 dark:bg-neutral-900'
-    : menuAt !== null || tagsAt !== null || dateAt !== null || (phone && isActive)
+    : menuAt !== null || tagsAt !== null || dateAt !== null || (phone && (isActive || postponing))
       ? `rounded-xl border border-neutral-400 bg-white dark:border-neutral-600 dark:bg-neutral-900${urgent ? ' shadow-[inset_3px_0_0_rgb(217_119_6_/_0.55)] dark:shadow-[inset_3px_0_0_rgb(251_191_36_/_0.45)]' : ''}${fade}`
       : `rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900${urgent ? ' shadow-[inset_3px_0_0_rgb(217_119_6_/_0.55)] dark:shadow-[inset_3px_0_0_rgb(251_191_36_/_0.45)]' : ''}${fade}`
 
@@ -870,16 +872,16 @@ export function TaskItem({
         </button>
       )}
 
-      {/* Under the sliding face on a phone: green to the right (complete), red to
+      {/* Under the sliding face on a phone: orange to the right (postpone), red to
           the left (delete). Covered at rest; a swipe peels the face back. */}
       {phone && (
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <div
-            className={`absolute inset-0 flex items-center bg-green-600 pl-5 text-lg text-white dark:bg-green-700 ${
+            className={`absolute inset-0 flex items-center bg-orange-500 pl-5 text-white dark:bg-orange-600 ${
               swipe.offset > 0 ? 'opacity-100' : 'opacity-0'
             }`}
           >
-            ✓
+            <CalendarIcon className="size-5" />
           </div>
           <div
             className={`absolute inset-0 flex items-center justify-end bg-red-600 pr-5 text-lg text-white dark:bg-red-700 ${
@@ -1171,18 +1173,24 @@ export function TaskItem({
       {refused && <CompletionRefusal className={`pb-1.5 ${indent}`} />}
       {restRefusal.refused && noRest !== undefined && <RestRefusal note={noRest} className={`pb-1.5 ${indent}`} />}
 
+      {/* A phone's line of details (UI-42): the tags and urgent, which have no mark, then
+          the words for the marks beside the title. The marks already name those to a
+          screen reader, so the words are for the eye alone. */}
       {phone && detailed && (tags !== null || urgentLabel !== null || schedule !== null || count !== null || time !== null || points !== null) && (
-        <div className={`${detail} flex min-w-0 flex-wrap items-center gap-x-2 px-3 pb-2 ${indent}`}>
+        <div
+          aria-hidden={isActive ? true : undefined}
+          className={`${phoneDetail} -mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 pr-3 pb-2 pl-11`}
+        >
           {tags}
           {urgentLabel !== null && <p>{urgentLabel}</p>}
           {schedule !== null && (
-            <p className={task.repeat === null && overdue ? 'text-red-600 dark:text-red-400' : undefined}>
+            <p aria-hidden className={task.repeat === null && overdue ? 'text-red-600 dark:text-red-400' : undefined}>
               {schedule}
             </p>
           )}
-          {count !== null && <p>{count}</p>}
-          {time !== null && <p className={ready ? detailReached : undefined}>{time}</p>}
-          {points !== null && <p>{points}</p>}
+          {count !== null && <p aria-hidden>{count}</p>}
+          {time !== null && <p aria-hidden className={ready ? detailReached : undefined}>{time}</p>}
+          {points !== null && <p aria-hidden>{points}</p>}
         </div>
       )}
 
@@ -1301,6 +1309,34 @@ export function TaskItem({
           items={menuItems}
           onClose={() => { setMenuAt(null) }}
         />
+      )}
+
+      {/* A swipe right's day choices (UI-60): what the menu's date panel holds, as a sheet. */}
+      {phone && postponing && (
+        <BottomSheet label={forTask(TASK_WORDS.date, task.title)} onClose={() => { setPostponing(false) }}>
+          <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain p-1.5 px-2">
+            <DueChoices
+              dueDate={day}
+              scheduled={task.dueDate}
+              now={now}
+              rule={task.repeat}
+              pickable={pickable}
+              noDay={noDayNote(task, pickable, now)}
+              skip={skip}
+              unskip={unskip}
+              onChange={changeDay}
+              onDone={() => { setPostponing(false) }}
+            />
+            <div className="border-t border-neutral-200 dark:border-neutral-800">
+              <DueTimeChoices
+                dueTime={task.dueTime}
+                now={now}
+                hasDay={task.repeat !== null || dueDay(task, now) !== null}
+                onChange={changeTime}
+              />
+            </div>
+          </div>
+        </BottomSheet>
       )}
 
       {dateAt !== null && (

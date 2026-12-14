@@ -1,4 +1,4 @@
-import type { AreaColor } from '../../core'
+import { AREA_COLORS, type AreaColor } from '../../core'
 import { AREA_COLOR_AUTOMATIC, AREA_COLOR_HINT, AREA_COLOR_NAMES } from '../areaLabels'
 import { areaChartColor } from '../chartColors'
 import { colorOf } from '../colorLabels'
@@ -23,6 +23,7 @@ export function AreaColorPicker({ name, chosen, shown, onChange }: AreaColorPick
 
   return (
     <ColorPicker
+      hues={AREA_COLORS}
       label={label}
       buttonLabel={`${label}: ${chosen === null ? `${AREA_COLOR_AUTOMATIC}, ${AREA_COLOR_NAMES[shown].toLowerCase()}` : AREA_COLOR_NAMES[shown]}`}
       chosen={chosen}
