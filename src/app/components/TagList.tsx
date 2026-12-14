@@ -1,5 +1,9 @@
 import { useState, type KeyboardEvent } from 'react'
-import { isTagName, type TagSummary } from '../../core'
+import { isTagName, type Hue, type TagSummary } from '../../core'
+import { colorOf, HUE_NAMES } from '../colorLabels'
+import { tagColorOf, useTagColors } from '../tagColors'
+import { tagGlyphTone } from '../tagTones'
+import { ColorPicker } from './ColorPicker'
 import { deleteControl } from '../rowControls'
 import { ConfirmSheet, type Confirmation } from './ConfirmSheet'
 import { PencilIcon } from './PencilIcon'
@@ -12,7 +16,7 @@ const field =
 const warning = 'px-1 text-xs text-red-600 dark:text-red-400'
 const row =
   'flex items-center rounded-xl border border-neutral-200 bg-white pr-1.5 transition-colors hover:border-neutral-300 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-700'
-const glyph = 'size-4 shrink-0 text-neutral-400 dark:text-neutral-500'
+const glyph = 'size-4 shrink-0'
 const smallControl =
   'flex size-6 shrink-0 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-neutral-100'
 
@@ -40,18 +44,25 @@ interface TagListProps {
   onRename: (from: string, to: string) => boolean
   /** Takes the tag off every task carrying it, and stops keeping it. */
   onDelete: (name: string) => void
+  /** Gives the tag a colour, or null for none (TAG-26). */
+  onRecolor: (name: string, color: Hue | null) => void
 }
+
+const NO_COLOR = t({ en: 'No color', uk: 'Без кольору' })
 
 /**
  * The Tags page: every tag there is, each opening the list of the tasks carrying
  * it. Beside each, how many of those are still to do — nothing once they all
  * are done, or when none carries it, the tag being no less a tag for it — and
  * buttons renaming the tag in place and deleting it, as the Lists page has.
+ * Its `#` glyph, in the tag's colour or grey while it has none, opens a panel
+ * choosing that colour (TAG-26).
  *
  * A box on top makes a tag before any task has it, and stays on the page, so
  * several can be made in a row.
  */
-export function TagList({ tags, onOpen, onAdd, onRename, onDelete }: TagListProps) {
+export function TagList({ tags, onOpen, onAdd, onRename, onDelete, onRecolor }: TagListProps) {
+  const colors = useTagColors()
   const [typed, setTyped] = useState('')
   // The tag being renamed, and what has been typed over its name so far.
   const [editing, setEditing] = useState<{ tag: string; name: string } | null>(null)
@@ -163,12 +174,14 @@ export function TagList({ tags, onOpen, onAdd, onRename, onDelete }: TagListProp
         </p>
       ) : (
         <ul className="flex flex-col gap-1">
-          {tags.map(({ name: tag, open }) => (
+          {tags.map(({ name: tag, open }) => {
+            const color = tagColorOf(colors, tag)
+            return (
             <li key={tag} className="flex flex-col gap-1">
               <div className={row}>
                 {editing?.tag === tag ? (
                   <div className="flex min-w-0 flex-1 items-center gap-1.5 px-1.5 py-1">
-                    <TagIcon className={glyph} />
+                    <TagIcon className={`${glyph} ${tagGlyphTone(color)}`} />
                     <input
                       type="text"
                       name="tag-name"
@@ -189,13 +202,23 @@ export function TagList({ tags, onOpen, onAdd, onRename, onDelete }: TagListProp
                   </div>
                 ) : (
                   <>
+                    <div className="pl-2.5 md:pl-3">
+                      <ColorPicker
+                        label={colorOf(tag)}
+                        buttonLabel={`${colorOf(tag)}: ${color === null ? NO_COLOR : HUE_NAMES[color]}`}
+                        chosen={color}
+                        noneLabel={NO_COLOR}
+                        onChange={(chosen) => { onRecolor(tag, chosen) }}
+                      >
+                        <TagIcon className={`${glyph} ${tagGlyphTone(color)}`} />
+                      </ColorPicker>
+                    </div>
                     <button
                       type="button"
                       onClick={() => { onOpen(tag) }}
                       aria-label={open === 0 ? tag : `${tag}: ${String(open)} to do`}
-                      className="flex min-w-0 flex-1 items-center gap-2.5 rounded-l-xl px-3 py-2 text-left text-sm text-neutral-900 dark:text-neutral-100"
+                      className="flex min-w-0 flex-1 items-center gap-2.5 rounded-r-xl py-2 pr-3 pl-1.5 text-left text-sm text-neutral-900 dark:text-neutral-100"
                     >
-                      <TagIcon className={glyph} />
                       <span className="min-w-0 flex-1 truncate">{tag}</span>
                       {open > 0 && (
                         <span aria-hidden="true" className="shrink-0 text-xs text-neutral-400 tabular-nums dark:text-neutral-500">
@@ -239,7 +262,8 @@ export function TagList({ tags, onOpen, onAdd, onRename, onDelete }: TagListProp
                 </p>
               )}
             </li>
-          ))}
+            )
+          })}
         </ul>
       )}
 

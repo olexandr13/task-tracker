@@ -45,6 +45,8 @@ import { PeriodChoice } from './PeriodChoice'
 import { TagPicker } from './TagPicker'
 import { WheelOfLifeChart } from './WheelOfLifeChart'
 import { t } from '../language'
+import { tagColorOf, useTagColors } from '../tagColors'
+import { tagChipTone } from '../tagTones'
 import { DRAG_INSTRUCTIONS } from '../dragLabels'
 
 const heading = 'text-sm font-medium text-neutral-700 dark:text-neutral-300'
@@ -59,8 +61,9 @@ const smallControl =
 const grip = `${dragGrip} top-3`
 /** A card rides straight up and down: the areas are one column. */
 const straightUpAndDown: Modifier = ({ transform }) => ({ ...transform, x: 0 })
-const chip =
-  'flex max-w-40 min-w-0 items-center gap-0.5 rounded-full bg-neutral-100 py-0.5 pr-0.5 pl-2 text-xs text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300'
+const chip = 'flex max-w-40 min-w-0 items-center gap-0.5 rounded-full py-0.5 pr-0.5 pl-2 text-xs'
+/** A bound tag's label while the tag has no colour (TAG-26). */
+const chipPlain = 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300'
 
 interface AreasPageProps {
   areas: readonly Area[]
@@ -371,6 +374,7 @@ function AreaRow({
   onUnbind,
   onDelete,
 }: AreaRowProps) {
+  const tagColors = useTagColors()
   const { setNodeRef, setActivatorNodeRef, listeners, attributes, isDragging, transform, transition } = useSortable({
     id: area.id,
   })
@@ -467,7 +471,7 @@ function AreaRow({
         ) : (
           <ul aria-label={t({ en: `Tags bound to ${area.name}`, uk: `Теги, прив’язані до «${area.name}»` })} className="flex min-w-0 flex-wrap gap-1">
             {area.tags.map((tag) => (
-              <li key={tag} className={chip}>
+              <li key={tag} className={`${chip} ${tagChipTone(tagColorOf(tagColors, tag), chipPlain)}`}>
                 <span className="min-w-0 truncate">#{tag}</span>
                 <button
                   type="button"

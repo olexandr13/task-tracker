@@ -1,5 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createTag, isTagSaved, normalizeTag, renameKeptTag, sameTag, unsavedTags, type Tag, type Task } from '../core'
+import {
+  createTag,
+  isTagSaved,
+  normalizeTag,
+  recolorKeptTag,
+  renameKeptTag,
+  sameTag,
+  unsavedTags,
+  type Hue,
+  type Tag,
+  type Task,
+} from '../core'
 import { changesBetween, hasChanges } from '../storage/recordChanges'
 import type { TagChanges, TagRepository } from '../storage/tagRepository'
 import { ignoreProblems, type ReportProblem } from './storageProblem'
@@ -128,5 +139,21 @@ export function useTags(repository: TagRepository, tasks: readonly Task[] | null
     [apply],
   )
 
-  return { tags, isLoading: status === 'loading', add, remove, rename }
+  /**
+   * Gives a tag a colour, or null for none (TAG-26): every record of that name,
+   * whatever its case. A tag no record keeps yet — carried by a task, not back
+   * from the repository — is kept now, with the colour.
+   */
+  const recolor = useCallback(
+    (name: string, color: Hue | null) => {
+      apply((current) =>
+        isTagSaved(current, name)
+          ? current.map((tag) => (sameTag(tag.name, name) ? recolorKeptTag(tag, color) : tag))
+          : [...current, recolorKeptTag(createTag(name), color)],
+      )
+    },
+    [apply],
+  )
+
+  return { tags, isLoading: status === 'loading', add, remove, rename, recolor }
 }

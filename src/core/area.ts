@@ -24,6 +24,7 @@
  * the next of the wheel's hues no other area has chosen.
  */
 
+import { HUES, isHue, type Hue } from './hue'
 import { ORDER_STEP, orderBetween } from './order'
 import { summarize, type Period, type Progress } from './progress'
 import { sameTag } from './tag'
@@ -49,18 +50,12 @@ export interface Area {
   readonly color: AreaColor | null
 }
 
-/**
- * The wheel's hues, by name, in the order they are handed out (AREA-15). A
- * name rather than a place in a list, so what is saved survives the palette
- * being reordered; what each looks like is the screen's business.
- */
-export const AREA_COLORS = ['blue', 'orange', 'teal', 'amber', 'pink', 'green', 'violet', 'red'] as const
+/** The wheel's hues, in the order they are handed out (AREA-15): the app's palette (./hue). */
+export const AREA_COLORS = HUES
 
-export type AreaColor = (typeof AREA_COLORS)[number]
+export type AreaColor = Hue
 
-export function isAreaColor(value: unknown): value is AreaColor {
-  return typeof value === 'string' && (AREA_COLORS as readonly string[]).includes(value)
-}
+export const isAreaColor = isHue
 
 /** As long a name as an area is given room for, on the wheel and in its row. */
 export const MAX_AREA_NAME_LENGTH = 30

@@ -63,7 +63,7 @@ describe('useReminders', () => {
     await tick()
 
     expect(result.current.notices).toMatchObject([{ title: 'write', at: NINE }])
-    expect(notify).toHaveBeenCalledWith('Due now', { body: '“write”' })
+    expect(notify).toHaveBeenCalledWith('write', { body: 'Due now' })
   })
 
   it('says it once, not again on every tick (REM-2)', async () => {
@@ -168,7 +168,7 @@ describe('useReminders', () => {
     await tick()
 
     expect(result.current.notices.map((one) => one.title)).toEqual(['earlier', 'later'])
-    expect(notify).toHaveBeenCalledWith('2 tasks due now', { body: '“earlier” · “later”' })
+    expect(notify).toHaveBeenCalledWith('2 tasks due now', { body: 'earlier · later' })
   })
 
   it('goes when it is dismissed (REM-5)', async () => {

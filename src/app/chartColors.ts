@@ -1,4 +1,4 @@
-import { AREA_COLORS, type AreaColor } from '../core'
+import { HUES, type AreaColor, type Hue } from '../core'
 
 /**
  * The colours of the charts of time spent — the Balance page's (BAL-6, BAL-13)
@@ -53,9 +53,14 @@ export function chartColor(index: number): ChartColor {
 }
 
 /**
- * What an area's colour looks like (AREA-15): the hue of that name, the
- * palette above being in the order of `AREA_COLORS`.
+ * What one of the app's hues looks like (AREA-15, TAG-26): the colour of that
+ * name, the palette above being in the order of `HUES`.
  */
+export function hueChartColor(hue: Hue): ChartColor {
+  return CHART_COLORS[HUES.indexOf(hue)]
+}
+
+/** What an area's colour looks like (AREA-15). */
 export function areaChartColor(color: AreaColor): ChartColor {
-  return CHART_COLORS[AREA_COLORS.indexOf(color)]
+  return hueChartColor(color)
 }

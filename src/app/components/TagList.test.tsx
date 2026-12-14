@@ -2,8 +2,9 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { TagSummary } from '../../core'
+import type { Hue, TagSummary } from '../../core'
 import { WAYS_OUT } from '../../test/confirmSheet'
+import { TagColorsContext } from '../tagColors'
 import { TagList } from './TagList'
 
 /* The Tags page. TAG ids refer to wiki/tags.md. */
@@ -12,10 +13,21 @@ afterEach(cleanup)
 
 function setUp(
   tags: readonly TagSummary[],
-  { onAdd = vi.fn(() => true), onRename = vi.fn(() => true), onOpen = vi.fn(), onDelete = vi.fn() } = {},
+  {
+    onAdd = vi.fn(() => true),
+    onRename = vi.fn(() => true),
+    onOpen = vi.fn(),
+    onDelete = vi.fn(),
+    onRecolor = vi.fn(),
+    colors = new Map<string, Hue>(),
+  } = {},
 ) {
-  render(<TagList tags={tags} onOpen={onOpen} onAdd={onAdd} onRename={onRename} onDelete={onDelete} />)
-  return { onAdd, onRename, onOpen, onDelete }
+  render(
+    <TagColorsContext value={colors}>
+      <TagList tags={tags} onOpen={onOpen} onAdd={onAdd} onRename={onRename} onDelete={onDelete} onRecolor={onRecolor} />
+    </TagColorsContext>,
+  )
+  return { onAdd, onRename, onOpen, onDelete, onRecolor }
 }
 
 describe('TagList', () => {
@@ -27,6 +39,29 @@ describe('TagList', () => {
       'work3',
     ])
     expect(screen.getByRole('button', { name: 'work: 3 to do' })).toBeDefined()
+  })
+
+  it('says each tag\'s colour on its colour button, or that it has none (TAG-26)', () => {
+    setUp([{ name: 'home', open: 0 }, { name: 'work', open: 1 }], { colors: new Map([['work', 'teal']]) })
+
+    expect(screen.getByRole('button', { name: 'Color of home: No color' })).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Color of work: Teal' })).toBeDefined()
+  })
+
+  it('gives a tag a colour from its colour button, and takes it away again (TAG-26)', async () => {
+    const user = userEvent.setup()
+    const { onRecolor, onOpen } = setUp([{ name: 'work', open: 1 }], { colors: new Map([['work', 'teal']]) })
+
+    await user.click(screen.getByRole('button', { name: 'Color of work: Teal' }))
+    expect(screen.getByRole('button', { name: 'Teal', pressed: true })).toBeDefined()
+    await user.click(screen.getByRole('button', { name: 'Pink' }))
+    expect(onRecolor).toHaveBeenLastCalledWith('work', 'pink')
+    expect(screen.queryByRole('dialog')).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'Color of work: Teal' }))
+    await user.click(screen.getByRole('button', { name: 'No color' }))
+    expect(onRecolor).toHaveBeenLastCalledWith('work', null)
+    expect(onOpen).not.toHaveBeenCalled()
   })
 
   it('opens a tag\'s list when a tag is clicked (TAG-18)', async () => {
@@ -72,7 +107,7 @@ describe('TagList', () => {
   it('stops asking once the tag is gone from elsewhere (TAG-22)', async () => {
     const user = userEvent.setup()
     const onDelete = vi.fn()
-    const props = { onOpen: vi.fn(), onAdd: vi.fn(() => true), onRename: vi.fn(() => true), onDelete }
+    const props = { onOpen: vi.fn(), onAdd: vi.fn(() => true), onRename: vi.fn(() => true), onDelete, onRecolor: vi.fn() }
     const { rerender } = render(<TagList tags={[{ name: 'work', open: 1 }]} {...props} />)
 
     await user.click(screen.getByRole('button', { name: 'Delete the tag "work"' }))

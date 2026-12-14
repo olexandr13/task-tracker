@@ -10,10 +10,12 @@ import {
   isTagSaved,
   matchTags,
   normalizeTag,
+  recolorKeptTag,
   removeTag,
   renameKeptTag,
   renameTag,
   summarizeTags,
+  tagColors,
   suggestTags,
   tagsInUse,
   typedTag,
@@ -263,5 +265,36 @@ describe('typedTag', () => {
     expect(typedTag('#home,')).toBeNull()
     expect(typedTag('learn C#')).toBeNull()
     expect(typedTag('no tag here')).toBeNull()
+  })
+})
+
+describe('a tag\'s colour', () => {
+  it('is none for a new tag (TAG-26)', () => {
+    expect(createTag('work', NOW).color).toBe(null)
+  })
+
+  it('is given to the record and taken away again, leaving the rest of it (TAG-26)', () => {
+    const work = createTag('work', NOW)
+    const teal = recolorKeptTag(work, 'teal')
+
+    expect(teal).toEqual({ ...work, color: 'teal' })
+    expect(work.color).toBe(null)
+    expect(recolorKeptTag(teal, 'teal')).toBe(teal)
+    expect(recolorKeptTag(teal, null)).toEqual(work)
+  })
+
+  it('is found by name in any case, a tag with none left out (TAG-26)', () => {
+    const colors = tagColors([recolorKeptTag(createTag('Work', NOW), 'teal'), createTag('home', NOW)])
+
+    expect(colors.get('work')).toBe('teal')
+    expect(colors.has('home')).toBe(false)
+  })
+
+  it('is the oldest coloured record\'s where one tag is kept twice (TAG-26)', () => {
+    const older = recolorKeptTag(createTag('work', new Date('2026-09-01T00:00:00.000Z')), 'red')
+    const newer = recolorKeptTag(createTag('WORK', NOW), 'blue')
+    const plain = createTag('work', new Date('2026-08-01T00:00:00.000Z'))
+
+    expect(tagColors([newer, plain, older]).get('work')).toBe('red')
   })
 })

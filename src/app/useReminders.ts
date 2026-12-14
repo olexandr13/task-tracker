@@ -2,6 +2,9 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { dueReminders, standingReminders, type Reminder, type Task, type TaskId } from '../core'
 import { askToNotify, notifyBrowser, type NotifyPermission } from './browserNotification'
 import { useNotifyPermission } from './useNotifyPermission'
+import { plural, t, type Counted } from './language'
+
+const TASKS: Counted = { en: ['task', 'tasks'], uk: ['завдання', 'завдання', 'завдань'] }
 
 /**
  * How often the clock is read for an hour that has come round. Half a minute,
@@ -92,10 +95,21 @@ export function useReminders(tasks: readonly Task[] | null, on = true): Reminder
     if (found.length === 0) return
 
     setStanding((current) => [...current, ...found])
-    notifyBrowser(
-      found.length === 1 ? 'Due now' : `${String(found.length)} tasks due now`,
-      found.map((reminder) => `“${reminder.title}”`).join(' · '),
-    )
+    // The task is the heading, as the phone shows it in bold; several are counted
+    // and named beneath.
+    const [first] = found
+    if (found.length === 1 && first !== undefined) {
+      notifyBrowser(first.title, t({ en: 'Due now', uk: 'Час настав' }))
+    } else {
+      const count = String(found.length)
+      notifyBrowser(
+        t({
+          en: `${count} tasks due now`,
+          uk: `${count} ${plural(found.length, TASKS)} — час настав`,
+        }),
+        found.map((reminder) => reminder.title).join(' · '),
+      )
+    }
   }, [clock])
 
   const ask = useCallback(() => { void askToNotify() }, [])

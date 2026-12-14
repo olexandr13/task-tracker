@@ -6,11 +6,11 @@
  * it is written on the tasks that carry it. Beside them each tag is also kept
  * as **a record of its own** (`Tag`), so a tag outlives its tasks — made on the
  * Tags page before any task has it, or left when the last task carrying it
- * loses it — and goes only when it is deleted. Anything a tag later needs of
- * its own, a colour say, belongs on that record without changing what a task
- * holds.
+ * loses it — and goes only when it is deleted. What a tag has of its own — its
+ * colour (TAG-26) — is on that record, so giving it one changes no task.
  */
 
+import type { Hue } from './hue'
 import { isComplete, type Task } from './task'
 
 /**
@@ -37,6 +37,8 @@ export interface Tag {
   readonly name: string
   /** ISO 8601 timestamp. */
   readonly createdAt: string
+  /** The colour it is drawn in, or null for none: a plain grey label (TAG-26). */
+  readonly color: Hue | null
 }
 
 export class InvalidTagError extends Error {
@@ -64,9 +66,9 @@ export function normalizeTag(name: string): string {
   return bare
 }
 
-/** A record keeping the tag of this name. */
+/** A record keeping the tag of this name, with no colour (TAG-26). */
 export function createTag(name: string, now: Date = new Date()): Tag {
-  return { id: crypto.randomUUID(), name: normalizeTag(name), createdAt: now.toISOString() }
+  return { id: crypto.randomUUID(), name: normalizeTag(name), createdAt: now.toISOString(), color: null }
 }
 
 /**
@@ -148,6 +150,29 @@ export function renameTag(tasks: readonly Task[], from: string, to: string): Tas
 export function renameKeptTag(tag: Tag, name: string): Tag {
   const renamed = normalizeTag(name)
   return renamed === tag.name ? tag : { ...tag, name: renamed }
+}
+
+/** The record of a tag, given a colour, or null for none (TAG-26). Returns a new tag. */
+export function recolorKeptTag(tag: Tag, color: Hue | null): Tag {
+  return tag.color === color ? tag : { ...tag, color }
+}
+
+/**
+ * The colour each tag is drawn in, by its name in lower case (TAG-26); a tag
+ * with none, or not kept yet, is not in it. Where one tag is kept twice — two
+ * devices each making it — and the records disagree, the oldest coloured one
+ * stands for both, so every device draws it alike.
+ */
+export function tagColors(saved: readonly Tag[]): ReadonlyMap<string, Hue> {
+  const oldestFirst = [...saved].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))
+  const colors = new Map<string, Hue>()
+
+  for (const tag of oldestFirst) {
+    const key = tag.name.toLowerCase()
+    if (tag.color !== null && !colors.has(key)) colors.set(key, tag.color)
+  }
+
+  return colors
 }
 
 /** Every tag the tasks carry, once each, in alphabetical order. */

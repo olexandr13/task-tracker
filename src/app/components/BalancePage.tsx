@@ -46,6 +46,8 @@ import { PencilIcon } from './PencilIcon'
 import { SplitChart } from './SplitChart'
 import { TagPicker } from './TagPicker'
 import { t } from '../language'
+import { tagColorOf, useTagColors } from '../tagColors'
+import { tagChipTone } from '../tagTones'
 
 const heading = 'text-sm font-medium text-neutral-700 dark:text-neutral-300'
 const card = 'rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900'
@@ -55,8 +57,9 @@ const field =
 const warning = 'px-1 text-xs text-red-600 dark:text-red-400'
 const smallControl =
   'flex size-8 shrink-0 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-900 md:size-6 dark:hover:bg-neutral-800 dark:hover:text-neutral-100'
-const chip =
-  'flex max-w-40 min-w-0 items-center gap-0.5 rounded-full bg-neutral-100 py-0.5 pr-0.5 pl-2 text-xs text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300'
+const chip = 'flex max-w-40 min-w-0 items-center gap-0.5 rounded-full py-0.5 pr-0.5 pl-2 text-xs'
+/** A bound tag's label while the tag has no colour (TAG-26). */
+const chipPlain = 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300'
 
 interface BalancePageProps {
   categories: readonly Category[]
@@ -315,6 +318,7 @@ function Categories({
   onChangeTime,
   onDelete,
 }: CategoriesProps) {
+  const tagColors = useTagColors()
   const headingId = useId()
   const [typed, setTyped] = useState('')
   const [refused, setRefused] = useState<Refusal | null>(null)
@@ -490,7 +494,7 @@ function Categories({
                 ) : (
                   <ul aria-label={t({ en: `Tags bound to ${category.name}`, uk: `Теги, прив’язані до «${category.name}»` })} className="flex min-w-0 flex-wrap gap-1">
                     {category.tags.map((tag) => (
-                      <li key={tag} className={chip}>
+                      <li key={tag} className={`${chip} ${tagChipTone(tagColorOf(tagColors, tag), chipPlain)}`}>
                         <span className="min-w-0 truncate">#{tag}</span>
                         <button
                           type="button"

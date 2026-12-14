@@ -107,6 +107,22 @@ it is deleted, whether or not a task carries it.
   edit does (TASK-11); so does Enter on the name unchanged. A tag's list is at its new name from
   then on (`#/tag/name`, TAG-13); an address kept for the old one opens a list with nothing tagged.
 
+## Colour
+
+- **TAG-26** A tag may have a **colour**, or none. A tag has **none** until one is given: its labels
+  stay the plain grey they always were. On the Tags page the `#` glyph at the start of each tag's
+  row is drawn in the tag's colour, grey while it has none, and clicking it opens a small panel of
+  the app's **eight colours** — Blue, Orange, Teal, Amber, Pink, Green, Violet, Red, the wheel of
+  life's (AREA-15) — and **No color**, the one in use marked; a choice closes it, and No color
+  takes the colour away again. The glyph tells a screen reader the tag's colour, `Color of work:
+  Teal` or `Color of work: No color`. Wherever the tag then shows as a label — on a task's line of
+  details (TAG-12), and bound to a Balance category or an area of life (BAL-11, AREA-9) — the
+  label is **tinted** with its colour, the name in the usual ink; in the tag panel (TAG-7) a dot
+  of the colour follows the tag's name. Several tags may share a colour. The colour is the tag's
+  own, kept on its record (STORE-33): giving or changing it writes no task, it reaches other
+  devices as the tag does, it stays with the tag when it is renamed (TAG-24), and it goes when the
+  tag is deleted (TAG-22).
+
 ## On a phone
 
 - **TAG-16** On a phone the sheet a tap opens (UI-48) has a **tag button**, in its row of icons
@@ -128,10 +144,12 @@ deleting, every tag there is, matching and suggesting, the tag being typed), `sr
 `src/app/components/TagPanel.tsx` (the panel), `src/app/components/TagPicker.tsx` (the woken row's
 and the phone's button), `src/app/components/TaskDescription.tsx` and `src/app/descriptionBox.ts` (typing `#`),
 `src/app/components/TaskItem.tsx` (labels on the line of details, the menu's Tags, the woken strip and the phone's sheet), `src/app/components/TaskSheet.tsx`, `src/app/components/TagList.tsx`
-(the Tags page, its box, renaming and deleting), `src/app/view.ts` (the Tags page and a tag's list, their addresses and what they say), `src/app/useTasks.ts`, `src/app/TasksScreen.tsx`,
+(the Tags page, its box, renaming, deleting and colouring), `src/core/hue.ts` (the eight colours),
+`src/app/tagColors.ts` (each tag's colour, for whatever draws one), `src/app/tagTones.ts` (what a
+coloured tag looks like), `src/app/components/ColorPicker.tsx` (the colour panel), `src/app/view.ts` (the Tags page and a tag's list, their addresses and what they say), `src/app/useTasks.ts`, `src/app/TasksScreen.tsx`,
 `src/app/components/SideNav.tsx`, `src/app/components/BottomNav.tsx`, `src/app/components/OrganizePage.tsx`,
 `src/app/components/TagIcon.tsx`.
-**Tested in:** `src/core/tag.test.ts`, `src/app/useTags.test.ts` (keeping tags), `src/app/components/TagPicker.test.tsx`,
+**Tested in:** `src/core/tag.test.ts`, `src/app/useTags.test.ts` (keeping and colouring tags), `src/storage/tagSchema.test.ts`, `src/app/components/TagPicker.test.tsx`,
 `src/app/components/TaskDescription.test.tsx` (typing `#`), `src/app/components/TaskItem.test.tsx`
-(labels on the line of details, tagging from the menu), `src/app/components/TagList.test.tsx` (the Tags page, its box, renaming and deleting), `src/app/useTasks.test.ts` (renaming a tag on the tasks), `src/app/components/SideNav.test.tsx`,
+(labels on the line of details, tagging from the menu), `src/app/components/TagList.test.tsx` (the Tags page, its box, renaming, deleting and colouring), `src/app/useTasks.test.ts` (renaming a tag on the tasks), `src/app/components/SideNav.test.tsx`,
 `src/app/useView.test.ts` (the address), `src/app/components/BottomNav.test.tsx`.

@@ -195,8 +195,10 @@ changes shape.
   tag writes no task; the record is what lets a tag outlive its tasks (TAG-6). A tag a task carries
   with no record — just given, given on a device running an older app, or given before tags were
   kept — is given one as soon as the tasks and the tags have both loaded. Two devices doing that at
-  once leave two records of one name, which read as one tag.
-- **STORE-34** The tags have **their own version**, apart from everything else's. A tag in a version
+  once leave two records of one name, which read as one tag; a colour given to the tag is written on
+  both, and where they disagree the older coloured record's stands.
+- **STORE-34** The tags have **their own version**, apart from everything else's — version 2 added
+  a tag's **colour** (TAG-26); a version 1 tag reads as having none. A tag in a version
   the app does not recognise, or not shaped as it should be, is ignored with a warning and left as
   it is (STORE-7). Changes are written **tag by tag**, as with the lists (STORE-28); the tags are
   readable and writable by the account alone (STORE-17), open offline and wait for a connection

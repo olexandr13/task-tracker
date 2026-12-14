@@ -31,6 +31,7 @@ import { NO_TASK_ACTIONS } from '../../test/taskActions'
 import { FeaturesContext } from '../features'
 import { GoalsContext } from '../goals'
 import { HabitRestsContext } from '../habitRests'
+import { TagColorsContext } from '../tagColors'
 import { describeShortDate } from '../dueLabels'
 import type { TaskActions } from '../taskActions'
 import { PHONE_QUERY } from '../usePhoneLayout'
@@ -711,18 +712,20 @@ describe('the reward on a task row', () => {
 
 describe('the tags on a task row', () => {
   /** A task tagged `health` then `morning`. */
-  function renderTagged(showDetails = false) {
+  function renderTagged(showDetails = false, colors: ReadonlyMap<string, 'teal'> = new Map()) {
     render(
-      <ul>
-        <TaskItem
-          actions={NO_TASK_ACTIONS}
-          task={addTag(addTag(createTask(TASK, null, NOW), 'health'), 'morning')}
-          now={NOW}
-          knownTags={['health', 'morning']}
-          lists={[]}
-          showDetails={showDetails}
-        />
-      </ul>,
+      <TagColorsContext value={colors}>
+        <ul>
+          <TaskItem
+            actions={NO_TASK_ACTIONS}
+            task={addTag(addTag(createTask(TASK, null, NOW), 'health'), 'morning')}
+            now={NOW}
+            knownTags={['health', 'morning']}
+            lists={[]}
+            showDetails={showDetails}
+          />
+        </ul>
+      </TagColorsContext>,
     )
     return userEvent.setup()
   }
@@ -751,6 +754,14 @@ describe('the tags on a task row', () => {
     renderTagged(true)
 
     expect(chips()).toEqual(['health', 'morning'])
+  })
+
+  it('are tinted with a tag\'s colour, and grey for one with none (TAG-26)', () => {
+    renderTagged(true, new Map([['health', 'teal']]))
+
+    const [health, morning] = within(screen.getByRole('list', { name: 'Tags' })).getAllByRole('listitem')
+    expect(health.className).toContain('bg-[#1baf7a]/15')
+    expect(morning.className).toContain('bg-neutral-100')
   })
 
   it('have no button on the row\'s line, being set from its menu (TAG-7)', () => {

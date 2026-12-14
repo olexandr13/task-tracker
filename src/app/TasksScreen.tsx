@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   allTags,
   canSkipOccurrence,
@@ -21,6 +21,7 @@ import {
   summarizeGoals,
   summarizeLists,
   summarizeTags,
+  tagColors,
   trashedTasks,
   type ActivityEntry,
   type JournalEntry,
@@ -121,6 +122,7 @@ import { useCategories } from './useCategories'
 import { FeaturesContext, modesShown, nearestViewOn } from './features'
 import { GoalsContext } from './goals'
 import { HabitRestsContext } from './habitRests'
+import { TagColorsContext } from './tagColors'
 import { useFeatures } from './useFeatures'
 import { useLanguage } from './useLanguage'
 import { useHabitRests } from './useHabitRests'
@@ -564,6 +566,8 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
   // Every tag there is: the kept ones, whether or not a task carries them, and
   // any a live task carries that is not kept yet.
   const tags = allTags(savedTags.tags, live)
+  // Each coloured tag's colour (TAG-26), for whatever draws a tag.
+  const colorsOfTags = useMemo(() => tagColors(savedTags.tags), [savedTags.tags])
   // Whether the done work the view folds away includes history not loaded yet
   // (STORE-55), and with it what the view's list needs to load it (TASK-74).
   const unheldHere = useUnheldHistory(isTaskView(view) ? historyScope(view, tags) : null, heldSince, !isLoading, unheld)
@@ -1058,6 +1062,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
     <FeaturesContext value={featuresOff}>
     <GoalsContext value={goals.goals}>
     <HabitRestsContext value={restLimit}>
+    <TagColorsContext value={colorsOfTags}>
       {/* A big screen gives the page more width, most of it to the work (UI-89). On a phone the page keeps clear of the notch and the rounded corners (UI-61), and its
           end scrolls clear of the bar — and of the Plus, where there is one — so nothing is left
           under them (UI-4). */}
@@ -1416,6 +1421,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                           onAdd={handleAddTag}
                           onRename={handleRenameTag}
                           onDelete={handleDeleteTag}
+                          onRecolor={savedTags.recolor}
                         />
                       )}
                     </section>
@@ -1721,6 +1727,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
           )}
         </div>
       </main>
+    </TagColorsContext>
     </HabitRestsContext>
     </GoalsContext>
     </FeaturesContext>

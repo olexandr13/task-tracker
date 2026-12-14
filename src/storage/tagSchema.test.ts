@@ -13,6 +13,17 @@ describe('reading a saved tag', () => {
     expect(readTag(toStoredTag(work))).toEqual(work)
   })
 
+  it('reads back a colour, or none (TAG-26)', () => {
+    const teal = { ...work, color: 'teal' as const }
+    expect(readTag(toStoredTag(teal))).toEqual(teal)
+    expect(readTag(toStoredTag(work))?.color).toBe(null)
+  })
+
+  it('reads a version 1 tag as having no colour (TAG-26)', () => {
+    const { color: _, ...older } = work
+    expect(readTag({ version: 1, tag: older })).toEqual({ ...work, color: null })
+  })
+
   it('refuses a version it does not know: a shape it cannot be sure of is left unread (STORE-34)', () => {
     expect(readTag({ version: TAG_SCHEMA_VERSION + 1, tag: work })).toBe(null)
     expect(readTag({ tag: work })).toBe(null)
@@ -31,6 +42,8 @@ describe('reading a saved tag', () => {
       { ...work, name: 'two words' },
       { ...work, name: 42 },
       { ...work, createdAt: 'the other day' },
+      { ...work, color: 'mauve' },
+      { ...work, color: 3 },
     ]
 
     for (const tag of broken) {

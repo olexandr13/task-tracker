@@ -101,6 +101,8 @@ import { UrgentToggle } from './UrgentToggle'
 import { InactiveToggle } from './InactiveToggle'
 import { PauseIcon } from './PauseIcon'
 import { t } from '../language'
+import { tagColorOf, useTagColors } from '../tagColors'
+import { tagChipTone } from '../tagTones'
 import { describeChecklistDone, forTask, TASK_WORDS } from '../taskLabels'
 
 interface TaskItemProps {
@@ -172,8 +174,9 @@ const lineColumns =
  * A tag the task carries, on the line of details under its title: a label on the
  * task rather than part of what it says, the size of the details beside it.
  */
-const chip =
-  'max-w-28 min-w-0 truncate rounded-full bg-neutral-100 px-1.5 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400'
+const chip = 'max-w-28 min-w-0 truncate rounded-full px-1.5'
+/** A label's own grey: an urgent mark's, a tag's with no colour (TAG-26). */
+const chipPlain = 'bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400'
 
 /**
  * A task put off again and again (DUE-29), beside its title. A warning, though not
@@ -210,6 +213,7 @@ export function TaskItem({
   const listsOn = useFeatureOn('lists')
   const goalsOn = useFeatureOn('goals')
   const tagsOn = useFeatureOn('tags')
+  const tagColors = useTagColors()
   const rewardsOn = useFeatureOn('rewards')
   // Every goal there is, to link the task to (GOAL-13).
   const goals = useKnownGoals()
@@ -332,7 +336,7 @@ export function TaskItem({
     detailed && tagged ? (
       <ul aria-label={t({ en: 'Tags', uk: 'Теги' })} className="flex min-w-0 gap-1 overflow-hidden">
         {task.tags.map((tag) => (
-          <li key={tag} className={chip}>
+          <li key={tag} className={`${chip} ${tagChipTone(tagColorOf(tagColors, tag), chipPlain)}`}>
             {tag}
           </li>
         ))}

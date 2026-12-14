@@ -2,6 +2,8 @@ import { useState, type KeyboardEvent } from 'react'
 import { distinctTags, isTagName, matchTags, sameTag } from '../../core'
 import { panelOption as option, panelOptionOff as optionOff, panelOptionOn as optionOn } from '../panelControls'
 import { t } from '../language'
+import { tagColorOf, useTagColors } from '../tagColors'
+import { tagDotTone } from '../tagTones'
 import { TAG_RULE } from '../taskLabels'
 
 const hint = 'px-2 py-1.5 text-xs text-neutral-400 dark:text-neutral-500'
@@ -19,7 +21,8 @@ interface TagPanelProps {
 
 /**
  * What a task's tag panel holds, wherever it opens: a box to find or make a tag,
- * over every tag there is, the task's own ticked.
+ * over every tag there is, the task's own ticked, and each coloured one marked
+ * with a dot of its colour (TAG-26).
  *
  * There is nothing to confirm: a tag goes on or comes off as it is clicked, and
  * Enter in the box puts on the tag it names, making it first if there is none.
@@ -27,6 +30,7 @@ interface TagPanelProps {
  */
 export function TagPanel({ tags, known, onAdd, onRemove, autoFocus = false }: TagPanelProps) {
   const [query, setQuery] = useState('')
+  const colors = useTagColors()
 
   // A tag is typed with its `#` as often as without.
   const typed = query.trim().replace(/^#+/u, '')
@@ -70,6 +74,7 @@ export function TagPanel({ tags, known, onAdd, onRemove, autoFocus = false }: Ta
         <div role="group" aria-label={t({ en: 'Tags', uk: 'Теги' })} className="flex max-h-60 flex-col overflow-y-auto pt-0.5">
           {shown.map((tag) => {
             const chosen = tags.some((name) => sameTag(name, tag))
+            const dot = tagDotTone(tagColorOf(colors, tag))
             return (
               <button
                 key={tag}
@@ -82,6 +87,7 @@ export function TagPanel({ tags, known, onAdd, onRemove, autoFocus = false }: Ta
                   {chosen ? '✓' : ''}
                 </span>
                 <span className="min-w-0 truncate">{tag}</span>
+                {dot !== null && <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${dot}`} />}
               </button>
             )
           })}

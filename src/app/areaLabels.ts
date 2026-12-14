@@ -1,4 +1,5 @@
-import { MAX_AREA_NAME_LENGTH, MAX_AREAS, type AreaColor, type Period, type Progress } from '../core'
+import { MAX_AREA_NAME_LENGTH, MAX_AREAS, type Period, type Progress } from '../core'
+import { HUE_NAMES } from './colorLabels'
 import { plural, t } from './language'
 
 /**
@@ -89,16 +90,7 @@ export const AREA_LIMIT = t({
 })
 
 /** What each of the wheel's hues is called, for the colour picker and a screen reader (AREA-15). */
-export const AREA_COLOR_NAMES: Record<AreaColor, string> = {
-  blue: t({ en: 'Blue', uk: 'Синій' }),
-  orange: t({ en: 'Orange', uk: 'Помаранчевий' }),
-  teal: t({ en: 'Teal', uk: 'Бірюзовий' }),
-  amber: t({ en: 'Amber', uk: 'Бурштиновий' }),
-  pink: t({ en: 'Pink', uk: 'Рожевий' }),
-  green: t({ en: 'Green', uk: 'Зелений' }),
-  violet: t({ en: 'Violet', uk: 'Фіолетовий' }),
-  red: t({ en: 'Red', uk: 'Червоний' }),
-}
+export const AREA_COLOR_NAMES = HUE_NAMES
 
 /** The choice that leaves an area's colour to the app (AREA-15). */
 export const AREA_COLOR_AUTOMATIC = t({ en: 'Automatic', uk: 'Автоматично' })

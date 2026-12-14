@@ -21,10 +21,12 @@ the right moment — so a task written down at nine in the morning is not rememb
 ## How it arrives
 
 - **REM-4** On screen it is a **notice at the foot of the app**, with the other notices: the task
-  whose hour has come round, named. A tap on it **goes to that task** and opens it, as the nudge
+  whose hour has come round, named — a bell, a small line saying **"Due now"**, and under it the
+  task's title as it is written, emoji and all, with no quotes round it. A tap on it **goes to that task** and opens it, as the nudge
   (NUDGE-8) and the running timer's chip (TIME-20) do, so the next step is one move rather than a
-  decision. Where several hours struck together the first is named and the rest counted — "and 2
-  more" — a list of titles at the foot of the screen being a second screen.
+  decision. Where several hours struck together the first is named and the rest counted on the
+  small line — "Due now · and 2 more" — a list of titles at the foot of the screen being a second
+  screen.
 - **REM-5** The notice **stands until it is answered**. It goes when it is **dismissed**, and when
   its task is **done, deleted or gone** — read from the tasks as they are, so finishing the task on
   another device takes the notice away here too, and a task renamed meanwhile is named as it is now.
@@ -33,8 +35,9 @@ the right moment — so a task written down at nine in the morning is not rememb
   also listed on **Notifications**, a row for each task, each put away on its own there (NOTIF-3,
   NOTIF-4); on that page the notice is not shown over it (NOTIF-5).
 - **REM-6** Where the browser allows notifications there is also a **browser notification**, so the
-  reminder lands while the app is in another tab: one task by name, or the count with them where
-  several struck together. It reaches the owner **only while the app is open** — a tab, or the
+  reminder lands while the app is in another tab: one task's title as the heading with "Due now"
+  beneath, or the count as the heading with the titles beneath where several struck together. Both
+  are in the app's language (LANG-1). It reaches the owner **only while the app is open** — a tab, or the
   installed app running — since nothing wakes it once it is closed; that is the whole of what a
   reminder promises. Everything it has to say is on screen as well, so a browser that has no
   notifications, or is blocking them, loses nothing but the reach.

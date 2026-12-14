@@ -192,4 +192,32 @@ describe('changing the kept tags', () => {
     expect(result.current.tags).toEqual([HOME])
     expect(written[0].removed).toEqual([WORK.id, twice.id])
   })
+
+  it('gives every record of a tag its colour, in any case, and takes it away again (TAG-26)', () => {
+    const twice = createTag('work', AT)
+    const { result, arrive, written } = setUp()
+    arrive([WORK, HOME, twice])
+
+    act(() => { result.current.recolor('WORK', 'teal') })
+
+    expect(result.current.tags).toEqual([{ ...WORK, color: 'teal' }, HOME, { ...twice, color: 'teal' }])
+    expect(written[0].saved.map((tag) => tag.id)).toEqual([WORK.id, twice.id])
+
+    act(() => { result.current.recolor('work', null) })
+
+    expect(result.current.tags).toEqual([WORK, HOME, twice])
+  })
+
+  it('keeps a tag no record keeps yet when it is given a colour (TAG-26)', () => {
+    const { result, arrive, written } = setUp(null)
+    arrive([HOME])
+
+    act(() => { result.current.recolor('errands', 'red') })
+
+    expect(result.current.tags.map(({ name, color }) => ({ name, color }))).toEqual([
+      { name: 'home', color: null },
+      { name: 'errands', color: 'red' },
+    ])
+    expect(written).toHaveLength(1)
+  })
 })

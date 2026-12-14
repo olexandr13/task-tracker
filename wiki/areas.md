@@ -107,7 +107,7 @@ touches no task.
 tasks — being in one, and the wheel for a period,
 counted by `src/core/progress.ts`), `src/core/balance.ts` (binding a tag, and following a tag renamed or
 deleted, shared with the Balance categories), `src/app/useAreas.ts`, `src/app/components/AreasPage.tsx`,
-`src/app/components/WheelOfLifeChart.tsx` (the wheel and its legend), `src/app/components/AreaColorPicker.tsx`
+`src/app/components/WheelOfLifeChart.tsx` (the wheel and its legend), `src/app/components/AreaColorPicker.tsx` and `src/app/components/ColorPicker.tsx`
 (an area's colour), `src/app/components/PeriodChoice.tsx`
 (shared with Balance), `src/app/areaLabels.ts` (wording, the colours' names), `src/app/chartColors.ts` (what the colours look like),
 `src/app/components/AreasIcon.tsx`, `src/app/TasksScreen.tsx` (the page, tags followed through, the
