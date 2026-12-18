@@ -171,6 +171,7 @@ import {
   isGoalView,
   isModesView,
   isPeriodView,
+  keepsRailRoom,
   isRewardsView,
   isSettingsView,
   isTaskView,
@@ -203,6 +204,9 @@ interface TasksScreenProps {
 
 /** Where the assistant's answers come from, a source for each service (AI-17): one object, so it never changes. */
 const ASSISTANT_SOURCES: AssistantSources = { claude: claudeAssistantSource, gemini: geminiAssistantSource }
+
+/** How wide the rail is beside the work, and the room kept for it where there is none (UI-90). */
+const RAIL_WIDTH = 'md:w-64 md:shrink-0'
 
 /**
  * Three areas once there is room for them: navigation down the left, the work —
@@ -1662,7 +1666,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                     The bars above the quote everywhere: on a phone the rail follows the work and the quote ends the page.
                     With both switched off on Settings there is no rail, and the work takes its width (FEAT-3). */}
                 {isPeriodView(view) && (on.progress || on.quote) && (
-                  <div className="flex flex-col gap-5 md:w-64 md:shrink-0">
+                  <div className={`flex flex-col gap-5 ${RAIL_WIDTH}`}>
                     {on.progress && (
                       <aside aria-label={t({ en: 'Progress', uk: 'Прогрес' })}>
                         {!isLoading && <ProgressPanel tasks={live} now={now} dimmed={dimChrome} />}
@@ -1673,6 +1677,11 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                         Nor before the switches have said it is on, so a quote switched off never flashes (QUOTE-11). */}
                     {on.quote && !isLoading && !features.isLoading && <QuoteCard quote={quote} dimmed={dimChrome} />}
                   </div>
+                )}
+
+                {/* The rail's room, left empty, so a list's rows are as wide as Today's (UI-90). */}
+                {keepsRailRoom(view) && (on.progress || on.quote) && (
+                  <div aria-hidden="true" className={`hidden md:block ${RAIL_WIDTH}`} />
                 )}
               </div>
             </div>

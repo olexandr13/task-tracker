@@ -267,6 +267,15 @@ export function isPeriodView(view: View): view is PeriodView {
   return view === 'today' || view === 'tomorrow' || view === 'week' || view === 'month'
 }
 
+/**
+ * Whether a view without the rail leaves its room empty, so the work is as wide
+ * as on Today (UI-90): the other views that show tasks, and the Lists page,
+ * which shares a strip with the lists and would widen it on the way through.
+ */
+export function keepsRailRoom(view: View): boolean {
+  return view === 'lists' || (isTaskView(view) && !isPeriodView(view))
+}
+
 export function isOneListView(view: View): view is OneListView {
   return view.startsWith('list/')
 }

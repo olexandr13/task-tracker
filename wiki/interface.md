@@ -12,12 +12,16 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   width goes to the work: the sidebar and the rail keep their size, so a task's title has room.
 - **UI-2** The rail belongs to the views named after a period — Today, Tomorrow, Week and Month —
   not to the app. Those views ask where the day, the week and the month stand, which is what the
-  bars answer, and the quote comes with them. Tasks, the Inbox, each list's and each tag's tasks do
-  without it, and the rows take its width: there the bars would speak of work the page is not
+  bars answer, and the quote comes with them. Tasks, the Inbox, each list's, each tag's and each
+  goal's tasks do without it: there the bars would speak of work the page is not
   showing. So do habits, rewards, More, Organize, Reflect, the modes, the lists, the tags, the
   notes, Balance, the Activity log, the Journal, the Assistant, the trash and settings. The habits page is already
   a record of progress (HAB-15), and how much of the week is cleared says nothing about what was
   thrown away. Nobody needs spurring on to empty a bin.
+- **UI-90** On a wide screen the pages of tasks without the rail — Tasks, the Inbox, a list's, a tag's
+  and a goal's — and the Lists page **leave its room empty**, so the rows are as wide as Today's and
+  do not stretch or shrink on the way between them. With the rail switched off altogether (FEAT-3)
+  no room is kept, and the work is full width everywhere.
 - **UI-3** There is **no view heading** over the work. The navigation already marks which view you
   are on (UI-8), so a title would say it twice and cost a strip of the screen to do it; the work
   starts at the top of the page instead. The view's name is still there for a screen reader, as the

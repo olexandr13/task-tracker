@@ -10,6 +10,7 @@ import {
   historyScope,
   isTaskView,
   isUnder,
+  keepsRailRoom,
   newTaskDueDay,
   newTaskGoalId,
   oneListView,
@@ -249,6 +250,20 @@ describe('historyScope', () => {
 
   it('asks nothing of a period\'s view, which folds no spans (STORE-55)', () => {
     expect(historyScope('today')).toBeNull()
+  })
+})
+
+describe('the rail\'s room (UI-90)', () => {
+  it('is kept empty beside the other pages of tasks and the Lists page', () => {
+    for (const view of ['tasks', 'inbox', 'lists', oneListView('a'), tagView('home'), goalView('b')] as const) {
+      expect(keepsRailRoom(view)).toBe(true)
+    }
+  })
+
+  it('is not kept where the rail itself is, nor on pages of something else', () => {
+    for (const view of ['today', 'tomorrow', 'week', 'month', 'habits', 'rewards', 'balance', 'trash'] as const) {
+      expect(keepsRailRoom(view)).toBe(false)
+    }
   })
 })
 
