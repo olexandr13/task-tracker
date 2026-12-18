@@ -134,7 +134,7 @@ describe('summarize, a task that happens once on a given day', () => {
 })
 
 describe('summarize, a repeating task whose day went by undone', () => {
-  it('stays in every later period while it is still to do, as Today shows it under Overdue (LIST-2)', () => {
+  it('stays in today and the week while its week lasts, as Today shows it (LIST-3)', () => {
     // Written on the Monday it was due, and not done that day.
     const missed = [task(MONDAYS)]
 
@@ -142,10 +142,11 @@ describe('summarize, a repeating task whose day went by undone', () => {
     expect(summarize(missed, 'week', TUE_15)).toMatchObject({ completed: 0, total: 1 })
   })
 
-  it('stays counted past the turn of the month too', () => {
+  it('is let go of by today when its month is over, and counts in the new one (DUE-30)', () => {
     const missedInAugust = [createTask('a task', ON_THE_20TH, AUG_20)]
 
-    expect(summarize(missedInAugust, 'today', TUE_15)).toMatchObject({ completed: 0, total: 1 })
+    expect(summarize(missedInAugust, 'today', TUE_15)).toMatchObject({ completed: 0, total: 0 })
+    expect(summarize(missedInAugust, 'month', TUE_15)).toMatchObject({ completed: 0, total: 1 })
   })
 
   it('counts as done once ticked off, without adding to the total', () => {

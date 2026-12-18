@@ -4,7 +4,8 @@
  * There is one question underneath everything here — which day is this task due,
  * as of now? A one-off answers with its date. A repeating task answers with the
  * occurrence in play, so a daily task is due today every day and a weekly one
- * missed on Monday is still due Monday on Tuesday. Everything else — overdue, in
+ * missed on Monday is still due Monday on Tuesday, until its week is over and it
+ * waits for the new week's Monday. Everything else — overdue, in
  * Today, Tomorrow, Week or Month — is that day read against today and against
  * whether the task is done.
  *
@@ -14,7 +15,7 @@
 
 import { atLocalTime, offsetDay, startOfLocalDay, toLocalDay, type LocalDay } from './day'
 import { periodRange, type Period } from './progress'
-import { currentOccurrence, nextOccurrence, repeatsEveryDay } from './repeat'
+import { currentOccurrence, nextOccurrence, repeatsEveryDay, type Repeat } from './repeat'
 import { hasDueDay, isComplete, isDeleted, startedOn, type Task, type TaskId } from './task'
 
 /**
@@ -27,7 +28,11 @@ import { hasDueDay, isComplete, isDeleted, startedOn, type Task, type TaskId } f
  * Thursday is due the Thursday, and the Monday after. A rule with no day picked
  * starts where the task was written, and there is simply no occurrence in play
  * yet — a weekly Monday task written on a Tuesday is next due on Monday, not
- * overdue from the day before it was thought of.
+ * due from the day before it was thought of.
+ *
+ * An occurrence still to do when its **own period** closes — the week for a
+ * weekly rule, the month for a monthly one — is let go of: the task is due on
+ * the rule's next day, in the new period, with nothing carried over (DUE-30).
  *
  * A skipped occurrence hands the task on to the next one the rule gives, and
  * that one on again while it was skipped too — unless the task was done after
@@ -47,11 +52,23 @@ export function dueDay(task: Task, now: Date = new Date()): LocalDay | null {
   }
 
   if (!isComplete(task, now)) {
+    if (occurrence < periodRange(ownPeriod(task.repeat), now).start) {
+      occurrence = nextOccurrence(task.repeat, occurrence)
+    }
     while (task.skippedDays.includes(toLocalDay(occurrence))) {
       occurrence = nextOccurrence(task.repeat, occurrence)
     }
   }
   return toLocalDay(occurrence)
+}
+
+/**
+ * The period an occurrence of the rule can still be done in once its day has
+ * gone by. A daily rule's occurrence is always today's, so it never has one
+ * from a week gone by.
+ */
+function ownPeriod(repeat: Repeat): Period {
+  return repeat.kind === 'monthly' ? 'month' : 'week'
 }
 
 /**
@@ -204,7 +221,7 @@ export interface Reminder {
  * clock and the tasks as they stand, so a task finished, deleted, moved or
  * renamed on another device is read as it is now rather than as it was when its
  * hour was set. A task due at an hour that went by while nothing was watching is
- * not here — it is simply overdue, which the list says on its own.
+ * not here: the list it is in says it is still to do.
  *
  * Ordered by the moment they were due, earliest first.
  */
@@ -250,10 +267,13 @@ export function standingReminders(
  * task due today at nine is late at ten rather than at midnight, which is the
  * whole point of having named the hour; one due today at six this evening is
  * not late all morning for having a day in common with it.
+ *
+ * Only a one-off is ever late. A repeating task comes round again, so one missed
+ * is simply still to do, or waiting for its next day (DUE-11).
  */
 export function isOverdue(task: Task, now: Date = new Date()): boolean {
   // Set aside, a task is late for nothing (TASK-76).
-  if (task.inactive) return false
+  if (task.inactive || task.repeat !== null) return false
   const due = dueDay(task, now)
   if (due === null || isComplete(task, now)) return false
 
@@ -303,9 +323,9 @@ export function splitOverdue(tasks: readonly Task[], now: Date = new Date()): Ov
  * stays in today's list, and one finished ahead of a later day, or with no day
  * at all, joins it. One finished ahead is on its own day as well.
  *
- * A repeating task is in on its occurrence in play, so a Friday task joins the
- * week on Friday: ahead of that the only occurrence there is to show is last
- * week's. One written since its rule last came round has no such occurrence,
+ * A repeating task is in on its occurrence in play, so a Friday task done last
+ * week joins this one on Friday. One missed last week is in from Monday, on the
+ * Friday it is now due (`dueDay`). One written since its rule last came round has no such occurrence,
  * and is in from the start on the day it is first due (`dueFirstOn`): a task
  * for the 31st written on the 12th is in this month's list.
  */

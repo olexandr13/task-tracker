@@ -219,7 +219,7 @@ describe('the due date on a repeating task row', () => {
     expect(scheduleButton().getAttribute('aria-label')).toBe(`Schedule for "${TASK}": Daily · Tomorrow`)
   })
 
-  it('reads red on an occurrence that went by undone, and not again once the tick is taken back (DUE-10, RPT-38)', () => {
+  it('never reads red or overdue, its occurrence gone by undone or its tick taken back (DUE-11, RPT-38)', () => {
     // Written the Monday before, so the Monday it missed is one it existed for (DUE-11).
     const mondays: Repeat = { kind: 'weekly', weekdays: [1] }
     const missed = createTask(TASK, mondays, new Date('2026-09-07T10:00:00.000Z'))
@@ -230,8 +230,8 @@ describe('the due date on a repeating task row', () => {
     )
 
     const { rerender } = render(row(missed))
-    expect(scheduleButton().className).toContain('text-red-600')
-    expect(scheduleButton().getAttribute('aria-label')).toContain('overdue')
+    expect(scheduleButton().className).not.toContain('text-red-600')
+    expect(scheduleButton().getAttribute('aria-label')).not.toContain('overdue')
 
     rerender(row(uncompleteTask(completeTask(missed, NOW), NOW)))
 

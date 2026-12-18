@@ -8,7 +8,6 @@ import {
   dueDay,
   habitTasks,
   isComplete,
-  isOverdue,
   logTime,
   setDueDate,
   setReward,
@@ -353,16 +352,13 @@ describe('useTasks, reopening a missed occurrence', () => {
     const { result } = setUp([task])
 
     expect(dueDay(result.current.tasks[0])).toBe('2026-09-14')
-    expect(isOverdue(result.current.tasks[0])).toBe(true)
 
     act(() => { result.current.complete(task.id) })
     expect(isComplete(result.current.tasks[0])).toBe(true)
-    expect(isOverdue(result.current.tasks[0])).toBe(false)
 
     act(() => { result.current.uncomplete(task.id) })
 
     expect(isComplete(result.current.tasks[0])).toBe(false)
-    expect(isOverdue(result.current.tasks[0])).toBe(false)
     expect(dueDay(result.current.tasks[0])).toBe('2026-09-21')
   })
 

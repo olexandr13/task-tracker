@@ -22,9 +22,9 @@ separately, on the [Rewards](rewards.md) pages — where clearing a bar of its o
   nothing of the Monday — it is in the period Thursday falls in.
 - **PROG-5** A task belongs to the period its day falls in and, while it is still to do, to every
   later period as well — letting it slip does not take it out of the count. That holds for a one-off
-  past its date and for a repeating task whose occurrence went by undone (DUE-11) alike: a Monday
-  task missed on Monday is in Tuesday's count, as it is in Tuesday's list under **Overdue**
-  (LIST-2), until it is ticked off or passed over (RPT-34, RPT-38). A one-off with **no due date**
+  past its date. A repeating task whose occurrence went by undone belongs until its own week or month
+  is over (DUE-30): a Monday task missed on Monday is in Tuesday's count, as it is in Tuesday's list
+  (LIST-3), until it is ticked off, passed over (RPT-34, RPT-38) or the week ends. A one-off with **no due date**
   belongs to the **week and the month** while it is still to do, being work any of their days would
   take, and not to today, whose list leaves it out (LIST-5). So, still to do, a task is counted
   wherever its list shows it (LIST-2, LIST-5, LIST-13, LIST-18) — which means today's bar, and the

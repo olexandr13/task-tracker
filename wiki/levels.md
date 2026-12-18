@@ -75,8 +75,8 @@ is, being still in play. Two devices open at once count each day once.
 - **LVL-13** **A day with nothing finished** — no one-off, occurrence or habit's day done for it —
   costs **10**. A task marked done for that day afterwards gives it back, and taking that back costs it
   again. It costs XP alone: the points are left as they are.
-- **LVL-14** **A task still overdue when a day ends** costs **1**, habits aside — a missed day is
-  their overdue (LVL-12) — and being overdue costs **at most 10 a day** however many tasks are. An
+- **LVL-14** **A task still overdue when a day ends** costs **1**. Only a one-off can be overdue
+  (DUE-11); a habit's missed day costs XP of its own (LVL-12). And being overdue costs **at most 10 a day** however many tasks are. An
   inactive task is never overdue (TASK-77). A task
   finished later still counts as overdue on the days it was not, and moving its due date afterwards
   changes nothing already counted.

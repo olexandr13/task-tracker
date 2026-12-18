@@ -170,7 +170,7 @@ puts a task in front of you on the right day instead of in a long list of everyt
     a click outside — leaves the hour as it was. Set with nothing on the face saves nothing and
     says under the buttons to pick or type an hour first.
   - **Clear** takes the hour off.
-  An hour that has already gone by makes the task overdue and moves its row (DUE-10) as it is
+  An hour that has already gone by makes a one-off overdue and moves its row (DUE-10) as it is
   saved, without taking the panel, or a phone's sheet, with it (TASK-68). Where the hours sit under
   the day instead of behind a line — the menu's **Select date** (DUE-14) — the same three save it,
   and nothing moves at all.
@@ -214,17 +214,23 @@ puts a task in front of you on the right day instead of in a long list of everyt
 ## Overdue
 
 - **DUE-10** A task is **overdue** when the moment it was wanted has gone by and it is still to do:
-  its day, or — where it is due at an hour (DUE-19) — that hour. A task due today at nine reads as
+  its day, or — where it is due at an hour (DUE-19) — that hour. Only a task that happens once can
+  be (DUE-11). A task due today at nine reads as
   late at ten rather than waiting for midnight, which is the point of having named the hour; one due
   at six this evening is not late all morning for sharing its day. Its date reads in
   red, a screen reader hears that it is overdue, and its row is drawn in a run of its own at the top
   of the list, under **Overdue** (TASK-68). Done, however late, it is not overdue.
-- **DUE-11** A repeating task is overdue when the occurrence in play went by undone — a Monday task
-  on the Tuesday. An occurrence from before the rule started does not count: a Monday task
-  written on a Tuesday is next due on Monday, not overdue from the day before it existed, and one
-  moved to a later day is due from there (DUE-18), overdue only once that day has gone by. Ticking
-  such a task off clears the red, and taking that tick back does not bring it back: the missed
-  occurrence is passed over and the task moves to its next day (RPT-38).
+- **DUE-11** A **repeating task is never overdue**, whether its day or its hour has gone by: it comes
+  round again, so a day missed is not a debt. It is never red, never under **Overdue** (TASK-68) and
+  costs no XP for being late (LVL-14). An occurrence from before the rule started asks nothing: a
+  Monday task written on a Tuesday is next due on Monday, and one moved to a later day is due from
+  there (DUE-18).
+- **DUE-30** A repeating task missed on its day is simply **still to do until its own period is
+  over** — the week, Monday to Sunday, for a weekly task, the calendar month for a monthly one — or
+  until its rule comes round again, if that is sooner. When the new period starts the missed
+  occurrence is let go of and the task is due on its day in the new one: a Friday task missed is
+  still in Today on Sunday, and on Monday it is this Friday's; rent missed on the 1st stays in Today
+  all month. Nothing is recorded as skipped. A daily task's period is the day.
 
 ## Putting off
 
@@ -265,8 +271,8 @@ puts a task in front of you on the right day instead of in a long list of everyt
 - **DUE-18** A day picked for a repeating task is the day **the occurrence in play** is due on,
   this time only. The rule is untouched — a Monday task moved to Thursday is still a Monday task —
   so the task is due on the Thursday, and the rule takes over again on its first day after it: the
-  Monday after. A Monday task missed and given Today is due today rather than overdue; done, it is
-  next due on Monday. Ahead of the day picked the task is not overdue, and is in no period before it
+  Monday after. A Monday task missed and given Today is due today; done, it is
+  next due on Monday. Ahead of the day picked the task is in no period before it
   (PROG-4). On a **habit** the day picked is the day it **starts**, its rule asking for every day:
   its days on the Habits page begin there rather than at the day it was written (HAB-12), which is
   why a habit takes one only before its first day has gone by (DUE-27). The days done and skipped

@@ -18,9 +18,11 @@ and whether it reads as done is derived from the occurrence currently in play ra
 
 - **RPT-4** **Daily**: today, from local midnight, whatever the time of day.
 - **RPT-5** **Weekly**: today when today is one of the chosen days, otherwise the most recent
-  chosen day before it — reaching back into the previous week where it has to.
+  chosen day before it — reaching back into the previous week where it has to. One still to do is
+  not carried into a new week: it is due on that week's day instead (DUE-30).
 - **RPT-6** **Monthly**: this month's day once it has arrived, otherwise last month's — rolling
-  back across the turn of the year on its own.
+  back across the turn of the year on its own. One still to do is not carried into a new month
+  either (DUE-30).
 - **RPT-7** A monthly day past the end of a short month falls on that month's **last** day: the
   31st lands on the 30th of a 30-day month, and on the 28th or 29th of February.
 
@@ -37,8 +39,7 @@ and whether it reads as done is derived from the occurrence currently in play ra
   from nothing when the next one arrives (TIME-7). The sessions gone by are kept a while all the
   same, as time spent for the Balance page (TIME-8, BAL-3).
 - **RPT-38** Taking the tick back off a task whose occurrence **has gone by** passes that occurrence
-  over, exactly as skipping it would (RPT-34): the task is due on the rule's next day, is no longer
-  overdue and is out of Today and this week (LIST-2, LIST-3, LIST-11), rather than dropping back
+  over, exactly as skipping it would (RPT-34): the task is due on the rule's next day and is out of Today and this week (LIST-2, LIST-3, LIST-11), rather than dropping back
   onto a day nothing can be done about any more. A task whose occurrence is still in play — every
   daily one, and a weekly one on its own day — simply goes back to to do on that day. It is the
   reopening that does this, so it is the same from the task's own box and from unticking a checklist
@@ -111,8 +112,8 @@ and whether it reads as done is derived from the occurrence currently in play ra
 - **RPT-34** A repeating task's occurrence can be **skipped** from its menu (DUE-14), its schedule
   panel (DUE-9) or the foot of its sheet (UI-48, HAB-31): passed over
   without being done. The task is then due on the rule's **next** day — a daily task skipped today is
-  due tomorrow, a Monday task missed and skipped on Wednesday is due next Monday — so it is no
-  longer overdue, and is in Today, Week or Month by that day (LIST-2, LIST-3, LIST-11). The day marked
+  due tomorrow, a Monday task missed and skipped on Wednesday is due next Monday — so it is
+  in Today, Week or Month by that day (LIST-2, LIST-3, LIST-11). The day marked
   as chosen in its menu and panel moves on with it (DUE-14, DUE-15), as the schedule button's
   reading does (DUE-12). An occurrence moved to another day (DUE-18) skips to the rule's first day
   after the one it was moved to. It stays to do, records nothing in its history and earns nothing.

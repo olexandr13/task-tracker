@@ -41,8 +41,7 @@ export interface ReminderControl {
  *
  * Nothing is stored. The stretch watched runs from when this device started
  * watching, so an hour that went by while the app was closed is not announced
- * on opening — it has been overdue all along, which the list says on its own,
- * and a morning's worth of notifications at six in the evening would be noise.
+ * on opening — the list shows the task still to do on its own, and a morning's worth of notifications at six in the evening would be noise.
  * What a standing notice still has to say is derived from the tasks each render
  * (`standingReminders`), so finishing its task anywhere takes it away.
  *

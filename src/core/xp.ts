@@ -387,8 +387,8 @@ function existedAt(task: Task, moment: Date): boolean {
  *   was there, that went by neither done nor rested costs twice what the day is
  *   worth (`habitDayXp`).
  * - **A day with nothing finished** (LVL-13) costs `XP_IDLE`.
- * - **Overdue tasks** (LVL-14): every task overdue at the day's end, habits
- *   aside, costs `XP_OVERDUE`, and no more than `XP_OVERDUE_A_DAY` in all.
+ * - **Overdue tasks** (LVL-14): every task overdue at the day's end — only a
+ *   one-off can be (DUE-11) — costs `XP_OVERDUE`, and no more than `XP_OVERDUE_A_DAY` in all.
  *
  * A day marked done afterwards is put right as it changes (`taskXp`).
  */

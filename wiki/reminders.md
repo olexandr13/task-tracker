@@ -15,7 +15,7 @@ the right moment — so a task written down at nine in the morning is not rememb
   against it: an hour that struck while they were still loading is still said once they arrive.
 - **REM-3** The stretch runs from **when this device started watching** — from opening the app, not
   from whenever the hour was set. An hour that went by while the app was closed is **not** announced
-  on opening: it has been overdue all along, which the list says on its own (DUE-10), and a morning's
+  on opening: the list shows the task still to do, and overdue if it is a one-off (DUE-10), and a morning's
   worth of notifications at six in the evening would be noise rather than news.
 
 ## How it arrives
@@ -31,7 +31,7 @@ the right moment — so a task written down at nine in the morning is not rememb
   its task is **done, deleted or gone** — read from the tasks as they are, so finishing the task on
   another device takes the notice away here too, and a task renamed meanwhile is named as it is now.
   It is held on this device only, so a refresh clears it: unlike a nudge, nothing was spent on it —
-  the task is still there, still overdue, and still says so on the list. While it stands it is
+  the task is still there, still to do on the list. While it stands it is
   also listed on **Notifications**, a row for each task, each put away on its own there (NOTIF-3,
   NOTIF-4); on that page the notice is not shown over it (NOTIF-5).
 - **REM-6** Where the browser allows notifications there is also a **browser notification**, so the

@@ -398,8 +398,7 @@ function reopen(task: Task, now: Date): Task {
  * already missed (RPT-38). The day is only ever recorded, never taken away:
  * ticking the task off again does that occurrence after all (RPT-36).
  *
- * The three guards are what `isOverdue` in ./due reads as missed on a task with
- * no hour to it — the occurrence has gone by, the task already existed on it,
+ * The three guards are what makes an occurrence missed — the occurrence has gone by, the task already existed on it,
  * and it was not passed over already — so nothing is ever skipped that was not.
  * A whole day is the measure here whatever hour the task is due at: an hour
  * struck is a task running late, not an occurrence there is no longer any point

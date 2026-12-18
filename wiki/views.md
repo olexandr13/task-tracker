@@ -23,11 +23,11 @@ requirements were written with, so older references to them still mean what they
 ## Today
 
 - **LIST-2** A task still to do is in Today when it is **due today or overdue**. A day missed does
-  not let a task drop out of sight — it stays until it is done or moved, under the **Overdue**
+  not let a one-off drop out of sight — it stays until it is done or moved, under the **Overdue**
   heading (TASK-68) rather than mixed in with today's.
 - **LIST-3** Repeating tasks are in on their days: a daily task every day, a weekly or monthly one
-  on its day and, if it went undone, every day after until it is done (DUE-11) — or until it is
-  passed over, by skipping (RPT-34) or by taking back a tick made after the day (RPT-38), which
+  on its day and, if it went undone, every day after until its week or month is over (DUE-30),
+  among today's tasks and never as overdue (DUE-11) — or until it is done, or passed over, by skipping (RPT-34) or by taking back a tick made after the day (RPT-38), which
   moves it to its next day.
 - **LIST-4** A done task is in Today when it was due today, whenever it was finished, and when it
   was **finished today**, whenever it was due — the day it was finished being today. So ticking
@@ -80,8 +80,9 @@ requirements were written with, so older references to them still mean what they
   bars count (PROG-2). A task still to do is in it when it is **due by Sunday**, overdue included, so
   everything in Today is in Week too.
 - **LIST-11** Repeating tasks are in on their occurrence in play, as in Today (LIST-3): a daily task
-  every day, a Friday task from Friday. Ahead of its day the only occurrence there is to show is last
-  week's, so a repeat does not appear early. A task written since its rule last came round has no
+  every day, a Friday task from Friday. One done last week does not appear ahead of its day, last
+  week's being the only occurrence there is to show; one **missed** last week is in from Monday, due
+  on this week's day (DUE-30). A task written since its rule last came round has no
   such occurrence (DUE-11), and is in from the start when its first day falls this week: a Friday
   task written on a Wednesday is in Week that Wednesday, as it is already in the week's count
   (PROG-4).

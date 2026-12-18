@@ -98,6 +98,44 @@ describe('dueDay', () => {
     expect(dueDay(writtenTuesday, new Date(2026, 8, 21, 9, 0))).toBe('2026-09-21')
   })
 
+  it('keeps a missed weekly occurrence until its week is over, then waits for the new week\'s (DUE-30)', () => {
+    const fridays = repeating(FRIDAYS)
+
+    expect(dueDay(fridays, new Date(2026, 8, 20, 23, 59))).toBe('2026-09-18')
+    expect(dueDay(fridays, new Date(2026, 8, 21, 0, 0))).toBe('2026-09-25')
+    // With several days a week the next of them takes over, and Monday lets go of the last.
+    const twice = repeating(MONDAYS_AND_THURSDAYS)
+    expect(dueDay(twice, WED_16)).toBe('2026-09-14')
+    expect(dueDay(twice, new Date(2026, 8, 20, 9, 0))).toBe('2026-09-17')
+    expect(dueDay(twice, new Date(2026, 8, 21, 9, 0))).toBe('2026-09-21')
+  })
+
+  it('keeps a missed monthly occurrence until its month is over, then waits for the new month\'s (DUE-30)', () => {
+    const monthly = repeating(ON_25TH, AUG_25)
+
+    expect(dueDay(monthly, new Date(2026, 7, 31, 23, 59))).toBe('2026-08-25')
+    expect(dueDay(monthly, new Date(2026, 8, 1, 0, 0))).toBe('2026-09-25')
+    // A 31st is the 30th of September, and on the 1st the 31st of October.
+    const last = repeating({ kind: 'monthly', day: 31 })
+    expect(dueDay(last, new Date(2026, 8, 30, 9, 0))).toBe('2026-09-30')
+    expect(dueDay(last, new Date(2026, 9, 1, 9, 0))).toBe('2026-10-31')
+  })
+
+  it('lets go of a day picked once its week is over, as of the rule\'s own (DUE-18, DUE-30)', () => {
+    const saturday = startedOnDay(FRIDAYS, '2026-09-19')
+
+    expect(dueDay(saturday, new Date(2026, 8, 20, 9, 0))).toBe('2026-09-19')
+    expect(dueDay(saturday, new Date(2026, 8, 21, 9, 0))).toBe('2026-09-25')
+  })
+
+  it('leaves the new period\'s day skipped where it was skipped ahead (DUE-30, RPT-35)', () => {
+    const monday = new Date(2026, 8, 21, 9, 0)
+    const skipped = skipOccurrence(repeating(FRIDAYS), monday)
+
+    expect(skipped.skippedDays).toEqual(['2026-09-25'])
+    expect(dueDay(skipped, monday)).toBe('2026-10-02')
+  })
+
   it('is the day picked itself, whether or not the rule falls on it (DUE-18)', () => {
     // Friday the 18th: a daily task starts there, and a Monday task is due there too.
     expect(dueDay(startedOnDay(DAILY, '2026-09-18'), WED_16)).toBe('2026-09-18')
@@ -108,7 +146,6 @@ describe('dueDay', () => {
     const thursday = startedOnDay(MONDAYS, '2026-09-17')
 
     expect(dueDay(thursday, new Date(2026, 8, 18, 9, 0))).toBe('2026-09-17')
-    expect(isOverdue(thursday, new Date(2026, 8, 18, 9, 0))).toBe(true)
     expect(dueDay(thursday, new Date(2026, 8, 21, 9, 0))).toBe('2026-09-21')
     expect(dueDay(completeTask(thursday, WED_16), new Date(2026, 8, 21, 9, 0))).toBe('2026-09-21')
   })
@@ -199,10 +236,12 @@ describe('isOverdue', () => {
     expect(isOverdue(completeTask(dueOn('2026-09-14'), WED_16), WED_16)).toBe(false)
   })
 
-  it('is a repeating task whose occurrence went by undone', () => {
-    expect(isOverdue(repeating(MONDAYS), WED_16)).toBe(true)
-    expect(isOverdue(completeTask(repeating(MONDAYS), TUE_15), WED_16)).toBe(false)
-    expect(isOverdue(repeating(DAILY), WED_16)).toBe(false)
+  it('is never a repeating task, missed or past its hour (DUE-11)', () => {
+    expect(isOverdue(repeating(MONDAYS), WED_16)).toBe(false)
+    expect(isOverdue(repeating(FRIDAYS), new Date(2026, 8, 21, 9, 0))).toBe(false)
+    expect(isOverdue(repeating(ON_25TH, AUG_25), new Date(2026, 7, 31, 9, 0))).toBe(false)
+    expect(isOverdue(startedOnDay(MONDAYS, '2026-09-15'), WED_16)).toBe(false)
+    expect(isOverdue(setDueTime(repeating(DAILY), '09:00'), WED_16_EVENING)).toBe(false)
   })
 
   it('is today\'s hour once it has struck, and not before it', () => {
@@ -214,13 +253,6 @@ describe('isOverdue', () => {
     expect(isOverdue(setDueTime(dueOn('2026-09-16'), '22:00'), WED_16_EVENING)).toBe(false)
   })
 
-  it('is a repeating task past today\'s hour, and not one still to come', () => {
-    const nine = setDueTime(repeating(DAILY), '09:00')
-
-    expect(isOverdue(nine, new Date(2026, 8, 16, 8, 0))).toBe(false)
-    expect(isOverdue(nine, WED_16_EVENING)).toBe(true)
-    expect(isOverdue(completeTask(nine, WED_16), WED_16_EVENING)).toBe(false)
-  })
 })
 
 describe('dueMoment', () => {
@@ -388,6 +420,17 @@ describe('isInToday, to do', () => {
     expect(isInToday(repeating(MONDAYS), WED_16)).toBe(true)
   })
 
+  it('lets a missed repeating task go when its week or month is over (LIST-3, DUE-30)', () => {
+    const fridays = repeating(FRIDAYS)
+    expect(isInToday(fridays, new Date(2026, 8, 20, 9, 0))).toBe(true)
+    expect(isInToday(fridays, new Date(2026, 8, 21, 9, 0))).toBe(false)
+
+    const monthly = repeating(ON_25TH, AUG_25)
+    expect(isInToday(monthly, new Date(2026, 7, 31, 9, 0))).toBe(true)
+    expect(isInToday(monthly, new Date(2026, 8, 1, 9, 0))).toBe(false)
+    expect(isInMonth(monthly, new Date(2026, 8, 1, 9, 0))).toBe(true)
+  })
+
   it('leaves out a repeating task that has not come round since it was written', () => {
     expect(isInToday(repeating(MONDAYS, TUE_15), WED_16)).toBe(false)
   })
@@ -455,6 +498,13 @@ describe('isInWeek, to do', () => {
     expect(isInWeek(repeating(MONDAYS), WED_16)).toBe(true)
     expect(isInWeek(fridays, WED_16)).toBe(false)
     expect(isInWeek(fridays, new Date(2026, 8, 18, 9, 0))).toBe(true)
+  })
+
+  it('holds one missed last week from the Monday, on this week\'s day (LIST-11, DUE-30)', () => {
+    const monday = new Date(2026, 8, 21, 9, 0)
+
+    expect(isInWeek(repeating(FRIDAYS), monday)).toBe(true)
+    expect(isInToday(repeating(FRIDAYS), monday)).toBe(false)
   })
 
   it('holds a repeating task written since its rule last came round, from the start (DUE-11)', () => {
@@ -653,14 +703,13 @@ describe('skipOccurrence', () => {
     expect(skipped.doneDays).toEqual([])
   })
 
-  it('passes over a missed occurrence, so it is no longer overdue (RPT-34)', () => {
+  it('passes over a missed occurrence, so it is due on the next one (RPT-34)', () => {
     const missed = repeating(MONDAYS)
-    expect(isOverdue(missed, WED_16)).toBe(true)
+    expect(isInToday(missed, WED_16)).toBe(true)
 
     const skipped = skipOccurrence(missed, WED_16)
 
     expect(dueDay(skipped, WED_16)).toBe('2026-09-21')
-    expect(isOverdue(skipped, WED_16)).toBe(false)
     expect(isInWeek(skipped, WED_16)).toBe(false)
   })
 
@@ -773,20 +822,16 @@ describe('skipOccurrence', () => {
     const today = scheduleOn(reopened, '2026-09-16', WED_16)
 
     expect(dueDay(today, WED_16)).toBe('2026-09-16')
-    expect(isOverdue(today, WED_16)).toBe(false)
   })
 })
 
 describe('reopening a missed occurrence', () => {
-  it('passes the missed day over, so it is no longer overdue (RPT-38)', () => {
+  it('passes the missed day over, so it is due on the next one (RPT-38)', () => {
     const done = completeTask(repeating(MONDAYS), WED_16)
-    expect(isOverdue(done, WED_16)).toBe(false)
-
     const reopened = uncompleteTask(done, WED_16)
 
     expect(reopened.skippedDays).toEqual(['2026-09-14'])
     expect(dueDay(reopened, WED_16)).toBe('2026-09-21')
-    expect(isOverdue(reopened, WED_16)).toBe(false)
     expect(isInWeek(reopened, WED_16)).toBe(false)
   })
 
@@ -812,7 +857,6 @@ describe('reopening a missed occurrence', () => {
 
     expect(reopened.skippedDays).toEqual(['2026-09-15'])
     expect(dueDay(reopened, WED_16)).toBe('2026-09-21')
-    expect(isOverdue(reopened, WED_16)).toBe(false)
   })
 
   it('passes over nothing from before the task was written (DUE-11)', () => {

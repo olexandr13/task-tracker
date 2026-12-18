@@ -124,8 +124,8 @@ function completedWithin(task: Task, range: PeriodRange): boolean {
  * (`isInPeriod`) — a bar counts what its list shows. A task belongs from its
  * day on: to the period the day falls in, and to every later one it is still
  * undone in, so letting it slip does not take it out of the count — a one-off
- * past its date, or a weekly task missed on Monday, which Tuesday's list shows
- * under Overdue (LIST-2). One with no day at all can be done on any of the
+ * past its date, or a weekly task missed on Monday, which Tuesday's list still
+ * shows, until its week is over (LIST-3). One with no day at all can be done on any of the
  * week's or the month's days, so it belongs to both, and not to today, whose
  * list leaves it out until it is done (LIST-5).
  */
