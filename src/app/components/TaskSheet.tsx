@@ -5,7 +5,7 @@ import {
   defaultReward,
   dueDay,
   hasOpenSubtasks,
-  hasSubtasks,
+  isChecklistThrough,
   isComplete,
   isHabit,
   isOverdue,
@@ -120,7 +120,7 @@ export function TaskSheet({
   const timeReady = !done && isTimeGoalReached(task, now)
   // Every part ticked, task still not: the box offers the same green invitation
   // a reached time goal does (CHK-32), just for a different reason.
-  const subtasksReady = !done && hasSubtasks(task) && !hasOpenSubtasks(task, now)
+  const subtasksReady = !done && isChecklistThrough(task, now)
   const ready = timeReady ? 'time' : subtasksReady ? 'subtasks' : undefined
   const overdue = isOverdue(task, now)
   const putOff = describePutOff(task, now)
@@ -357,6 +357,7 @@ export function TaskSheet({
             taskTitle={task.title}
             onAdd={(index, next) => { actions.addSubtask(task.id, index, next) }}
             onSetDone={(subtaskId, next) => { actions.setSubtaskDone(task.id, subtaskId, next) }}
+            onSetOptional={(subtaskId, optional) => { actions.setSubtaskOptional(task.id, subtaskId, optional) }}
             onRename={(subtaskId, next) => { actions.renameSubtask(task.id, subtaskId, next) }}
             onRemove={(subtaskId) => { actions.removeSubtask(task.id, subtaskId) }}
             onMove={(subtaskId, targetId, placement) => { actions.moveSubtask(task.id, subtaskId, targetId, placement) }}

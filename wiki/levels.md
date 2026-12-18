@@ -35,7 +35,7 @@ page's **i** says them from the same numbers (LVL-15).
   eleventh count; restoring it gives it again. One finished before it was deleted keeps it.
 - **LVL-5** **Finishing a task** — a one-off, an occurrence of a repeating task, a habit's day —
   gives **2**, plus **1 for every 15 minutes of its time goal**, up to 8 more, and **1 for every item
-  of its checklist**, up to 5 more. An earlier day marked done on the Habits page (HAB-16) gives it
+  of its checklist** that is not optional (CHK-33), up to 5 more. An earlier day marked done on the Habits page (HAB-16) gives it
   too. Taking the tick back — the box, the checklist, the Habits grid — takes it back. A change of rule
   gives and takes nothing (RWD-12).
 - **LVL-6** **Clearing a period** gives **5** for Today, **25** for this week and **100** for this

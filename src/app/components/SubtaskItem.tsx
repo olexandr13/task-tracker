@@ -19,6 +19,7 @@ interface SubtaskItemProps {
   onEditStart: (subtaskId: SubtaskId) => void
   onEditEnd: (subtaskId: SubtaskId) => void
   onSetDone: (subtaskId: SubtaskId, done: boolean) => void
+  onSetOptional: (subtaskId: SubtaskId, optional: boolean) => void
   onRename: (subtaskId: SubtaskId, title: string) => void
   onRemove: (subtaskId: SubtaskId) => void
   /** Enter: the edit is kept, and the list opens a blank line under the item. */
@@ -43,6 +44,20 @@ export const subtaskRow = 'flex items-center gap-2.5 py-2 md:py-1'
  */
 const grip = `${dragGrip} max-md:hidden`
 
+/**
+ * The word that marks an item optional, and the button that switches it. On one
+ * that is optional it always shows. On any other it is only an offer: a pointer
+ * or the keyboard brings it up, and on a phone it comes with the title opened
+ * for editing, so a list at rest is not lined with it (CHK-35).
+ */
+const optionalMark =
+  'relative shrink-0 rounded px-1.5 py-0.5 text-sm leading-tight transition before:absolute before:-inset-2 md:text-xs md:before:hidden'
+const optionalOn =
+  'bg-neutral-100 text-neutral-500 hover:text-neutral-900 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-100'
+const optionalOff =
+  'text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-500 dark:hover:bg-neutral-800 dark:hover:text-neutral-100'
+const optionalOffAtRest = 'max-md:hidden opacity-0 group-hover/item:opacity-100 focus-visible:opacity-100'
+
 export const subtaskTitleBox = 'min-w-0 flex-1 text-left text-base md:text-sm'
 
 /**
@@ -63,6 +78,7 @@ export function SubtaskItem({
   onEditStart,
   onEditEnd,
   onSetDone,
+  onSetOptional,
   onRename,
   onRemove,
   onEnter,
@@ -213,6 +229,30 @@ export function SubtaskItem({
           className={`${subtaskTitleBox} bg-transparent text-neutral-900 focus:outline-none dark:text-neutral-100`}
         />
       )}
+
+      <button
+        type="button"
+        // Pressed while the title is being edited, it must not take the caret: the
+        // blur would close the edit, and on a phone take this button away mid-press.
+        onMouseDown={(event) => { if (isEditing) event.preventDefault() }}
+        onClick={() => { onSetOptional(subtask.id, !subtask.optional) }}
+        aria-pressed={subtask.optional}
+        aria-label={t({ en: `Optional: "${subtask.title}" on "${taskTitle}"`, uk: `Необов’язково: «${subtask.title}» у «${taskTitle}»` })}
+        title={
+          subtask.optional
+            ? t({ en: 'The task can be finished without this. Click to require it', uk: 'Завдання можна завершити без цього. Натисніть, щоб зробити обов’язковим' })
+            : t({ en: 'Let the task be finished without this', uk: 'Дозволити завершити завдання без цього' })
+        }
+        className={
+          subtask.optional
+            ? `${optionalMark} ${optionalOn}`
+            : isEditing
+              ? `${optionalMark} ${optionalOff}`
+              : `${optionalMark} ${optionalOff} ${optionalOffAtRest}`
+        }
+      >
+        {t({ en: 'Optional', uk: 'Необов’язково' })}
+      </button>
 
       <button
         type="button"

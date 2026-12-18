@@ -115,7 +115,8 @@ export interface Task {
    * parts worth naming — which is most of them. Ticking every part does not
    * finish the task: it clears the way for the task's own box, which is what
    * finishes it. What the list will not allow is a part left open under a task
-   * already reading done; see `reopenForOpenSubtasks`. The items are not tasks:
+   * already reading done, unless that part is optional (CHK-33); see
+   * `reopenForOpenSubtasks`. The items are not tasks:
    * they never reach a period's count, and they have no trash of their own.
    * See ./subtask.
    */
@@ -298,7 +299,8 @@ export function hasDescription(task: Task): boolean {
 /**
  * Ticking the task off, which a checklist with an open item on it **refuses**
  * (CHK-11): the parts are the task, so the box cannot speak past them. Ticking
- * the parts is what clears the way, and the box is still what finishes the task
+ * the parts is what clears the way — all but the optional ones, which are not
+ * waited for (CHK-33) — and the box is still what finishes the task
  * (CHK-9) — the list never finishes one on its own. Whoever asked is told
  * nothing here — the task simply comes back as it was, and saying so is the
  * screen's job.
@@ -898,7 +900,30 @@ export function setSubtaskDone(
   return reopenForOpenSubtasks({ ...task, subtasks }, now)
 }
 
-/** How the checklist stands as of `now` — what a row reads out as "2/5". */
+/**
+ * Makes one item optional, or asks for it again. Asking again for one left open
+ * under a finished task reopens the task, as giving it another part does
+ * (CHK-13); making the last open one optional clears the way for the task's own
+ * box and, like a tick, never finishes the task (CHK-34).
+ *
+ * Returns a new task; the one passed in is never modified.
+ */
+export function setSubtaskOptional(
+  task: Task,
+  subtaskId: SubtaskId,
+  optional: boolean,
+  now: Date = new Date(),
+): Task {
+  const target = task.subtasks.find((subtask) => subtask.id === subtaskId)
+  if (target === undefined || target.optional === optional) {
+    return task
+  }
+
+  const subtasks = task.subtasks.map((subtask) => (subtask === target ? { ...subtask, optional } : subtask))
+  return reopenForOpenSubtasks({ ...task, subtasks }, now)
+}
+
+/** How the checklist stands as of `now`, optional items included — what a row reads out as "2/5". */
 export function countSubtasks(task: Task, now: Date = new Date()): { done: number; total: number } {
   return {
     done: task.subtasks.filter((subtask) => isSubtaskComplete(subtask, task.repeat, now)).length,
@@ -910,15 +935,35 @@ export function hasSubtasks(task: Task): boolean {
   return task.subtasks.length > 0
 }
 
+/** The items the task cannot be finished without: every one not marked optional (CHK-33). */
+export function requiredSubtasks(task: Task): readonly Subtask[] {
+  return task.subtasks.filter((subtask) => !subtask.optional)
+}
+
+/** The required items still to tick for the occurrence in play. */
+export function openSubtasks(task: Task, now: Date = new Date()): readonly Subtask[] {
+  return requiredSubtasks(task).filter((subtask) => !isSubtaskComplete(subtask, task.repeat, now))
+}
+
 /**
- * Whether the checklist still has an item to tick for the occurrence in play —
- * which is what stops the task's own box from finishing it (CHK-11). A task
- * with no checklist has nothing open and answers for itself.
+ * Whether the checklist still has a required item to tick for the occurrence in
+ * play — which is what stops the task's own box from finishing it (CHK-11). A
+ * task with no checklist, or an optional one, has nothing open and answers for
+ * itself.
  *
  * Asked by `completeTask`, which refuses, and by the screen, which says so.
  * A repeating task starts each occurrence with every item open again (CHK-16),
  * so a daily routine is ticked item by item every day.
  */
 export function hasOpenSubtasks(task: Task, now: Date = new Date()): boolean {
-  return task.subtasks.some((subtask) => !isSubtaskComplete(subtask, task.repeat, now))
+  return openSubtasks(task, now).length > 0
+}
+
+/**
+ * Whether everything the checklist asks for is ticked, so the task is one click
+ * from finished (CHK-32). A checklist asking for nothing, every item of it
+ * optional, has nothing to have got through.
+ */
+export function isChecklistThrough(task: Task, now: Date = new Date()): boolean {
+  return requiredSubtasks(task).length > 0 && !hasOpenSubtasks(task, now)
 }

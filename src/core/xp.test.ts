@@ -16,6 +16,7 @@ import {
   setRepeat,
   uncompleteTask,
   type Task,
+  setSubtaskOptional,
 } from './task'
 import { logTime, removeTimeEntry, changeTimeEntry, setTimeGoal } from './timeLog'
 import {
@@ -144,6 +145,7 @@ describe('completionXp (LVL-5)', () => {
     let task = createTask('pack', null, MON_14)
     for (const item of ['a', 'b']) task = addSubtask(task, item, MON_14)
     expect(completionXp(task)).toBe(4)
+    expect(completionXp(setSubtaskOptional(task, task.subtasks[0].id, true, MON_14))).toBe(3)
     for (const item of ['c', 'd', 'e', 'f', 'g']) task = addSubtask(task, item, MON_14)
     expect(completionXp(task)).toBe(7)
   })

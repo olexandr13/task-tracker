@@ -6,7 +6,7 @@ import {
   habitStats,
   habitsToday,
   hasOpenSubtasks,
-  hasSubtasks,
+  isChecklistThrough,
   isComplete,
   isSkippedToday,
   isTimeGoalReached,
@@ -262,7 +262,7 @@ function HabitCard({
   // box asks for the parts each day before it will tick the day off (CHK-11).
   // Once today's parts are all ticked, the box offers the same green invitation
   // a reached time goal does (CHK-32), just for a different reason.
-  const subtasksReady = !done && hasSubtasks(habit) && !hasOpenSubtasks(habit, now)
+  const subtasksReady = !done && isChecklistThrough(habit, now)
   const ready = timeReady ? 'time' : subtasksReady ? 'subtasks' : undefined
   const { refused, refuse } = useRefusal()
   const blocked = !done && hasOpenSubtasks(habit, now)

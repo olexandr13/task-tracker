@@ -86,13 +86,14 @@ describe('what the assistant is told (AI-4)', () => {
       tags: ['deep'],
       description: 'The  part\nabout billing',
       subtasks: [
-        { id: 's1', title: 'Outline', createdAt: EARLIER.toISOString(), completedAt: EARLIER.toISOString() },
-        { id: 's2', title: 'Draft', createdAt: EARLIER.toISOString(), completedAt: null },
+        { id: 's1', title: 'Outline', createdAt: EARLIER.toISOString(), completedAt: EARLIER.toISOString(), optional: false },
+        { id: 's2', title: 'Draft', createdAt: EARLIER.toISOString(), completedAt: null, optional: false },
+        { id: 's3', title: 'Diagram', createdAt: EARLIER.toISOString(), completedAt: null, optional: true },
       ],
     }
 
     expect(brief({ tasks: [task], lists: [work], goals: [launch] })).toContain(
-      '- Write the spec (list: Work; goal: Launch; tags: deep; open steps: Draft) — The part about billing',
+      '- Write the spec (list: Work; goal: Launch; tags: deep; open steps: Draft; Diagram (optional)) — The part about billing',
     )
   })
 

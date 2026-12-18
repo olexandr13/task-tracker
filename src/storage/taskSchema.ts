@@ -1,4 +1,4 @@
-import { ORDER_STEP, toLocalDay, type Task, type TimeEntry } from '../core'
+import { ORDER_STEP, toLocalDay, type Subtask, type Task, type TimeEntry } from '../core'
 import { isRecord } from './plainData'
 
 /**
@@ -6,10 +6,14 @@ import { isRecord } from './plainData'
  * changes, and add a step below: storing the version means old saved data can be
  * upgraded rather than silently breaking.
  */
-export const SCHEMA_VERSION = 22
+export const SCHEMA_VERSION = 23
+
+/** Version 22 had no optional checklist items: every item had to be ticked. */
+type SubtaskV22 = Omit<Subtask, 'optional'>
+type TaskV22 = Omit<Task, 'subtasks'> & { readonly subtasks: readonly SubtaskV22[] }
 
 /** Version 21 could not set a task aside: every task not done or deleted was in play. */
-type TaskV21 = Omit<Task, 'inactive'>
+type TaskV21 = Omit<TaskV22, 'inactive'>
 
 /** Version 20 kept no put-off days: a task moved past the day it was due left no trace of it. */
 type TaskV20 = Omit<TaskV21, 'putOffDays'>
@@ -88,9 +92,14 @@ type TaskV2 = Omit<TaskV3, 'deletedAt'>
 /** Version 1 knew nothing about repeating either: every task happened once. */
 type TaskV1 = Omit<TaskV2, 'repeat'>
 
+/** Every item had to be ticked before version 23, so none starts optional. */
+function fromV22(task: TaskV22): Task {
+  return { ...task, subtasks: task.subtasks.map((subtask) => ({ ...subtask, optional: false })) }
+}
+
 /** Every task was in play before version 22, so none starts set aside. */
 function fromV21(task: TaskV21): Task {
-  return { ...task, inactive: false }
+  return fromV22({ ...task, inactive: false })
 }
 
 /** Nothing remembers a task being put off before version 21, so none starts put off. */
@@ -241,6 +250,8 @@ export function migrateTasks(version: unknown, tasks: unknown): Task[] | null {
       return (tasks as TaskV20[]).map(fromV20)
     case 21:
       return (tasks as TaskV21[]).map(fromV21)
+    case 22:
+      return (tasks as TaskV22[]).map(fromV22)
     case SCHEMA_VERSION:
       return tasks as Task[]
     default:

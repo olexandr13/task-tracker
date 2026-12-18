@@ -11,6 +11,7 @@ import {
   hasDescription,
   hasOpenSubtasks,
   hasSubtasks,
+  isChecklistThrough,
   hasTags,
   isComplete,
   isHabit,
@@ -306,7 +307,7 @@ export function TaskItem({
   const blocked = !done && hasOpenSubtasks(task, now)
   // Every part ticked, task still not: the box offers the same green invitation
   // a reached time goal does (CHK-32), just for a different reason.
-  const subtasksReady = !done && hasSubtasks(task) && !hasOpenSubtasks(task, now)
+  const subtasksReady = !done && isChecklistThrough(task, now)
   // Right postpones (opens the day choices), left deletes — phone only, and not
   // while a sheet is open or the row is being dragged to a new place.
   const swipe = useRowSwipe(phone && !isActive && !postponing && !isDragging, row, {
@@ -1262,6 +1263,7 @@ export function TaskItem({
             taskTitle={task.title}
             onAdd={(index, title) => { actions.addSubtask(task.id, index, title) }}
             onSetDone={(subtaskId, done) => { actions.setSubtaskDone(task.id, subtaskId, done) }}
+            onSetOptional={(subtaskId, optional) => { actions.setSubtaskOptional(task.id, subtaskId, optional) }}
             onRename={(subtaskId, title) => { actions.renameSubtask(task.id, subtaskId, title) }}
             onRemove={(subtaskId) => { actions.removeSubtask(task.id, subtaskId) }}
             onMove={(subtaskId, targetId, placement) => { actions.moveSubtask(task.id, subtaskId, targetId, placement) }}

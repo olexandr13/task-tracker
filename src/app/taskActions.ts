@@ -68,6 +68,8 @@ export interface TaskActions {
   readonly duplicate: (id: TaskId) => void
   readonly addSubtask: (id: TaskId, index: number, title: string) => void
   readonly setSubtaskDone: (id: TaskId, subtaskId: SubtaskId, done: boolean) => void
+  /** Makes a checklist item optional, or asks for it again (CHK-33). */
+  readonly setSubtaskOptional: (id: TaskId, subtaskId: SubtaskId, optional: boolean) => void
   readonly renameSubtask: (id: TaskId, subtaskId: SubtaskId, title: string) => void
   readonly removeSubtask: (id: TaskId, subtaskId: SubtaskId) => void
   /** Puts a checklist item just before or just after another on the same task. */

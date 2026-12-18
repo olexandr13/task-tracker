@@ -14,6 +14,15 @@ function saved(...without: string[]): Record<string, unknown> {
 }
 
 describe('migrateTasks', () => {
+  it('asks for every checklist item saved before one could be optional (STORE-1, CHK-33)', () => {
+    const item = { id: 'a', title: 'Find the card', createdAt: NOW.toISOString(), completedAt: null }
+
+    expect(migrateTasks(22, [{ ...saved(), subtasks: [item] }])?.[0]?.subtasks).toEqual([{ ...item, optional: false }])
+    expect(migrateTasks(21, [{ ...saved('inactive'), subtasks: [item] }])?.[0]?.subtasks).toEqual([
+      { ...item, optional: false },
+    ])
+  })
+
   it('starts a task saved before tasks could be set aside as active (STORE-1, TASK-76)', () => {
     const [task] = migrateTasks(21, [saved('inactive')]) ?? []
 

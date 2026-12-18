@@ -530,8 +530,8 @@ changes shape.
   were lists to file it under, before a task could ask for time, before a repeating task's occurrence
   could be skipped, before a task could carry a priority, before priority became a single urgent
   mark, before a task had an hour or a picked start day, before a session carried a comment,
-  before a task could serve a goal, before the days a task was put off on were kept (DUE-28), and before a task could be
-  inactive (TASK-76). The order step keeps each task where it was: the saved list was already in
+  before a task could serve a goal, before the days a task was put off on were kept (DUE-28), before a task could be
+  inactive (TASK-76), and before a checklist item could be optional (CHK-33). The order step keeps each task where it was: the saved list was already in
   order. Tasks saved before due dates have no day. A repeating task saved before history was kept
   starts its history with the day of its last completion, the one day anything remembers. Tasks
   saved before tags have none, tasks saved before rewards have no reward, so none of what they
@@ -540,7 +540,8 @@ changes shape.
   tasks saved before priority have no urgent mark, and a high priority from the ranked shape
   becomes urgent; low and medium do not. Tasks saved before goals serve none. Tasks saved before
   put-offs were kept start as never put off: nothing remembers the times they were. Tasks saved
-  before a task could be inactive are active.
+  before a task could be inactive are active. Checklist items saved before one could be optional are
+  all required.
 - **STORE-7** Data in a version the app does not recognise, or that cannot be parsed at all, is
   **ignored with a warning** rather than crashing, and left as it is: a task the app cannot read is
   not shown, and never overwritten or deleted by it.

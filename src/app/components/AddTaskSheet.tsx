@@ -48,7 +48,7 @@ export interface NewTaskDetails {
   /** Sessions already logged, oldest first, each with what it went on (TIME-23). */
   readonly timeLog: readonly { minutes: number; comment: string | null }[]
   /** Checklist items in order; `done` is whether each starts ticked. */
-  readonly subtasks: readonly { title: string; done: boolean }[]
+  readonly subtasks: readonly { title: string; done: boolean; optional: boolean }[]
   /** The goal it serves, or null for none (GOAL-11). */
   readonly goalId: GoalId | null
 }
@@ -161,6 +161,7 @@ export function AddTaskSheet({
       subtasks: subtasks.map((subtask) => ({
         title: subtask.title,
         done: subtask.completedAt !== null,
+        optional: subtask.optional,
       })),
       goalId,
     })
@@ -370,6 +371,11 @@ export function AddTaskSheet({
                     ? { ...subtask, completedAt: done ? at : null }
                     : subtask,
                 ),
+              )
+            }}
+            onSetOptional={(subtaskId, optional) => {
+              setSubtasks((current) =>
+                current.map((subtask) => (subtask.id === subtaskId ? { ...subtask, optional } : subtask)),
               )
             }}
             onRename={(subtaskId, next) => {

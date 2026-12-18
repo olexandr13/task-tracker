@@ -11,6 +11,7 @@ import {
   removeSubtask,
   renameSubtask,
   setSubtaskDone,
+  setSubtaskOptional,
 } from '../../core'
 import { SubtaskList } from './SubtaskList'
 
@@ -47,6 +48,7 @@ function Checklist({ titles }: { titles: readonly string[] }) {
       taskTitle={task.title}
       onAdd={(index, title) => { setTask((current) => insertSubtask(current, index, title, NOW)) }}
       onSetDone={(id, done) => { setTask((current) => setSubtaskDone(current, id, done, NOW)) }}
+      onSetOptional={(id, optional) => { setTask((current) => setSubtaskOptional(current, id, optional, NOW)) }}
       onRename={(id, title) => { setTask((current) => renameSubtask(current, id, title)) }}
       onRemove={(id) => { setTask((current) => removeSubtask(current, id, NOW)) }}
       onMove={(id, targetId, placement) => {
@@ -318,5 +320,34 @@ describe('Enter in an item (CHK-26)', () => {
     await user.keyboard('{Backspace}')
     expect(rows()).toEqual(['[one]', 'two'])
     expect(editBox('one').value).toBe('one')
+  })
+})
+
+describe('marking an item optional (CHK-35)', () => {
+  function optionalButton(title: string): HTMLElement {
+    return screen.getByRole('button', { name: `Optional: "${title}" on "${TASK}"` })
+  }
+
+  it('switches it on and off again, one item at a time', async () => {
+    const user = setup(['one', 'two'])
+
+    await user.click(optionalButton('two'))
+    expect(optionalButton('one').getAttribute('aria-pressed')).toBe('false')
+    expect(optionalButton('two').getAttribute('aria-pressed')).toBe('true')
+
+    await user.click(optionalButton('two'))
+    expect(optionalButton('two').getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('leaves the title being edited open, with what was typed', async () => {
+    const user = setup(['one', 'two'])
+
+    await startEditing(user, 'one')
+    await user.keyboard(' more')
+    await user.click(optionalButton('one'))
+
+    expect(optionalButton('one').getAttribute('aria-pressed')).toBe('true')
+    expect(editBox('one').value).toBe('one more')
+    expectCaretAtEnd(editBox('one'))
   })
 })

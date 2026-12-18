@@ -27,6 +27,7 @@ interface SubtaskListProps {
   /** Adds at `index`: the foot of the list from the add box, under an item from a line Enter opened. */
   onAdd: (index: number, title: string) => void
   onSetDone: (subtaskId: SubtaskId, done: boolean) => void
+  onSetOptional: (subtaskId: SubtaskId, optional: boolean) => void
   onRename: (subtaskId: SubtaskId, title: string) => void
   onRemove: (subtaskId: SubtaskId) => void
   /** Puts an item just before or just after another — what a drag and drop asks for. */
@@ -66,6 +67,7 @@ export function SubtaskList({
   taskTitle,
   onAdd,
   onSetDone,
+  onSetOptional,
   onRename,
   onRemove,
   onMove,
@@ -189,6 +191,7 @@ export function SubtaskList({
       onEditStart={setEditingId}
       onEditEnd={handleEditEnd}
       onSetDone={onSetDone}
+      onSetOptional={onSetOptional}
       onRename={onRename}
       onRemove={onRemove}
       onEnter={handleEnter}

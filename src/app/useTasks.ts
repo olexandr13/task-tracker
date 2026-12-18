@@ -45,6 +45,7 @@ import {
   setRepeat,
   setReward,
   setSubtaskDone,
+  setSubtaskOptional,
   setTimeGoal,
   setUrgent,
   setInactive,
@@ -302,7 +303,7 @@ export function useTasks(
         urgent?: boolean
         timeGoal?: number | null
         timeLog?: readonly { minutes: number; comment: string | null }[]
-        subtasks?: readonly { title: string; done: boolean }[]
+        subtasks?: readonly { title: string; done: boolean; optional: boolean }[]
         /** The goal it serves (GOAL-11), or none. */
         goalId?: GoalId | null
       } = {},
@@ -337,11 +338,9 @@ export function useTasks(
         }
         for (const item of details.subtasks ?? []) {
           task = insertSubtask(task, task.subtasks.length, item.title)
-          if (item.done) {
-            const added = task.subtasks[task.subtasks.length - 1]
-            if (added !== undefined) {
-              task = setSubtaskDone(task, added.id, true)
-            }
+          const added = task.subtasks[task.subtasks.length - 1]
+          if (added !== undefined) {
+            task = setSubtaskOptional(setSubtaskDone(task, added.id, item.done), added.id, item.optional)
           }
         }
         return appendTask(current, task)
@@ -627,6 +626,13 @@ export function useTasks(
     [apply],
   )
 
+  const setChecklistItemOptional = useCallback(
+    (id: TaskId, subtaskId: SubtaskId, optional: boolean) => {
+      apply((current) => current.map((task) => (task.id === id ? setSubtaskOptional(task, subtaskId, optional) : task)))
+    },
+    [apply],
+  )
+
   const renameChecklistItem = useCallback(
     (id: TaskId, subtaskId: SubtaskId, title: string) => {
       apply((current) => current.map((task) => (task.id === id ? renameSubtask(task, subtaskId, title) : task)))
@@ -738,6 +744,7 @@ export function useTasks(
     setHabitDay,
     addChecklistItem,
     setChecklistItemDone,
+    setChecklistItemOptional,
     renameChecklistItem,
     removeChecklistItem,
     moveChecklistItem,

@@ -33,6 +33,11 @@ export interface Subtask {
    * with no such history to keep.
    */
   readonly completedAt: string | null
+  /**
+   * Nice to do and not asked for: left open, it does not stand in the way of
+   * finishing the task (CHK-33). It is ticked like any other item.
+   */
+  readonly optional: boolean
 }
 
 /**
@@ -45,6 +50,7 @@ export function createSubtask(title: string, now: Date = new Date()): Subtask {
     title: normalizeTitle(title),
     createdAt: now.toISOString(),
     completedAt: null,
+    optional: false,
   }
 }
 

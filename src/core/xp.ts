@@ -28,7 +28,7 @@ import { habitLastDays, habitRestDays, isHabit } from './habit'
 import { JOURNAL_GOAL, JOURNAL_SECTIONS, journalLines, type JournalEntry } from './journal'
 import { sameRepeat } from './repeat'
 import { completionDays, type RewardEntry } from './reward'
-import { isDeleted, startedOn, type Task } from './task'
+import { isDeleted, requiredSubtasks, startedOn, type Task } from './task'
 import { historyEntries, keptEntries, type TimeEntry } from './timeLog'
 
 /** What going from level 0 to 1 costs. */
@@ -137,11 +137,12 @@ export function applyXp(progress: XpProgress, delta: XpDelta, today: LocalDay): 
 /**
  * What finishing the task is worth, before its points: the same for everything,
  * plus a little for the effort it asks — a quarter of an hour of its time goal,
- * and an item of its checklist, are worth one more each, up to a limit.
+ * and an item of its checklist, are worth one more each, up to a limit. An
+ * optional item is not asked for, so it adds nothing, ticked or not (CHK-36).
  */
 export function completionXp(task: Task): number {
   const goal = task.timeGoal === null ? 0 : Math.min(Math.floor(task.timeGoal / XP_GOAL_MINUTES), XP_GOAL_MAX)
-  const checklist = Math.min(task.subtasks.length, XP_CHECKLIST_MAX)
+  const checklist = Math.min(requiredSubtasks(task).length, XP_CHECKLIST_MAX)
   return XP_DONE + goal + checklist
 }
 

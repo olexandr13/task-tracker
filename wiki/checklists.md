@@ -1,7 +1,7 @@
 # Checklists
 
 A task can be broken into parts. Each part is ticked on its own, and the task is not done until they
-all are — which is the point of it: a task with five unwritten parts is the kind of vague lump that
+all are, but for those marked optional — which is the point of it: a task with five unwritten parts is the kind of vague lump that
 gets put off, and writing them down is what makes it startable.
 
 A subtask is **not** a small task. It has no rule of its own, no trash, and no place in any period's
@@ -14,6 +14,7 @@ count.
 | `id` | Its own UUID, fixed for life. |
 | `title` | Trimmed, never blank — the same rule a task's title follows. |
 | `createdAt` | When it was added. |
+| `optional` | Whether the task can be finished without it. Off until it is switched on. |
 | `completedAt` | When it was most recently ticked, or nothing if it never has been. Not the answer to "is it ticked now" under a repeating task. |
 
 - **CHK-1** A task starts with no checklist. Most tasks never get one, and one is never required.
@@ -48,7 +49,7 @@ count.
 
 The whole of it: **a checklist can reopen a task and can never finish one.** Ticking the parts says
 the parts are done; whether the *task* is done is its own box's answer. The one thing nothing can do
-is leave a task reading done with an item still open — not even the box, which is turned down rather
+is leave a task reading done with a required item still open — not even the box, which is turned down rather
 than allowed to speak past the parts (CHK-11).
 
 - **CHK-9** Ticking the last open item does **not** complete the task. It clears the way for the box,
@@ -57,10 +58,11 @@ than allowed to speak past the parts (CHK-11).
   two different claims, and the second one stays yours to make. It is also what makes the parts safe
   to tick as you go — ticking the fourth of five cannot finish anything by surprise, and neither can
   ticking the fifth.
-- **CHK-10** Taking back any tick puts the task back to todo — and leaves the other items alone.
+- **CHK-10** Taking back any tick but an optional item's (CHK-33) puts the task back to todo — and leaves the other items alone.
   Unticking one of five is not unticking the task. Reopening a repeating task this way passes over
   an occurrence that has gone by, as its own box does (RPT-38).
-- **CHK-11** The task's **own box refuses** to finish a task with an open item on it. The parts are
+- **CHK-11** The task's **own box refuses** to finish a task with an open item on it, unless the item is
+  optional (CHK-33). The parts are
   what the task is now, and a box that ticked them all off with one click would be finishing work
   nobody had done — the vague lump back again, with a tick on it. Ticking the last item is the way
   through (CHK-9), which is one click more than the box alone and the honest one. This holds wherever the
@@ -72,11 +74,11 @@ than allowed to speak past the parts (CHK-11).
   reopening lands back in it rather than throwing away work nobody undid — and ticking the box is
   all it takes to finish it again. Un-ticking **one item of five** is a different thing and leaves
   the other four alone (CHK-10).
-- **CHK-32** Once every item is ticked and the task itself still is not, its own box stops refusing
+- **CHK-32** Once every required item is ticked and the task itself still is not, its own box stops refusing
   and **invites the last click**: the same green hollow outline and faint tick a reached time goal
   draws (TIME-5), saying "Checklist done: ready to tick off" on hover and to a screen reader. It is
   not done yet — the click is still the one that finishes it (CHK-9) — but nothing stands in the
-  way of it any more. This holds wherever the box does (CHK-11): a row, a habit card, the head of a
+  way of it any more. A checklist of optional items alone invites nothing: it never stood in the way. This holds wherever the box does (CHK-11): a row, a habit card, the head of a
   phone's sheet.
 - **CHK-31** A refused tick is **answered where it was made**: the row, card or sheet head shakes
   once and shows **Complete subtasks first** under the title, for a few seconds. Nothing is saved
@@ -91,6 +93,26 @@ than allowed to speak past the parts (CHK-11).
   rather than ticking it off: the box still answers for it (CHK-9).
 - **CHK-15** Emptying the checklist altogether hands the decision back to the task's own box, which
   is then the only thing left to answer it. The task keeps whatever state it had.
+
+## Optional items
+
+- **CHK-33** An item can be marked **optional**: good to do, and not needed to finish the task. Left
+  open it does not stop the task's box (CHK-11), and unticking it does not reopen a finished task
+  (CHK-10). It is ticked like any other, and counts in `2/5` like any other (CHK-5), so a finished
+  task can read `4/5`.
+- **CHK-34** Marking the last open item optional leaves the task **ready to be ticked off** rather
+  than ticking it off, as removing it does (CHK-14). Making an open item required again under a task
+  already done **reopens the task**, as adding one does (CHK-13).
+- **CHK-35** The word **Optional** at the end of an item's line is both the mark and the switch. On an
+  optional item it always shows, and a click makes the item required again. On any other it shows
+  under the pointer, when the keyboard reaches it, and while the title is being edited, and a click
+  makes the item optional. On a phone that means tapping the title first. Pressing it keeps the edit
+  open, with what was typed. It works wherever the checklist is drawn, the sheet a task is added from
+  included.
+- **CHK-36** The mark belongs to the item, so it holds for every occurrence of a repeating task and
+  goes with a duplicate. An optional item adds no XP to finishing the task (LVL-5), and does not make
+  a task look harder to Procrastination mode (JUST-4). The assistant is told which open steps are
+  optional.
 
 ## Under a repeating task
 
@@ -158,17 +180,18 @@ than allowed to speak past the parts (CHK-11).
 ---
 
 **Where it lives:** `src/core/subtask.ts` (the item, how a tick is read, and the reordering),
-`src/core/task.ts` (the rule binding a checklist to its task, and `hasOpenSubtasks`, which is what
-the box asks before it ticks), `src/app/components/SubtaskList.tsx`,
+`src/core/task.ts` (the rule binding a checklist to its task; `hasOpenSubtasks`, which is what
+the box asks before it ticks; and `setSubtaskOptional`), `src/app/components/SubtaskList.tsx`,
 `SubtaskItem.tsx`, `SubtaskDraft.tsx` (the line Enter opens), `TaskItem.tsx` (the button and the
 block), `src/app/components/CompletionBox.tsx` (the box that turns the click down),
 `src/app/components/CompletionRefusal.tsx` and `src/app/useRefusal.ts` (the words and how
 long they stay), `src/app/completionLabels.ts` (what they say), `src/styles.css` (the shake),
 `src/app/dragSensors.ts` (what a press on a checklist does to the row around it),
 `src/app/useTasks.ts`.
-**Tested in:** `src/core/subtask.test.ts` (the rules, moving among them, and the refusal — CHK-11),
+**Tested in:** `src/core/subtask.test.ts` (the rules, moving among them, the refusal — CHK-11 — and
+optional items — CHK-33, CHK-34),
 `src/app/components/SubtaskList.test.tsx` (the keyboard: adding, editing, Enter and Backspace —
-CHK-6, 7, 19, 25, 26), `src/app/components/CompletionBox.test.tsx` (what a refused tick looks like,
+CHK-6, 7, 19, 25, 26 — and the Optional switch — CHK-35), `src/app/components/CompletionBox.test.tsx` (what a refused tick looks like,
 and the green invitation once every item is ticked — CHK-31, CHK-32),
 `src/app/components/TaskItem.test.tsx` and `src/app/components/HabitList.test.tsx` (what a refused
 tick looks like on a row, in a sheet and on a card — CHK-31),

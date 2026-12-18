@@ -28,6 +28,7 @@ export const NO_TASK_ACTIONS: TaskActions = {
   duplicate: nothing,
   addSubtask: nothing,
   setSubtaskDone: nothing,
+  setSubtaskOptional: nothing,
   renameSubtask: nothing,
   removeSubtask: nothing,
   moveSubtask: nothing,

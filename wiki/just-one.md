@@ -24,7 +24,8 @@ task to do, fade the rest, and earn a rest by finishing it. One of the two
 
 - **JUST-3** Starting the mode chooses one open Today task by rule, with no network and no model.
   The choice is derived from the tasks as they stand and the same `now` the list uses (PRIN-3).
-- **JUST-4** Among open Today tasks, easier wins, in this order: fewer open checklist items; a
+- **JUST-4** Among open Today tasks, easier wins, in this order: fewer open checklist items,
+  optional ones aside (CHK-33); a
   shorter time goal (a task with no time goal loses to any that has one); a lower reward (none
   counts as zero); a habit over a non-habit; more days done in the **rolling last seven local
   days** (`doneDays` in that window — momentum); then the task's place in the list. Urgent is

@@ -240,7 +240,7 @@ function describeOpenTask(task: Task, data: AssistantData, now: Date): string {
   if (goal !== undefined) facts.push(`goal: ${goal.name}`)
   if (task.tags.length > 0) facts.push(`tags: ${task.tags.join(', ')}`)
   const steps = task.subtasks.filter((subtask) => subtask.completedAt === null)
-  if (steps.length > 0) facts.push(`open steps: ${steps.map((subtask) => subtask.title).join('; ')}`)
+  if (steps.length > 0) facts.push(`open steps: ${steps.map((subtask) => (subtask.optional ? `${subtask.title} (optional)` : subtask.title)).join('; ')}`)
   if (task.timeGoal !== null) facts.push(`time goal ${String(task.timeGoal)} min`)
 
   const description = task.description.trim() === '' ? '' : ` — ${oneLine(task.description, DESCRIPTION_LENGTH)}`

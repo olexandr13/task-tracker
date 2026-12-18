@@ -10,7 +10,7 @@
 import { offsetDay, toLocalDay, type LocalDay } from './day'
 import { isHabit } from './habit'
 import { compareOrder } from './order'
-import { countSubtasks, isComplete, type Task, type TaskId } from './task'
+import { isComplete, openSubtasks, type Task, type TaskId } from './task'
 
 /** Local days from today back through six earlier ones — a rolling week. */
 function recentWindowStart(now: Date): string {
@@ -24,20 +24,14 @@ export function recentDoneCount(task: Task, now: Date = new Date()): number {
   return task.doneDays.filter((day) => day >= start && day <= today).length
 }
 
-/** Open checklist items still to tick as of `now`. */
-function openChecklistCount(task: Task, now: Date): number {
-  const { done, total } = countSubtasks(task, now)
-  return total - done
-}
-
 /**
- * Easier first: fewer open checklist items, shorter time goal (unset is harder
+ * Easier first: fewer open checklist items (optional ones aside), shorter time goal (unset is harder
  * than any set goal), lower reward, habit over non-habit, more recent done days,
  * then list order.
  */
 function compareJustOne(a: Task, b: Task, now: Date): number {
-  const aOpen = openChecklistCount(a, now)
-  const bOpen = openChecklistCount(b, now)
+  const aOpen = openSubtasks(a, now).length
+  const bOpen = openSubtasks(b, now).length
   if (aOpen !== bOpen) return aOpen - bOpen
 
   const aTime = a.timeGoal ?? Number.POSITIVE_INFINITY

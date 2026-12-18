@@ -71,7 +71,7 @@ goes straight from the browser to Anthropic or Google.
   - the **open tasks**, the most pressing first — overdue, then urgent, then by the day they are
     due, then the ones with no day, oldest first — each with what makes it pressing: overdue, urgent,
     its day and hour, how it repeats, how many times it was put off, its list, goal and tags, its
-    checklist's open steps, its time goal and the start of its description. At most 120, and how
+    checklist's open steps, the optional ones marked so, its time goal and the start of its description. At most 120, and how
     many more there are. A task **set aside as inactive** (TASK-76) is not among them;
   - the tasks **set aside as inactive**, the same way, under a heading that says they are kept and
     not to be suggested, so it can say what was set aside without offering it as a thing to do;

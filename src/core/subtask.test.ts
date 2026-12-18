@@ -8,12 +8,14 @@ import {
   hasOpenSubtasks,
   hasSubtasks,
   insertSubtask,
+  isChecklistThrough,
   isComplete,
   moveSubtask,
   removeSubtask,
   renameSubtask,
   setRepeat,
   setSubtaskDone,
+  setSubtaskOptional,
   uncompleteTask,
   type Task,
 } from './task'
@@ -220,6 +222,79 @@ describe('completeTask and uncompleteTask, with a checklist', () => {
     expect(isComplete(reopened, LATER)).toBe(false)
     expect(countSubtasks(reopened, LATER)).toEqual({ done: 2, total: 2 })
     expect(reopened.subtasks).toEqual(done.subtasks)
+  })
+})
+
+describe('an optional item', () => {
+  /** Two items, the second of them optional. */
+  function withOptional(repeat: Task['repeat'] = null): Task {
+    const task = withChecklist(['crate it', 'add a card'], repeat)
+    return setSubtaskOptional(task, task.subtasks[1].id, true, NOW)
+  }
+
+  it('starts as none of them: an item is required until it is marked', () => {
+    expect(withChecklist(['crate it']).subtasks[0].optional).toBe(false)
+  })
+
+  it('left open does not stop the box from finishing the task (CHK-33)', () => {
+    const task = withOptional()
+    expect(completeTask(task, LATER)).toBe(task)
+
+    const ticked = setSubtaskDone(task, task.subtasks[0].id, true, LATER)
+    expect(hasOpenSubtasks(ticked, LATER)).toBe(false)
+    expect(isComplete(completeTask(ticked, LATER), LATER)).toBe(true)
+  })
+
+  it('still counts in how the checklist stands (CHK-5)', () => {
+    const task = withOptional()
+
+    expect(countSubtasks(setSubtaskDone(task, task.subtasks[0].id, true, LATER), LATER)).toEqual({ done: 1, total: 2 })
+  })
+
+  it('can be ticked and unticked under a finished task without reopening it (CHK-33)', () => {
+    const done = finish(withOptional())
+    const unticked = setSubtaskDone(done, done.subtasks[1].id, false, LATER)
+
+    expect(countSubtasks(unticked, LATER)).toEqual({ done: 1, total: 2 })
+    expect(isComplete(unticked, LATER)).toBe(true)
+  })
+
+  it('clears the way without finishing the task, when it was the last one open (CHK-34)', () => {
+    const task = withChecklist(['crate it', 'add a card'])
+    const partly = setSubtaskDone(task, task.subtasks[0].id, true, LATER)
+    const marked = setSubtaskOptional(partly, partly.subtasks[1].id, true, LATER)
+
+    expect(isChecklistThrough(marked, LATER)).toBe(true)
+    expect(isComplete(marked, LATER)).toBe(false)
+  })
+
+  it('reopens a finished task when it is required again while open (CHK-34)', () => {
+    const task = withOptional()
+    const done = completeTask(setSubtaskDone(task, task.subtasks[0].id, true, LATER), LATER)
+
+    expect(isComplete(setSubtaskOptional(done, done.subtasks[1].id, false, LATER), LATER)).toBe(false)
+  })
+
+  it('stays optional on every occurrence of a repeating task (CHK-16)', () => {
+    const daily = withOptional({ kind: 'daily' })
+    const ticked = setSubtaskDone(daily, daily.subtasks[0].id, true, TOMORROW)
+
+    expect(isComplete(completeTask(ticked, TOMORROW), TOMORROW)).toBe(true)
+  })
+
+  it('leaves a checklist of nothing else to the box, with nothing got through (CHK-32)', () => {
+    const task = withChecklist(['add a card'])
+    const marked = setSubtaskOptional(task, task.subtasks[0].id, true, NOW)
+
+    expect(isChecklistThrough(marked, LATER)).toBe(false)
+    expect(isComplete(completeTask(marked, LATER), LATER)).toBe(true)
+  })
+
+  it('changes nothing when it is already the way it is being asked for, or not on the list', () => {
+    const task = withOptional()
+
+    expect(setSubtaskOptional(task, task.subtasks[1].id, true, LATER)).toBe(task)
+    expect(setSubtaskOptional(task, 'not-an-id', true, LATER)).toBe(task)
   })
 })
 
