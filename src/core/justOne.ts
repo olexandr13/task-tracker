@@ -3,8 +3,8 @@
  * next step, and how the mode stands as that task is done or moves on.
  *
  * Pure ranking over tasks already in play (Today's list, typically): checklist
- * size, time goal, reward, habit, and recent completion momentum. Urgent is not
- * a signal — the mark is the owner's, not a measure of how hard the task feels.
+ * size, time goal, reward, habit, and recent completion momentum. Priority is
+ * not a signal — it says how much the task matters, not how hard it feels.
  */
 
 import { offsetDay, toLocalDay, type LocalDay } from './day'

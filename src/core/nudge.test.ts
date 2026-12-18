@@ -16,8 +16,9 @@ import {
   settleNudge,
 } from './nudge'
 import { appendTask } from './order'
-import { completeTask, createTask, setDueDate, type Task } from './task'
-import { setUrgent } from './urgent'
+import { completeTask, createTask, setDueDate, setDueTime, type Task } from './task'
+import { setPriority } from './priority'
+import { DEFAULT_TODAY_RULES } from './todayBlocks'
 
 /*
  * NUDGE ids refer to wiki/nudges.md. Local dates on purpose: overdue is read
@@ -191,6 +192,15 @@ describe('isQuietEnough', () => {
 })
 
 describe('pickMostImportant', () => {
+  it('takes a task that must be done before one that is nice to do (NUDGE-4)', () => {
+    const timed = setDueTime(due('dentist'), '15:00')
+    const tasks = withOrder([due('write'), timed])
+    const plan = { rules: DEFAULT_TODAY_RULES, lists: [] }
+
+    expect(pickMostImportant(tasks, WED_16_NOON)?.title).toBe('write')
+    expect(pickMostImportant(tasks, WED_16_NOON, plan)?.title).toBe('dentist')
+  })
+
   it('is null when there is nothing left to do (NUDGE-5)', () => {
     expect(pickMostImportant([], WED_16_NOON)).toBeNull()
     expect(pickMostImportant([completeTask(due('call'), WED_16_NOON)], WED_16_NOON)).toBeNull()
@@ -202,10 +212,10 @@ describe('pickMostImportant', () => {
     expect(pickMostImportant(withOrder([today, late]), WED_16_NOON)?.title).toBe('taxes')
   })
 
-  it('takes urgent next (NUDGE-4)', () => {
+  it('takes high priority next (NUDGE-4)', () => {
     const plain = due('write')
-    const urgent = setUrgent(due('call'), true)
-    expect(pickMostImportant(withOrder([plain, urgent]), WED_16_NOON)?.title).toBe('call')
+    const high = setPriority(due('call'), 'high')
+    expect(pickMostImportant(withOrder([plain, high]), WED_16_NOON)?.title).toBe('call')
   })
 
   it('otherwise takes the top of the list, where the owner put it (NUDGE-4)', () => {
@@ -226,7 +236,7 @@ describe('findNudge', () => {
   const quiet = { finishedAt: hoursBefore(WED_16_NOON, 3), nudgedAt: null, watchingSince, openedAt: null }
 
   it('names the task to pick up once the quiet has run (NUDGE-1, NUDGE-4)', () => {
-    const tasks = withOrder([due('write'), setUrgent(due('call'), true)])
+    const tasks = withOrder([due('write'), setPriority(due('call'), 'high')])
     expect(findNudge(tasks, quiet, 2, null, WED_16_NOON)).toMatchObject({ title: 'call', quietHours: 2 })
   })
 

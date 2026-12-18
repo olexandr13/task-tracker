@@ -14,15 +14,18 @@ export interface SideNavState {
   readonly organizeOpen: boolean
   /** Balance, the activity log and the journal are shown, indented under Reflect (UI-83). */
   readonly reflectOpen: boolean
+  /** Settings' pages are shown, indented under Settings (UI-35). */
+  readonly settingsOpen: boolean
 }
 
-/** How the sidebar is laid out until the owner folds anything away: everything open. */
+/** How the sidebar is laid out until the owner folds anything: everything open but Settings, which is gone to seldom. */
 export const DEFAULT_SIDE_NAV_STATE: SideNavState = {
   listsOpen: true,
   rewardsOpen: true,
   modesOpen: true,
   organizeOpen: true,
   reflectOpen: true,
+  settingsOpen: false,
 }
 
 /**

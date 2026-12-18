@@ -16,6 +16,7 @@ import { readCategory, toStoredCategory } from './categorySchema'
 import { CHECK_IN, readCheckIn, toStoredCheckIn } from './checkInSchema'
 import { FEATURES_RECORD, readFeatures, toStoredFeatures } from './featureSchema'
 import { LANGUAGE_RECORD, readLanguage, toStoredLanguage } from './languageSchema'
+import { readTodayRules, TODAY_RULES_RECORD, toStoredTodayRules } from './todayRulesSchema'
 import { readGoal, toStoredGoal } from './goalSchema'
 import { HABIT_RESTS, readHabitRests, toStoredHabitRests } from './habitSettingsSchema'
 import { readJournalDay, toStoredJournalDays } from './journalSchema'
@@ -127,6 +128,10 @@ export function createFirestoreBackupRepository(firestore: Firestore, accountId:
     return saved === undefined ? null : readFeatures(saved.data())
   }
 
+  /** The rules for Today's blocks, of everything the account's preferences hold. */
+  const todayRulesIn = (snapshot: QuerySnapshot) =>
+    snapshot.docs.flatMap((saved) => (saved.id === TODAY_RULES_RECORD ? (readTodayRules(saved.data()) ?? []) : []))[0] ?? null
+
   /** The language the account has picked, of everything its preferences hold. */
   const languageIn = (snapshot: QuerySnapshot) =>
     snapshot.docs.flatMap((saved) => (saved.id === LANGUAGE_RECORD ? (readLanguage(saved.data()) ?? []) : []))[0] ?? null
@@ -214,6 +219,7 @@ export function createFirestoreBackupRepository(firestore: Firestore, accountId:
         checkIn: checkInIn(savedCheckIn),
         features: featuresIn(savedFeatures),
         language: languageIn(savedPreferences),
+        todayRules: todayRulesIn(savedPreferences),
         habitRests: habitRestsIn(savedHabitSettings),
         xpProgress: xpProgressIn(savedLevelSettings),
       }
@@ -292,6 +298,7 @@ export function createFirestoreBackupRepository(firestore: Firestore, accountId:
         checkIn: checkInIn(savedCheckIn),
         features: featuresIn(savedFeatures),
         language: languageIn(savedPreferences),
+        todayRules: todayRulesIn(savedPreferences),
         habitRests: habitRestsIn(savedHabitSettings),
         xpProgress: xpProgressIn(savedLevelSettings),
         days: new Map(
@@ -311,6 +318,7 @@ export function createFirestoreBackupRepository(firestore: Firestore, accountId:
       const checkIn = fresh.checkIn === null ? null : toStoredCheckIn(fresh.checkIn)
       const features = fresh.features === null ? null : toStoredFeatures(fresh.features)
       const language = toStoredLanguage(fresh.language)
+      const todayRules = fresh.todayRules === null ? null : toStoredTodayRules(fresh.todayRules)
       const habitRests = toStoredHabitRests(fresh.habitRests)
       const xpProgress = fresh.xpProgress === null ? null : toStoredXpProgress(fresh.xpProgress)
 
@@ -340,7 +348,7 @@ export function createFirestoreBackupRepository(firestore: Firestore, accountId:
           batch.set(doc(redemptions, redemption.id), toStoredRedemption(redemption)),
         ),
         // The file's bonuses, point value, cases settings, new tasks' reward, warm-up, nudge, check-in,
-        // switches, language, limit on rests and where XP stands are only ever set where the account has none of its own (`newRecords`).
+        // switches, language, rules for Today, limit on rests and where XP stands are only ever set where the account has none of its own (`newRecords`).
         ...BONUS_PERIODS.flatMap((period) => {
           const points = fresh.bonuses[period]
           return points === null
@@ -363,6 +371,7 @@ export function createFirestoreBackupRepository(firestore: Firestore, accountId:
         ...(checkIn === null ? [] : [(batch: WriteBatch) => batch.set(doc(checkIns, CHECK_IN), checkIn)]),
         ...(features === null ? [] : [(batch: WriteBatch) => batch.set(doc(featureSwitches, FEATURES_RECORD), features)]),
         ...(language === null ? [] : [(batch: WriteBatch) => batch.set(doc(preferences, LANGUAGE_RECORD), language)]),
+        ...(todayRules === null ? [] : [(batch: WriteBatch) => batch.set(doc(preferences, TODAY_RULES_RECORD), todayRules)]),
         ...(habitRests === null ? [] : [(batch: WriteBatch) => batch.set(doc(habitSettings, HABIT_RESTS), habitRests)]),
         ...(xpProgress === null ? [] : [(batch: WriteBatch) => batch.set(doc(levelSettings, XP_PROGRESS), xpProgress)]),
       ])

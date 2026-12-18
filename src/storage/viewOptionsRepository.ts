@@ -1,3 +1,5 @@
+import type { TodayBlock } from '../core'
+
 /**
  * How the task views are shown: one set for every view that lists tasks, set
  * from the View button beside the add box. A new option goes here, with its
@@ -6,10 +8,12 @@
 export interface ViewOptions {
   /** Every row spells out what its controls hold, not only the woken one. */
   readonly showDetails: boolean
+  /** The blocks of Today folded away behind their headings (LIST-29). */
+  readonly foldedBlocks: readonly TodayBlock[]
 }
 
 /** How the views are shown until the owner sets them otherwise. */
-export const DEFAULT_VIEW_OPTIONS: ViewOptions = { showDetails: false }
+export const DEFAULT_VIEW_OPTIONS: ViewOptions = { showDetails: false, foldedBlocks: ['spare'] }
 
 /**
  * Where the view options are kept between visits.

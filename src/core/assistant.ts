@@ -27,6 +27,7 @@ import { JOURNAL_SECTIONS, type JournalEntry, type JournalSection } from './jour
 import { type List } from './list'
 import { noteFirstLine, sortNotes, type Note } from './note'
 import { isInactive } from './inactive'
+import { DEFAULT_PRIORITY } from './priority'
 import { isComplete, timesPutOff, type Task } from './task'
 import { liveTasks } from './trash'
 import type { ActivityEntry } from './activity'
@@ -188,12 +189,13 @@ function oneLine(text: string, length: number): string {
 }
 
 /**
- * How pressing an open task is, smallest first: overdue, then urgent, then due
- * soonest, then the ones with no day, oldest first.
+ * How pressing an open task is, smallest first: overdue, then high
+ * priority, then due soonest, then the ones with no day, and low priority last,
+ * oldest first.
  */
 function pressing(task: Task, now: Date): readonly [number, number, string] {
   const due = dueDay(task, now)
-  const rank = isOverdue(task, now) ? 0 : task.urgent ? 1 : due !== null ? 2 : 3
+  const rank = isOverdue(task, now) ? 0 : task.priority === 'high' ? 1 : task.priority === 'low' ? 4 : due !== null ? 2 : 3
   return [rank, due === null ? Number.MAX_SAFE_INTEGER : daysBetween(toLocalDay(now), due), task.createdAt]
 }
 
@@ -229,7 +231,7 @@ function describeOpenTask(task: Task, data: AssistantData, now: Date): string {
   const facts: string[] = []
   const due = dueDay(task, now)
   if (isOverdue(task, now)) facts.push('OVERDUE')
-  if (task.urgent) facts.push('urgent')
+  if (task.priority !== DEFAULT_PRIORITY) facts.push(`${task.priority} priority`)
   if (due !== null) facts.push(task.dueTime === null ? `due ${due}` : `due ${due} ${task.dueTime}`)
   if (task.repeat !== null) facts.push(`repeats ${task.repeat.kind}`)
   const putOff = timesPutOff(task)

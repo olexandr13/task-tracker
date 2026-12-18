@@ -1,10 +1,10 @@
 /**
- * The parts of Settings that fold away (UI-35): its sections, and a feature's
- * own settings under that feature's switch. A new one is a name here and how
+ * The parts of Settings that fold away (FEAT-10): a feature's own settings under
+ * that feature's switch. A new one is a name here and how
  * it starts below; no version changes, a layout saved before it simply never
  * mentions it.
  */
-export const SETTINGS_FOLDS = ['account', 'features', 'appearance', 'contact', 'habits', 'cases', 'assistant'] as const
+export const SETTINGS_FOLDS = ['habits', 'cases', 'assistant'] as const
 
 export type SettingsFold = (typeof SETTINGS_FOLDS)[number]
 
@@ -18,15 +18,10 @@ export type SettingsLayout = Readonly<Partial<Record<SettingsFold, boolean>>>
 export const DEFAULT_SETTINGS_LAYOUT: SettingsLayout = {}
 
 /**
- * How each part starts: the sections open, so the page shows everything the
- * first time; a feature's own settings folded under its switch, so the list of
+ * How each part starts: folded under its feature's switch, so the list of
  * features stays a list.
  */
 export const SETTINGS_FOLD_STARTS_OPEN: Readonly<Record<SettingsFold, boolean>> = {
-  account: true,
-  features: true,
-  appearance: true,
-  contact: true,
   habits: false,
   cases: false,
   assistant: false,

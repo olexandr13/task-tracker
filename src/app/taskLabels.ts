@@ -1,3 +1,4 @@
+import type { Priority } from '../core'
 import { t } from './language'
 
 /**
@@ -14,7 +15,7 @@ export const TASK_WORDS = {
   goal: t({ en: 'Goal', uk: 'Ціль' }),
   noGoal: t({ en: 'No goal', uk: 'Без цілі' }),
   tags: t({ en: 'Tags', uk: 'Теги' }),
-  urgent: t({ en: 'Urgent', uk: 'Терміново' }),
+  priority: t({ en: 'Priority', uk: 'Пріоритет' }),
   inactive: t({ en: 'Inactive', uk: 'Неактивне' }),
   reward: t({ en: 'Reward', uk: 'Нагорода' }),
   description: t({ en: 'Description', uk: 'Опис' }),
@@ -26,6 +27,25 @@ export const TASK_WORDS = {
   skipped: t({ en: 'Skipped', uk: 'Пропущено' }),
   dragToMove: t({ en: 'Drag to move', uk: 'Перетягніть, щоб перемістити' }),
 } as const
+
+/** What each priority is called, among the others to choose from (TASK-60). */
+export const PRIORITY_WORDS: Readonly<Record<Priority, string>> = {
+  high: t({ en: 'High', uk: 'Високий' }),
+  normal: t({ en: 'Normal', uk: 'Звичайний' }),
+  low: t({ en: 'Low', uk: 'Низький' }),
+}
+
+/** A task's priority on its own, `High priority`, or null for a normal one, which is nothing to say. */
+export function describePriority(priority: Priority): string | null {
+  switch (priority) {
+    case 'high':
+      return t({ en: 'High priority', uk: 'Високий пріоритет' })
+    case 'low':
+      return t({ en: 'Low priority', uk: 'Низький пріоритет' })
+    case 'normal':
+      return null
+  }
+}
 
 /** A control's name on one task, for a screen reader: `Tags for "Call Mum"`. */
 export function forTask(name: string, title: string): string {

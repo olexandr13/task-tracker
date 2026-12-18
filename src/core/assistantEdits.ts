@@ -31,7 +31,7 @@ import {
 } from './task'
 import { setInactive } from './inactive'
 import { liveTasks } from './trash'
-import { setUrgent } from './urgent'
+import { isPriority, PRIORITIES, setPriority } from './priority'
 
 /** A tool the model may call: its name, what it is for, and its arguments as an OpenAPI schema. */
 export interface AssistantTool {
@@ -56,6 +56,8 @@ export type AssistantEditKind =
   | 'description'
   | 'day'
   | 'time'
+  | 'priority'
+  /** Only in answers from before there were priorities, when a task was urgent or not. */
   | 'urgent'
   | 'inactive'
   | 'tagged'
@@ -70,8 +72,8 @@ export interface AssistantEdit {
   /** The task's title once the edit is made: as it was, for one deleted. */
   readonly title: string
   /**
-   * What it was set to: the day, the hour, the tag, the new title, `'yes'` or
-   * `'no'` for urgent and inactive; null for a day or an hour taken away, and for the rest.
+   * What it was set to: the day, the hour, the tag, the new title, the
+   * priority, `'yes'` or `'no'` for urgent and inactive; null for a day or an hour taken away, and for the rest.
    */
   readonly value: string | null
 }
@@ -114,12 +116,13 @@ const TIME = {
   type: 'string',
   description: 'A time of day as HH:MM, 24-hour, or an empty string to take it away. The task needs a day for it.',
 } as const
+const PRIORITY = { type: 'string', enum: PRIORITIES } as const
 const TAGS = { type: 'array', items: { type: 'string' } } as const
 
 /**
  * The tools the model is given (AI-15): one to change a task, one to add one,
  * one to delete one. Each change to a task is a field of `update_task`, so one
- * call can move a task and make it urgent at once.
+ * call can move a task and change its priority at once.
  */
 export const ASSISTANT_TOOLS: readonly AssistantTool[] = [
   {
@@ -134,7 +137,7 @@ export const ASSISTANT_TOOLS: readonly AssistantTool[] = [
         description: { type: 'string', description: 'A new description, replacing the old one; an empty string clears it.' },
         day: { ...DAY, description: `The day the task is due. ${DAY.description}` },
         time: { ...TIME, description: `The hour the task is due. ${TIME.description}` },
-        urgent: { type: 'boolean', description: 'Whether the task is urgent.' },
+        priority: { ...PRIORITY, description: 'How much the task matters.' },
         inactive: { type: 'boolean', description: 'true sets the task aside as inactive, kept but asking nothing of any day; false makes it active again.' },
         add_tags: { ...TAGS, description: 'Tags to put on the task, without #.' },
         remove_tags: { ...TAGS, description: 'Tags to take off the task.' },
@@ -153,7 +156,7 @@ export const ASSISTANT_TOOLS: readonly AssistantTool[] = [
         description: { type: 'string', description: 'A description, if any.' },
         day: { ...DAY, description: 'The day it is due as YYYY-MM-DD, if any.' },
         time: { ...TIME, description: 'The hour it is due as HH:MM, if any. Needs a day.' },
-        urgent: { type: 'boolean', description: 'Whether it is urgent.' },
+        priority: { ...PRIORITY, description: 'How much it matters; normal when left out.' },
         tags: { ...TAGS, description: 'Tags to put on it, without #.' },
       },
       required: ['title'],
@@ -303,6 +306,8 @@ function doneStep(task: Task, done: boolean, now: Date): Step {
   return next
 }
 
+const PRIORITY_REFUSED = 'priority: not high, normal or low.'
+
 function updateTask(tasks: Task[], args: AssistantCall['args'], options: AssistantRunOptions): CallOutcome {
   const now = options.now ?? new Date()
   const found = findTask(liveTasks(tasks), args.task_id)
@@ -349,13 +354,13 @@ function updateTask(tasks: Task[], args: AssistantCall['args'], options: Assista
   if (args.time !== undefined) {
     take(timeStep(task, args.time), 'time', (after) => after.dueTime, 'time')
   }
-  if (args.urgent !== undefined) {
-    const urgent = args.urgent
+  if (args.priority !== undefined) {
+    const { priority } = args
     take(
-      typeof urgent === 'boolean' ? setUrgent(task, urgent) : { refused: 'urgent: not true or false.' },
-      'urgent',
-      (after) => (after.urgent ? 'yes' : 'no'),
-      'urgent',
+      isPriority(priority) ? setPriority(task, priority) : { refused: PRIORITY_REFUSED },
+      'priority',
+      (after) => after.priority,
+      'priority',
     )
   }
   if (args.inactive !== undefined) {
@@ -409,7 +414,7 @@ function addTask(tasks: Task[], args: AssistantCall['args'], options: AssistantR
   if (typeof args.description === 'string') step(setDescription(task, args.description))
   if (args.day !== undefined) step(scheduleStep(task, args.day, now))
   if (args.time !== undefined) step(timeStep(task, args.time))
-  if (args.urgent === true) step(setUrgent(task, true))
+  if (args.priority !== undefined) step(isPriority(args.priority) ? setPriority(task, args.priority) : { refused: PRIORITY_REFUSED })
   for (const name of stringList(args.tags)) step(attempt(() => addTag(task, name, options.tags ?? [])))
 
   const created = task

@@ -67,27 +67,29 @@ describe('sortForDisplay', () => {
     expect(displayTitles(tasks)).toEqual(['overdue', 'open', 'later', 'done'])
   })
 
-  it('floats urgent tasks to the top of the rest, below the overdue (TASK-60)', () => {
-    const [open, overdue, urgent, done] = listOf('open', 'overdue', 'urgent', 'done')
+  it('floats high priority to the top of the rest and sinks low to its foot, between the overdue and the done (TASK-60)', () => {
+    const [open, overdue, high, done, low, last] = listOf('open', 'overdue', 'high', 'done', 'low', 'last')
     const tasks = [
       open,
       setDueDate(overdue, '2026-09-14'),
-      { ...urgent, urgent: true },
+      { ...high, priority: 'high' as const },
+      { ...low, priority: 'low' as const },
+      last,
       completeTask(done, NOW),
     ]
 
-    expect(displayTitles(tasks)).toEqual(['overdue', 'urgent', 'open', 'done'])
+    expect(displayTitles(tasks)).toEqual(['overdue', 'high', 'open', 'last', 'low', 'done'])
   })
 
-  it('floats an urgent overdue task to the top of the overdue, not out of them (TASK-60)', () => {
-    const [first, second, urgent] = listOf('first', 'second', 'urgent')
+  it('floats a high priority overdue task to the top of the overdue, not out of them (TASK-60)', () => {
+    const [first, second, high] = listOf('first', 'second', 'high')
     const tasks = [
       setDueDate(first, '2026-09-14'),
-      { ...second, urgent: true },
-      { ...setDueDate(urgent, '2026-09-15'), urgent: true },
+      { ...second, priority: 'high' as const },
+      { ...setDueDate(high, '2026-09-15'), priority: 'high' as const },
     ]
 
-    expect(displayTitles(tasks)).toEqual(['urgent', 'first', 'second'])
+    expect(displayTitles(tasks)).toEqual(['high', 'first', 'second'])
   })
 
   it('keeps stored order inside each band, so completing one does not shuffle the rest (TASK-17)', () => {

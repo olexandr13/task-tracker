@@ -9,6 +9,9 @@ import {
   isModeAvailable,
   pricePoints,
   prizesOfKind,
+  removeRulesTag,
+  renameRulesTag,
+  rulesInPlay,
   groupByCompletion,
   habitTasks,
   isComplete,
@@ -22,6 +25,7 @@ import {
   summarizeLists,
   summarizeTags,
   tagColors,
+  todayBlockOf,
   trashedTasks,
   type ActivityEntry,
   type JournalEntry,
@@ -39,6 +43,8 @@ import {
   type RewardKey,
   type Task,
   type TaskId,
+  type TodayBlock,
+  type TodayPlan,
 } from '../core'
 import { createAccountStorage } from '../storage/accountStorage'
 import type { Account } from '../storage/authService'
@@ -87,7 +93,7 @@ import { RewardsHistoryPage } from './components/RewardsHistoryPage'
 import { RewardsPage } from './components/RewardsPage'
 import { PrizeListPage } from './components/PrizeListPage'
 import { SectionNav } from './components/SectionNav'
-import { SettingsList } from './components/SettingsList'
+import { SettingsPage } from './components/SettingsPage'
 import { SideNav } from './components/SideNav'
 import { StorageProblemNotice } from './components/StorageProblemNotice'
 import { SyncBadge } from './components/SyncBadge'
@@ -98,7 +104,7 @@ import { NudgeToast } from './components/NudgeToast'
 import { ReminderToast } from './components/ReminderToast'
 import { TagList } from './components/TagList'
 import { TaskDragAndDrop } from './components/TaskDragAndDrop'
-import { TaskList, type ListHistory } from './components/TaskList'
+import { TaskList, type ListHistory, type TodayBlocks } from './components/TaskList'
 import { TrashIcon } from './components/TrashIcon'
 import { TrashList } from './components/TrashList'
 import { UndoToast } from './components/UndoToast'
@@ -142,6 +148,7 @@ import { useStorageProblem } from './useStorageProblem'
 import { useSyncNotice } from './useSyncNotice'
 import { useTags } from './useTags'
 import { useTasks } from './useTasks'
+import { useTodayRules } from './useTodayRules'
 import { useNudge } from './useNudge'
 import { useReminders } from './useReminders'
 import { useTaskTimer } from './useTaskTimer'
@@ -164,6 +171,7 @@ import {
   isModesView,
   isPeriodView,
   isRewardsView,
+  isSettingsView,
   isTaskView,
   newTaskDueDay,
   newTaskGoalId,
@@ -256,6 +264,8 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
   const features = useFeatures(storage.features, storageProblem.report)
   // The language picked on Settings (LANG-3), the account's; the page is drawn again when it changes.
   const language = useLanguage(storage.language, storageProblem.report)
+  // Which of today's tasks go in which block of Today (LIST-30), the account's.
+  const todayRules = useTodayRules(storage.todayRules, storageProblem.report)
   const featuresOff = features.off
   const on = featuresOn(featuresOff)
   // The limit on habits' rests (HAB-36), the account's. It goes with Habits, as
@@ -285,7 +295,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
     unskip,
     changeRepeat,
     changeReward,
-    changeUrgent,
+    changePriority,
     changeInactive,
     changeTimeGoal,
     logTaskTime,
@@ -410,6 +420,9 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
   const live = liveTasks(tasks)
   const trashed = trashedTasks(tasks, now)
   const todayTasks = live.filter((task) => showsTask('today', task, now, lists.lists))
+  // How Today divides its tasks still to do into blocks (LIST-28), by the rules as
+  // they apply: one about lists or tags says nothing while those are switched off.
+  const todayPlan: TodayPlan = { rules: rulesInPlay(todayRules.rules, featuresOff), lists: lists.lists }
   // Procrastination mode: the account's, so a mode turned on here is on wherever
   // else you are signed in (STORE-45); off tomorrow, and settled against Today's
   // tasks once they have loaded (JUST-7, JUST-10).
@@ -435,6 +448,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
     deviceStorage.nudge,
     isLoading || !nudgeOn ? null : todayTasks,
     storageProblem.report,
+    todayPlan,
   )
   // The check-in: the top of every hour asks what was done in the hour that
   // just ended, unless it is logged already (CHECKIN-1). Its setting is the
@@ -509,9 +523,21 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
   const [reveal, setReveal] = useState<Reveal | null>(null)
   const revealed = () => { setReveal(null) }
 
+  /** Folds a block of Today away on this device, or brings it back (LIST-29). */
+  function foldBlock(block: TodayBlock, folded: boolean) {
+    if (viewOptions.foldedBlocks.includes(block) === folded) return
+    setViewOptions((latest) => {
+      const others = latest.foldedBlocks.filter((other) => other !== block)
+      return { ...latest, foldedBlocks: folded ? [...others, block] : others }
+    })
+  }
+
   /** Going to a task: the view open if it shows the task, or one that does. */
   function revealTask(task: Task, part: RevealPart = 'task') {
-    setView(viewShowingTask(task, view, now, lists.lists))
+    const shownOn = viewShowingTask(task, view, now, lists.lists)
+    // Folded away with its block, the task would be gone to without being seen (LIST-29).
+    if (shownOn === 'today' && !isComplete(task, now)) foldBlock(todayBlockOf(task, todayPlan, now), false)
+    setView(shownOn)
     setReveal({ taskId: task.id, part })
   }
 
@@ -580,8 +606,9 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
   // The goal whose view is open, if it is one there is (GOAL-10).
   const openGoal = isGoalView(view) ? findGoal(goals.goals, viewGoalId(view)) : null
 
-  // Overdue float to the top — the run the list heads with Overdue — urgent to
-  // the top of their run, and done sink to the bottom; sort is stable, so each
+  // Overdue float to the top — the run the list heads with Overdue — high
+  // priority to the top of their run and low to its foot, and done sink to the
+  // bottom; on Today each block is sorted so (LIST-28). Sort is stable, so each
   // band keeps the order it was given. A repeating task is only done for its
   // current occurrence. A view dividing its done tasks by when they were
   // finished puts the most recent first, the order its headings come in.
@@ -589,7 +616,9 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
   const spans = isTaskView(view) ? doneSpans(view) : null
   const ordered = spans !== null
     ? groupByCompletion(sortForDisplay(shown, now), spans, now).flatMap((group) => group.tasks)
-    : sortForDisplay(shown, now)
+    : sortForDisplay(shown, now, view === 'today' ? todayPlan : null)
+  const todayBlocks: TodayBlocks | null =
+    view === 'today' ? { plan: todayPlan, folded: viewOptions.foldedBlocks, onFoldChange: foldBlock } : null
 
   // Habits are the tasks themselves, in the order of the task list (HAB-2).
   const habits = habitTasks(tasks)
@@ -849,6 +878,8 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
       categories.removeTag(name)
       // And from every area of life (AREA-12).
       areas.removeTag(name)
+      // And from the rules of Today's blocks (LIST-31).
+      todayRules.change((rules) => removeRulesTag(rules, name))
     })
   }
 
@@ -873,6 +904,8 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
       categories.renameTag(from, to)
       // So do the areas of life (AREA-12).
       areas.renameTag(from, to)
+      // And the rules of Today's blocks name it as it is now (LIST-31).
+      todayRules.change((rules) => renameRulesTag(rules, from, to))
       savedTags.rename(from, to)
     })
     return true
@@ -986,7 +1019,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
       changeRepeat(id, repeat)
     },
     changeReward,
-    changeUrgent,
+    changePriority,
     changeInactive,
     changeTimeGoal,
     logTime: logTaskTime,
@@ -1087,6 +1120,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
               modesOpen={sideNav.modesOpen}
               organizeOpen={sideNav.organizeOpen}
               reflectOpen={sideNav.reflectOpen}
+              settingsOpen={sideNav.settingsOpen}
               keyWaiting={keyWaiting}
               notices={notices.length}
               dimmed={dimChrome}
@@ -1096,6 +1130,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
               onModesOpenChange={(modesOpen) => { setSideNav({ ...sideNav, modesOpen }) }}
               onOrganizeOpenChange={(organizeOpen) => { setSideNav({ ...sideNav, organizeOpen }) }}
               onReflectOpenChange={(reflectOpen) => { setSideNav({ ...sideNav, reflectOpen }) }}
+              onSettingsOpenChange={(settingsOpen) => { setSideNav({ ...sideNav, settingsOpen }) }}
             />
 
             {/* The work and its rail under the pinned tabs, which only a wide screen has (UI-75). */}
@@ -1128,9 +1163,11 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                   )}
                   {/* A goal's or a tag's tasks have no strip: a link back to the page they were opened from (UI-85). */}
                   {upLink !== null && <UpLink to={upLink} onChange={setView} />}
-                  {view === 'settings' ? (
-                    <section aria-label={VIEW_LABELS.settings}>
-                      <SettingsList
+                  {isSettingsView(view) ? (
+                    <section aria-label={viewLabel(view)}>
+                      <SettingsPage
+                        page={view}
+                        onOpen={setView}
                         account={account}
                         onSignOut={onSignOut}
                         backup={backup.status}
@@ -1155,6 +1192,14 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                         onAssistantKeyChange={assistant.setKey}
                         features={{ off: featuresOff, loading: features.isLoading }}
                         onFeatureChange={features.turn}
+                        today={{
+                          rules: todayRules.rules,
+                          loading: todayRules.isLoading || lists.isLoading || savedTags.isLoading,
+                          lists: lists.lists,
+                          knownTags: tags,
+                          onChange: todayRules.change,
+                          onNewTag: savedTags.add,
+                        }}
                         layout={settingsLayout}
                         onFoldChange={(part, open) => { setSettingsLayout((latest) => ({ ...latest, [part]: open })) }}
                       />
@@ -1350,6 +1395,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                           doneSpans={spans}
                           foldedSpans={foldedSpans(view)}
                           history={history}
+                          blocks={todayBlocks}
                           emptyMessage={tasksNotLoaded ? TASKS_NOT_LOADED : emptyMessage(view, lists.lists, goals.goals)}
                           allDoneMessage={allDoneMessage(view, lists.lists, goals.goals)}
                           actions={taskActions}
@@ -1545,7 +1591,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                         onRemoveChat={assistant.remove}
                         onRestoreChat={assistant.restore}
                         onUndoEdits={handleUndoAssistantEdits}
-                        onOpenSettings={() => { setView('settings') }}
+                        onOpenSettings={() => { setView('settings/features') }}
                       />
                     </section>
                   ) : view === 'notifications' ? (

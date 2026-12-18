@@ -28,8 +28,8 @@ task to do, fade the rest, and earn a rest by finishing it. One of the two
   optional ones aside (CHK-33); a
   shorter time goal (a task with no time goal loses to any that has one); a lower reward (none
   counts as zero); a habit over a non-habit; more days done in the **rolling last seven local
-  days** (`doneDays` in that window — momentum); then the task's place in the list. Urgent is
-  not a signal.
+  days** (`doneDays` in that window — momentum); then the task's place in the list. Its
+  priority is not a signal.
 
 ## How focus shows
 

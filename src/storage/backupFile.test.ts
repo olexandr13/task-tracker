@@ -15,8 +15,10 @@ import {
   createTag,
   createJournalEntry,
   createTask,
+  DEFAULT_TODAY_RULES,
   deleteTask,
   NO_BONUSES,
+  setBlockTag,
   startWarmUp,
   type PeriodBonuses,
   type RewardEntry,
@@ -34,6 +36,7 @@ import { GOAL_SCHEMA_VERSION } from './goalSchema'
 import { HABIT_SETTINGS_SCHEMA_VERSION } from './habitSettingsSchema'
 import { JOURNAL_SCHEMA_VERSION } from './journalSchema'
 import { LANGUAGE_SCHEMA_VERSION } from './languageSchema'
+import { TODAY_RULES_SCHEMA_VERSION } from './todayRulesSchema'
 import { LIST_SCHEMA_VERSION } from './listSchema'
 import { NOTE_SCHEMA_VERSION } from './noteSchema'
 import type { NudgePreference } from './nudgeRepository'
@@ -74,6 +77,8 @@ const SUNNY = createJournalEntry('good', 'Sun came out', '2026-09-18', AT)
 const THANKS = createJournalEntry('gratitude', 'A friend called', '2026-09-18', AT)
 const FILMS = createNote('Films to watch\n- *Heat*', AT)
 
+const TODAY_RULES = setBlockTag(DEFAULT_TODAY_RULES, 'must', 'health', true)
+
 const DATA: AccountData = {
   tasks: [DONE, TRASHED],
   lists: [WORK],
@@ -96,12 +101,13 @@ const DATA: AccountData = {
   checkIn: CHECKING_IN,
   features: ['rewards', 'quote'],
   language: 'uk',
+  todayRules: TODAY_RULES,
   habitRests: { since: '2026-09-01' },
   xpProgress: { xp: 42, startedOn: '2026-09-15', settledThrough: '2026-09-18', addsOn: '2026-09-19', adds: 2 },
 }
 
-/** What a file from before the language reads as (BAK-28). */
-const BEFORE_LANGUAGE = { language: null }
+/** What a file from before the language reads as (BAK-28), and so before Today's blocks (BAK-29). */
+const BEFORE_LANGUAGE = { language: null, todayRules: null }
 
 /** What a file from before the areas of life reads as (BAK-27), and so before the language too. */
 const BEFORE_AREAS = { areas: [], ...BEFORE_LANGUAGE }
@@ -166,7 +172,10 @@ describe('writing a backup', () => {
       nudge: [{ version: NUDGE_SCHEMA_VERSION, name: 'nudge', nudge: NUDGING }],
       checkIn: [{ version: CHECK_IN_SCHEMA_VERSION, name: 'checkIn', checkIn: CHECKING_IN }],
       features: [{ version: FEATURES_SCHEMA_VERSION, name: 'features', off: ['rewards', 'quote'] }],
-      preferences: [{ version: LANGUAGE_SCHEMA_VERSION, name: 'language', language: 'uk' }],
+      preferences: [
+        { version: LANGUAGE_SCHEMA_VERSION, name: 'language', language: 'uk' },
+        { version: TODAY_RULES_SCHEMA_VERSION, name: 'today', rules: TODAY_RULES },
+      ],
       notes: [{ version: NOTE_SCHEMA_VERSION, note: FILMS }],
       habitSettings: [{ version: HABIT_SETTINGS_SCHEMA_VERSION, name: 'rests', since: '2026-09-01' }],
       xpProgress: [
@@ -181,8 +190,8 @@ describe('writing a backup', () => {
     expect(file.habitSettings).toEqual([])
   })
 
-  it('keeps no record of the language while none is picked (BAK-28)', () => {
-    const file = JSON.parse(writeBackupFile({ ...DATA, language: null }, AT)) as { preferences: unknown }
+  it('keeps no record of the language while none is picked, nor of Today’s rules while none are set (BAK-28, BAK-29)', () => {
+    const file = JSON.parse(writeBackupFile({ ...DATA, language: null, todayRules: null }, AT)) as { preferences: unknown }
 
     expect(file.preferences).toEqual([])
   })
@@ -436,6 +445,13 @@ describe('reading a backup', () => {
     expect(read).toEqual({ data: { ...DATA, ...BEFORE_LANGUAGE }, unreadable: 0 })
   })
 
+  it('reads the language and Today’s rules apart, whichever of them a file holds (BAK-29)', () => {
+    const language = { version: LANGUAGE_SCHEMA_VERSION, name: 'language', language: 'uk' }
+    const read = readBackupFile(fileWith({ preferences: [language] }))
+
+    expect(read).toEqual({ data: { ...DATA, todayRules: null }, unreadable: 0 })
+  })
+
   it('says so when a backup was made by a newer version of the app (BAK-9)', () => {
     expect(readBackupFile(fileWith({ version: BACKUP_VERSION + 1 }))).toBe('newer-version')
   })
@@ -492,6 +508,7 @@ describe('reading a backup', () => {
         checkIn: null,
         features: null,
         language: null,
+        todayRules: null,
         habitRests: null,
         xpProgress: null,
       },

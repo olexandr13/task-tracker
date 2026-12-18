@@ -8,6 +8,7 @@ import {
   type NudgeWindow,
   type QuietHours,
   type Task,
+  type TodayPlan,
 } from '../core'
 import { NUDGE_UNSPOKEN, type NudgeDeviceRepository, type NudgeDeviceState } from '../storage/nudgeDeviceRepository'
 import { NUDGE_OFF, type NudgePreference, type NudgeRepository } from '../storage/nudgeRepository'
@@ -56,13 +57,15 @@ export interface NudgeControl {
  * task anywhere takes it away.
  *
  * A load or a save the repository refuses is told to `onProblem` (STORE-13),
- * which is expected to stay the same function from render to render.
+ * which is expected to stay the same function from render to render. `plan` is how
+ * Today is divided into blocks, what must be done being pointed at first (NUDGE-4).
  */
 export function useNudge(
   repository: NudgeRepository,
   device: NudgeDeviceRepository,
   tasks: readonly Task[] | null,
   onProblem: ReportProblem = ignoreProblems,
+  plan: TodayPlan | null = null,
 ): NudgeControl {
   // Boxed, there being nothing to tell a nudge that is off from one not read yet.
   const [saved, setSaved] = useState<{ of: NudgePreference } | null>(null)
@@ -73,11 +76,13 @@ export function useNudge(
   // When this device started watching. An account with nothing ever finished is
   // measured from here, so a first visit is not hours of quiet on arrival.
   const watchingSince = useRef(new Date())
-  // The latest tasks, for the tick to read: the tick runs on the clock, not on
+  // The latest tasks, and how Today divides them, for the tick to read: the tick runs on the clock, not on
   // every render, and must not see the set as it was when it was set up.
   const tasksRef = useRef(tasks)
+  const planRef = useRef(plan)
   useLayoutEffect(() => {
     tasksRef.current = tasks
+    planRef.current = plan
   })
   // What this device remembers, as of right now rather than as of this render:
   // the effects below both read and write it within one commit.
@@ -160,6 +165,7 @@ export function useNudge(
       preference.quietHours,
       preference.window,
       clock,
+      planRef.current,
     )
     if (found === null) return
 

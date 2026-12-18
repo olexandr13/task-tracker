@@ -134,7 +134,7 @@ It is the task itself, read over time from the days it was done on (RPT-27).
   at its head how many habits may be taken on yet, and one past that allowance is held back — from
   this box, the sheet and anywhere else a habit is made ([Warm-up](warm-up.md)).
 - **HAB-25** Each habit has a **⋮** on its line that opens the same sheet a phone uses for a task
-  (UI-48): title, schedule, list, tags, checklist, description, reward, urgent, duplicate, skip
+  (UI-48): title, schedule, list, tags, checklist, description, reward, priority, duplicate, skip
   (HAB-31) and delete. Editing stays on Habits; a change that stops the task being a habit (HAB-1) takes it off
   the page. Closing the sheet, or deleting the task from it, puts the card away again. A screen
   reader hears the ⋮ as `Edit "stretch"`. A right-click on the card opens the sheet too; a phone's
@@ -307,13 +307,13 @@ a skip costs recorded), `src/app/TasksScreen.tsx` and `src/app/useUndoToast.ts` 
 and `src/app/dateChoices.tsx` (a skip turned down, HAB-38), `src/app/components/DueChoices.tsx` and `TaskItem.tsx` (saying so in a panel and on a row),
 `src/storage/habitSettingsRepository.ts` and its schema (keeping the limit, STORE-63), `src/app/components/AddTaskForm.tsx` (the add box), `src/app/components/AddTaskSheet.tsx` (the detailed
 sheet, starting daily), `src/app/letterShortcut.ts` and `src/app/useLetterShortcut.ts` (`H` opens it),
-`src/app/components/SettingsList.tsx` and `src/app/useDeviceSetting.ts`
+`src/app/components/SettingsPage.tsx` and `src/app/useDeviceSetting.ts`
 (the switch under Habits on Settings, and keeping whether cards start folded on this device), `src/core/order.ts` (`moveTask`, the order itself),
 `src/app/useSortableTask.ts`, `src/app/components/SortableTasks.tsx` and
 `src/app/components/TaskDragAndDrop.tsx` (picking a card up and dropping it, shared with the rows),
 `src/app/components/GripIcon.tsx` and `src/app/rowControls.ts` (`dragGrip`).
 **Tested in:** `src/core/habit.test.ts`, `src/core/habitRest.test.ts` (limited rests), `src/core/due.test.ts` (a skip taken back), `src/core/penalty.test.ts`
 (what a skip costs), `src/app/useHabitRests.test.ts`, `src/app/components/TaskItem.test.tsx` (a skip from the row's menu turned down), `src/core/task.test.ts`, `src/app/useTasks.test.ts`, `src/app/components/UndoToast.test.tsx`,
-`src/app/components/HabitList.test.tsx`, `src/app/components/SettingsList.test.tsx`,
+`src/app/components/HabitList.test.tsx`, `src/app/components/SettingsPage.test.tsx`,
 `src/app/components/AddTaskForm.test.tsx`, `src/app/letterShortcut.test.ts` and
 `src/app/useLetterShortcut.test.ts` (`H` opens the sheet).

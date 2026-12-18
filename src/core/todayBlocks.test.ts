@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest'
+import { createList, moveToList, nestList } from './list'
+import { sortForDisplay, appendTask } from './order'
+import { setPriority } from './priority'
+import { addTag } from './tag'
+import { createTask, setDueDate, setDueTime, type Task } from './task'
+import {
+  DEFAULT_TODAY_RULES,
+  removeRulesTag,
+  renameRulesTag,
+  rulesInPlay,
+  setBlockList,
+  setBlockTag,
+  todayBlockOf,
+  type TodayRules,
+} from './todayBlocks'
+
+/* Today's blocks. LIST ids refer to wiki/views.md. */
+
+const NOW = new Date(2026, 8, 16, 12, 0)
+
+const due = (title: string, day = '2026-09-16'): Task => setDueDate(createTask(title, null, NOW), day)
+const blockOf = (task: Task, rules: TodayRules = DEFAULT_TODAY_RULES, lists: Parameters<typeof todayBlockOf>[1]['lists'] = []) =>
+  todayBlockOf(task, { rules, lists }, NOW)
+
+const overdue = due('taxes', '2026-09-14')
+const high = setPriority(due('call'), 'high')
+const timed = setDueTime(due('dentist'), '15:00')
+const low = setPriority(due('tidy'), 'low')
+
+describe('todayBlockOf', () => {
+  it('puts the overdue, the high priority and the timed in what must be done (LIST-28)', () => {
+    expect([overdue, high, timed].map((task) => blockOf(task))).toEqual(['must', 'must', 'must'])
+  })
+
+  it('puts the low priority in what is left for spare energy, and the rest between (LIST-28)', () => {
+    expect(blockOf(low)).toBe('spare')
+    expect(blockOf(due('write'))).toBe('nice')
+  })
+
+  it('keeps a task both blocks would take in what must be done (LIST-28)', () => {
+    expect(blockOf(setPriority(overdue, 'low'))).toBe('must')
+  })
+
+  it('leaves each kind out once its rule is off (LIST-30)', () => {
+    const none: TodayRules = {
+      must: { ...DEFAULT_TODAY_RULES.must, overdue: false, highPriority: false, timed: false },
+      spare: { ...DEFAULT_TODAY_RULES.spare, lowPriority: false },
+    }
+
+    expect([overdue, high, timed, low].map((task) => blockOf(task, none))).toEqual(['nice', 'nice', 'nice', 'nice'])
+  })
+
+  it('goes by a list, the lists inside it, and a tag however it is spelled (LIST-30)', () => {
+    const work = createList('Work', NOW)
+    const client = createList('Client', NOW)
+    const lists = nestList([work, client], client.id, work.id)
+    const rules = setBlockTag(setBlockList(DEFAULT_TODAY_RULES, 'must', work.id, true), 'spare', 'Someday', true)
+
+    expect(blockOf(moveToList(due('report'), work.id), rules, lists)).toBe('must')
+    expect(blockOf(moveToList(due('invoice'), client.id), rules, lists)).toBe('must')
+    expect(blockOf(addTag(due('read'), 'someday'), rules, lists)).toBe('spare')
+  })
+})
+
+describe('the rules', () => {
+  it('keep a list or a tag in one block at most (LIST-30)', () => {
+    const rules = setBlockList(setBlockList(DEFAULT_TODAY_RULES, 'must', 'work', true), 'spare', 'work', true)
+    expect([rules.must.lists, rules.spare.lists]).toEqual([[], ['work']])
+
+    const tagged = setBlockTag(setBlockTag(DEFAULT_TODAY_RULES, 'spare', 'home', true), 'must', 'Home', true)
+    expect([tagged.must.tags, tagged.spare.tags]).toEqual([['Home'], []])
+    expect(setBlockTag(tagged, 'must', 'home', false).must.tags).toEqual([])
+  })
+
+  it('follow a tag renamed or deleted, and stay the same when none named it (LIST-31)', () => {
+    const rules = setBlockTag(DEFAULT_TODAY_RULES, 'spare', 'someday', true)
+
+    expect(renameRulesTag(rules, 'Someday', 'later').spare.tags).toEqual(['later'])
+    expect(removeRulesTag(rules, 'Someday').spare.tags).toEqual([])
+    expect(renameRulesTag(rules, 'work', 'job')).toBe(rules)
+    expect(removeRulesTag(rules, 'work')).toBe(rules)
+  })
+
+  it('ask nothing about a feature switched off (FEAT-3)', () => {
+    const rules = setBlockTag(setBlockList(DEFAULT_TODAY_RULES, 'must', 'work', true), 'must', 'home', true)
+
+    expect(rulesInPlay(rules, ['lists']).must).toMatchObject({ lists: [], tags: ['home'] })
+    expect(rulesInPlay(rules, ['tags']).must).toMatchObject({ lists: ['work'], tags: [] })
+  })
+})
+
+describe('sorting Today', () => {
+  it('goes block by block, the overdue and the high priority first in each (LIST-28)', () => {
+    const tasks = [low, due('write'), timed, high, overdue].reduce<Task[]>((list, task) => appendTask(list, task), [])
+
+    expect(sortForDisplay(tasks, NOW, { rules: DEFAULT_TODAY_RULES, lists: [] }).map((task) => task.title)).toEqual([
+      'taxes',
+      'call',
+      'dentist',
+      'write',
+      'tidy',
+    ])
+  })
+})

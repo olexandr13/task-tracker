@@ -21,7 +21,7 @@ renamed, it is described, it is completed, it is moved, it is duplicated, it is 
 | `tags` | The tags it carries, in the order they were put on, or empty. See [Tags](tags.md). |
 | `listId` | The list it is filed under, by id, or nothing for one in no list — the Inbox. One at a time. See [Lists](lists.md). |
 | `reward` | The points each completion earns, or nothing. What completions already earned is kept apart from the task. See [Rewards](rewards.md). |
-| `urgent` | Whether it is marked urgent. An open urgent task floats to the top of the list. |
+| `priority` | How much it matters: `high`, `normal` or `low`. High floats up among the tasks still to do, low sinks. |
 | `timeGoal` | The minutes the task asks for, or nothing. See [Time goals](time-goals.md). |
 | `timeLog` | The sessions of time logged, oldest first, each to the second. Under a repeating task only the occurrence in play's count. See [Time goals](time-goals.md). |
 | `deletedAt` | When it went to the trash, or nothing while it is live. |
@@ -43,7 +43,7 @@ renamed, it is described, it is completed, it is moved, it is duplicated, it is 
   list's own day, so the next task never inherits a rule or a date unnoticed.
 - **TASK-7** New tasks join the end of the list.
 - **TASK-66** A **Plus** button opens a **sheet** for adding with every field the edit sheet has —
-  title, schedule, list, time, tags, urgent, reward, checklist and description (UI-54). The reward
+  title, schedule, list, time, tags, priority, reward, checklist and description (UI-54). The reward
   starts at the one set for new tasks, where there is one (RWD-45). Pressing **N**
   opens the same sheet from the keyboard on a task page (UI-55). On a wide screen the one-line box
   still adds a title in a hurry (TASK-4); on a phone the sheet is the only way in. In the sheet, **Enter** in the title (or the phone keyboard's Done/Return)
@@ -159,11 +159,12 @@ renamed, it is described, it is completed, it is moved, it is duplicated, it is 
 
 ## The list
 
-- **TASK-17** Overdue tasks float to the top, urgent next, and done tasks sink to the bottom. Urgent
-  is read inside a run rather than across the list, so an urgent task that is also overdue leads the
-  overdue rather than leaving them (TASK-60). Otherwise tasks still to do keep the order they were
-  put in — the order they were added, until one is moved — and marking one urgent, or a day turning
-  overdue, does not shuffle the rest inside their band.
+- **TASK-17** Overdue tasks float to the top, then the tasks of **high priority**, then the normal,
+  then the low, and done tasks sink to the bottom. Priority is read inside a run rather than across
+  the list, so a high priority task that is also overdue leads the overdue rather than leaving them
+  (TASK-60). Otherwise tasks still to do keep the order they were put in — the order they were added,
+  until one is moved — and changing one's priority, or a day turning overdue, does not shuffle the
+  rest inside their band. Today sorts this way inside each of its blocks (LIST-28).
 - **TASK-70** The done are ordered by **when they were finished, latest first**: ticking a task off
   sends it to the head of the done run, so the top of it says what has just been done. A done task
   from before anything recorded the moment (TASK-14) comes last of them. Where a view divides the
@@ -272,11 +273,11 @@ renamed, it is described, it is completed, it is moved, it is duplicated, it is 
   it, Space or Enter drops it, and Escape puts it back. Screen readers hear the task's title and its
   position as it moves.
 - **TASK-41** A task moves only within its own group — the groups TASK-17 draws among the tasks
-  still to do: urgent overdue, other overdue, urgent, and other to-do. A task can't be dropped among
-  any of the others, so a drag never lifts a task out of the Overdue run (TASK-68) or into it.
-  Marking a task urgent (or clearing the mark), or a day turning overdue (or a date moving so it is
-  no longer), is what moves it between them, and it goes back to its place in the order when it
-  returns. Habits draws no such bands, so there a card moves among every other habit (HAB-28).
+  still to do: overdue or not, and then high, normal or low priority; on Today, inside its block too
+  (LIST-28). A task can't be dropped among any of the others, so a drag never lifts a task out of the
+  Overdue run (TASK-68) or into it. Changing its priority, or a day turning overdue (or a date moving
+  so it is no longer), is what moves it between them, and it goes back to its place in the order when
+  it returns. Habits draws no such bands, so there a card moves among every other habit (HAB-28).
 - **TASK-71** **Done tasks are not dragged.** Their order is when they were finished (TASK-70),
   which no drag could change, so a done row has **no grip** and nothing can be dropped among the
   done. Completing a task takes it out of the reordering, and taking the tick back gives it its
@@ -294,7 +295,7 @@ renamed, it is described, it is completed, it is moved, it is duplicated, it is 
   (UI-31, UI-44) — on a woken wide-screen row (UI-53), and on a phone in the sheet as well
   (UI-48), adds a copy of the
   task carrying what it says: the same title, description, repeat rule, due date or day it starts
-  on (DUE-18), checklist items, tags, list, goal (GOAL-15), reward, urgent and time goal. A copy of
+  on (DUE-18), checklist items, tags, list, goal (GOAL-15), reward, priority and time goal. A copy of
   an inactive task is active (TASK-79).
 - **TASK-52** The copy is a task of its own — its own id, stamped as created now — and each item on
   its checklist is its own too, so changing one never changes the other.
@@ -305,35 +306,36 @@ renamed, it is described, it is completed, it is moved, it is duplicated, it is 
 - **TASK-54** The copy goes **just below the original**, among the tasks still to do (TASK-17). The
   original is left exactly as it was.
 
-## Urgent
+## Priority
 
-- **TASK-60** A task can be marked **urgent**. It is a label, not a ranking: the task is urgent or
-  it is not. Marking it floats it to the top of its **run** of tasks still to do (TASK-17) — of the
-  overdue, or of the rest, not out of the Overdue run and into the tasks above it (TASK-68) — and
-  changing it changes that field alone — same id, same completion record, same stored order — and
-  counts for nothing in any period's bar.
-- **TASK-61** A new task is **not urgent**. Most tasks need no mark until one is given. Clearing the
-  mark puts it back.
-- **TASK-62** Urgent is **shown only in details** — on the woken row's line of details, under every
-  row once **Show task details** is on (UI-42), a phone's included, and in a phone's sheet (UI-48). A resting row without
-  that option shows **no Urgent label**, and there is **no urgent control** on the row at rest
-  (unlike the date, checklist, time and reward). The one exception is an urgent task still to do,
-  which is marked out quietly on the row itself (TASK-64).
-- **TASK-63** Urgent is set from the **task's menu** — a single Urgent choice that toggles the mark,
-  tinted while it is on rather than ticked (UI-31) — from a **flag on the woken wide-screen row**
-  (UI-53), and on a phone from the sheet's row of icons as well (UI-63), as a flag that toggles the
-  same way — the mark read as **Urgent** under the flag itself. Every choice is saved as it is
-  made; there is nothing to confirm.
-- **TASK-64** A task still to do marked **urgent** is highlighted by a **thin amber bar on the left
+- **TASK-60** A task has a **priority**: **high**, **normal** or **low**. It moves the task inside its
+  **run** of tasks still to do (TASK-17) — among the overdue, or among the rest, not out of the Overdue
+  run and into the tasks above it (TASK-68) — high to the top of it and low to its end, and on Today
+  it says which block the task is in (LIST-28). Changing it changes that field alone — same id, same
+  completion record, same stored order — and it counts for nothing in any period's bar.
+- **TASK-61** A new task is **normal**. Most tasks need no other until one is given: high and low are
+  for the few worth telling apart, not a ranking every task has to be put through.
+- **TASK-62** A priority is **shown only in details**, and only when it is **not normal** — as *High
+  priority* or *Low priority* on the woken row's line of details, under every row once **Show task
+  details** is on (UI-42), a phone's included, and in a phone's sheet (UI-48). A resting row without
+  that option says nothing of it, and there is **no priority control** on the row at rest (unlike the
+  date, checklist, time and reward). The one exception is a high priority task still to do, which is
+  marked out quietly on the row itself (TASK-64).
+- **TASK-63** A priority is set from the **task's menu** — a **Priority** group of the three, the
+  task's own ticked (UI-31) — from a **flag on the woken wide-screen row** (UI-53), and from the sheet's
+  row of icons, when adding a task and on a phone (UI-63), with `High` or `Low` read under the flag.
+  The flag is tinted when the priority is not normal, and opens a panel of the three that closes on a
+  choice. Every choice is saved as it is made; there is nothing to confirm.
+- **TASK-64** A task still to do of **high priority** is highlighted by a **thin amber bar on the left
   of its row** — enough to catch the eye when scanning, not enough to turn the list into a column of
-  warnings. Done tasks lose the highlight.
+  warnings. Done tasks lose the highlight, and a low priority has none: it is there to be overlooked.
 
 ## Inactive
 
 - **TASK-76** A task can be made **inactive**: set aside for now, for something not relevant at the
   moment but worth keeping rather than deleting. It is set from the **task's menu** — an **Inactive**
   choice that toggles, tinted while it is on (UI-31) — from a **pause icon on the woken wide-screen
-  row** (UI-53), next to the urgent flag, and on a phone from the sheet's row of icons (UI-63), read as
+  row** (UI-53), next to the priority flag, and on a phone from the sheet's row of icons (UI-63), read as
   **Inactive** under the icon while it is on. Choosing it again makes the task active. Nothing else
   about the task changes — its day, rule, checklist, history and time stay as they were, so an
   active-again task is back as it was. A new task is active.
@@ -352,7 +354,7 @@ renamed, it is described, it is completed, it is moved, it is duplicated, it is 
 
 ---
 
-**Where it lives:** `src/core/task.ts` (the rules), `src/core/urgent.ts` (the mark), `src/core/completed.ts` (the spans done tasks are
+**Where it lives:** `src/core/task.ts` (the rules), `src/core/priority.ts` (the priority), `src/core/completed.ts` (the spans done tasks are
 divided into, and the days a repeating task was done on before — `pastCompletions`, `doneWork`, TASK-75), `src/app/view.ts` (`doneSpans` and `foldedSpans`: which spans each view divides them into, and which it folds away),
 `src/app/completionLabels.ts` (their headings and what an opened span says), `src/core/history.ts`
 (what is left to load, and whether a span holds all of its tasks), `src/app/useUnheldHistory.ts`
@@ -360,20 +362,20 @@ divided into, and the days a repeating task was done on before — `pastCompleti
 down and read back), `src/core/descriptionLists.ts` (lists, the same), `src/app/components/AddTaskForm.tsx`,
 `src/app/components/AddTaskSheet.tsx` (the detailed add sheet),
 `src/app/letterShortcut.ts` and `src/app/useLetterShortcut.ts` (`N` and `H` open the sheet),
-`TaskList.tsx`, `PastCompletionRow.tsx` (a day a repeating task was done on before, TASK-75), `TaskItem.tsx`, `TaskSheet.tsx` (a phone's look at a task), `UrgentToggle.tsx`, `src/core/inactive.ts` and `InactiveToggle.tsx` (inactive, TASK-76), `ContextMenu.tsx` (a task's menu), `TaskDescription.tsx`, `src/app/descriptionBox.ts` (the box a
+`TaskList.tsx`, `PastCompletionRow.tsx` (a day a repeating task was done on before, TASK-75), `TaskItem.tsx`, `TaskSheet.tsx` (a phone's look at a task), `PriorityPicker.tsx` (the priority panel), `src/core/inactive.ts` and `InactiveToggle.tsx` (inactive, TASK-76), `ContextMenu.tsx` (a task's menu), `TaskDescription.tsx`, `src/app/descriptionBox.ts` (the box a
 description is written in), `src/app/useTasks.ts`, `src/app/TasksScreen.tsx` (ordering), `src/app/useUndoToast.ts`
 and `UndoToast.tsx` (undo after a completion or a deletion), `src/core/order.ts`
-(where a task sits, moving it, where a copy goes, and `sortForDisplay` — overdue above, urgent next, done below, latest finished first among them),
+(where a task sits, moving it, where a copy goes, and `sortForDisplay` — overdue above, then by priority, done below, latest finished first among them),
 `src/core/due.ts` (`splitOverdue`, the two runs still to do), `src/app/dueLabels.ts` (the Overdue heading)
 and `src/app/completionLabels.ts` (the Done one),
 `src/app/components/TaskDragAndDrop.tsx`,
 `src/app/taskDrop.ts`, `src/app/components/SortableTasks.tsx`, `src/app/useSortableTask.ts` and
 `src/app/dragSensors.ts` (dragging, and what it leaves to a text box or a checklist).
 
-**Tested in:** `src/core/task.test.ts`, `src/core/urgent.test.ts`, `src/core/inactive.test.ts`, `src/core/completed.test.ts`, `src/core/emphasis.test.ts`, `src/core/descriptionLists.test.ts`,
+**Tested in:** `src/core/task.test.ts`, `src/core/priority.test.ts`, `src/core/inactive.test.ts`, `src/core/completed.test.ts`, `src/core/emphasis.test.ts`, `src/core/descriptionLists.test.ts`,
 `src/core/order.test.ts`, `src/app/taskDrop.test.ts` (what a drop does), `src/app/components/TaskList.test.tsx` (what a list says, folding its spans, and the days a repeating task was done on before),
 `src/app/view.test.ts` (which spans each view uses and folds), `src/core/history.test.ts`,
 `src/app/useUnheldHistory.test.ts`,
-`src/app/components/TaskItem.test.tsx` (the row, and its menu), `src/app/components/UrgentToggle.test.tsx`,
+`src/app/components/TaskItem.test.tsx` (the row, and its menu), `src/app/components/PriorityPicker.test.tsx`,
 `src/app/components/AddTaskForm.test.tsx` (the one-line box and the detailed sheet),
 `src/app/letterShortcut.test.ts` and `src/app/useLetterShortcut.test.ts` (`N` and `H` open the sheet).

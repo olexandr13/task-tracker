@@ -24,6 +24,7 @@ function setup(
   modesOpen = true,
   organizeOpen = true,
   reflectOpen = true,
+  settingsOpen = false,
 ) {
   const onChange = vi.fn()
   const onListsOpenChange = vi.fn()
@@ -31,6 +32,7 @@ function setup(
   const onModesOpenChange = vi.fn()
   const onOrganizeOpenChange = vi.fn()
   const onReflectOpenChange = vi.fn()
+  const onSettingsOpenChange = vi.fn()
   render(
     <SideNav
       view={view}
@@ -40,6 +42,7 @@ function setup(
       modesOpen={modesOpen}
       organizeOpen={organizeOpen}
       reflectOpen={reflectOpen}
+      settingsOpen={settingsOpen}
       dimmed={dimmed}
       onChange={onChange}
       onListsOpenChange={onListsOpenChange}
@@ -47,6 +50,7 @@ function setup(
       onModesOpenChange={onModesOpenChange}
       onOrganizeOpenChange={onOrganizeOpenChange}
       onReflectOpenChange={onReflectOpenChange}
+      onSettingsOpenChange={onSettingsOpenChange}
     />,
   )
   return {
@@ -57,6 +61,7 @@ function setup(
     onModesOpenChange,
     onOrganizeOpenChange,
     onReflectOpenChange,
+    onSettingsOpenChange,
   }
 }
 
@@ -78,7 +83,8 @@ describe('SideNav', () => {
   it('groups the work, what pushes it along, Organize and Reflect, with each mode under Modes, Tags and the notes under Organize, Balance, the activity log and the journal under Reflect, none for any one tag or goal and none for More (UI-30, UI-45, UI-81, UI-83, TAG-17, GOAL-16, RWD-19, LST-13, MODE-1, MODE-7, NOTE-1, BAL-1, ACT-1, JRN-1)', () => {
     setup('today')
 
-    const folds = [foldButton(), rewardsFoldButton(), modesFoldButton(), organizeFoldButton(), reflectFoldButton()]
+    const settingsFoldButton = screen.getByRole('button', { name: 'Show settings pages' })
+    const folds = [foldButton(), rewardsFoldButton(), modesFoldButton(), organizeFoldButton(), reflectFoldButton(), settingsFoldButton]
     const entries = screen.getAllByRole('button').filter((button) => !folds.includes(button))
     expect(entries.map((button) => button.textContent)).toEqual([
       'Today',
@@ -127,6 +133,7 @@ describe('SideNav', () => {
         modesOpen
         organizeOpen
         reflectOpen
+        settingsOpen={false}
         notices={2}
         onChange={vi.fn()}
         onListsOpenChange={vi.fn()}
@@ -134,6 +141,7 @@ describe('SideNav', () => {
         onModesOpenChange={vi.fn()}
         onOrganizeOpenChange={vi.fn()}
         onReflectOpenChange={vi.fn()}
+        onSettingsOpenChange={vi.fn()}
       />,
     )
     expect(screen.getByRole('button', { name: 'Notifications, 2 waiting' }).textContent).toBe('Notifications2')
@@ -540,12 +548,14 @@ describe('SideNav', () => {
           modesOpen
           organizeOpen
           reflectOpen
+          settingsOpen={false}
           onChange={vi.fn()}
           onListsOpenChange={vi.fn()}
           onRewardsOpenChange={vi.fn()}
           onModesOpenChange={vi.fn()}
           onOrganizeOpenChange={vi.fn()}
           onReflectOpenChange={vi.fn()}
+          onSettingsOpenChange={vi.fn()}
         />
       </FeaturesContext>,
     )
@@ -572,12 +582,14 @@ describe('SideNav', () => {
             modesOpen={false}
             organizeOpen={false}
             reflectOpen={false}
+            settingsOpen={false}
             onChange={vi.fn()}
             onListsOpenChange={vi.fn()}
             onRewardsOpenChange={vi.fn()}
             onModesOpenChange={vi.fn()}
             onOrganizeOpenChange={vi.fn()}
             onReflectOpenChange={vi.fn()}
+            onSettingsOpenChange={vi.fn()}
           />
         </FeaturesContext>,
       )
@@ -649,5 +661,32 @@ describe('SideNav', () => {
       'Trash', '—',
       'Settings',
     ])
+  })
+})
+
+describe('Settings and its pages (UI-35)', () => {
+  const settingsOnly = (view: View, open: boolean) => setup(view, [], true, false, true, true, true, true, open)
+
+  it('folds its pages away until asked, and says so', async () => {
+    const { user, onSettingsOpenChange } = settingsOnly('settings/today', false)
+
+    // Folded, Settings stands for whichever of its pages is open.
+    expect(screen.getByRole('button', { name: 'Settings' }).getAttribute('aria-current')).toBe('page')
+    expect(screen.queryByRole('button', { name: 'Appearance' })).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'Show settings pages' }))
+    expect(onSettingsOpenChange).toHaveBeenCalledWith(true)
+  })
+
+  it('lists them under it once open, marking the one you are on', async () => {
+    const { user, onChange } = settingsOnly('settings/today', true)
+    const pages = within(screen.getByRole('list', { name: 'Settings' })).getAllByRole('button')
+
+    expect(pages.map((page) => page.textContent)).toEqual(['Account', 'Today’s blocks', 'Features', 'Appearance', 'Contact'])
+    expect(pages.map((page) => page.getAttribute('aria-current'))).toEqual([null, 'page', null, null, null])
+    expect(screen.getByRole('button', { name: 'Settings' }).getAttribute('aria-current')).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'Features' }))
+    expect(onChange).toHaveBeenCalledWith('settings/features')
   })
 })

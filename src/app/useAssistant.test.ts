@@ -245,24 +245,24 @@ describe('useAssistant', () => {
       return { held, tasks }
     }
 
-    /** A source whose model makes the urgent its call, then answers. */
-    const urgentThenAnswer = (...[, , , tools]: Parameters<Ask>) => {
-      tools?.run([{ name: 'update_task', args: { task_id: 'aaaaaaaa', urgent: true } }])
-      return Promise.resolve('Made it urgent.')
+    /** A source whose model makes the priority its call, then answers. */
+    const raiseThenAnswer = (...[, , , tools]: Parameters<Ask>) => {
+      tools?.run([{ name: 'update_task', args: { task_id: 'aaaaaaaa', priority: 'high' } }])
+      return Promise.resolve('Made it a high priority.')
     }
 
     it('lets the answer change the tasks, and keeps what it changed with it', async () => {
-      const gemini = source(urgentThenAnswer)
+      const gemini = source(raiseThenAnswer)
       const { held, tasks } = holder()
       const { result } = renderHook(() => useAssistant(sources(gemini), repository(chatting('k', [])).device))
 
-      await act(async () => { expect(await result.current.ask(DATA, 'Make the bank urgent', NOW, tasks)).toBe(true) })
+      await act(async () => { expect(await result.current.ask(DATA, 'Make the bank a high priority', NOW, tasks)).toBe(true) })
 
-      expect(held.tasks[0]?.urgent).toBe(true)
+      expect(held.tasks[0]?.priority).toBe('high')
       expect(gemini.ask.mock.calls[0]?.[3]?.tools.map((tool) => tool.name)).toEqual(['update_task', 'create_task', 'delete_task'])
       const answer = kept(result.current.chats)[1]
-      expect(answer?.text).toBe('Made it urgent.')
-      expect(answer?.edits?.edits).toEqual([{ kind: 'urgent', taskId: BANK.id, title: 'Call the bank', value: 'yes' }])
+      expect(answer?.text).toBe('Made it a high priority.')
+      expect(answer?.edits?.edits).toEqual([{ kind: 'priority', taskId: BANK.id, title: 'Call the bank', value: 'high' }])
     })
 
     it('gives the model no tools when asked without the tasks', async () => {
@@ -273,12 +273,12 @@ describe('useAssistant', () => {
     })
 
     it('reminds the model in later turns of what an answer changed', async () => {
-      const gemini = source(urgentThenAnswer)
+      const gemini = source(raiseThenAnswer)
       const { tasks } = holder()
       const { result } = renderHook(() => useAssistant(sources(gemini), repository(chatting('k', [])).device))
 
       // Asked now: an answer counts on the day it arrives (AI-12).
-      await act(async () => { await result.current.ask(DATA, 'Make it urgent', new Date(), tasks) })
+      await act(async () => { await result.current.ask(DATA, 'Make it a high priority', new Date(), tasks) })
       await act(async () => { await result.current.ask(DATA, 'Thanks', new Date(), tasks) })
 
       expect(gemini.ask.mock.calls[1]?.[2][1]?.text).toContain('[Tasks changed in this turn:')
@@ -286,15 +286,15 @@ describe('useAssistant', () => {
 
     it('takes the changes back on Undo, marking them undone, and refuses once the tasks have changed since', async () => {
       const { held, tasks } = holder()
-      const { result } = renderHook(() => useAssistant(sources(source(urgentThenAnswer)), repository(chatting('k', [])).device))
-      await act(async () => { await result.current.ask(DATA, 'Make it urgent', NOW, tasks) })
+      const { result } = renderHook(() => useAssistant(sources(source(raiseThenAnswer)), repository(chatting('k', [])).device))
+      await act(async () => { await result.current.ask(DATA, 'Make it a high priority', NOW, tasks) })
       const chatId = result.current.chats.openId ?? ''
       const at = kept(result.current.chats)[1]?.at ?? ''
 
       // Changed by hand since: nothing is taken back.
       held.tasks = held.tasks.map((task) => ({ ...task, title: 'Call the bank today' }))
       act(() => { expect(result.current.undoEdits(chatId, at, tasks, NOW)).toBe(false) })
-      expect(held.tasks[0]?.urgent).toBe(true)
+      expect(held.tasks[0]?.priority).toBe('high')
 
       held.tasks = held.tasks.map((task) => ({ ...task, title: 'Call the bank' }))
       act(() => { expect(result.current.undoEdits(chatId, at, tasks, NOW)).toBe(true) })
@@ -304,13 +304,13 @@ describe('useAssistant', () => {
 
     it('keeps the question and what was changed when the model fails after changing tasks', async () => {
       const gemini = source((_key, _instructions, _messages, tools) => {
-        tools?.run([{ name: 'update_task', args: { task_id: 'aaaaaaaa', urgent: true } }])
+        tools?.run([{ name: 'update_task', args: { task_id: 'aaaaaaaa', priority: 'high' } }])
         return Promise.reject(new AssistantError('busy', 'High demand.'))
       })
       const { tasks } = holder()
       const { result } = renderHook(() => useAssistant(sources(gemini), repository(chatting('k', [])).device))
 
-      await act(async () => { expect(await result.current.ask(DATA, 'Make it urgent', NOW, tasks)).toBe(true) })
+      await act(async () => { expect(await result.current.ask(DATA, 'Make it a high priority', NOW, tasks)).toBe(true) })
 
       expect(result.current.problem?.failure).toBe('busy')
       expect(kept(result.current.chats).map((message) => message.role)).toEqual(['user', 'model'])
@@ -323,7 +323,7 @@ describe('useAssistant', () => {
         (_key, _instructions, _messages, tools) =>
           new Promise((resolve) => {
             answers.push(() => {
-              tools?.run([{ name: 'update_task', args: { task_id: 'aaaaaaaa', urgent: true } }])
+              tools?.run([{ name: 'update_task', args: { task_id: 'aaaaaaaa', priority: 'high' } }])
               resolve('Done.')
             })
           }),
@@ -331,7 +331,7 @@ describe('useAssistant', () => {
       const { tasks } = holder()
       const { result } = renderHook(() => useAssistant(sources(gemini), repository(chatting('k', BEFORE)).device))
 
-      act(() => { void result.current.ask(DATA, 'Make it urgent', NOW, tasks) })
+      act(() => { void result.current.ask(DATA, 'Make it a high priority', NOW, tasks) })
       act(() => { result.current.clear() })
       await act(async () => {
         answers[0]?.()

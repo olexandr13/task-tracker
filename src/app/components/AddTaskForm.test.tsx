@@ -221,7 +221,8 @@ describe('AddTaskSheet', () => {
     const open = within(sheet)
 
     await user.type(open.getByRole('textbox', { name: 'Add task' }), 'file taxes')
-    await user.click(open.getByRole('button', { name: /^Urgent for/ }))
+    await user.click(open.getByRole('button', { name: /^Priority for/ }))
+    await user.click(screen.getByRole('button', { name: 'High' }))
     await user.click(open.getByRole('button', { name: 'Add task' }))
 
     expect(onAdd).toHaveBeenCalledWith(
@@ -231,7 +232,7 @@ describe('AddTaskSheet', () => {
       null,
       [],
       null,
-      expect.objectContaining({ urgent: true, description: '', reward: null, timeGoal: null }),
+      expect.objectContaining({ priority: 'high', description: '', reward: null, timeGoal: null }),
     )
   })
 
@@ -248,7 +249,7 @@ describe('AddTaskSheet', () => {
       null,
       [],
       null,
-      expect.objectContaining({ description: '', reward: null, urgent: false }),
+      expect.objectContaining({ description: '', reward: null, priority: 'normal' }),
     )
   })
 

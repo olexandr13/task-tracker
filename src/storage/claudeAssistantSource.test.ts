@@ -104,17 +104,17 @@ describe('claudeAssistantSource', () => {
     const calling = message(
       [
         { type: 'thinking', thinking: '', signature: 'sig' },
-        { type: 'tool_use', id: 'toolu_1', name: 'update_task', input: { task_id: 'aaaaaaaa', urgent: true } },
+        { type: 'tool_use', id: 'toolu_1', name: 'update_task', input: { task_id: 'aaaaaaaa', priority: 'high' } },
       ],
       'tool_use',
     )
     const fetch = vi.fn().mockResolvedValueOnce(reply(200, calling)).mockResolvedValueOnce(reply(200, ANSWER))
     vi.stubGlobal('fetch', fetch)
-    const run = vi.fn(() => [{ changed: ['urgent'] }])
+    const run = vi.fn(() => [{ changed: ['priority'] }])
 
     expect((await claudeAssistantSource.ask('k', '', HI, { tools: TOOLS, run }, HAIKU)).text).toBe('- Walk\n- Read')
 
-    expect(run).toHaveBeenCalledWith([{ name: 'update_task', args: { task_id: 'aaaaaaaa', urgent: true } }])
+    expect(run).toHaveBeenCalledWith([{ name: 'update_task', args: { task_id: 'aaaaaaaa', priority: 'high' } }])
     const [first, second] = sent(fetch)
     expect(first?.body).toMatchObject({
       tools: [{ name: 'update_task', description: 'Changes a task.', input_schema: { type: 'object', properties: {} } }],
@@ -124,7 +124,7 @@ describe('claudeAssistantSource', () => {
     expect(second?.body.messages).toEqual([
       { role: 'user', content: 'hi' },
       { role: 'assistant', content: calling.content },
-      { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'toolu_1', content: '{"changed":["urgent"]}' }] },
+      { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'toolu_1', content: '{"changed":["priority"]}' }] },
     ])
   })
 

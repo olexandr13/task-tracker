@@ -3,7 +3,7 @@ import { InvalidDayError, InvalidTimeOfDayError, toLocalDay } from './day'
 import { skipOccurrence } from './due'
 import { InvalidRepeatError, type Repeat } from './repeat'
 import { setReward } from './reward'
-import { setUrgent } from './urgent'
+import { setPriority } from './priority'
 import { addTag } from './tag'
 import { EmptyTitleError } from './title'
 import {
@@ -951,8 +951,8 @@ describe('reopening a missed occurrence', () => {
 })
 
 describe('duplicateTask', () => {
-  it('copies what the task says: title, description, rule, due date, checklist, tags, reward and urgent (TASK-51)', () => {
-    const task = setUrgent(
+  it('copies what the task says: title, description, rule, due date, checklist, tags, reward and priority (TASK-51)', () => {
+    const task = setPriority(
       setReward(
         addTag(
           setDueDate(addSubtask(setDescription(createTask('pack', null, NOW), 'for the trip'), 'socks', NOW), '2026-09-20'),
@@ -960,7 +960,7 @@ describe('duplicateTask', () => {
         ),
         3,
       ),
-      true,
+      'high',
     )
     const copy = duplicateTask(task, LATER)
 
@@ -970,7 +970,7 @@ describe('duplicateTask', () => {
     expect(copy.subtasks.map((subtask) => subtask.title)).toEqual(['socks'])
     expect(copy.tags).toEqual(['travel'])
     expect(copy.reward).toBe(3)
-    expect(copy.urgent).toBe(true)
+    expect(copy.priority).toBe('high')
     expect(duplicateTask(createTask('stretch', DAILY, MON_14), TUE_15).repeat).toEqual(DAILY)
   })
 

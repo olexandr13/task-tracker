@@ -52,8 +52,9 @@ every mode is (MODE-9); what it has already said is each device's own.
 
 ## What it points at
 
-- **NUDGE-4** The nudge names **the task Today already leads with** — the overdue first, then
-  urgent, then wherever the owner put it in the list. Importance is read from the list rather than
+- **NUDGE-4** The nudge names **the task Today already leads with** — what must be done before what is
+  nice to do (LIST-28), and inside that the overdue first, then by priority, then wherever the owner
+  put it in the list. Importance is read from the list rather than
   measured afresh: the top of Today is what the app has been saying matters all along, and a nudge
   that disagreed with the screen behind it would be one more thing to weigh. This is the other end
   of [Just one](just-one.md), which picks the *easiest* open task, because there the point is to

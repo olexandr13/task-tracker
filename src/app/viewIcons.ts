@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react'
+import { AccountIcon } from './components/AccountIcon'
 import { ActivityIcon } from './components/ActivityIcon'
 import { AreasIcon } from './components/AreasIcon'
 import { AssistantIcon } from './components/AssistantIcon'
@@ -8,6 +9,7 @@ import { CalendarIcon } from './components/CalendarIcon'
 import { CalmIcon } from './components/CalmIcon'
 import { CheckInIcon } from './components/CheckInIcon'
 import { CasesIcon } from './components/CasesIcon'
+import { ContactIcon } from './components/ContactIcon'
 import { FolderIcon } from './components/FolderIcon'
 import { GiftIcon } from './components/GiftIcon'
 import { HistoryIcon } from './components/HistoryIcon'
@@ -26,6 +28,7 @@ import { RepeatIcon } from './components/RepeatIcon'
 import { SettingsIcon } from './components/SettingsIcon'
 import { SlidersIcon } from './components/SlidersIcon'
 import { StarIcon } from './components/StarIcon'
+import { SunIcon } from './components/SunIcon'
 import { SunriseIcon } from './components/SunriseIcon'
 import { TargetIcon } from './components/TargetIcon'
 import { TagIcon } from './components/TagIcon'
@@ -82,6 +85,11 @@ export const VIEW_ICONS: Record<FixedView, ViewIcon> = {
   notifications: BellIcon,
   trash: TrashIcon,
   settings: SettingsIcon,
+  'settings/account': AccountIcon,
+  'settings/today': CalendarIcon,
+  'settings/features': SlidersIcon,
+  'settings/appearance': SunIcon,
+  'settings/contact': ContactIcon,
 }
 
 /**

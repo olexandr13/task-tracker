@@ -319,6 +319,12 @@ changes shape.
   `localStorage`, so the page opens in the right language at once, before the account has loaded. An
   account that turns out to differ from the copy reloads the page in its language. It is **in the
   backup** (BAK-28).
+- **STORE-74** The **rules dividing Today into blocks** (LIST-30) are kept in the account as **one
+  record**, `preferences/today`, under **its own version**, so a phone and a desktop ask for the same
+  things first. **No record is the app's own rules**. A record the app cannot read is read as none
+  (STORE-7). It is readable and writable by the account alone (STORE-17). A guest's is kept in the
+  browser (STORE-37) and moved in on signing in, only where the account has none of its own (STORE-38).
+  It is **in the backup** (BAK-29). Which blocks are folded is this device's instead (STORE-30).
 
 ## XP
 
@@ -392,7 +398,7 @@ changes shape.
   bonuses, what a point is worth, what Cases asks and the reward new tasks start with, with it
   (STORE-41, STORE-42, STORE-43, STORE-48, STORE-58), the warm-up
   (STORE-44), Procrastination mode (STORE-45), the nudge's setting (STORE-46), the feature
-  switches (STORE-56), the limit on rests (STORE-63) and where XP stands (STORE-64) are kept in this browser's `localStorage`, under the same versioned shapes as the account's (STORE-4, STORE-24,
+  switches (STORE-56), the limit on rests (STORE-63), the rules for Today's blocks (STORE-74) and where XP stands (STORE-64) are kept in this browser's `localStorage`, under the same versioned shapes as the account's (STORE-4, STORE-24,
   STORE-27, STORE-34). A ledger kept before there were bonuses, or before a point had a value, holds
   none of them, rather than being unreadable for the lack of one. Nothing is sent to the account or any other device. A refresh or another tab
   on the same address sees the same records. There is nothing to sync, so the sync notice stays
@@ -400,15 +406,15 @@ changes shape.
 - **STORE-38** The first time a Google account is open here online after guest data was kept, that
   data is **moved into the account** — tasks, lists, goals, tags, prizes, Balance categories, areas of life, the activity
   log, the journal, points earned, redemptions, the bonuses, what a point is worth, the reward new tasks start
-  with, the warm-up, the nudge's setting, the check-in's, the feature switches, the limit on rests and where XP stands — added alongside
+  with, the warm-up, the nudge's setting, the check-in's, the feature switches, the limit on rests, the rules for Today's blocks and where XP stands — added alongside
   what the account already has, without overwriting tasks it already holds (STORE-20), or a bonus,
-  point value, reward for new tasks, warm-up, nudge, check-in, switches, limit on rests or XP it has already begun, then forgotten by the browser. A warm-up begun as guest keeps the day it began on, so
+  point value, reward for new tasks, warm-up, nudge, check-in, switches, limit on rests, rules for Today or XP it has already begun, then forgotten by the browser. A warm-up begun as guest keeps the day it began on, so
   signing in does not start its month again (WARM-10). A move that fails, offline say, is tried again next time.
 
 ## Kept on this device
 
 - **STORE-30** How the task views are shown — the View options (UI-41), also set from Settings →
-  Appearance (UI-42) — is kept in this browser's
+  Appearance (UI-42), and which blocks of Today are folded (LIST-29) — is kept in this browser's
   `localStorage`, **not in the account**: a phone and a desktop have different room, so each is set
   its own way. The options are there the moment the app opens, offline too. They have **their own
   version**, apart from everything else's. Options the app cannot read — an unknown version, or
@@ -417,18 +423,18 @@ changes shape.
   refuses storage keeps them for as long as the page is open.
 - **STORE-31** How the sidebar is laid out — whether the lists under Lists (LST-26), the pages
   under Rewards (RWD-19), Tags and Notes under Organize (UI-81), the modes under Modes
-  (MODE-7) and Balance, Areas of life, the Activity log, the Journal and the Assistant under Reflect (UI-83) are folded — is kept the same way, and
+  (MODE-7) and Balance, Areas of life, the Activity log, the Journal and the Assistant under Reflect (UI-83), and Settings' pages (UI-35) are folded — is kept the same way, and
   for the same reasons: in this
   browser's `localStorage`, not in the account, under a version of its own, read at once when the
-  app opens, and back to the default — unfolded — when it cannot be read. A layout saved before
+  app opens, and back to the default — unfolded, but for Settings — when it cannot be read. A layout saved before
   there were pages under Rewards, before the modes were listed, before Organize, or before Reflect,
-  is read as leaving those open.
-- **STORE-57** What is **folded on Settings** — its sections, and a feature's own settings under
-  its switch (UI-35, FEAT-10) — is kept the same way as the sidebar's layout (STORE-31): in this
+  is read as leaving those open, and one from before Settings had pages as leaving them folded.
+- **STORE-57** What is **folded on Settings** — a feature's own settings under
+  its switch (FEAT-10) — is kept the same way as the sidebar's layout (STORE-31): in this
   browser's `localStorage`, under a version of its own, read at once when the app opens. Only what
-  has been folded or unfolded is kept, so a part of Settings added later starts as it should — a
-  section open, a feature's settings folded — without a new version; a part Settings no longer has
-  is read past. A layout that cannot be read is no layout: everything as it starts.
+  has been folded or unfolded is kept, so a part of Settings added later starts as it should —
+  folded — without a new version; a part Settings no longer has, as the sections it had before it had
+  pages, is read past. A layout that cannot be read is no layout: everything as it starts.
 - **STORE-70** The **journal's layout** — the order of its sections and which are folded (JRN-11,
   JRN-12) — is kept the same way as Settings' folds (STORE-57): in this browser's `localStorage`,
   not in the account, under a version of its own, read at once when the app opens, so no card moves
@@ -531,7 +537,8 @@ changes shape.
   could be skipped, before a task could carry a priority, before priority became a single urgent
   mark, before a task had an hour or a picked start day, before a session carried a comment,
   before a task could serve a goal, before the days a task was put off on were kept (DUE-28), before a task could be
-  inactive (TASK-76), and before a checklist item could be optional (CHK-33). The order step keeps each task where it was: the saved list was already in
+  inactive (TASK-76), before a checklist item could be optional (CHK-33), and before the urgent mark
+  became a priority again (TASK-60). The order step keeps each task where it was: the saved list was already in
   order. Tasks saved before due dates have no day. A repeating task saved before history was kept
   starts its history with the day of its last completion, the one day anything remembers. Tasks
   saved before tags have none, tasks saved before rewards have no reward, so none of what they
@@ -541,7 +548,8 @@ changes shape.
   becomes urgent; low and medium do not. Tasks saved before goals serve none. Tasks saved before
   put-offs were kept start as never put off: nothing remembers the times they were. Tasks saved
   before a task could be inactive are active. Checklist items saved before one could be optional are
-  all required.
+  all required. A task marked urgent has a high priority, and every other a normal one: none is low
+  until it is made so.
 - **STORE-7** Data in a version the app does not recognise, or that cannot be parsed at all, is
   **ignored with a warning** rather than crashing, and left as it is: a task the app cannot read is
   not shown, and never overwritten or deleted by it.

@@ -1,4 +1,4 @@
-/** The flag that marks a task urgent. */
+/** The flag that gives a task its priority. */
 export function FlagIcon({ className }: { className?: string }) {
   return (
     <svg

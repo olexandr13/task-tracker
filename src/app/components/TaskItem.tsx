@@ -20,6 +20,7 @@ import {
   isOverdue,
   isSkippedToday,
   isTimeGoalReached,
+  PRIORITIES,
   listOf,
   pickableDays,
   restsOf,
@@ -35,6 +36,7 @@ import {
   type LocalDay,
   type LocalTime,
   type Task,
+  type TodayBlock,
   type TimeEntryChange,
   type TimeEntryId,
 } from '../../core'
@@ -65,7 +67,7 @@ import { useRefusal } from '../useRefusal'
 import { isHeldInPlace } from '../useLongPress'
 import { usePhoneLayout } from '../usePhoneLayout'
 import { useRowSwipe } from '../useRowSwipe'
-import { useSortableTask } from '../useSortableTask'
+import { dragGroupOf, useSortableTask } from '../useSortableTask'
 import type { TaskActions } from '../taskActions'
 import type { TaskTimer } from '../useTaskTimer'
 import { VIEW_LABELS, type RevealPart } from '../view'
@@ -79,7 +81,6 @@ import { ContextMenu, type ContextMenuEntry } from './ContextMenu'
 import { DueChoices } from './DueChoices'
 import { DueTimeChoices } from './DueTimeChoices'
 import { DuplicateIcon } from './DuplicateIcon'
-import { FlagIcon } from './FlagIcon'
 import { FloatingPanel } from './FloatingPanel'
 import { FolderIcon } from './FolderIcon'
 import { GripIcon } from './GripIcon'
@@ -99,13 +100,13 @@ import { TagPicker } from './TagPicker'
 import { TaskDescription } from './TaskDescription'
 import { TaskSheet } from './TaskSheet'
 import { TimePicker } from './TimePicker'
-import { UrgentToggle } from './UrgentToggle'
+import { PriorityPicker } from './PriorityPicker'
 import { InactiveToggle } from './InactiveToggle'
 import { PauseIcon } from './PauseIcon'
 import { t } from '../language'
 import { tagColorOf, useTagColors } from '../tagColors'
 import { tagChipTone } from '../tagTones'
-import { describeChecklistDone, forTask, TASK_WORDS } from '../taskLabels'
+import { describeChecklistDone, describePriority, forTask, PRIORITY_WORDS, TASK_WORDS } from '../taskLabels'
 
 interface TaskItemProps {
   task: Task
@@ -120,6 +121,14 @@ interface TaskItemProps {
   dimmed?: boolean
   /** Give the focused row extra space from its neighbours (JUST-5). */
   emphasized?: boolean
+  /** The block of Today the row is drawn in, which it is dragged inside of (LIST-28). */
+  block?: TodayBlock | null
+  /**
+   * Folded away with its block (LIST-29). The row is still there, only not shown:
+   * given a low priority from its own sheet, a task lands in the folded block,
+   * and the sheet open on it has to stay.
+   */
+  hidden?: boolean
   /** What the row can do to its task. */
   actions: TaskActions
   /** The screen's timer, when one is offered for logging time by running a clock. */
@@ -166,7 +175,7 @@ const slot = 'flex w-6 shrink-0 items-center'
  * rest row shows tinted marks for what is set (UI-50). The list
  * and the tags have no slot anywhere: a task is filed and tagged from its menu,
  * or on a phone from that sheet as well — and tags have no resting mark there
- * either (TAG-16). Urgent is the same: set from the menu
+ * either (TAG-16). A priority is the same: given from the menu
  * or the sheet, never a control on the resting row (TASK-62).
  */
 const lineColumns =
@@ -177,7 +186,7 @@ const lineColumns =
  * task rather than part of what it says, the size of the details beside it.
  */
 const chip = 'max-w-28 min-w-0 truncate rounded-full px-1.5'
-/** A label's own grey: an urgent mark's, a tag's with no colour (TAG-26). */
+/** A label's own grey: a tag's with no colour (TAG-26). */
 const chipPlain = 'bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400'
 
 /**
@@ -207,6 +216,8 @@ export function TaskItem({
   showDetails = false,
   dimmed = false,
   emphasized = false,
+  block = null,
+  hidden = false,
   actions,
   timer,
   revealed = null,
@@ -223,7 +234,7 @@ export function TaskItem({
   // Every goal there is, to link the task to (GOAL-13).
   const goals = useKnownGoals()
   const done = isComplete(task, now)
-  const urgent = !done && task.urgent
+  const pressing = !done && task.priority === 'high'
   const checklist = countSubtasks(task, now)
   // The time that counts for the occurrence in play; once it meets the goal the
   // box invites a tick, and ticking it is still the owner's to do.
@@ -297,7 +308,7 @@ export function TaskItem({
   const row = useRef<HTMLLIElement>(null)
   const line = useRef<HTMLDivElement>(null)
   const { setNodeRef, setActivatorNodeRef, listeners, attributes, isDragging, transform, transition } =
-    useSortableTask(task, now)
+    useSortableTask(task, now, dragGroupOf(task, now, block))
   // The tick this row turned down, its checklist still having a part to do
   // (CHK-11). Every way of ticking the task off goes through it, so the row
   // answers the same however it was asked.
@@ -372,12 +383,12 @@ export function TaskItem({
   const count = detailed && checklisted ? `${String(checklist.done)}/${String(checklist.total)}` : null
   const time = detailed && timed ? timeLabel(' · ') : null
   const points = detailed ? rewardLabel : null
-  // Urgent and Inactive are read in details alone; the row's fade says inactive at rest (TASK-78).
-  const markNames = [...(task.urgent ? [TASK_WORDS.urgent] : []), ...(task.inactive ? [TASK_WORDS.inactive] : [])]
-  const urgentLabel = detailed && markNames.length > 0 ? markNames.join(' · ') : null
+  // The priority and Inactive are read in details alone; the row's fade says inactive at rest (TASK-78).
+  const markNames = [describePriority(task.priority), task.inactive ? TASK_WORDS.inactive : null].filter((name) => name !== null)
+  const marksLabel = detailed && markNames.length > 0 ? markNames.join(' · ') : null
   // On a phone, marks for what the task carries — set ones only, not buttons.
   // A tap on them is a tap on the row and opens the sheet. Tags have none: they
-  // live in the sheet, as urgent does (TAG-16, TASK-62).
+  // live in the sheet, as the priority does (TAG-16, TASK-62).
   const marks =
     phone && (scheduled || timed || rewarded || checklisted || described)
       ? {
@@ -468,15 +479,18 @@ export function TaskItem({
     // The same quick choices as the date panel; Select date opens that panel, calendar and all, where the menu
     // was. A repeating task done for now has no day to offer, and then the row is left out (DUE-27).
     ...(dateIcons.length === 0 ? [] : [{ group: TASK_WORDS.date, icons: dateIcons }]),
-    // A mark that is on or off, not one of a set: tinted rather than ticked, so it
-    // starts where Duplicate and Tags start (UI-31).
+    // One of three, so ticked as the lists are; no glyphs, the heading saying what they are (TASK-63).
     {
-      label: TASK_WORDS.urgent,
-      icon: <FlagIcon />,
-      toggled: task.urgent,
-      onSelect: () => { actions.changeUrgent(task.id, !task.urgent) },
+      group: TASK_WORDS.priority,
+      items: PRIORITIES.map((priority) => ({
+        label: PRIORITY_WORDS[priority],
+        checked: priority === task.priority,
+        onSelect: () => { actions.changePriority(task.id, priority) },
+      })),
     },
     // Set aside for now: out of Today, Week and Month, faded everywhere else (TASK-76).
+    // A mark that is on or off, not one of a set: tinted rather than ticked, so it
+    // starts where Duplicate and Tags start (UI-31).
     {
       label: TASK_WORDS.inactive,
       icon: <PauseIcon />,
@@ -796,8 +810,8 @@ export function TaskItem({
   const surface = isDragging
     ? 'rounded-xl border border-dashed border-neutral-300 bg-white opacity-50 dark:border-neutral-700 dark:bg-neutral-900'
     : menuAt !== null || tagsAt !== null || dateAt !== null || (phone && (isActive || postponing))
-      ? `rounded-xl border border-neutral-400 bg-white dark:border-neutral-600 dark:bg-neutral-900${urgent ? ' shadow-[inset_3px_0_0_rgb(217_119_6_/_0.55)] dark:shadow-[inset_3px_0_0_rgb(251_191_36_/_0.45)]' : ''}${fade}`
-      : `rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900${urgent ? ' shadow-[inset_3px_0_0_rgb(217_119_6_/_0.55)] dark:shadow-[inset_3px_0_0_rgb(251_191_36_/_0.45)]' : ''}${fade}`
+      ? `rounded-xl border border-neutral-400 bg-white dark:border-neutral-600 dark:bg-neutral-900${pressing ? ' shadow-[inset_3px_0_0_rgb(217_119_6_/_0.55)] dark:shadow-[inset_3px_0_0_rgb(251_191_36_/_0.45)]' : ''}${fade}`
+      : `rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900${pressing ? ' shadow-[inset_3px_0_0_rgb(217_119_6_/_0.55)] dark:shadow-[inset_3px_0_0_rgb(251_191_36_/_0.45)]' : ''}${fade}`
 
   return (
     <li
@@ -805,6 +819,7 @@ export function TaskItem({
         row.current = element
         setNodeRef(element)
       }}
+      hidden={hidden}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       // A mouse or a finger can pick the row up anywhere; the keyboard only from
       // its grip, which is where these listeners check a key press came from.
@@ -850,7 +865,7 @@ export function TaskItem({
       ]
         .filter(Boolean)
         .join(' ')}
-      title={urgent ? TASK_WORDS.urgent : undefined}
+      title={pressing ? (describePriority(task.priority) ?? undefined) : undefined}
     >
       {/* In the gutter left of the row, so it takes nothing from the row itself.
           Shown on hover and on the woken row, where the keyboard reaches it. A
@@ -1132,10 +1147,10 @@ export function TaskItem({
                 button would run into the details beside it, so the schedule's detail ends under
                 its button instead and runs left over the title's column, sharing that with the
                 tags, which give up room to it. An overdue date is red; a rule is no day, so not. */}
-            {(tags !== null || urgentLabel !== null || schedule !== null) && (
+            {(tags !== null || marksLabel !== null || schedule !== null) && (
               <div className={`${detail} col-start-2 col-end-4 flex min-w-0 gap-2`}>
                 {tags}
-                {urgentLabel !== null && <p className="shrink-0">{urgentLabel}</p>}
+                {marksLabel !== null && <p className="shrink-0">{marksLabel}</p>}
                 {schedule !== null && (
                   <p
                     className={
@@ -1174,16 +1189,16 @@ export function TaskItem({
       {refused && <CompletionRefusal className={`pb-1.5 ${indent}`} />}
       {restRefusal.refused && noRest !== undefined && <RestRefusal note={noRest} className={`pb-1.5 ${indent}`} />}
 
-      {/* A phone's line of details (UI-42): the tags and urgent, which have no mark, then
+      {/* A phone's line of details (UI-42): the tags and the priority, which have no mark, then
           the words for the marks beside the title. The marks already name those to a
           screen reader, so the words are for the eye alone. */}
-      {phone && detailed && (tags !== null || urgentLabel !== null || schedule !== null || count !== null || time !== null || points !== null) && (
+      {phone && detailed && (tags !== null || marksLabel !== null || schedule !== null || count !== null || time !== null || points !== null) && (
         <div
           aria-hidden={isActive ? true : undefined}
           className={`${phoneDetail} -mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 pr-3 pb-2 pl-11`}
         >
           {tags}
-          {urgentLabel !== null && <p>{urgentLabel}</p>}
+          {marksLabel !== null && <p>{marksLabel}</p>}
           {schedule !== null && (
             <p aria-hidden className={task.repeat === null && overdue ? 'text-red-600 dark:text-red-400' : undefined}>
               {schedule}
@@ -1195,7 +1210,7 @@ export function TaskItem({
         </div>
       )}
 
-      {/* The menu's actions, once the row is open — the list, tags, urgent,
+      {/* The menu's actions, once the row is open — the list, tags, priority,
           duplicate — so a wide screen need not right-click for what a phone's sheet
           already has. The day is not among them: the row's own schedule control
           (UI-18) opens the date panel, which holds every day there is to pick. */}
@@ -1231,10 +1246,11 @@ export function TaskItem({
               align="left"
             />
           )}
-          <UrgentToggle
-            urgent={task.urgent}
-            onChange={(next) => { actions.changeUrgent(task.id, next) }}
-            label={forTask(TASK_WORDS.urgent, task.title)}
+          <PriorityPicker
+            priority={task.priority}
+            onChange={(next) => { actions.changePriority(task.id, next) }}
+            label={forTask(TASK_WORDS.priority, task.title)}
+            align="left"
           />
           <InactiveToggle
             inactive={task.inactive}

@@ -17,6 +17,7 @@ import { atLocalTime, offsetDay, toLocalDay } from './day'
 import { isHoursWindow, isWithinHours, type HoursWindow } from './hours'
 import { sortForDisplay } from './order'
 import { isComplete, type Task, type TaskId } from './task'
+import type { TodayPlan } from './todayBlocks'
 
 /** How long of nothing finished before the app says something, in hours. */
 export type QuietHours = 1 | 2 | 3 | 4
@@ -139,8 +140,9 @@ export function isQuietEnough(input: QuietInput, hours: QuietHours, now: Date = 
 
 /**
  * The task a nudge points at: the one its list already leads with — overdue
- * first, then urgent, then where the owner put it (`sortForDisplay`) — among
- * those still to do.
+ * first, then by priority, then where the owner put it (`sortForDisplay`) — among
+ * those still to do. Given Today's `plan`, what must be done comes before all the
+ * rest, as it does on Today.
  *
  * Importance is read from the list rather than measured afresh: the top of
  * Today is what the app has been saying matters all along, and a nudge that
@@ -151,11 +153,15 @@ export function isQuietEnough(input: QuietInput, hours: QuietHours, now: Date = 
  * Pass the tasks in play — Today's, typically, which holds the overdue too.
  * Null when there is nothing left to do, which is no time to be nudged.
  */
-export function pickMostImportant(tasks: readonly Task[], now: Date = new Date()): Task | null {
+export function pickMostImportant(
+  tasks: readonly Task[],
+  now: Date = new Date(),
+  plan: TodayPlan | null = null,
+): Task | null {
   const open = tasks.filter((task) => !isComplete(task, now))
   if (open.length === 0) return null
 
-  return sortForDisplay(open, now)[0] ?? null
+  return sortForDisplay(open, now, plan)[0] ?? null
 }
 
 /**
@@ -189,11 +195,12 @@ export function findNudge(
   hours: QuietHours,
   window: NudgeWindow | null,
   now: Date = new Date(),
+  plan: TodayPlan | null = null,
 ): Nudge | null {
   if (!isWithinNudgeWindow(window, now)) return null
   if (!isQuietEnough(quiet, hours, now)) return null
 
-  const task = pickMostImportant(tasks, now)
+  const task = pickMostImportant(tasks, now, plan)
   return task === null ? null : { taskId: task.id, title: task.title, quietHours: hours }
 }
 

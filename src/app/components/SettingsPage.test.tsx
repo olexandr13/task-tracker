@@ -6,7 +6,10 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '../../storage/authService'
 import type { SettingsLayout } from '../../storage/settingsLayoutRepository'
-import { SettingsList } from './SettingsList'
+import { DEFAULT_TODAY_RULES } from '../../core'
+import { DEFAULT_VIEW_OPTIONS } from '../../storage/viewOptionsRepository'
+import type { SettingsPageView } from '../view'
+import { SettingsPage } from './SettingsPage'
 
 /*
  * The settings page. UI ids refer to wiki/interface.md, HAB ids to wiki/habits.md, CHST ids to wiki/cases.md,
@@ -22,13 +25,23 @@ const ADA: Account = {
   provider: 'google',
 }
 
-type Props = ComponentProps<typeof SettingsList>
+type Props = ComponentProps<typeof SettingsPage>
 
 /** The page, with its layout held above it as the screen holds it, so folding takes effect. */
 function Settings({ from, onFoldChange, ...props }: Partial<Props> & { from: SettingsLayout }) {
   const [layout, setLayout] = useState(from)
   return (
-    <SettingsList
+    <SettingsPage
+      page="settings/features"
+      onOpen={vi.fn()}
+      today={{
+        rules: DEFAULT_TODAY_RULES,
+        loading: false,
+        lists: [],
+        knownTags: [],
+        onChange: vi.fn(),
+        onNewTag: vi.fn(),
+      }}
       account={ADA}
       onSignOut={vi.fn()}
       backup={{ state: 'idle' }}
@@ -38,7 +51,7 @@ function Settings({ from, onFoldChange, ...props }: Partial<Props> & { from: Set
       onThemeChange={vi.fn()}
       language={{ choice: null, loading: false }}
       onLanguageChange={vi.fn()}
-      view={{ showDetails: false }}
+      view={DEFAULT_VIEW_OPTIONS}
       onViewChange={vi.fn()}
       habitView={{ showDetails: false }}
       onHabitViewChange={vi.fn()}
@@ -65,80 +78,55 @@ function renderSettings(props: Partial<Props> & { from?: SettingsLayout } = {}) 
   return userEvent.setup()
 }
 
-const section = (name: string) => within(screen.getByRole('region', { name }))
-const features = () => section('Features')
+const features = () => within(screen.getByRole('region', { name: 'Features' }))
 
-describe('the sections (UI-35)', () => {
-  it('shows which version of the app is open', () => {
-    renderSettings()
+describe('the pages (UI-35)', () => {
+  it('lists its pages and which version of the app is open', async () => {
+    const onOpen = vi.fn()
+    const user = renderSettings({ page: 'settings', onOpen })
 
+    const pages = screen.getAllByRole('button')
+    expect(pages.map((page) => page.textContent)).toEqual(['Account', 'Today’s blocks', 'Features', 'Appearance', 'Contact'])
     expect(screen.getByText(`Version ${__APP_VERSION__}`)).not.toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'Appearance' }))
+    expect(onOpen).toHaveBeenCalledExactlyOnceWith('settings/appearance' satisfies SettingsPageView)
   })
 
-  it('puts Account, Features, Appearance and Contact in that order, each open to begin with', () => {
-    renderSettings()
+  it('holds the account and its backup on Account, and nothing of the rest', () => {
+    renderSettings({ page: 'settings/account' })
 
-    const headings = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)
-    expect(headings).toEqual(['Account', 'Features', 'Appearance', 'Contact'])
-    for (const name of headings) {
-      expect(screen.getByRole('button', { name: name ?? '' }).getAttribute('aria-expanded')).toBe('true')
-    }
+    expect(screen.getByText('Ada Lovelace')).not.toBeNull()
+    expect(screen.getByRole('button', { name: 'Sign out' })).not.toBeNull()
+    expect(screen.getByRole('button', { name: 'Export' })).not.toBeNull()
+    expect(screen.queryByRole('switch')).toBeNull()
   })
 
-  it('holds the account and its backup under Account', () => {
-    renderSettings()
+  it('holds the theme on Appearance', () => {
+    renderSettings({ page: 'settings/appearance' })
 
-    expect(section('Account').getByText('Ada Lovelace')).not.toBeNull()
-    expect(section('Account').getByRole('button', { name: 'Sign out' })).not.toBeNull()
-    expect(section('Account').getByRole('button', { name: 'Export' })).not.toBeNull()
+    expect(screen.getByRole('radiogroup', { name: 'Theme' })).not.toBeNull()
   })
 
-  it('holds the theme under Appearance', () => {
-    renderSettings()
-
-    expect(section('Appearance').getByRole('radiogroup', { name: 'Theme' })).not.toBeNull()
-  })
-
-  it('turns Show task details on and off under Appearance, as the View settings button does (UI-42)', async () => {
+  it('turns Show task details on and off on Appearance, as the View settings button does (UI-42)', async () => {
     const onViewChange = vi.fn()
-    const user = renderSettings({ view: { showDetails: false }, onViewChange })
+    const user = renderSettings({ page: 'settings/appearance', onViewChange })
 
-    const option = section('Appearance').getByRole('switch', { name: 'Show task details' })
+    const option = screen.getByRole('switch', { name: 'Show task details' })
     expect(option.getAttribute('aria-checked')).toBe('false')
 
     await user.click(option)
 
-    expect(onViewChange).toHaveBeenLastCalledWith({ showDetails: true })
+    expect(onViewChange).toHaveBeenLastCalledWith({ ...DEFAULT_VIEW_OPTIONS, showDetails: true })
   })
 
-  it('links to the author\'s Telegram under Contact, in a new tab (UI-87)', () => {
-    renderSettings()
+  it('links to the author\'s Telegram on Contact, in a new tab (UI-87)', () => {
+    renderSettings({ page: 'settings/contact' })
 
-    const link = section('Contact').getByRole('link', { name: 'Write to the author on Telegram, @olexandr13' })
+    const link = screen.getByRole('link', { name: 'Write to the author on Telegram, @olexandr13' })
     expect(link.getAttribute('href')).toBe('https://t.me/olexandr13')
     expect(link.getAttribute('target')).toBe('_blank')
     expect(link.getAttribute('rel')).toBe('noopener noreferrer')
-  })
-
-  it('folds a section away from its heading, and keeps it folded (STORE-57)', async () => {
-    const onFoldChange = vi.fn()
-    const user = renderSettings({ onFoldChange })
-
-    await user.click(screen.getByRole('button', { name: 'Account' }))
-
-    expect(onFoldChange).toHaveBeenLastCalledWith('account', false)
-    expect(screen.getByRole('button', { name: 'Account' }).getAttribute('aria-expanded')).toBe('false')
-    expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull()
-
-    await user.click(screen.getByRole('button', { name: 'Account' }))
-    expect(screen.getByRole('button', { name: 'Sign out' })).not.toBeNull()
-  })
-
-  it('opens folded where this device left it folded', () => {
-    renderSettings({ from: { features: false } })
-
-    expect(screen.queryByRole('switch', { name: 'Daily quote' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Features' }).getAttribute('aria-expanded')).toBe('false')
   })
 })
 

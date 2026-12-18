@@ -5,8 +5,8 @@ import { readSideNavState, SIDE_NAV_SCHEMA_VERSION, toStoredSideNavState } from 
 
 describe('readSideNavState', () => {
   it('reads back what was saved', () => {
-    const folded = { listsOpen: false, rewardsOpen: false, modesOpen: false, organizeOpen: false, reflectOpen: false }
-    const open = { listsOpen: true, rewardsOpen: true, modesOpen: true, organizeOpen: true, reflectOpen: true }
+    const folded = { listsOpen: false, rewardsOpen: false, modesOpen: false, organizeOpen: false, reflectOpen: false, settingsOpen: false }
+    const open = { listsOpen: true, rewardsOpen: true, modesOpen: true, organizeOpen: true, reflectOpen: true, settingsOpen: true }
 
     expect(readSideNavState(toStoredSideNavState(folded))).toEqual(folded)
     expect(readSideNavState(toStoredSideNavState(open))).toEqual(open)
@@ -19,6 +19,7 @@ describe('readSideNavState', () => {
       modesOpen: true,
       organizeOpen: true,
       reflectOpen: true,
+      settingsOpen: false,
     })
   })
 
@@ -29,13 +30,14 @@ describe('readSideNavState', () => {
       modesOpen: true,
       organizeOpen: true,
       reflectOpen: true,
+      settingsOpen: false,
     })
   })
 
   it('reads a layout saved before Organize as leaving it open (STORE-31, UI-81)', () => {
     expect(
       readSideNavState({ version: 3, state: { listsOpen: false, rewardsOpen: false, modesOpen: false } }),
-    ).toEqual({ listsOpen: false, rewardsOpen: false, modesOpen: false, organizeOpen: true, reflectOpen: true })
+    ).toEqual({ listsOpen: false, rewardsOpen: false, modesOpen: false, organizeOpen: true, reflectOpen: true, settingsOpen: false })
   })
 
   it('reads a layout saved before Reflect as leaving it open (STORE-31, UI-83)', () => {
@@ -44,7 +46,14 @@ describe('readSideNavState', () => {
         version: 4,
         state: { listsOpen: false, rewardsOpen: false, modesOpen: false, organizeOpen: false },
       }),
-    ).toEqual({ listsOpen: false, rewardsOpen: false, modesOpen: false, organizeOpen: false, reflectOpen: true })
+    ).toEqual({ listsOpen: false, rewardsOpen: false, modesOpen: false, organizeOpen: false, reflectOpen: true, settingsOpen: false })
+  })
+
+  it('reads a layout saved before Settings had pages as leaving them folded (STORE-31, UI-35)', () => {
+    const state = { listsOpen: false, rewardsOpen: false, modesOpen: false, organizeOpen: false, reflectOpen: false }
+
+    expect(readSideNavState({ version: 5, state })).toEqual({ ...state, settingsOpen: false })
+    expect(readSideNavState({ version: 6, state })).toBeNull()
   })
 
   it('does not trust a version it does not know', () => {

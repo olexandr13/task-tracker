@@ -70,7 +70,7 @@ function setup(
   render(
     <ul>
       <TaskItem
-        actions={{ ...NO_TASK_ACTIONS, complete: nothing, uncomplete: nothing, rename: nothing, changeDescription: nothing, changeDay: nothing, changeRepeat: nothing, changeReward: nothing, changeUrgent: nothing, changeTimeGoal: nothing, logTime: nothing, removeTimeEntry: nothing, changeList: filing.onChangeList ?? nothing, addTag: nothing, removeTag: nothing, remove: nothing, duplicate: onDuplicate, addSubtask: nothing, setSubtaskDone: nothing, renameSubtask: nothing, removeSubtask: nothing }}
+        actions={{ ...NO_TASK_ACTIONS, complete: nothing, uncomplete: nothing, rename: nothing, changeDescription: nothing, changeDay: nothing, changeRepeat: nothing, changeReward: nothing, changePriority: nothing, changeTimeGoal: nothing, logTime: nothing, removeTimeEntry: nothing, changeList: filing.onChangeList ?? nothing, addTag: nothing, removeTag: nothing, remove: nothing, duplicate: onDuplicate, addSubtask: nothing, setSubtaskDone: nothing, renameSubtask: nothing, removeSubtask: nothing }}
         task={task}
         now={NOW}
         knownTags={[]}
@@ -316,10 +316,12 @@ describe('a task row with Show task details on', () => {
     expect(screen.queryByRole('textbox')).toBeNull()
   })
 
-  it('spells out Urgent at rest when the mark is on (TASK-62)', () => {
-    const row = renderRow({ ...createTask(TASK, null, NOW), urgent: true })
+  it('spells out a priority at rest, and nothing for a normal one (TASK-62)', () => {
+    const row = renderRow({ ...createTask(TASK, null, NOW), priority: 'low' })
+    expect(row.getByText('Low priority')).toBeDefined()
 
-    expect(row.getByText('Urgent')).toBeDefined()
+    cleanup()
+    expect(renderRow(createTask(TASK, null, NOW)).queryByText(/priority/)).toBeNull()
   })
 
   it('spells the hour out with the day it falls on (DUE-19)', () => {
@@ -335,53 +337,42 @@ describe('a task row with Show task details on', () => {
   })
 })
 
-describe('task urgent', () => {
+describe('a task’s priority', () => {
   it('is set from the menu (TASK-63)', async () => {
-    const onChangeUrgent = vi.fn()
+    const onChangePriority = vi.fn()
     const user = userEvent.setup()
     render(
       <ul>
-        <TaskItem actions={{ ...NO_TASK_ACTIONS, changeUrgent: onChangeUrgent }} task={createTask(TASK, null, NOW)} now={NOW} knownTags={[]} lists={[]} />
+        <TaskItem actions={{ ...NO_TASK_ACTIONS, changePriority: onChangePriority }} task={createTask(TASK, null, NOW)} now={NOW} knownTags={[]} lists={[]} />
       </ul>,
     )
 
     await user.pointer({ keys: '[MouseRight]', target: screen.getByRole('listitem') })
-    // A mark that is on or off, heard as a toggle rather than one of a set (UI-31).
-    await user.click(screen.getByRole('menuitemcheckbox', { name: 'Urgent' }))
+    const choices = within(screen.getByRole('group', { name: 'Priority' }))
+    expect(choices.getAllByRole('menuitemradio').map((choice) => choice.getAttribute('aria-checked'))).toEqual([
+      'false',
+      'true',
+      'false',
+    ])
+    await user.click(choices.getByRole('menuitemradio', { name: 'High' }))
 
-    expect(onChangeUrgent).toHaveBeenCalledWith(expect.any(String), true)
-  })
-
-  it('is heard and shown as a toggle in the menu, in line with the actions (UI-31)', async () => {
-    const user = userEvent.setup()
-    render(
-      <ul>
-        <TaskItem actions={NO_TASK_ACTIONS} task={{ ...createTask(TASK, null, NOW), urgent: true }} now={NOW} knownTags={[]} lists={[]} />
-      </ul>,
-    )
-
-    await user.pointer({ keys: '[MouseRight]', target: screen.getByRole('listitem') })
-
-    const urgent = screen.getByRole('menuitemcheckbox', { name: 'Urgent' })
-    expect(urgent.getAttribute('aria-checked')).toBe('true')
-    // No tick, which would be a column indenting it past Duplicate and Tags.
-    expect(urgent.textContent).toBe('Urgent')
-    expect(screen.getByRole('menuitem', { name: 'Duplicate' }).textContent).toBe('Duplicate')
+    expect(onChangePriority).toHaveBeenCalledWith(expect.any(String), 'high')
   })
 
   it('is set from the woken row (TASK-63)', async () => {
-    const onChangeUrgent = vi.fn()
+    const onChangePriority = vi.fn()
     const user = userEvent.setup()
     render(
       <ul>
-        <TaskItem actions={{ ...NO_TASK_ACTIONS, changeUrgent: onChangeUrgent }} task={createTask(TASK, null, NOW)} now={NOW} knownTags={[]} lists={[]} />
+        <TaskItem actions={{ ...NO_TASK_ACTIONS, changePriority: onChangePriority }} task={createTask(TASK, null, NOW)} now={NOW} knownTags={[]} lists={[]} />
       </ul>,
     )
 
     await user.click(screen.getByRole('listitem'))
-    await user.click(screen.getByRole('button', { name: `Urgent for "${TASK}"` }))
+    await user.click(screen.getByRole('button', { name: `Priority for "${TASK}": Normal` }))
+    await user.click(screen.getByRole('button', { name: 'Low' }))
 
-    expect(onChangeUrgent).toHaveBeenCalledWith(expect.any(String), true)
+    expect(onChangePriority).toHaveBeenCalledWith(expect.any(String), 'low')
   })
 
   it('does not show its label on a resting row (TASK-62)', () => {
@@ -389,7 +380,7 @@ describe('task urgent', () => {
       <ul>
         <TaskItem
           actions={NO_TASK_ACTIONS}
-          task={{ ...createTask(TASK, null, NOW), urgent: true }}
+          task={{ ...createTask(TASK, null, NOW), priority: 'high' }}
           now={NOW}
           knownTags={[]}
           lists={[]}
@@ -397,16 +388,16 @@ describe('task urgent', () => {
       </ul>,
     )
 
-    expect(screen.queryByText('Urgent')).toBeNull()
-    expect(screen.queryByRole('button', { name: /^Urgent for/ })).toBeNull()
+    expect(screen.queryByText('High priority')).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Priority for/ })).toBeNull()
   })
 
-  it('marks an urgent open task on the row itself (TASK-64, UI-51)', () => {
+  it('marks a high priority open task on the row itself (TASK-64, UI-51)', () => {
     const { rerender } = render(
       <ul>
         <TaskItem
           actions={NO_TASK_ACTIONS}
-          task={{ ...createTask(TASK, null, NOW), urgent: true }}
+          task={{ ...createTask(TASK, null, NOW), priority: 'high' }}
           now={NOW}
           knownTags={[]}
           lists={[]}
@@ -414,13 +405,13 @@ describe('task urgent', () => {
       </ul>,
     )
 
-    expect(screen.getByRole('listitem').getAttribute('title')).toBe('Urgent')
+    expect(screen.getByRole('listitem').getAttribute('title')).toBe('High priority')
 
     rerender(
       <ul>
         <TaskItem
           actions={NO_TASK_ACTIONS}
-          task={completeTask({ ...createTask(TASK, null, NOW), urgent: true }, NOW)}
+          task={completeTask({ ...createTask(TASK, null, NOW), priority: 'high' }, NOW)}
           now={NOW}
           knownTags={[]}
           lists={[]}
@@ -529,17 +520,17 @@ describe('the menu actions on a woken row', () => {
     expect(screen.getByRole('button', { name: `Duplicate "${TASK}"` })).toBeDefined()
   })
 
-  it('offers tags, urgent and duplicate once the row is opened (UI-53)', async () => {
+  it('offers tags, priority and duplicate once the row is opened (UI-53)', async () => {
     const user = setup(null)
 
     expect(screen.queryByRole('button', { name: /^Tags for/ })).toBeNull()
-    expect(screen.queryByRole('button', { name: /^Urgent for/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Priority for/ })).toBeNull()
     expect(screen.queryByRole('button', { name: `Duplicate "${TASK}"` })).toBeNull()
 
     await user.click(screen.getByRole('listitem'))
 
     expect(screen.getByRole('button', { name: `Tags for "${TASK}": No tags` })).toBeDefined()
-    expect(screen.getByRole('button', { name: `Urgent for "${TASK}"` })).toBeDefined()
+    expect(screen.getByRole('button', { name: `Priority for "${TASK}": Normal` })).toBeDefined()
     expect(screen.getByRole('button', { name: `Duplicate "${TASK}"` })).toBeDefined()
   })
 
@@ -672,8 +663,8 @@ describe('the controls on a task row', () => {
     expect(screen.getByRole('button', { name: `Time for "${TASK}": No time goal` })).toBeDefined()
     expect(screen.queryByRole('button', { name: /^Reward for/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /^Add a description to/ })).toBeNull()
-    // Urgent is no control on a resting row, set or not (TASK-62).
-    expect(screen.queryByRole('button', { name: /^Urgent for/ })).toBeNull()
+    // The priority is no control on a resting row, set or not (TASK-62).
+    expect(screen.queryByRole('button', { name: /^Priority for/ })).toBeNull()
   })
 
   it('show the set ones at rest, a repeat rule and a checklist among them (UI-18)', () => {
@@ -1398,13 +1389,13 @@ describe('the menu a right-click opens on a task row', () => {
       expect(screen.queryByRole('menuitemradio', { name: 'Inbox' })).toBeNull()
     })
 
-    it('is reached with the arrow keys, after the Date row, Urgent, Inactive, Duplicate and Tags (UI-31)', async () => {
+    it('is reached with the arrow keys, after the Date row, the priorities, Inactive, Duplicate and Tags (UI-31)', async () => {
       // A one-off with no day: Today, Tomorrow, Next week and Select date, then
-      // Urgent, Inactive, Duplicate and Tags, then Inbox and Work.
+      // The three priorities, Inactive, Duplicate and Tags, then Inbox and Work.
       const user = setup(null, [], nothing, null, null, { lists: [WORK] })
 
       await user.pointer({ keys: '[MouseRight]', target: row() })
-      await user.keyboard('{ArrowDown>10/}')
+      await user.keyboard('{ArrowDown>12/}')
 
       expect(document.activeElement).toBe(screen.getByRole('menuitemradio', { name: 'Work' }))
 
@@ -1563,8 +1554,8 @@ describe('the menu a right-click opens on a task row', () => {
 
       grip.focus()
       fireEvent.contextMenu(grip)
-      // From Today, past the rest of the Date row, Urgent, Inactive and Duplicate.
-      await user.keyboard('{ArrowDown>7/}{Enter}')
+      // From Today, past the rest of the Date row, the priorities, Inactive and Duplicate.
+      await user.keyboard('{ArrowDown>9/}{Enter}')
 
       expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Tag name' }))
 
@@ -1880,7 +1871,7 @@ describe('on a phone, tapping a task', () => {
     expect(open.getByRole('button', { name: /^Time for/ })).toBeDefined()
     expect(open.getByRole('button', { name: /^Tags for/ })).toBeDefined()
     expect(open.getByRole('button', { name: /^Reward for/ })).toBeDefined()
-    expect(open.getByRole('button', { name: /^Urgent for/ })).toBeDefined()
+    expect(open.getByRole('button', { name: /^Priority for/ })).toBeDefined()
     expect(open.getByRole('button', { name: 'Duplicate' })).toBeDefined()
     expect(open.getByRole('button', { name: `Delete "${TASK}"` })).toBeDefined()
     expect(open.getByRole('list', { name: `Checklist for "${TASK}"` })).toBeDefined()

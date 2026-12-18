@@ -11,10 +11,10 @@ interface InactiveToggleProps {
 
 /**
  * Sets a task aside, or brings it back (TASK-76). A pressed toggle is set
- * aside; clicking it flips that with nothing to confirm, as Urgent does.
+ * aside; clicking it flips that with nothing to confirm.
  *
  * Lives on a woken wide-screen row and in a sheet's row of icons, beside
- * Urgent, not on the resting row, which shows it by being faded (TASK-78).
+ * the priority, not on the resting row, which shows it by being faded (TASK-78).
  */
 export function InactiveToggle({ inactive, onChange, label = t({ en: 'Inactive', uk: 'Неактивне' }) }: InactiveToggleProps) {
   return (

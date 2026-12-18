@@ -20,6 +20,7 @@ import {
   type RewardEntry,
   type Tag,
   type Task,
+  type TodayRules,
   type WarmUp,
 } from '../core'
 import { readActivityDay, toStoredActivityDays, type StoredActivityDay } from './activitySchema'
@@ -33,6 +34,7 @@ import { readGoal, toStoredGoal, type StoredGoal } from './goalSchema'
 import { readHabitRests, toStoredHabitRests, type StoredHabitRests } from './habitSettingsSchema'
 import { readJournalDay, toStoredJournalDays, type StoredJournalDay } from './journalSchema'
 import { readLanguage, toStoredLanguage, type StoredLanguage } from './languageSchema'
+import { readTodayRules, toStoredTodayRules, type StoredTodayRules } from './todayRulesSchema'
 import { readList, toStoredList, type StoredList } from './listSchema'
 import { readNote, toStoredNote, type StoredNote } from './noteSchema'
 import type { NudgePreference } from './nudgeRepository'
@@ -143,8 +145,12 @@ interface BackupFile {
   checkIn: StoredCheckIn[]
   /** The features switched off on Settings, as their one record, or nothing at all with every one on (FEAT-1). */
   features: StoredFeatures[]
-  /** The language picked on Settings, as its one record, or nothing at all where none is (LANG-3). */
-  preferences: StoredLanguage[]
+  /**
+   * The account's preferences, a record each where anything says: the language
+   * picked on Settings (LANG-3) and the rules for Today's blocks (LIST-30). A new
+   * kind of preference joins this array, as the points' settings do.
+   */
+  preferences: (StoredLanguage | StoredTodayRules)[]
   /** The journal, a day at a time, as the account keeps it (JRN-1). */
   journalDays: StoredJournalDay[]
   /** The notes, one record each (NOTE-1). */
@@ -233,7 +239,7 @@ export function writeBackupFile(data: AccountData, now: Date): string {
     activityDays: toStoredActivityDays(data.activities),
     checkIn: checkInRecord(data.checkIn),
     features: featuresRecord(data.features),
-    preferences: languageRecord(data.language),
+    preferences: [...languageRecord(data.language), ...(data.todayRules === null ? [] : [toStoredTodayRules(data.todayRules)])],
     journalDays: toStoredJournalDays(data.journal),
     notes: data.notes.map(toStoredNote),
     habitSettings: habitSettingsRecords(data.habitRests),
@@ -328,6 +334,16 @@ export function readBackupFile(text: string): BackupRead | BackupFailure {
     else unreadable += 1
   }
 
+  let language: Language | null = null
+  let todayRules: TodayRules | null = null
+  for (const record of preferences) {
+    const picked = readLanguage(record)
+    const rules = readTodayRules(record)
+    if (picked !== null) language ??= picked
+    else if (rules !== null) todayRules ??= rules
+    else unreadable += 1
+  }
+
   const periodGoals = readEach(rewardGoals, readRewardGoal)
   const bonuses = { ...NO_BONUSES } as Record<string, number | null>
   for (const goal of periodGoals) bonuses[goal.period] = goal.points
@@ -353,7 +369,8 @@ export function readBackupFile(text: string): BackupRead | BackupFailure {
     nudge: readEach<NudgePreference>(nudge, readNudge)[0] ?? null,
     checkIn: readEach<CheckInPreference>(checkIn, readCheckIn)[0] ?? null,
     features: readEach<FeaturesOff>(features, readFeatures)[0] ?? null,
-    language: readEach(preferences, readLanguage)[0] ?? null,
+    language,
+    todayRules,
     habitRests: readEach(habitSettings, readHabitRests)[0] ?? null,
     xpProgress: readEach(xpProgress, readXpProgress)[0] ?? null,
   }

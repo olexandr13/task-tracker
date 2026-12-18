@@ -6,12 +6,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   completeTask,
   createTask,
+  DEFAULT_TODAY_RULES,
   ROLLING_SPANS,
   setDueDate,
   setDueTime,
+  sortForDisplay,
   toLocalDay,
   type CompletionSpans,
   type Task,
+  type TodayBlock,
+  type TodayPlan,
 } from '../../core'
 import { NO_TASK_ACTIONS } from '../../test/taskActions'
 import type { TaskActions } from '../taskActions'
@@ -545,5 +549,121 @@ describe('days a repeating task was done on before (TASK-75)', () => {
 
     expect(screen.queryByRole('button', { name: /Open the task/ })).toBeNull()
     expect(screen.queryByRole('heading')).toBeNull()
+  })
+})
+
+describe('Today in blocks', () => {
+  const TODAY = toLocalDay(NOW)
+  const due = (title: string, over: Partial<Task> = {}): Task => ({
+    ...setDueDate(createTask(title, null, NOW), TODAY),
+    ...over,
+  })
+
+  /** Today with its tasks and what is folded held above it, as the screen holds them. */
+  function Today({ from, actions = {}, focusId = null }: { from: readonly Task[]; actions?: Partial<TaskActions>; focusId?: string | null }) {
+    const [tasks, setTasks] = useState(from)
+    const [folded, setFolded] = useState<readonly TodayBlock[]>(['spare'])
+    const plan: TodayPlan = { rules: DEFAULT_TODAY_RULES, lists: [] }
+    return (
+      <TaskList
+        actions={{
+          ...NO_TASK_ACTIONS,
+          changePriority: (id, priority) => {
+            setTasks((current) => current.map((task) => (task.id === id ? { ...task, priority } : task)))
+          },
+          ...actions,
+        }}
+        tasks={sortForDisplay(tasks, NOW, plan)}
+        now={NOW}
+        focusId={focusId}
+        blocks={{
+          plan,
+          folded,
+          onFoldChange: (block, fold) => {
+            setFolded((current) => (fold ? [...current, block] : current.filter((other) => other !== block)))
+          },
+        }}
+        knownTags={[]}
+        lists={[]}
+        emptyMessage={EMPTY}
+        allDoneMessage={ALL_DONE}
+      />
+    )
+  }
+
+  const headings = () => screen.getAllByRole('heading').map((heading) => heading.textContent)
+  const rowsShown = () => screen.getAllByRole('listitem')
+
+  it('heads what must be done, what is nice to do, and what is left for spare energy (LIST-28)', () => {
+    render(<Today from={[due('write'), due('call', { priority: 'high' }), due('tidy', { priority: 'low' })]} />)
+
+    expect(headings()).toEqual(['Must do1', 'Nice to do1', 'If there’s energy left1'])
+    // One list, so a task moving between blocks keeps its row.
+    expect(screen.getAllByRole('list')).toHaveLength(1)
+  })
+
+  it('heads no block that holds nothing, and puts the overdue with what must be done (LIST-28)', () => {
+    render(<Today from={[setDueDate(createTask('taxes', null, NOW), '2026-09-15')]} />)
+
+    expect(headings()).toEqual(['Must do1'])
+    expect(screen.queryByText('Overdue')).toBeNull()
+  })
+
+  it('starts with the spare folded, and opens and folds it from its heading (LIST-29)', async () => {
+    const user = userEvent.setup()
+    render(<Today from={[due('write'), due('tidy', { priority: 'low' })]} />)
+    const spare = screen.getByRole('button', { name: /If there’s energy left/ })
+
+    expect(spare.getAttribute('aria-expanded')).toBe('false')
+    expect(rowsShown()).toHaveLength(1)
+
+    await user.click(spare)
+    expect(spare.getAttribute('aria-expanded')).toBe('true')
+    expect(rowsShown()).toHaveLength(2)
+
+    await user.click(screen.getByRole('button', { name: /Nice to do/ }))
+    expect(rowsShown()).toHaveLength(1)
+  })
+
+  it('never folds what must be done (LIST-29)', () => {
+    render(<Today from={[due('call', { priority: 'high' })]} />)
+
+    expect(screen.queryByRole('button', { name: /Must do/ })).toBeNull()
+  })
+
+  it('shows every task with no headings while Procrastination mode is on (JUST-5)', () => {
+    const call = due('call', { priority: 'high' })
+    render(<Today from={[call, due('tidy', { priority: 'low' })]} focusId={call.id} />)
+
+    expect(screen.queryByRole('heading')).toBeNull()
+    expect(rowsShown()).toHaveLength(2)
+  })
+
+  describe('on a phone', () => {
+    beforeEach(() => {
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: query === PHONE_QUERY,
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }))
+    })
+
+    afterEach(() => {
+      vi.unstubAllGlobals()
+    })
+
+    it('keeps a task’s sheet open as a low priority puts it in the folded block (LIST-29)', async () => {
+      const user = userEvent.setup()
+      render(<Today from={[due('write')]} />)
+
+      await user.click(screen.getByText('write'))
+      const sheet = within(screen.getByRole('dialog', { name: /write/ }))
+      await user.click(sheet.getByRole('button', { name: 'Priority for "write": Normal' }))
+      await user.click(screen.getByRole('button', { name: 'Low' }))
+
+      expect(screen.getByRole('dialog', { name: /write/ })).toBeTruthy()
+      expect(sheet.getByRole('button', { name: 'Priority for "write": Low' })).toBeTruthy()
+    })
   })
 })

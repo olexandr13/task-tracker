@@ -4,6 +4,7 @@ import type {
   LocalDay,
   LocalTime,
   Placement,
+  Priority,
   Repeat,
   SubtaskId,
   TaskId,
@@ -49,7 +50,7 @@ export interface TaskActions {
   readonly unskip: (id: TaskId) => void
   readonly changeRepeat: (id: TaskId, repeat: Repeat | null) => void
   readonly changeReward: (id: TaskId, reward: number | null) => void
-  readonly changeUrgent: (id: TaskId, urgent: boolean) => void
+  readonly changePriority: (id: TaskId, priority: Priority) => void
   /** Sets the task aside, or brings it back (TASK-76). */
   readonly changeInactive: (id: TaskId, inactive: boolean) => void
   readonly changeTimeGoal: (id: TaskId, minutes: number | null) => void

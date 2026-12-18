@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
+  DEFAULT_TODAY_RULES,
+  setBlockTag,
   createActivityEntry,
   createArea,
   createCategory,
@@ -72,6 +74,7 @@ const EMPTY: AccountData = {
   checkIn: null,
   features: null,
   language: null,
+  todayRules: null,
   habitRests: null,
   xpProgress: null,
 }
@@ -100,6 +103,7 @@ const NOTHING_KNOWN: KnownRecords = {
   checkIn: null,
   features: null,
   language: null,
+  todayRules: null,
   habitRests: null,
   xpProgress: null,
   days: new Map(),
@@ -129,6 +133,7 @@ describe('what an import adds', () => {
       checkIn: CHECKING_IN,
       features: ['quote'],
       language: 'uk',
+      todayRules: DEFAULT_TODAY_RULES,
       habitRests: { since: '2026-09-01' },
       xpProgress: XP_BEGUN,
     }
@@ -330,6 +335,14 @@ describe('what an import does with the bonuses and the point value', () => {
     expect(newRecords(incoming, { ...NOTHING_KNOWN, language: 'en' }, AT)).toEqual({ fresh: EMPTY, alreadyHere: 0 })
   })
 
+  it('takes the file\u2019s rules for Today only where the account has none (BAK-29)', () => {
+    const incoming: AccountData = { ...EMPTY, todayRules: DEFAULT_TODAY_RULES }
+    const own = setBlockTag(DEFAULT_TODAY_RULES, 'must', 'health', true)
+
+    expect(newRecords(incoming, NOTHING_KNOWN, AT)).toEqual({ fresh: incoming, alreadyHere: 0 })
+    expect(newRecords(incoming, { ...NOTHING_KNOWN, todayRules: own }, AT)).toEqual({ fresh: EMPTY, alreadyHere: 0 })
+  })
+
   it('takes the file\u2019s limit on rests only where the account has none (BAK-23)', () => {
     const incoming: AccountData = { ...EMPTY, habitRests: { since: '2026-09-01' } }
 
@@ -408,6 +421,7 @@ describe('counting records', () => {
       checkIn: CHECKING_IN,
       features: ['quote'],
       language: 'uk',
+      todayRules: DEFAULT_TODAY_RULES,
       habitRests: { since: '2026-09-01' },
       xpProgress: XP_BEGUN,
     }

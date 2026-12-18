@@ -4,7 +4,7 @@ import { isViewOn, modesShown, organizePagesShown, reflectPagesShown, rewardsPag
 import { navItemOff, navItemOn } from '../navTones'
 import { describeNoticeCount } from '../notificationLabels'
 import { useListDropTarget } from '../useListDropTarget'
-import { isUnder, oneListView, VIEW_LABELS, type FixedView, type View } from '../view'
+import { isUnder, oneListView, UNDER_SETTINGS, VIEW_LABELS, type FixedView, type View } from '../view'
 import { VIEW_ICONS } from '../viewIcons'
 import { AppLogo } from './AppLogo'
 import { ChevronIcon } from './ChevronIcon'
@@ -21,7 +21,7 @@ import { t } from '../language'
  * Organize, with the tags and the notes (UI-81); Reflect, looking back at the
  * day, with the balance of time, the activity log and the journal (UI-83); the
  * notices waiting, on Notifications (NOTIF-1);
- * then the trash, then settings. A thin line is
+ * then the trash, then settings, with its pages under it (UI-35). A thin line is
  * drawn between groups. Lists opens onto the Inbox and every list under it, so
  * a list is one click away and a task can be dropped on one to file it, and
  * folds them away when they are not wanted. Rewards keeps its pages under it in
@@ -46,7 +46,7 @@ const VIEW_GROUPS: readonly (readonly FixedView[])[] = [
 const item = 'flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors'
 
 const subItemBase = 'flex w-full min-w-0 items-center gap-2 rounded-lg py-1.5 pr-3 text-left text-sm transition-colors'
-/** A page under Lists, Rewards, Modes, Organize or Reflect: indented to start where the word above does, and a little shorter. */
+/** A page under Lists, Rewards, Modes, Organize, Reflect or Settings: indented to start where the word above does, and a little shorter. */
 const subItem = `${subItemBase} pl-[2.375rem]`
 /** A task being carried over it, to be dropped there. */
 const subItemOver = 'bg-blue-50 text-blue-700 ring-1 ring-blue-300 ring-inset dark:bg-blue-500/15 dark:text-blue-300 dark:ring-blue-500/40'
@@ -62,7 +62,7 @@ const subEmoji = 'inline-flex size-3.5 shrink-0 items-center justify-center text
  */
 const dim = 'opacity-25'
 
-/** The chevron at the end of Lists, Rewards, Organize, Modes or Reflect that folds what is under it: quiet until pointed at. */
+/** The chevron at the end of Lists, Rewards, Organize, Modes, Reflect or Settings that folds what is under it: quiet until pointed at. */
 const foldButton =
   'absolute inset-y-0 right-1.5 my-auto grid size-6 place-items-center rounded-md text-neutral-400 transition-colors hover:bg-neutral-200/70 hover:text-neutral-900 dark:text-neutral-500 dark:hover:bg-neutral-700/60 dark:hover:text-neutral-100'
 
@@ -80,6 +80,8 @@ interface SideNavProps {
   organizeOpen: boolean
   /** Whether Balance, the activity log and the journal are shown under Reflect, or folded away. */
   reflectOpen: boolean
+  /** Whether Settings' pages are shown under it, or folded away. */
+  settingsOpen: boolean
   /** Whether a key is waiting, which marks Cases under Rewards (CHST-22). */
   keyWaiting?: boolean
   /** How many notices are standing, counted beside Notifications (NOTIF-6). */
@@ -92,6 +94,7 @@ interface SideNavProps {
   onModesOpenChange: (open: boolean) => void
   onOrganizeOpenChange: (open: boolean) => void
   onReflectOpenChange: (open: boolean) => void
+  onSettingsOpenChange: (open: boolean) => void
 }
 
 /**
@@ -105,7 +108,7 @@ interface SideNavProps {
  * are folded away, as with Lists. Modes is listed the same way, with each
  * mode's page under it (MODE-7), Organize with Tags and the notes under it
  * (UI-81), and Reflect with Balance, the activity log and the journal under it
- * (UI-83). Each of their pages has a strip across its top as well (UI-84),
+ * (UI-83), and Settings with its pages (UI-35). Each of their pages has a strip across its top as well (UI-84),
  * which saves coming back here to step from one to the next.
  */
 export function SideNav({
@@ -116,6 +119,7 @@ export function SideNav({
   modesOpen,
   organizeOpen,
   reflectOpen,
+  settingsOpen,
   keyWaiting = false,
   notices = 0,
   dimmed = false,
@@ -125,12 +129,14 @@ export function SideNav({
   onModesOpenChange,
   onOrganizeOpenChange,
   onReflectOpenChange,
+  onSettingsOpenChange,
 }: SideNavProps) {
   const listsId = useId()
   const rewardsId = useId()
   const modesId = useId()
   const organizeId = useId()
   const reflectId = useId()
+  const settingsId = useId()
   // What is switched off on Settings has no entry here (FEAT-2).
   const off = useFeaturesOff()
 
@@ -261,6 +267,22 @@ export function SideNav({
                     <SubNavButton key={page} value={page} active={view === page} onSelect={onChange} />
                   ))}
                 </FoldableEntry>
+              ) : value === 'settings' ? (
+                <FoldableEntry
+                  key={value}
+                  value={value}
+                  active={settingsOpen ? view === 'settings' : isUnder(view, 'settings')}
+                  open={settingsOpen}
+                  id={settingsId}
+                  dimmed={dimmed}
+                  foldLabel={t({ en: 'Show settings pages', uk: 'Показати сторінки налаштувань' })}
+                  onSelect={onChange}
+                  onOpenChange={onSettingsOpenChange}
+                >
+                  {UNDER_SETTINGS.map((page) => (
+                    <SubNavButton key={page} value={page} active={view === page} onSelect={onChange} />
+                  ))}
+                </FoldableEntry>
               ) : (
                 <li key={value} className={soften(value)}>
                   <NavButton
@@ -295,9 +317,9 @@ interface FoldableEntryProps {
 }
 
 /**
- * An entry with pages under it — Lists, Rewards, Modes, Organize, Reflect — each
+ * An entry with pages under it — Lists, Rewards, Modes, Organize, Reflect, Settings — each
  * a click away, and a chevron that folds them away when they are not wanted
- * (LST-26, RWD-19, MODE-7, UI-81, UI-83). The entry itself still goes to its own page.
+ * (LST-26, RWD-19, MODE-7, UI-81, UI-83, UI-35). The entry itself still goes to its own page.
  */
 function FoldableEntry({
   value,
@@ -371,7 +393,7 @@ interface SubNavButtonProps {
   onSelect: (view: View) => void
 }
 
-/** A page under Rewards, Modes, Organize or Reflect: the same indent as a list under Lists, and nothing to drop on it. */
+/** A page under Rewards, Modes, Organize, Reflect or Settings: the same indent as a list under Lists, and nothing to drop on it. */
 function SubNavButton({ value, active, marked = false, glyph = subGlyph, onSelect }: SubNavButtonProps) {
   const Icon = VIEW_ICONS[value]
 

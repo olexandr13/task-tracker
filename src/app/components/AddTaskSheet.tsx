@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import {
   changedEntry,
   createSubtask,
+  DEFAULT_PRIORITY,
   defaultReward,
   isPickable,
   pickableDaysFor,
@@ -14,6 +15,7 @@ import {
   type ListId,
   type LocalDay,
   type LocalTime,
+  type Priority,
   type Repeat,
   type Subtask,
   type TimeEntry,
@@ -35,15 +37,15 @@ import { SubtaskList } from './SubtaskList'
 import { TagPicker } from './TagPicker'
 import { TaskDescription } from './TaskDescription'
 import { TimePicker } from './TimePicker'
-import { UrgentToggle } from './UrgentToggle'
+import { PriorityPicker } from './PriorityPicker'
 import { t } from '../language'
-import { forTask, TASK_WORDS } from '../taskLabels'
+import { forTask, PRIORITY_WORDS, TASK_WORDS } from '../taskLabels'
 
 /** Everything the detailed add sheet can set before the task is created. */
 export interface NewTaskDetails {
   readonly description: string
   readonly reward: number | null
-  readonly urgent: boolean
+  readonly priority: Priority
   readonly timeGoal: number | null
   /** Sessions already logged, oldest first, each with what it went on (TIME-23). */
   readonly timeLog: readonly { minutes: number; comment: string | null }[]
@@ -125,7 +127,7 @@ export function AddTaskSheet({
   const [goalId, setGoalId] = useState<GoalId | null>(defaultGoalId)
   const [tags, setTags] = useState<string[]>(() => [...defaultTags])
   const [reward, setReward] = useState<number | null>(newTaskReward)
-  const [urgent, setUrgent] = useState(false)
+  const [priority, setPriority] = useState<Priority>(DEFAULT_PRIORITY)
   const [timeGoal, setTimeGoal] = useState<number | null>(null)
   const [sessions, setSessions] = useState<TimeEntry[]>([])
   const [subtasks, setSubtasks] = useState<Subtask[]>([])
@@ -155,7 +157,7 @@ export function AddTaskSheet({
     onAdd(trimmed, repeat, day, time, tags, listId, {
       description,
       reward,
-      urgent,
+      priority,
       timeGoal,
       timeLog: sessions.map((entry) => ({ minutes: entry.seconds / 60, comment: entry.comment })),
       subtasks: subtasks.map((subtask) => ({
@@ -326,9 +328,15 @@ export function AddTaskSheet({
                 ]
               : []),
             {
-              name: TASK_WORDS.urgent,
-              detail: urgent ? TASK_WORDS.urgent : null,
-              control: <UrgentToggle urgent={urgent} onChange={setUrgent} label={forTask(TASK_WORDS.urgent, namedFor)} />,
+              name: TASK_WORDS.priority,
+              detail: priority === DEFAULT_PRIORITY ? null : PRIORITY_WORDS[priority],
+              control: (
+                <PriorityPicker
+                  priority={priority}
+                  onChange={setPriority}
+                  label={forTask(TASK_WORDS.priority, namedFor)}
+                />
+              ),
             },
             ...(rewardsOn
               ? [

@@ -63,16 +63,16 @@ describe('what the assistant is told (AI-4)', () => {
 
   it('lists the open tasks, the most pressing first, with what makes them so', () => {
     const late = setDueDate(createTask('File taxes', null, EARLIER), '2026-11-01', EARLIER)
-    const urgent = { ...createTask('Call the bank', null, EARLIER), urgent: true }
+    const high = { ...createTask('Call the bank', null, EARLIER), priority: 'high' as const }
     const someday = createTask('Learn Spanish', null, EARLIER)
     const tomorrow = setDueDate(createTask('Buy flowers', null, EARLIER), '2026-11-04', EARLIER)
 
-    const lines = brief({ tasks: [someday, tomorrow, urgent, late] }).split('\n')
+    const lines = brief({ tasks: [someday, tomorrow, high, late] }).split('\n')
 
     expect(lines.slice(2, 7)).toEqual([
       'Open tasks:',
       '- File taxes (OVERDUE; due 2026-11-01)',
-      '- Call the bank (urgent)',
+      '- Call the bank (high priority)',
       '- Buy flowers (due 2026-11-04)',
       '- Learn Spanish',
     ])
@@ -241,12 +241,12 @@ describe('tasks named for the tools (AI-15)', () => {
 
   it('keeps an answer with what it changed, and reminds the model of it in later turns', () => {
     const task = createTask('Call the bank', null, EARLIER)
-    const edits = { edits: [{ kind: 'urgent' as const, taskId: task.id, title: task.title, value: 'yes' }], before: [task], after: [{ ...task, urgent: true }], undoneAt: null }
-    const [, answer] = answerAssistant(askAssistant([], 'Make it urgent', NOW), 'Done.', NOW, edits)
+    const edits = { edits: [{ kind: 'priority' as const, taskId: task.id, title: task.title, value: 'high' }], before: [task], after: [{ ...task, priority: 'high' as const }], undoneAt: null }
+    const [, answer] = answerAssistant(askAssistant([], 'Make it a high priority', NOW), 'Done.', NOW, edits)
 
     expect(answer).toEqual({ role: 'model', text: 'Done.', at: NOW.toISOString(), edits })
     if (answer === undefined) throw new Error('No answer')
-    expect(assistantTurnText(answer)).toBe(`Done.\n\n[Tasks changed in this turn:\n- urgent [${task.id.slice(0, 8)}] Call the bank: yes]`)
+    expect(assistantTurnText(answer)).toBe(`Done.\n\n[Tasks changed in this turn:\n- priority [${task.id.slice(0, 8)}] Call the bank: high]`)
     expect(assistantTurnText({ role: 'user', text: 'Hi', at: NOW.toISOString() })).toBe('Hi')
   })
 

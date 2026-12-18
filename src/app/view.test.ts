@@ -17,6 +17,7 @@ import {
   sectionOf,
   showsTask,
   tagView,
+  UNDER_SETTINGS,
   upLinkOf,
   viewLabel,
   viewShowingTask,
@@ -55,6 +56,7 @@ describe('parentView', () => {
     expect(parentView('modes')).toBe('more')
     expect(parentView('organize')).toBe('more')
     expect(parentView('settings')).toBe('more')
+    for (const page of UNDER_SETTINGS) expect(parentView(page)).toBe('settings')
     expect(parentView('journal')).toBe('reflect')
     expect(parentView('balance')).toBe('reflect')
     expect(parentView('activity')).toBe('reflect')
@@ -99,7 +101,7 @@ describe('isUnder', () => {
   })
 
   it('holds Modes, Organize, Settings and everything under them under More, and not Lists or Reflect (UI-45, UI-34, UI-88)', () => {
-    for (const view of ['more', 'modes', 'modes/warm-up', 'organize', 'tags', tagView('work'), 'notes', 'settings'] as const) {
+    for (const view of ['more', 'modes', 'modes/warm-up', 'organize', 'tags', tagView('work'), 'notes', 'settings', 'settings/today'] as const) {
       expect(isUnder(view, 'more')).toBe(true)
     }
     for (const view of ['lists', 'reflect', 'balance', 'activity', 'journal', 'assistant'] as const) {
@@ -124,7 +126,7 @@ describe('sectionOf (UI-84)', () => {
   })
 
   it('leaves out a tag\'s tasks, a step further down, and every page of no section', () => {
-    for (const view of [tagView('work'), 'today', 'tasks', 'habits', 'level', 'more', 'notifications', 'trash', 'settings'] as const) {
+    for (const view of [tagView('work'), 'today', 'tasks', 'habits', 'level', 'more', 'notifications', 'trash'] as const) {
       expect(sectionOf(view)).toBeNull()
     }
   })

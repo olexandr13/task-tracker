@@ -23,6 +23,7 @@ import {
   UNDER_ORGANIZE,
   UNDER_REFLECT,
   UNDER_REWARDS,
+  UNDER_SETTINGS,
   type FixedView,
   type ModeView,
   type SectionView,
@@ -102,6 +103,8 @@ export function sectionPagesShown(section: SectionView, off: FeaturesOff, lists:
       return ['organize', ...organizePagesShown(off)]
     case 'reflect':
       return ['reflect', ...reflectPagesShown(off)]
+    case 'settings':
+      return ['settings', ...UNDER_SETTINGS]
   }
 }
 

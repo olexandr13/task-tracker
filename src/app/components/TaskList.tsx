@@ -7,6 +7,8 @@ import {
   pastCompletionsBySpan,
   spanStart,
   splitOverdue,
+  TODAY_BLOCKS,
+  todayBlockOf,
   type CompletionSpan,
   type CompletionSpans,
   type DoneWork,
@@ -14,9 +16,12 @@ import {
   type LocalDay,
   type Task,
   type TaskId,
+  type TodayBlock,
+  type TodayPlan,
 } from '../../core'
 import { COMPLETION_SPAN_LABELS, DONE_LABEL, SPAN_EMPTY, SPAN_LOADING } from '../completionLabels'
 import { OVERDUE_LABEL } from '../dueLabels'
+import { TODAY_BLOCK_LABELS } from '../todayLabels'
 import { CelebrateIcon } from './CelebrateIcon'
 import { ChevronIcon } from './ChevronIcon'
 import { PastCompletionRow } from './PastCompletionRow'
@@ -79,6 +84,13 @@ export interface ListHistory {
   readonly onReachBack: (day: LocalDay | null) => void
 }
 
+/** How Today's tasks still to do are divided into blocks (LIST-28), and which are folded (LIST-29). */
+export interface TodayBlocks {
+  readonly plan: TodayPlan
+  readonly folded: readonly TodayBlock[]
+  readonly onFoldChange: (block: TodayBlock, folded: boolean) => void
+}
+
 interface TaskListProps {
   tasks: Task[]
   /** The moment the list is drawn for; a repeating task is only done for its current occurrence. */
@@ -116,6 +128,12 @@ interface TaskListProps {
   foldedSpans?: readonly CompletionSpan[]
   /** The done work not loaded yet, or null when every task the list could show is (TASK-74). */
   history?: ListHistory | null
+  /**
+   * The blocks Today's tasks still to do are drawn in, or null for a list with
+   * none, which heads its overdue tasks alone. The tasks are then given in the
+   * blocks' order too (`sortForDisplay`).
+   */
+  blocks?: TodayBlocks | null
   /** What an empty list says, pointing at the box above it. */
   emptyMessage: string
   /** What the list says above its tasks once every one of them is done. */
@@ -140,6 +158,7 @@ export function TaskList({
   doneSpans = null,
   foldedSpans = [],
   history = null,
+  blocks = null,
   emptyMessage,
   allDoneMessage,
   actions,
@@ -172,7 +191,7 @@ export function TaskList({
   const headRuns = focusId === null && !dimAll
 
   /** A row. Done rows are not dragged at all: their place is when they were finished. */
-  function row(task: Task) {
+  function row(task: Task, block: TodayBlock | null = null, hidden = false) {
     return (
       <TaskItem
         key={task.id}
@@ -183,6 +202,8 @@ export function TaskList({
         showDetails={showDetails}
         dimmed={dimAll || (focusId !== null && focusId !== task.id)}
         emphasized={!dimAll && focusId !== null && focusId === task.id}
+        block={block}
+        hidden={hidden}
         actions={actions}
         timer={timer}
         revealed={reveal?.taskId === task.id ? reveal.part : null}
@@ -192,22 +213,63 @@ export function TaskList({
   }
 
   /**
-   * The tasks still to do: the overdue under their own heading, then the rest
+   * The tasks still to do: on Today in its blocks, each under its heading
+   * (LIST-28); anywhere else the overdue under their own heading, then the rest
    * with none. A list with nothing overdue is one plain run, as it was.
    *
-   * Both runs are **one list**, and one flat set of keyed items in it — the
-   * heading an item among the rows rather than a section around the overdue,
-   * the rows of both runs siblings in the same array: a task that turns overdue
+   * All the runs are **one list**, and one flat set of keyed items in it — the
+   * heading an item among the rows rather than a section around them,
+   * the rows of every run siblings in the same array: a task that turns overdue
    * while its row is open — an hour before now picked for it (DUE-10) — then
    * moves within that set, and React keeps its row, and the sheet and the
    * picker open on it, rather than drawing a new row elsewhere and closing them
    * with the old one. Two arrays, or a section each, would be two places, and
-   * a row crossing between them a new row.
+   * a row crossing between them a new row. A folded block's rows are in the set
+   * as well, hidden, for the same reason.
    */
   function todoRun(group: readonly Task[]) {
+    return (
+      <ul key="todo" className={rows}>
+        {blocks === null ? overdueFirst(group) : inBlocks(group, blocks)}
+      </ul>
+    )
+  }
+
+  /** The rows in Today's blocks, every block holding something under its heading. */
+  function inBlocks(group: readonly Task[], { plan, folded, onFoldChange }: TodayBlocks) {
+    if (!headRuns) return group.map((task) => row(task, todayBlockOf(task, plan, now)))
+
+    return TODAY_BLOCKS.map((block) => ({
+      block,
+      tasks: group.filter((task) => todayBlockOf(task, plan, now) === block),
+    }))
+      .filter(({ tasks: held }) => held.length > 0)
+      .flatMap(({ block, tasks: held }, index) => {
+        const isFolded = block !== 'must' && folded.includes(block)
+        return [
+          ...(index > 0 ? [gap(`gap ${block}`)] : []),
+          <li key={block} role="presentation">
+            <BlockHeading
+              block={block}
+              size={held.length}
+              folded={isFolded}
+              onFoldChange={block === 'must' ? null : (next) => { onFoldChange(block, next) }}
+            />
+          </li>,
+          ...held.map((task) => row(task, block, isFolded)),
+        ]
+      })
+  }
+
+  /** The runs as far apart as the sections are (TASK-68): the list's own gap either side of an item with nothing in it. */
+  function gap(key: string) {
+    return <li key={key} role="presentation" aria-hidden="true" className="h-0 md:h-1" />
+  }
+
+  function overdueFirst(group: readonly Task[]) {
     const { overdue, rest } = headRuns ? splitOverdue(group, now) : { overdue: [], rest: group }
 
-    const items = [
+    return [
       ...(overdue.length === 0
         ? []
         : [
@@ -219,19 +281,9 @@ export function TaskList({
             </li>,
           ]),
       ...overdue.map((task) => row(task)),
-      // The runs as far apart as the sections are (TASK-68): the list's own gap
-      // either side of an item with nothing in it.
-      ...(overdue.length > 0 && rest.length > 0
-        ? [<li key="gap" role="presentation" aria-hidden="true" className="h-0 md:h-1" />]
-        : []),
+      ...(overdue.length > 0 && rest.length > 0 ? [gap('gap')] : []),
       ...rest.map((task) => row(task)),
     ]
-
-    return (
-      <ul key="todo" className={rows}>
-        {items}
-      </ul>
-    )
   }
 
   /**
@@ -341,6 +393,40 @@ export function TaskList({
         </SortableTasks>
       </div>
     </>
+  )
+}
+
+interface BlockHeadingProps {
+  block: TodayBlock
+  /** How many tasks still to do it holds, folded or not. */
+  size: number
+  folded: boolean
+  /** Folds it away or brings it back; null for the block that is always open. */
+  onFoldChange: ((folded: boolean) => void) | null
+}
+
+/**
+ * The name of one of Today's blocks over its tasks, with how many it holds
+ * (LIST-28). What must be done is never folded away, so its name is only a name;
+ * the others' is the button that folds them (LIST-29).
+ */
+function BlockHeading({ block, size, folded, onFoldChange }: BlockHeadingProps) {
+  const name = (
+    <>
+      {TODAY_BLOCK_LABELS[block]}
+      <span className="font-normal tabular-nums opacity-60">{size}</span>
+    </>
+  )
+
+  if (onFoldChange === null) return <h2 className={`${heading} text-neutral-800 dark:text-neutral-200`}>{name}</h2>
+
+  return (
+    <h2 className={`${heading} text-neutral-500 dark:text-neutral-400`}>
+      <button type="button" onClick={() => { onFoldChange(!folded) }} aria-expanded={!folded} className={foldButton}>
+        {name}
+        <ChevronIcon className={`size-3.5 shrink-0 transition-transform ${folded ? '-rotate-90' : ''}`} />
+      </button>
+    </h2>
   )
 }
 

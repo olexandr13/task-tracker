@@ -20,6 +20,7 @@ import {
 import type { GoalId } from './goal'
 import type { ListId } from './list'
 import type { Placement } from './placement'
+import { DEFAULT_PRIORITY, type Priority } from './priority'
 import {
   assertValidRepeat,
   countsForCurrentOccurrence,
@@ -147,11 +148,12 @@ export interface Task {
    */
   readonly reward: number | null
   /**
-   * Whether the task is marked urgent. False for every task until it is marked.
-   * An open urgent task floats to the top of its run — the overdue, or the rest;
-   * see ./urgent and `sortForDisplay` in ./order.
+   * How much the task matters: normal for every task until it is given another.
+   * Of the open tasks the high float to the top of their run — the overdue, or
+   * the rest — and the low sink to its foot; see ./priority and `sortForDisplay`
+   * in ./order.
    */
-  readonly urgent: boolean
+  readonly priority: Priority
   /**
    * Whether the task is set aside for now: not deleted, not done, just not
    * wanted at the moment. False for every task until it is marked. An inactive
@@ -220,7 +222,7 @@ export function createTask(title: string, repeat: Repeat | null = null, now: Dat
     listId: null,
     goalId: null,
     reward: null,
-    urgent: false,
+    priority: DEFAULT_PRIORITY,
     inactive: false,
     timeGoal: null,
     timeLog: [],
@@ -231,7 +233,7 @@ export function createTask(title: string, repeat: Repeat | null = null, now: Dat
 
 /**
  * A new task carrying what this one says — title, description, rule, due date
- * and hour, checklist, tags, list, goal, reward, urgent, time goal — and none of what has happened
+ * and hour, checklist, tags, list, goal, reward, priority, time goal — and none of what has happened
  * to it. It is not done, nor set aside (a copy is made to be done), its checklist is unticked, it has no time logged, a
  * repeating one has no history, it has never been put off, and it is not in the
  * trash: a copy is another go at the same thing, not a second record of the first.

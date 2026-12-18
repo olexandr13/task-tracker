@@ -185,6 +185,7 @@ const EDIT_KINDS: readonly AssistantEditKind[] = [
   'description',
   'day',
   'time',
+  'priority',
   'urgent',
   'inactive',
   'tagged',

@@ -6,14 +6,24 @@ import { migrateTasks, readStoredTask, SCHEMA_VERSION, toStoredTask } from './ta
 
 const NOW = new Date(2026, 8, 16, 9, 0)
 
-/** A task as it stands today, with the fields a given version had stripped back off it. */
+/** A task as it stood before priorities, with the fields an older version had yet to have stripped back off it. */
 function saved(...without: string[]): Record<string, unknown> {
   const task: Record<string, unknown> = { ...setDueDate(createTask('file taxes', null, NOW), '2026-09-20') }
+  delete task.priority
+  task.urgent = false
   for (const field of without) delete task[field]
   return task
 }
 
 describe('migrateTasks', () => {
+  it('reads an urgent task as high priority, and any other as normal (STORE-1, TASK-60)', () => {
+    const [urgent, plain] = migrateTasks(23, [{ ...saved(), urgent: true }, saved()]) ?? []
+
+    expect(urgent?.priority).toBe('high')
+    expect(plain?.priority).toBe('normal')
+    expect(urgent).not.toHaveProperty('urgent')
+  })
+
   it('asks for every checklist item saved before one could be optional (STORE-1, CHK-33)', () => {
     const item = { id: 'a', title: 'Find the card', createdAt: NOW.toISOString(), completedAt: null }
 

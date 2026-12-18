@@ -32,6 +32,7 @@ import {
   type Tag,
   type TagId,
   type Task,
+  type TodayRules,
   type TaskId,
   type WarmUp,
   type XpProgress,
@@ -117,6 +118,12 @@ export interface AccountData {
    * the account has none of its own.
    */
   readonly language: Language | null
+  /**
+   * The rules dividing Today into blocks (LIST-30), or null where nothing says
+   * and the app's own apply. A setting again, taken by an import only where the
+   * account has none of its own.
+   */
+  readonly todayRules: TodayRules | null
   /**
    * The limit on habits' rests (HAB-36), or null where nothing says and it is
    * off. A setting again, taken by an import only where the account has none
@@ -217,6 +224,8 @@ export interface KnownRecords {
   readonly features: FeaturesOff | null
   /** The language the account has picked already, or null when it says nothing. */
   readonly language: Language | null
+  /** The rules for Today's blocks the account has set already, or null when it says nothing. */
+  readonly todayRules: TodayRules | null
   /** The limit on rests the account has already, or null when it says nothing. */
   readonly habitRests: HabitRests
   /** Where the account's XP stands already, or null when it has not begun. */
@@ -262,7 +271,8 @@ export function countRecords(data: AccountData): RecordCounts {
  * taken only where the account has none, and count towards neither what was
  * added nor what was already here. So are Cases' settings, the reward new tasks
  * start with, the warm-up and
- * the nudge, the check-in, the feature switches, the language, the limit on rests and where XP stands: a
+ * the nudge, the check-in, the feature switches, the language, the rules
+ * for Today's blocks, the limit on rests and where XP stands: a
  * file's is taken only by an account with none of its own, which keeps a restored
  * backup from starting a month that has already been served, or from turning a
  * nudge back on that was turned off since.
@@ -343,6 +353,7 @@ export function newRecords(
       checkIn: known.checkIn === null ? incoming.checkIn : null,
       features: known.features === null ? incoming.features : null,
       language: known.language === null ? incoming.language : null,
+      todayRules: known.todayRules === null ? incoming.todayRules : null,
       habitRests: known.habitRests === null ? incoming.habitRests : null,
       xpProgress: known.xpProgress === null ? incoming.xpProgress : null,
     },

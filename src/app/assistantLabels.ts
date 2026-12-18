@@ -1,4 +1,4 @@
-import { chatLastAt, type AssistantChat, type AssistantEdit, type LocalDay } from '../core'
+import { chatLastAt, type AssistantChat, type AssistantEdit, type LocalDay, type Priority } from '../core'
 import { describeDay } from './chartLabels'
 import type { AssistantEffort, AssistantModelId, AssistantProvider } from '../storage/assistantModels'
 import type { AssistantFailure } from '../storage/assistantSource'
@@ -20,7 +20,7 @@ export const ASSISTANT_INTRO = [
   t({ en: 'Your earlier chats are under the clock button beside "New chat". Press one to read it again or carry on with it, or press its bin to delete it.', uk: 'Попередні чати — під кнопкою з годинником біля «Новий чат». Натисніть чат, щоб перечитати або продовжити його, або натисніть кошик, щоб видалити.' }),
   t({ en: 'It is asked through the model shown above the box: Claude (from Anthropic) or Gemini (from Google), with your own API key for each. Press the model to choose another, and for Claude, how much effort it puts in.', uk: 'Запитання надсилається моделі, показаній над полем: Claude (від Anthropic) або Gemini (від Google), з вашим власним API-ключем для кожної. Натисніть модель, щоб вибрати іншу, а для Claude — скільки зусиль докладати.' }),
   t({ en: 'Your data and the conversation are sent to the company behind the chosen model each time you ask, and nowhere else.', uk: 'Ваші дані й розмова надсилаються компанії, що стоїть за вибраною моделлю, щоразу, коли ви запитуєте, і більше нікуди.' }),
-  t({ en: 'It can change your tasks when you ask it to: move one to another day or hour, rename it, change its description or tags, mark it urgent or inactive, tick it off or reopen it, add a task or delete one. It changes them straight away and lists what it did under its answer, with an "Undo" button that puts them back.', uk: 'Він може змінювати ваші завдання, коли ви попросите: перенести на інший день чи годину, перейменувати, змінити опис чи теги, позначити терміновим чи неактивним, виконати чи відкрити знову, додати завдання чи видалити. Зміни робляться одразу й перелічуються під відповіддю з кнопкою «Скасувати», яка все повертає.' }),
+  t({ en: 'It can change your tasks when you ask it to: move one to another day or hour, rename it, change its description or tags, give it a high, normal or low priority, mark it inactive, tick it off or reopen it, add a task or delete one. It changes them straight away and lists what it did under its answer, with an "Undo" button that puts them back.', uk: 'Він може змінювати ваші завдання, коли ви попросите: перенести на інший день чи годину, перейменувати, змінити опис чи теги, задати високий, звичайний чи низький пріоритет, позначити неактивним, виконати чи відкрити знову, додати завдання чи видалити. Зміни робляться одразу й перелічуються під відповіддю з кнопкою «Скасувати», яка все повертає.' }),
   t({ en: 'Parts of the app you have switched off in Settings are not sent.', uk: 'Частини застосунку, вимкнені в налаштуваннях, не надсилаються.' }),
   t({ en: 'Your chats stay on this device only, the latest 30 of them.', uk: 'Чати зберігаються лише на цьому пристрої — останні 30.' }),
 ] as const
@@ -77,7 +77,7 @@ export const PROVIDER_NAMES: Readonly<Record<AssistantProvider, string>> = { cla
 export function describeNoKey(provider: AssistantProvider): readonly string[] {
   return [
     provider === 'claude' ? t({ en: 'Claude needs an Anthropic API key on this device.', uk: 'Для Claude потрібен API-ключ Anthropic на цьому пристрої.' }) : t({ en: 'Gemini needs a Gemini API key on this device.', uk: 'Для Gemini потрібен API-ключ Gemini на цьому пристрої.' }),
-    t({ en: 'Open Settings, find "Assistant" under Features, press the arrow in front of it, and paste your key there. Or press the model above to choose another.', uk: 'Відкрийте «Налаштування», знайдіть «Асистент» у розділі «Функції», натисніть стрілку перед ним і вставте туди ключ. Або натисніть модель вище, щоб вибрати іншу.' }),
+    t({ en: 'Press "Open Settings" below, press the arrow in front of "Assistant", and paste your key there. Or press the model above to choose another.', uk: 'Натисніть «Відкрити налаштування» нижче, потім стрілку перед «Асистент», і вставте туди ключ. Або натисніть модель вище, щоб вибрати іншу.' }),
   ]
 }
 export const OPEN_SETTINGS = t({ en: 'Open Settings', uk: 'Відкрити налаштування' })
@@ -87,7 +87,7 @@ export function describeAssistantFailure(failure: AssistantFailure, provider: As
   const name = PROVIDER_NAMES[provider]
   switch (failure) {
     case 'key':
-      return t({ en: `${name} did not accept the API key. Check it in Settings, under "Assistant".`, uk: `${name} не прийняв API-ключ. Перевірте його в налаштуваннях, у розділі «Асистент».` })
+      return t({ en: `${name} did not accept the API key. Check it in Settings, on the "Features" page, under "Assistant".`, uk: `${name} не прийняв API-ключ. Перевірте його в налаштуваннях, на сторінці «Функції», під «Асистент».` })
     case 'billing':
       return t({ en: 'Your Anthropic account has no credit left. Add some at console.anthropic.com, then try again.', uk: 'На вашому акаунті Anthropic закінчилися кошти. Поповніть його на console.anthropic.com і спробуйте ще раз.' })
     case 'busy':
@@ -223,10 +223,20 @@ export function describeEdit({ kind, title, value }: AssistantEdit): string {
       return value === null
         ? t({ en: `Took the hour off ${name}`, uk: `Прибрано годину з ${name}` })
         : t({ en: `Set ${name} for ${value}`, uk: `${name} заплановано на ${value}` })
+    // An answer from before tasks had priorities (TASK-60) still says what it did.
     case 'urgent':
       return value === 'yes'
         ? t({ en: `Marked ${name} urgent`, uk: `${name} позначено терміновим` })
         : t({ en: `Marked ${name} not urgent`, uk: `${name} більше не термінове` })
+    case 'priority':
+      switch (value as Priority) {
+        case 'high':
+          return t({ en: `Gave ${name} a high priority`, uk: `${name} надано високий пріоритет` })
+        case 'low':
+          return t({ en: `Gave ${name} a low priority`, uk: `${name} надано низький пріоритет` })
+        case 'normal':
+          return t({ en: `Gave ${name} a normal priority`, uk: `${name} надано звичайний пріоритет` })
+      }
     case 'inactive':
       return value === 'yes'
         ? t({ en: `Set ${name} aside as inactive`, uk: `${name} відкладено як неактивне` })

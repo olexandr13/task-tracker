@@ -7,7 +7,7 @@ thing every account keeps.
 
 ## The switches
 
-- **FEAT-1** **Settings** has a **Features** section, under Account (UI-35), with **one switch for each
+- **FEAT-1** **Settings** has a **Features** page (UI-35), with **one switch for each
   part** of the app that can be done without: **Habits**, **Lists**, **Goals** (GOAL-20), **Progress bars**, **Daily
   quote**, **Levels** (LVL-16), **Rewards**, **Cases**, **Modes**, **Tags**, **Balance**, **Areas of life** (AREA-1), **Notes**,
   **Activity log**, **Journal**, **Assistant** (AI-9), **Notifications** (NOTIF-8) and **Reminders**, in groups (FEAT-11). Each carries the glyph its page is
@@ -28,7 +28,7 @@ thing every account keeps.
 
   A part of another sits **right under it** in that one's group (FEAT-4), whatever group its page
   is in: Balance and Areas of life stay under Tags, and are off with it, though their pages are under Reflect. The
-  headings only name the groups; they do not fold, the Features section folding as a whole (UI-35).
+  headings only name the groups; they do not fold, the page being theirs alone (UI-35).
 - **FEAT-10** A part with **settings of its own** keeps them **under its switch**, one step down
   the same tree, rather than on a card of its own: **Habits** holds how the habit cards start out
   (HAB-23) and whether rests are limited (HAB-36), **Cases** whether tasks without points count
@@ -42,7 +42,7 @@ thing every account keeps.
   A new setting of one part goes under that part.
 - **FEAT-7** What cannot be switched off is what the app is: the **tasks**, their days, hours,
   repeats, checklists, time goals and descriptions, the period views, Tasks, the **trash**, and
-  Settings itself with the account, the backup and the theme.
+  Settings itself with the account, the backup, Today's blocks and the theme.
 
 ## What off means
 
@@ -60,13 +60,14 @@ thing every account keeps.
   the address is put right to match.
 - **FEAT-3** What a part shows **anywhere else** goes with it:
   - **Lists** — the list on a task's sheet, the add sheet and an open row, and the list choices in
-    a task's menu. A task stays filed where it was, and shows in Today, Week, Month and Tasks as
-    ever.
+    a task's menu, and the lists chosen for a block of Today, which ask nothing meanwhile (LIST-30). A
+    task stays filed where it was, and shows in Today, Week, Month and Tasks as ever.
   - **Goals** — the goal on a task's sheet, the add sheet and an open row, and the goal choices in
     a task's menu (GOAL-13, GOAL-14). A task keeps the goal it serves, and comes back serving it.
   - **Tags** — the tags on a task's sheet, the add sheet and an open row, **Tags** in a task's menu,
     the tags spelled out under a title (TAG-12), and the suggestions that `#` offers in a
-    description (TAG-8), where a `#` is only a character again.
+    description (TAG-8), where a `#` is only a character again, and the tags chosen for a block of
+    Today, which ask nothing meanwhile (LIST-30).
   - **Rewards** — the reward on a task's sheet, the add sheet and a row (its column too, an empty
     one on every row being a gap), the points spelled out on a row, and **Reward +1** on
     Procrastination's win card (JUST-9).
@@ -144,7 +145,7 @@ needs, switching one), `src/storage/featureRepository.ts`, `featureSchema.ts`,
 `src/app/useFeatures.ts` (loading and switching), `src/app/features.ts` (`FeaturesContext` and
 `useFeatureOn`, for what is drawn inside a row or a sheet; which pages are there, and where an
 address lands), `src/app/featureLabels.ts` (the wording and the groups), `src/app/components/FeatureSwitches.tsx` and
-`SettingsList.tsx` (the switches, and a part's own settings under its switch), `src/app/TasksScreen.tsx` (the shortcuts, the notices, the modes, the
+`SettingsPage.tsx` (the switches, and a part's own settings under its switch), `src/app/TasksScreen.tsx` (the shortcuts, the notices, the modes, the
 rail), `SideNav.tsx`, `BottomNav.tsx`, `MorePage.tsx`, `OrganizePage.tsx`, `ReflectPage.tsx`, `SectionNav.tsx`, `ModesPage.tsx` (the
 navigation), `TaskItem.tsx`, `TaskSheet.tsx`, `AddTaskSheet.tsx`, `TaskDescription.tsx`,
 `ProcrastinationMode.tsx`, `RewardsPage.tsx`, `ActivityPage.tsx` (what goes with a part),
@@ -154,5 +155,5 @@ limit on rests going with Habits).
 `src/storage/backupFile.test.ts`,
 `src/storage/backupRepository.test.ts`, `src/app/features.test.ts`, `src/app/useFeatures.test.ts`,
 `src/app/useReminders.test.ts`, `src/app/useQuote.test.ts`,
-`src/app/components/SettingsList.test.tsx`, `SideNav.test.tsx`, `BottomNav.test.tsx`,
+`src/app/components/SettingsPage.test.tsx`, `SideNav.test.tsx`, `BottomNav.test.tsx`,
 `MorePage.test.tsx`, `OrganizePage.test.tsx`, `ReflectPage.test.tsx`, `ModesPage.test.tsx`, `TaskItem.test.tsx`.

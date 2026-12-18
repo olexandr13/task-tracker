@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import {
   canSkipOccurrence,
   currentEntries,
+  DEFAULT_PRIORITY,
   defaultReward,
   dueDay,
   hasOpenSubtasks,
@@ -55,12 +56,12 @@ import { TagPicker } from './TagPicker'
 import { TaskDescription } from './TaskDescription'
 import { TimePicker } from './TimePicker'
 import { TrashIcon } from './TrashIcon'
-import { UrgentToggle } from './UrgentToggle'
+import { PriorityPicker } from './PriorityPicker'
 import { InactiveToggle } from './InactiveToggle'
 import type { TaskActions } from '../taskActions'
 import type { TaskTimer } from '../useTaskTimer'
 import { t } from '../language'
-import { forTask, TASK_WORDS } from '../taskLabels'
+import { forTask, PRIORITY_WORDS, TASK_WORDS } from '../taskLabels'
 
 /**
  * The sheet's Skip while today is skipped: pressed, in the same soft yellow as
@@ -307,13 +308,13 @@ export function TaskSheet({
                 ]
               : []),
             {
-              name: TASK_WORDS.urgent,
-              detail: task.urgent ? TASK_WORDS.urgent : null,
+              name: TASK_WORDS.priority,
+              detail: task.priority === DEFAULT_PRIORITY ? null : PRIORITY_WORDS[task.priority],
               control: (
-                <UrgentToggle
-                  urgent={task.urgent}
-                  onChange={(next) => { actions.changeUrgent(task.id, next) }}
-                  label={forTask(TASK_WORDS.urgent, task.title)}
+                <PriorityPicker
+                  priority={task.priority}
+                  onChange={(next) => { actions.changePriority(task.id, next) }}
+                  label={forTask(TASK_WORDS.priority, task.title)}
                 />
               ),
             },

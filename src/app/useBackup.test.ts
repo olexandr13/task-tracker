@@ -35,6 +35,7 @@ const DATA: AccountData = {
   checkIn: null,
   features: null,
   language: null,
+  todayRules: null,
   habitRests: null,
   xpProgress: null,
 }

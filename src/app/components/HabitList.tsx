@@ -89,7 +89,7 @@ const titleBox = 'min-w-0 text-left'
 
 /**
  * One drag group for the whole page (HAB-27). The task views keep done, overdue
- * and urgent rows apart because that is how they draw them; here every habit is
+ * and high priority rows apart because that is how they draw them; here every habit is
  * one flat list, ticked off or not (HAB-2), so every card is a place any other
  * can land in.
  */

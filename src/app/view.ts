@@ -44,6 +44,8 @@ import { t } from './language'
  * mode explaining what it does, named `modes/…`. Organize holds Tags and the
  * notes (UI-81), and Reflect the balance, the activity log and the journal
  * (UI-83); they keep their own names, being addressed long before either.
+ * Settings is a list of its pages and a page for each thing there is to set,
+ * named `settings/…` (UI-35).
  *
  * "View" is this file's word for a screen. What the owner calls a **list** is
  * somewhere tasks are filed (`../core/list`), which is a different thing: Today
@@ -84,6 +86,11 @@ export type FixedView =
   | 'notifications'
   | 'trash'
   | 'settings'
+  | 'settings/account'
+  | 'settings/today'
+  | 'settings/features'
+  | 'settings/appearance'
+  | 'settings/contact'
 
 /**
  * One list's tasks. There is one for every list there could be, so it is named
@@ -129,7 +136,7 @@ export type TaskView = Exclude<
   | ModesView
   | 'notifications'
   | 'trash'
-  | 'settings'
+  | SettingsView
 >
 
 /**
@@ -201,6 +208,29 @@ export const UNDER_ORGANIZE = ['tags', 'notes'] as const satisfies readonly Fixe
 export const UNDER_REFLECT = ['balance', 'areas', 'activity', 'journal', 'assistant'] as const satisfies readonly FixedView[]
 
 /**
+ * The pages under Settings, in the order it lists them (UI-35): the account and
+ * its backup, what Today asks for first (LIST-30), which parts of the app are in
+ * use (FEAT-1), how it looks, and how to write to the author (UI-87).
+ */
+export const UNDER_SETTINGS = [
+  'settings/account',
+  'settings/today',
+  'settings/features',
+  'settings/appearance',
+  'settings/contact',
+] as const satisfies readonly FixedView[]
+
+/** One of the pages under Settings, as its own view. */
+export type SettingsPageView = (typeof UNDER_SETTINGS)[number]
+
+/** Settings and the pages under it: the list of them, and a page for each. */
+export type SettingsView = 'settings' | SettingsPageView
+
+export function isSettingsView(view: View): view is SettingsView {
+  return view === 'settings' || (UNDER_SETTINGS as readonly View[]).includes(view)
+}
+
+/**
  * The pages More's own page lists — the ones a phone's bar has no tab for — in
  * the order the sidebar lists them (UI-30, UI-45): Lists (UI-34), Goals
  * (GOAL-19), the Level (LVL-10), Modes, with each mode's page under it (MODE-1), Organize,
@@ -267,7 +297,7 @@ export function tagView(tag: string): TagView {
  * a tag's tasks under Tags, a goal's under Goals, the history, the wishlist and the rules under
  * Rewards, each mode's page under Modes, Tags, the notes and a tag's tasks
  * under Organize, Balance, the activity log and the journal under Reflect, and
- * Goals, Modes, Organize, Reflect, whatever is under them and Notifications under More.
+ * Goals, Modes, Organize, Settings, whatever is under them and Notifications under More.
  */
 export function isUnder(view: View, menu: View): boolean {
   if (view === menu) return true
@@ -278,12 +308,14 @@ export function isUnder(view: View, menu: View): boolean {
   if (menu === 'modes') return isModesView(view)
   if (menu === 'organize') return (UNDER_ORGANIZE as readonly View[]).includes(view) || isTagView(view)
   if (menu === 'reflect') return (UNDER_REFLECT as readonly View[]).includes(view)
+  if (menu === 'settings') return isSettingsView(view)
   if (menu === 'more') {
     return (
       (UNDER_MORE as readonly View[]).includes(view) ||
       isUnder(view, 'goals') ||
       isUnder(view, 'modes') ||
-      isUnder(view, 'organize')
+      isUnder(view, 'organize') ||
+      isUnder(view, 'settings')
     )
   }
   return false
@@ -294,13 +326,14 @@ export function isUnder(view: View, menu: View): boolean {
  * pages under it (UI-30), and a strip across the top of each of those pages to
  * step between them (UI-84).
  */
-export type SectionView = 'lists' | 'rewards' | 'modes' | 'organize' | 'reflect'
+export type SectionView = 'lists' | 'rewards' | 'modes' | 'organize' | 'reflect' | 'settings'
 
 /**
  * The section whose strip `view` is drawn under (UI-84): the one it heads, or
  * the one it is a page directly under — the Inbox and each list under Lists,
  * the rewards pages under Rewards, each mode under Modes, Tags and the notes
- * under Organize, Balance, the activity log and the journal under Reflect. A
+ * under Organize, Balance, the activity log and the journal under Reflect, and
+ * each page of Settings under it. A
  * tag's tasks are a step further down, under Tags, and have none; nor has a
  * page of no section.
  */
@@ -310,6 +343,7 @@ export function sectionOf(view: View): SectionView | null {
   if (isModesView(view)) return 'modes'
   if (view === 'organize' || (UNDER_ORGANIZE as readonly View[]).includes(view)) return 'organize'
   if (view === 'reflect' || (UNDER_REFLECT as readonly View[]).includes(view)) return 'reflect'
+  if (isSettingsView(view)) return 'settings'
   return null
 }
 
@@ -332,7 +366,7 @@ export function upLinkOf(view: View): View | null {
  * under More Goals, the Level, Modes, Organize, Notifications and Settings (UI-45); under
  * Goals each goal's tasks (GOAL-10); under Modes each mode's page (MODE-7); under
  * Organize Tags and the notes (UI-81); under Reflect Balance, the activity log, the
- * journal and the assistant (UI-83); and under Tags each tag's tasks. This is what the back button climbs,
+ * journal and the assistant (UI-83); under Settings its pages (UI-35); and under Tags each tag's tasks. This is what the back button climbs,
  * so a page is left the way it was reached rather than the way it happened to
  * be arrived at.
  */
@@ -346,6 +380,7 @@ export function parentView(view: View): View | null {
   if ((UNDER_REFLECT as readonly View[]).includes(view)) return 'reflect'
   if ((UNDER_REWARDS as readonly View[]).includes(view)) return 'rewards'
   if ((UNDER_MODES as readonly View[]).includes(view)) return 'modes'
+  if ((UNDER_SETTINGS as readonly View[]).includes(view)) return 'settings'
   return null
 }
 
@@ -539,6 +574,12 @@ export const VIEW_LABELS: Record<FixedView, string> = {
   notifications: t({ en: 'Notifications', uk: 'Сповіщення' }),
   trash: t({ en: 'Trash', uk: 'Кошик' }),
   settings: t({ en: 'Settings', uk: 'Налаштування' }),
+  'settings/account': t({ en: 'Account', uk: 'Акаунт' }),
+  // Not 'Today' alone, which a pinned tab could not tell from the page of the day.
+  'settings/today': t({ en: 'Today’s blocks', uk: 'Блоки «Сьогодні»' }),
+  'settings/features': t({ en: 'Features', uk: 'Функції' }),
+  'settings/appearance': t({ en: 'Appearance', uk: 'Вигляд' }),
+  'settings/contact': t({ en: 'Contact', uk: 'Контакт' }),
 }
 
 /**

@@ -1,27 +1,28 @@
 import { useDndContext } from '@dnd-kit/core'
 import { useSortable } from '@dnd-kit/sortable'
-import { isComplete, isOverdue, type Task } from '../core'
+import { isComplete, isOverdue, type Task, type TodayBlock } from '../core'
 
 /** The band of done tasks, the one group a row is never dragged within. */
 const DONE_GROUP = 'done'
 
 /**
- * Drag group from how the list draws the row: the overdue run or the rest,
- * urgent apart inside each since it floats above its run, and done below both.
+ * Drag group from how the list draws the row: the block of Today it is in, where
+ * the list is divided into them, then the overdue run or the rest, each priority
+ * apart inside that since the high float above it and the low sink below, and
+ * done below them all.
  */
-function dragGroupOf(task: Task, now: Date): string {
+export function dragGroupOf(task: Task, now: Date, block: TodayBlock | null = null): string {
   if (isComplete(task, now)) return DONE_GROUP
-  const run = isOverdue(task, now) ? 'overdue' : 'todo'
-  return task.urgent ? `${run}:urgent` : run
+  return [block ?? 'list', isOverdue(task, now) ? 'overdue' : 'todo', task.priority].join(':')
 }
 
 /**
- * A row that can be dragged among the tasks of its own group — urgent overdue,
- * other overdue, urgent, or other to-do — and no further. The overdue float
- * above the rest, and urgent above the rest of their own run, so while one
- * group's row is being dragged the other groups' rows are not places it can
- * land: completing a task, marking it urgent, or a day turning overdue, is what
- * moves it between them.
+ * A row that can be dragged among the tasks of its own group — one priority of
+ * the overdue, or of the other to-do, inside one block of Today — and no
+ * further. The overdue float above the rest, and the high priority ones above
+ * the rest of their own run, so while one group's row is being dragged the other
+ * groups' rows are not places it can land: completing a task, giving it another
+ * priority, or a day turning overdue, is what moves it between them.
  *
  * The done band is neither picked up nor dropped into: its order is when the
  * tasks were finished (`sortForDisplay`), which no drag can change, so a row

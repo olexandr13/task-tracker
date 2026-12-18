@@ -18,6 +18,7 @@ import { loadGuestGoals } from './localGoalRepository'
 import { loadGuestHabitRests } from './localHabitSettingsRepository'
 import { loadGuestJournal } from './localJournalRepository'
 import { loadGuestLanguage } from './localLanguageRepository'
+import { loadGuestTodayRules } from './localTodayRulesRepository'
 import type { LanguageRepository } from './languageRepository'
 import { loadGuestLists } from './localListRepository'
 import { loadGuestNotes } from './localNoteRepository'
@@ -34,6 +35,7 @@ import type { PrizeRepository } from './prizeRepository'
 import type { RewardRepository } from './rewardRepository'
 import type { TagRepository } from './tagRepository'
 import type { TaskRepository } from './taskRepository'
+import type { TodayRulesRepository } from './todayRulesRepository'
 import type { WarmUpRepository } from './warmUpRepository'
 import type { XpRepository } from './xpRepository'
 
@@ -57,6 +59,7 @@ export async function importGuestAccount(
   checkIn: CheckInRepository,
   features: FeatureRepository,
   language: LanguageRepository,
+  todayRules: TodayRulesRepository,
   habitSettings: HabitSettingsRepository,
   journal: JournalRepository,
   notes: NoteRepository,
@@ -76,6 +79,7 @@ export async function importGuestAccount(
   const guestCheckIn = loadGuestCheckIn()
   const guestFeatures = loadGuestFeatures()
   const guestLanguage = loadGuestLanguage()
+  const guestTodayRules = loadGuestTodayRules()
   const guestRests = loadGuestHabitRests()
   const guestJournal = loadGuestJournal()
   const guestNotes = loadGuestNotes()
@@ -100,6 +104,7 @@ export async function importGuestAccount(
     guestCheckIn === null &&
     guestFeatures === null &&
     guestLanguage === null &&
+    guestTodayRules === null &&
     guestRests === null &&
     guestJournal.length === 0 &&
     guestNotes.length === 0 &&
@@ -146,6 +151,7 @@ export async function importGuestAccount(
   if (guestCheckIn !== null) await checkIn.importCheckIn(guestCheckIn)
   if (guestFeatures !== null) await features.importFeatures(guestFeatures)
   if (guestLanguage !== null) await language.importLanguage(guestLanguage)
+  if (guestTodayRules !== null) await todayRules.importRules(guestTodayRules)
   if (guestRests !== null) await habitSettings.importRests(guestRests)
   // XP begun as guest keeps the day it began on, where the account has not begun its own.
   if (guestXp !== null) await xp.importProgress(guestXp)

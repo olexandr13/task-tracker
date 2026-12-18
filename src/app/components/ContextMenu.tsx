@@ -13,7 +13,7 @@ export interface ContextMenuItem {
    */
   checked?: boolean
   /**
-   * For a mark that is simply on or off, such as Urgent: heard as a toggle, and
+   * For a mark that is simply on or off, such as Inactive: heard as a toggle, and
    * shown by tinting its name and glyph rather than by a tick. A tick's column
    * would indent it alone, out of line with the actions beside it (UI-31).
    */

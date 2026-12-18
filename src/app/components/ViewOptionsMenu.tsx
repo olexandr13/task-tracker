@@ -9,11 +9,9 @@ interface ViewOptionsMenuProps {
   onChange: (options: ViewOptions) => void
 }
 
-/** Whether anything differs from how the views start. */
+/** Whether anything set here differs from how the views start: what is folded is set on the list itself. */
 function isChanged(options: ViewOptions): boolean {
-  return (Object.keys(DEFAULT_VIEW_OPTIONS) as (keyof ViewOptions)[]).some(
-    (key) => options[key] !== DEFAULT_VIEW_OPTIONS[key],
-  )
+  return options.showDetails !== DEFAULT_VIEW_OPTIONS.showDetails
 }
 
 /**
@@ -28,7 +26,7 @@ export function ViewOptionsMenu({ options, onChange }: ViewOptionsMenuProps) {
       <OptionSwitch
         icon={<DetailsIcon />}
         label={t({ en: 'Show task details', uk: 'Показувати деталі завдань' })}
-        description={t({ en: 'Date, reward, time goal, urgent and other details under every task', uk: 'Дата, нагорода, ціль за часом, терміновість та інші деталі під кожним завданням' })}
+        description={t({ en: 'Date, reward, time goal, priority and other details under every task', uk: 'Дата, нагорода, ціль за часом, пріоритет та інші деталі під кожним завданням' })}
         checked={options.showDetails}
         onChange={(showDetails) => { onChange({ ...options, showDetails }) }}
       />

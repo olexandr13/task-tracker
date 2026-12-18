@@ -277,7 +277,7 @@ describe('AssistantPage', () => {
     const EDITS: AssistantEdits = {
       edits: [
         { kind: 'day', taskId: bank.id, title: 'Call the bank', value: '2026-11-06' },
-        { kind: 'urgent', taskId: bank.id, title: 'Call the bank', value: 'yes' },
+        { kind: 'priority', taskId: bank.id, title: 'Call the bank', value: 'high' },
         { kind: 'created', taskId: draft.id, title: 'Draft the email', value: null },
       ],
       before: [bank],
@@ -295,7 +295,7 @@ describe('AssistantPage', () => {
 
       expect(screen.getByText('Changed 2 tasks')).toBeTruthy()
       expect(screen.getByText('Moved “Call the bank” to Fri, Nov 6')).toBeTruthy()
-      expect(screen.getByText('Marked “Call the bank” urgent')).toBeTruthy()
+      expect(screen.getByText('Gave “Call the bank” a high priority')).toBeTruthy()
       expect(screen.getByText('Added “Draft the email”')).toBeTruthy()
       await user.click(screen.getByRole('button', { name: 'Undo' }))
 

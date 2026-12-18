@@ -30,8 +30,8 @@ interface SectionNavProps {
 /**
  * The way between the pages of a section (UI-84): Lists with the Inbox and
  * every list, Rewards with its pages (RWD-30), Modes with each mode (MODE-7),
- * Organize with Tags and the notes, and Reflect with Balance, the activity log
- * and the journal — in a strip across the top of whichever one is open, the
+ * Organize with Tags and the notes, Reflect with Balance, the activity log
+ * and the journal, and Settings with its pages (UI-35) — in a strip across the top of whichever one is open, the
  * section's own page first and the one you are on marked. A phone has no
  * sidebar, so it is the way between them there; a wide screen has them under
  * the section in the sidebar too (UI-30), and the strip saves going back to it

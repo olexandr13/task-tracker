@@ -1,7 +1,7 @@
 # Backup
 
 Everything the account keeps, as one file to keep somewhere else — and a file like it brought back
-in. Both are on **Settings**, under the account in its **Account** section (UI-35).
+in. Both are on **Settings → Account**, under the account (UI-35).
 
 ## Exporting
 
@@ -144,15 +144,19 @@ in. Both are on **Settings**, under the account in its **Account** section (UI-3
   nothing where the device's is followed. A file made before the language could be picked holds
   none (BAK-13). It is **no record** the same way as the switches (BAK-14), and an import takes the
   file's language only where the account has **none of its own**.
+- **BAK-29** A file holds the **rules for Today's blocks** (LIST-30), as their one record, or nothing
+  where none are set. A file made before Today had blocks holds none (BAK-13). They are **no record**
+  the same way as the switches (BAK-14), and an import takes the file's only where the account has
+  **none of its own**.
 ---
 
 **Where it lives:** `src/storage/backupRepository.ts` (the interface, and what an import adds),
 `firestoreBackupRepository.ts` (reading and adding to the account in Firestore), `localBackupRepository.ts`
 (the guest's), `backupFile.ts` (the file and its version), `taskSchema.ts`, `listSchema.ts`, `goalSchema.ts`, `tagSchema.ts`,
 `prizeSchema.ts`, `categorySchema.ts`, `activitySchema.ts`, `journalSchema.ts`, `noteSchema.ts`, `rewardSchema.ts`, `warmUpSchema.ts`,
-`nudgeSchema.ts`, `checkInSchema.ts`, `featureSchema.ts`, `languageSchema.ts`, `habitSettingsSchema.ts`, `xpSchema.ts` (each record's own shape),
+`nudgeSchema.ts`, `checkInSchema.ts`, `featureSchema.ts`, `languageSchema.ts`, `todayRulesSchema.ts`, `habitSettingsSchema.ts`, `xpSchema.ts` (each record's own shape),
 `src/app/useBackup.ts` (running them), `src/app/backupLabels.ts` (what is said),
-`src/app/downloadFile.ts`, `src/app/components/BackupActions.tsx`, `SettingsList.tsx`.
+`src/app/downloadFile.ts`, `src/app/components/BackupActions.tsx`, `SettingsPage.tsx`.
 **Tested in:** `src/storage/backupFile.test.ts` (the file, and reading one back),
 `src/storage/backupRepository.test.ts` (what an import adds), `src/app/backupLabels.test.ts`,
 `src/app/useBackup.test.ts`, `src/app/components/BackupActions.test.tsx`.

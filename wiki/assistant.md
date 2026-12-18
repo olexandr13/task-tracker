@@ -48,7 +48,7 @@ goes straight from the browser to Anthropic or Google.
   request header, not in the address.
 - **AI-3** On a device with **no key for the model chosen**, the page says which key that model
   needs — `Claude needs an Anthropic API key on this device.` — and where to give it — Settings,
-  Assistant under Features, the arrow in front of it — or that another model can be chosen, with an
+  on the Features page, the arrow in front of Assistant — or that another model can be chosen, with an
   **Open Settings** button, in place of the box. The model button stays above it (AI-17), so a
   model whose key is given can be chosen instead. A conversation kept from before still shows
   above it.
@@ -60,7 +60,7 @@ goes straight from the browser to Anthropic or Google.
   reading the new day. The instructions say what the assistant is for — answer anything, use the
   data where it bears on the question and general knowledge where it does not, never invent tasks,
   numbers or journal lines; for what to do, three to five specific things, the first small enough to
-  start in ten minutes, minding what is overdue, urgent, put off, a streak at stake and a goal
+  start in ten minutes, minding what is overdue, high priority, put off, a streak at stake and a goal
   stalled; for a day or a week, what got done, where the time went, how the habits held, what the
   journal says and what was put off, then one or two things to do differently; for a plan, the day
   in order with the hardest thing early; about 200 words unless more is needed; in the language of
@@ -68,8 +68,8 @@ goes straight from the browser to Anthropic or Google.
   data, in plain lines, each task, habit and finished task named first by an **id in brackets**
   (AI-15) — the first eight characters of its own id, more where another's starts the same:
   - the day, its weekday and the time;
-  - the **open tasks**, the most pressing first — overdue, then urgent, then by the day they are
-    due, then the ones with no day, oldest first — each with what makes it pressing: overdue, urgent,
+  - the **open tasks**, the most pressing first — overdue, then high priority, then by the day they are
+    due, then the ones with no day, and low priority last, oldest first — each with what makes it pressing: overdue, a high or low priority,
     its day and hour, how it repeats, how many times it was put off, its list, goal and tags, its
     checklist's open steps, the optional ones marked so, its time goal and the start of its description. At most 120, and how
     many more there are. A task **set aside as inactive** (TASK-76) is not among them;
@@ -156,11 +156,11 @@ goes straight from the browser to Anthropic or Google.
 - **AI-15** The assistant **changes the tasks when asked**: told to, or agreeing to a change it
   offered, never on its own initiative. It is given three tools, each naming a task by its id in
   the data (AI-4):
-  - **change a task** — its title, its description, its day, its hour, whether it is urgent,
+  - **change a task** — its title, its description, its day, its hour, its priority (TASK-60),
     whether it is **set aside as inactive** (TASK-76), tags put on or taken off (in the spelling a
     tag already has, TAG-4), and ticking it off or **reopening** it. A day is set as picking one
     is (DUE-12): a repeating task takes only a day it can be moved to now (DUE-27);
-  - **add a task**, in the Inbox, with a title and, if given, a description, a day, an hour, urgent
+  - **add a task**, in the Inbox, with a title and, if given, a description, a day, an hour, a priority
     and tags, worth what a new task is (RWD-45);
   - **delete a task**, into the trash (TRASH-1), where it can be restored.
 
@@ -177,7 +177,7 @@ goes straight from the browser to Anthropic or Google.
   answer changed, and whether it was undone, so *move it back* means something.
 - **AI-16** Under an answer that changed tasks is a **card**: `Changed 2 tasks`, the tasks counted
   once each, and a line a change, with a tick before it — `Moved “Call the bank” to Fri, Dec 12`,
-  `Set “Call the bank” for 09:30`, `Marked “Call the bank” urgent`, `Set “Call the bank” aside as
+  `Set “Call the bank” for 09:30`, `Gave “Call the bank” a high priority`, `Set “Call the bank” aside as
   inactive`, `Renamed to “Call the bank back”`, `Tagged “File taxes” #Home`, `Ticked off “Pay
   rent”`, `Reopened “Pay rent”`, `Added “Draft the email”`, `Moved “Old idea” to the trash`.
   **Undo** at its right puts **every task it changed back exactly as it was** — where it now
@@ -253,6 +253,6 @@ page), `src/app/components/AssistantSettings.tsx` (the keys, under its switch),
 `src/app/useTasks.ts` (`applyChange`), `src/app/view.ts`.
 **Tested in:** `src/core/assistant.test.ts`, `src/core/assistantChats.test.ts`, `src/core/assistantEdits.test.ts`, `src/storage/geminiAssistantSource.test.ts`, `src/storage/claudeAssistantSource.test.ts`,
 `src/storage/assistantDeviceSchema.test.ts`, `src/app/useAssistant.test.ts`,
-`src/app/components/AssistantPage.test.tsx`, `src/app/components/SettingsList.test.tsx`,
+`src/app/components/AssistantPage.test.tsx`, `src/app/components/SettingsPage.test.tsx`,
 `src/app/features.test.ts`, `src/app/components/ReflectPage.test.tsx`,
 `src/app/components/SideNav.test.tsx`, `src/app/components/SectionNav.test.tsx`.

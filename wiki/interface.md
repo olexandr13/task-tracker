@@ -65,7 +65,7 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
 - **UI-48** On a phone, tapping a task — the title or the rest of the row, not the completion box —
   opens a **sheet from the bottom of the screen**, overlapping the bar (UI-4). It holds the title,
   which is the only place a title is edited (TASK-8), the checklist and the description, the row of
-  action icons (UI-63) — the schedule, the list, the time, the tags, urgent, inactive (TASK-76), the reward — and, at
+  action icons (UI-63) — the schedule, the list, the time, the tags, the priority, inactive (TASK-76), the reward — and, at
   its foot, Duplicate, a Skip while the task's occurrence can be passed over (RPT-34, HAB-31), and
   Delete. The
   row behind it stays a single line. The sheet **rises** from the bottom as the page behind dims.
@@ -79,11 +79,11 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   (schedule, list, time, tags, reward) grow with them, as menus do (UI-49). On a wide screen the
   same controls stay compact on the woken strip (UI-53, UI-40).
 - **UI-63** What a task carries is **one row of icons** in the sheet (UI-48) — and the same row in
-  the add sheet (UI-54): the schedule, the list, the time, the tags, urgent and the reward, each
+  the add sheet (UI-54): the schedule, the list, the time, the tags, the priority and the reward, each
   tinted when it holds something, in that order. A line each of name and value would be most of a
   phone's screen before the checklist was reached, so the names go and **what is set is spelled out
   under the icon it belongs to**: `Tomorrow` under the calendar with the hour `09:00` on the line
-  below it, `20m/1h` under the clock, `Urgent` under the flag, `+5` under the star. Nobody has to
+  below it, `20m/1h` under the clock, `High` under the flag, `+5` under the star. Nobody has to
   count along a line to see which value came from which icon, and what is not set says nothing.
   A column is a seventh of a phone wide, though, which is enough for a day, an hour or a reward but
   not for **what a person names themselves**: a list's name and a row of tags are as long as they
@@ -152,13 +152,14 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
 
 ## Navigation
 
-- **UI-7** Thirty-four views: **Today**, **Tomorrow**, **Week**, **Month**, **Tasks**, **Inbox**, **Habits**,
+- **UI-7** Thirty-nine views: **Today**, **Tomorrow**, **Week**, **Month**, **Tasks**, **Inbox**, **Habits**,
   **Rewards** with **Cases**, **History**, **Prizes**, **Wishlist** and **Rules** under it (RWD-30),
   **Level** (LVL-10), **Lists**, **Goals** (GOAL-16), **Modes** with a page for each of **Procrastination**, **Warm-up**, **Nudge** and
   **Check-in** under it (MODE-1), **Organize** with **Tags** and **Notes** (NOTE-1) under it
   (UI-81), **Reflect** with **Balance** (BAL-1), **Areas of life** (AREA-1), **Activity log** (ACT-1), **Journal** (JRN-1) and
   **Assistant** (AI-1) under it (UI-83), **More**,
-  **Notifications** (NOTIF-1), **Trash** and **Settings**, and a view for each list, opened from Lists, one for
+  **Notifications** (NOTIF-1), **Trash**, **Settings** with **Account**, **Today's blocks**, **Features**, **Appearance**
+  and **Contact** under it (UI-35), and a view for each list, opened from Lists, one for
   each tag, opened from Tags, and one for each goal, opened from Goals (GOAL-10). Each is named and carries an
   icon — every tag's view the same `#` as Tags, every list the same folder as Lists, every goal the same target as Goals, **Habits**
   the looping arrows a repeating task wears (HAB-1), and each mode the glyph it wears everywhere
@@ -182,28 +183,29 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
     **Journal** and the **Assistant** under it (UI-83);
   - **Notifications** (NOTIF-1), with how many notices are waiting (UI-82);
   - **Trash**;
-  - **Settings**.
+  - **Settings**, with **Account**, **Today's blocks**, **Features**, **Appearance** and **Contact** under it
+    (UI-35).
 
   A group whose every page is switched off (FEAT-2) is left out whole, so two lines never meet with
   nothing between them. There is **no More**: every page on More's page has an entry here, so it
   would only be a click on the way to one of them (UI-45). **Lists**, **Rewards**, **Modes**,
-  **Organize** and **Reflect** each keep their pages indented under them — the **Inbox** and every
+  **Organize**, **Reflect** and **Settings** each keep their pages indented under them — the **Inbox** and every
   list (LST-13), the **Cases**, **History**, **Prizes**, **Wishlist** and **Rules** (RWD-30),
   **Procrastination**, **Warm-up**, **Nudge** and **Check-in** (MODE-7), **Tags** and **Notes**
-  (UI-81), and **Balance**, **Areas of life**, the **Activity log**, the **Journal** and the **Assistant** (UI-83). Each of the five has a
+  (UI-81), and **Balance**, **Areas of life**, the **Activity log**, the **Journal** and the **Assistant** (UI-83), and Settings' five pages (UI-35). Each of the six has a
   **chevron at its end that folds them away** and
   opens them again, without leaving the view you are on. Open, the page you are on is marked
-  itself; folded, the entry above stands for it. All five start open,
-  and how they are left is kept on this device (STORE-31). **Tags** has nothing folded under it: a
+  itself; folded, the entry above stands for it. All start open but **Settings**, which is seldom
+  needed and starts folded, and how they are left is kept on this device (STORE-31). **Tags** has nothing folded under it: a
   tag's view has no entry of its own, and **Tags** stays marked while one is open (TAG-17). The
-  same five are drawn again as a strip across the top of their own pages (UI-84).
-- **UI-84** Each of the five sections with pages under it in the sidebar (UI-30) — **Lists**,
-  **Rewards**, **Modes**, **Organize** and **Reflect** — has a **strip across the top of its pages**:
+  same six are drawn again as a strip across the top of their own pages (UI-84).
+- **UI-84** Each of the six sections with pages under it in the sidebar (UI-30) — **Lists**,
+  **Rewards**, **Modes**, **Organize**, **Reflect** and **Settings** — has a **strip across the top of its pages**:
   a row of pills, each an icon and a name, the section's own page first and then the pages under it
   in the sidebar's order, with the one you are on filled in. Tapping a pill goes to that page. The
   strip is on the section's own page and on each page directly under it: the Inbox and every list,
   the five rewards pages (RWD-30), each mode's page (MODE-7), Tags and Notes, Balance, Areas of life, the Activity
-  log, the Journal and the Assistant. A goal's tasks and a tag's are a step further down, under Goals and Tags, and
+  log, the Journal and the Assistant, and Settings' five pages (UI-35). A goal's tasks and a tag's are a step further down, under Goals and Tags, and
   have a link back instead (UI-85). It is on a
   phone and a wide screen alike: a phone has no sidebar, so it is how to step between them there,
   and on a wide screen it saves going back to the sidebar to do it. The pills are a thumb's height
@@ -246,13 +248,13 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   Lists** for anyone who does not know the tab's menu is there (UI-45), and **Tasks** stays marked
   while either is open, or one list or the Inbox. The sidebar keeps its own entries, so the buttons
   are only on a phone.
-- **UI-35** **Settings** is a tree: a few **sections**, each a card whose heading **folds it away**
-  and brings it back, and inside a section, settings belonging to something sit **under** it. The
-  whole heading row is the button, with a chevron in front of the name that points down while the
-  section is open and to the side while it is folded; a folded section is its heading alone. In
-  order:
+- **UI-35** **Settings** is a short list of **pages**, each a row with its icon, and under them the
+  **version** of the app that is open — `MAJOR.MINOR.PATCH` from `package.json`, baked in when the app
+  is built. The number is bumped with each change to the app (patch for a small fix, minor for a
+  feature, major when something breaks for the person using it). In order:
   - **Account** — the signed-in account and the way out (AUTH-9), and under them **Backup**:
     exporting the account to a file and importing one back (BAK-1, BAK-4).
+  - **Today's blocks** — which of the day's tasks must be done, and which can wait (LIST-30).
   - **Features** — a switch for each part of the app that can be done without (FEAT-1), in groups
     under small headings by what the parts are for (FEAT-11), and under a
     part with settings of its own, those settings, folded under its switch (FEAT-10): **Show habit
@@ -261,6 +263,14 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   - **Appearance** — the **Theme** (UI-63), the **Language** (LANG-3) and **Show task details**
     (UI-42), this device's alone (STORE-30).
   - **Contact** — how to write to the author (UI-87).
+
+  The pages are under Settings in the sidebar (UI-30) and in the strip across the top of each
+  (UI-84), and have addresses of their own, as `#/settings/today` (UI-36). Each holds everything it has
+  open on the page; only a feature's own settings start **folded**, so the features read as a list, and
+  how they are left is kept on this device (STORE-57). Anything new to set goes on the page it belongs
+  to, and a setting of one part of the app under that part's switch. What belongs to one
+  **mode** is set on that mode's own page instead, not here (MODE-12): the nudge's span and the hours
+  it may speak in are read beside what the nudge does (NUDGE-9).
 
   Every section starts **open**, so the page shows everything the first time it is opened, and a
   feature's own settings start **folded**, so the features read as a list. What is folded is kept
@@ -280,8 +290,8 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   Lists page and the Trash (UI-34), and under Lists the Inbox and each list; under Rewards its five
   pages (RWD-19); under More Goals, the Level, Modes, Organize, Notifications and Settings (UI-45); under
   Goals each goal's tasks (GOAL-10); under Modes each mode's page (MODE-7); under Organize Tags and Notes (UI-81); under Reflect Balance, the
-  Activity log, the Journal and the Assistant (UI-83); and under Tags each tag's tasks. So from a mode's page back
-  goes to Modes, then to More; from Settings to More; from the Journal to Reflect; from a list to
+  Activity log, the Journal and the Assistant (UI-83); under Settings its five pages (UI-35); and under Tags each tag's tasks. So from a mode's page back
+  goes to Modes, then to More; from Appearance to Settings, then to More; from the Journal to Reflect; from a list to
   Lists, then to Tasks; and from a tab back **leaves the app**, as it leaves any other. It is the
   same wherever you came from — a phone's back button, the browser's, or a keyboard's — and the
   same after a reload or from a link: nothing is kept of the views you went through, so back never
@@ -353,7 +363,7 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   once one of them is open, and More is not, or two tabs would be marked at once. **More** stays
   marked while its own page, Goals or a goal's tasks, the Level, the Modes page or one mode's page,
   Organize or anything under it — the Tags page, a tag's view, the Notes page — Notifications or
-  Settings is open; in the sidebar those mark themselves (TAG-17, UI-81, MODE-7). With Settings on
+  Settings, or a page of it, is open; in the sidebar those mark themselves (TAG-17, UI-81, MODE-7). With Settings on
   it, More is always there, however much else is switched off (FEAT-2). The views
   are one tree on both (UI-37), so on a wide screen back from one of them still climbs to More's
   page, which opens there as it does on a phone, with nothing in the sidebar marked — as back from
@@ -386,7 +396,7 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   bar, with a menu of its pages (UI-88), and is a row on More's page as well. A
   page under it switched off on Settings is not listed, and Reflect goes from the sidebar, the bar
   and More once all five are off (FEAT-2) — Balance and Areas of life going with Tags too (FEAT-4).
-- **UI-87** **Settings** ends with a **Contact** section (UI-35): a sentence asking for a question,
+- **UI-87** **Settings** has a **Contact** page, its last (UI-35): a sentence asking for a question,
   an idea or something that does not work, and under it a button, **Write on Telegram,
   @olexandr13**, with a speech bubble in front of the words. It opens the author's Telegram in a new
   tab; nothing in the app changes when it is pressed. It is on Settings alone, on a wide screen and
@@ -475,7 +485,7 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   schedule (calendar, or looping arrows once it repeats), the checklist, the clock, the star and the
   description — **set ones only**, and **not as buttons**: a tap on them is a tap on
   the row and opens the sheet (UI-48). Empty ones stay off, so a task with nothing set stays the
-  box and the title alone. Tags have no resting mark: they are in the sheet (TAG-16), as urgent is
+  box and the title alone. Tags have no resting mark: they are in the sheet (TAG-16), as the priority is
   (TASK-62). An overdue date is red, as on a wide screen (DUE-10). A task put off again and again
   carries its **Put off 2×** beside the title, as on a wide screen (DUE-29). The words those
   icons stand for are inside the sheet (UI-48), and on the row only once **Show task details** is
@@ -486,15 +496,15 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   beside it is padded to a square — and a small gap is between one slot and the next, enough that each icon
   reads as its own button while the controls still sit together and read as one group at the end of the row rather than as buttons scattered along it. The list and the
   tags have no slot at all on the resting row: they are set from the task's menu (LST-14, TAG-7),
-  from a strip on the woken row (UI-53), and so is urgent (TASK-63). On a phone the rest row
-  has no control slots; the clock, the reward, the list, the tags and urgent are set from the sheet a tap opens
+  from a strip on the woken row (UI-53), and so is the priority (TASK-63). On a phone the rest row
+  has no control slots; the clock, the reward, the list, the tags and the priority are set from the sheet a tap opens
   (UI-48, TIME-10, RWD-8, LST-23, TAG-16, TASK-63), and set ones still read at a glance as marks on the row
-  (UI-50) — urgent and the tags being the exceptions: urgent has no resting mark, only its label in the sheet and the
+  (UI-50) — the priority and the tags being the exceptions: a priority has no resting mark, only its label in the sheet and, when high, the
   amber bar (TASK-62, TASK-64), and tags none either, only the button in the sheet (TAG-16). What a control holds — the due date
   (DUE-5) or the repeat rule (RPT-17), the checklist count (CHK-5), the time (TIME-12), the reward (RWD-7) — is not put
   beside its icon but on a **line of details under the task's line**, in muted small text, each
   detail **under its own button**, centred on it and free to run wider than it. The task's tags and
-  urgent, having no button at rest, are on that line under the title, starting where it does (TAG-12,
+  priority, having no button at rest, are on that line under the title, starting where it does (TAG-12,
   TASK-62). The line belongs
   to the **woken row** only, unless **Show task details** is on (UI-42) — and on a phone, where a
   tap opens the sheet rather than waking the row, to that option alone: without it the tinted icons
@@ -503,19 +513,19 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   there giving up room to it, so however long a rule is it never reaches the details beside it. A woken row with nothing to
   spell out has no such line. The line is part of the task's own line (UI-28).
 - **UI-53** On a wide screen, waking a row also brings a **strip of the menu's actions** under the
-  task's line — list (once there is one to choose), tags, urgent and Duplicate — so those need not
+  task's line — list (once there is one to choose), tags, priority and Duplicate — so those need not
   wait for a right-click (UI-31, LST-14, TAG-7, TASK-63, TASK-51). They sit as **icons on one row**,
   each naming itself on hover, and rest with the row. **No day is set from the strip**: the schedule
   control on the row's own line, out on every woken row (UI-18), opens the date panel (DUE-9), which
   holds the quick days, the calendar and the skip in one place, so the same days are not offered
   twice a row apart. Using a control here leaves the row open — it is working on the task, not
   finishing with it. A phone already has all of this in the sheet (UI-48).
-- **UI-51** A task still to do marked **urgent** carries a **thin amber bar on the left of its
+- **UI-51** A task still to do of **high priority** carries a **thin amber bar on the left of its
   row** (TASK-64) — a quiet mark, not a badge or a tinted whole row — so the list stays readable and
-  only urgent tasks stand out at a glance.
+  only high priority tasks stand out at a glance.
 - **UI-26** A control with something set is **tinted quietly**, and brightens on hover. Every row
   can carry several, so a strong tint would turn the list into a column of highlights and drown the
-  titles. An overdue date is the exception, being a warning (DUE-10). An urgent bar is the
+  titles. An overdue date is the exception, being a warning (DUE-10). A high priority's bar is the
   other (UI-51): it marks the row without tinting its controls.
 - **UI-19** The completion box is the exception: ticking a task off leaves its row as it was. That
   is finishing a task, not settling down to work on it.
@@ -547,11 +557,11 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   sheet (UI-48).
 - **UI-31** **Right-clicking a row opens the task's menu** at the pointer — on the other side of it
   where the window runs out — and marks the row's border while it is open, so it is plain which
-  task the menu is for. It holds, first, the **Date** row of icons (DUE-14), then **Urgent**
-  (TASK-63), **Duplicate**
+  task the menu is for. It holds, first, the **Date** row of icons (DUE-14), then a **Priority** group of
+  **High**, **Normal** and **Low**, the task's own checked (TASK-63), then **Inactive** (TASK-76), **Duplicate**
   (TASK-51), **Tags**, which opens the tag panel in the menu's place (TAG-7) — each marked with a
-  small glyph before its name, a flag, two sheets and the `#` — and, once there are
-  lists, a **List** group to file the task in, its own checked (LST-14). Urgent is a mark that is
+  small glyph before its name, a pause, two sheets and the `#` — and, once there are
+  lists, a **List** group to file the task in, its own checked (LST-14). Inactive is a mark that is
   on or off rather than one of a set: it is **tinted when it is on**, heard as a toggle, and **not
   ticked** — a tick's column would indent it alone, out of line with the actions beside it. A group
   has a small heading and a line above it;
@@ -592,7 +602,7 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   both, kept on this device (STORE-30) — so a phone, which has no View settings button, turns it on
   there, and a phone and a desktop can each be set their own way. On a **phone** the details are a
   **line of their own under the title**, starting where it does, in small grey words a size up from a
-  wide screen's: the **tags** first, then urgent and inactive, then the date or rule, the checklist
+  wide screen's: the **tags** first, then the priority and inactive, then the date or rule, the checklist
   count, the time and the reward, wrapping onto a second line rather than cutting any off. The tinted
   marks stay beside the title (UI-50); the line is labels, not controls, so a tap on it opens the
   sheet as a tap on the row does (UI-48). Off, a phone's row is the box, the title and its marks,
@@ -703,10 +713,10 @@ Organize's and Reflect's lists of links, drawn by `PageLinks.tsx`), `src/app/com
 button and its panel), `src/app/components/ViewOptionsMenu.tsx` (the
 task views' options), `src/app/useDeviceSetting.ts` (keeping them on this device), `src/app/components/TagPicker.tsx` (the tag panel), `src/app/components/RewardPicker.tsx` (the reward panel), `src/app/components/TimePicker.tsx` (the time panel), `src/app/components/PickerPanel.tsx` (what all of them open: the aside beside a row, the sheet inside a sheet, UI-64), `src/app/usePanelPlacement.ts` (an aside kept inside the window, brought into view, and kept in its place on the screen as its row moves), `src/app/useLongPress.ts` (a press told from a
 long press), `src/app/useRowSwipe.ts` and `src/app/rowSwipe.ts` (a phone's swipe to postpone or
-delete), `src/app/components/SettingsList.tsx` (and the version on it, from `package.json` via
-`vite.config.ts`), `src/app/components/SettingsSection.tsx` (a section that folds),
+delete), `src/app/components/SettingsPage.tsx` (Settings and its pages, and the version on it, from `package.json` via
+`vite.config.ts`), `src/app/components/SettingsCard.tsx` (a card on one), `TodaySettings.tsx` (Today's blocks, LIST-30),
 `src/storage/settingsLayoutRepository.ts`, `settingsLayoutSchema.ts` and
-`localStorageSettingsLayoutRepository.ts` (what is folded, kept on this device),
+`localStorageSettingsLayoutRepository.ts` (which features' settings are folded, kept on this device),
 `src/app/components/AccountSummary.tsx` (the account on it), `BackupActions.tsx` (the backup on it),
 `ThemePicker.tsx` (the theme on it), `FeatureSwitches.tsx` (the features, and a feature's own settings under it),
 `CasesSettings.tsx` (Cases' settings under Cases: counting tasks without points, CHST-32, and practice where the build offers it, CHST-21), `src/app/theme.ts` and `src/app/useTheme.ts` (the theme worn by the page),
@@ -722,7 +732,7 @@ line standing for a group of choices, and the way back out of the ones it opens)
 **Tested in:** `src/app/pageSnapshot.test.ts` (the page kept through a reload), `src/app/components/SheetActions.test.tsx` (the row of icons and its **i**), `src/app/components/InfoButton.test.tsx` (the **i** beside a heading and the sheet it opens), `src/app/components/PickerPanel.test.tsx` (the aside and the sheet), `src/app/components/BottomNav.test.tsx` (the bottom bar, and that a phone's menu
 items are large enough for a finger), `src/app/components/MorePage.test.tsx`, `OrganizePage.test.tsx` and `ReflectPage.test.tsx` (More's, Organize's and Reflect's links), `src/app/components/SectionNav.test.tsx` (the strip across a section's pages), `src/app/components/UpLink.test.tsx` (the link back atop a goal's or a tag's tasks), `src/app/components/SideNav.test.tsx` (the sidebar, and the mark on it), `src/app/useView.test.ts` (the
 view in the address, and back going a level up), `src/app/overlayHistory.test.ts` (back closing a sheet, and a sheet over a sheet first), `src/app/view.test.ts` (which view is above which), `src/app/components/ViewOptionsMenu.test.tsx` (the View panel),
-`src/app/components/SettingsList.test.tsx` (the sections and their folding, the version, Show task details under Appearance, and the settings under Habits and Cases),
+`src/app/components/SettingsPage.test.tsx` (the pages, the version, Show task details under Appearance, and the settings under Habits and Cases),
 `src/storage/settingsLayoutSchema.test.ts` (what is folded, read back), `src/app/useDeviceSetting.test.ts`,
 `src/app/components/ThemePicker.test.tsx` (picking a theme, by click and by arrow keys),
 `src/app/theme.test.ts` (the theme on the page and the bar, and `index.html` reading it back), `src/test/formFields.test.ts`

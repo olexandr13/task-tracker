@@ -56,13 +56,13 @@ describe('the ids tasks are named by (AI-15)', () => {
   })
 
   it('finds a task by its ref, in brackets or not, or by its whole id', () => {
-    const outcome = run([BANK, TAXES], update({ task_id: '[aaaaaaaa]', urgent: true }), update({ task_id: TAXES.id, urgent: true }))
-    expect(outcome.tasks.every((candidate) => candidate.urgent)).toBe(true)
+    const outcome = run([BANK, TAXES], update({ task_id: '[aaaaaaaa]', priority: 'high' }), update({ task_id: TAXES.id, priority: 'high' }))
+    expect(outcome.tasks.every((candidate) => candidate.priority === 'high')).toBe(true)
   })
 
   it('tells the model when no task has the id, or the trash holds it, and changes nothing', () => {
     const trashed = { ...TAXES, deletedAt: NOW.toISOString() }
-    const outcome = run([BANK, trashed], update({ task_id: 'cccccccc', urgent: true }), update({ task_id: 'bbbbbbbb', urgent: true }))
+    const outcome = run([BANK, trashed], update({ task_id: 'cccccccc', priority: 'high' }), update({ task_id: 'bbbbbbbb', priority: 'high' }))
     expect(outcome.results).toEqual([{ error: 'No task has the id cccccccc.' }, { error: 'No task has the id bbbbbbbb.' }])
     expect(outcome.edits).toEqual([])
     expect(outcome.tasks).toEqual([BANK, trashed])
@@ -70,18 +70,18 @@ describe('the ids tasks are named by (AI-15)', () => {
 })
 
 describe('changing a task (AI-15)', () => {
-  it('moves it to a day and an hour, marks it urgent and renames it, an edit apiece', () => {
-    const outcome = run([BANK], update({ task_id: 'aaaaaaaa', title: 'Call the bank back', day: '2026-11-05', time: '09:30', urgent: true }))
+  it('moves it to a day and an hour, gives it a priority and renames it, an edit apiece', () => {
+    const outcome = run([BANK], update({ task_id: 'aaaaaaaa', title: 'Call the bank back', day: '2026-11-05', time: '09:30', priority: 'high' }))
     const after = find(outcome.tasks, BANK.id)
 
-    expect(after).toMatchObject({ title: 'Call the bank back', dueDate: '2026-11-05', dueTime: '09:30', urgent: true })
+    expect(after).toMatchObject({ title: 'Call the bank back', dueDate: '2026-11-05', dueTime: '09:30', priority: 'high' })
     expect(outcome.edits.map(({ kind, value }) => [kind, value])).toEqual([
       ['title', 'Call the bank back'],
       ['day', '2026-11-05'],
       ['time', '09:30'],
-      ['urgent', 'yes'],
+      ['priority', 'high'],
     ])
-    expect(outcome.results).toEqual([{ task_id: 'aaaaaaaa', title: 'Call the bank back', changed: ['title', 'day', 'time', 'urgent'] }])
+    expect(outcome.results).toEqual([{ task_id: 'aaaaaaaa', title: 'Call the bank back', changed: ['title', 'day', 'time', 'priority'] }])
   })
 
   it('takes a day away with an empty string, and the hour with it', () => {
@@ -91,14 +91,14 @@ describe('changing a task (AI-15)', () => {
   })
 
   it('refuses an hour for a task with no day, and a day it cannot read, saying why', () => {
-    const outcome = run([BANK], update({ task_id: 'aaaaaaaa', day: 'Friday', time: '09:00', urgent: true }))
+    const outcome = run([BANK], update({ task_id: 'aaaaaaaa', day: 'Friday', time: '09:00', priority: 'high' }))
 
-    expect(outcome.results[0]).toMatchObject({ changed: ['urgent'] })
+    expect(outcome.results[0]).toMatchObject({ changed: ['priority'] })
     expect(outcome.results[0]?.refused).toEqual([
       'day: Friday is not a day as YYYY-MM-DD.',
       'A time of day needs a day to fall on: give the task a date or a repeat rule first.',
     ])
-    expect(outcome.edits.map((edit) => edit.kind)).toEqual(['urgent'])
+    expect(outcome.edits.map((edit) => edit.kind)).toEqual(['priority'])
   })
 
   it('sets a task aside as inactive and makes it active again (TASK-76)', () => {
@@ -133,7 +133,7 @@ describe('changing a task (AI-15)', () => {
   })
 
   it('makes no edit of a change to what the task already is', () => {
-    const outcome = run([TAXES], update({ task_id: 'bbbbbbbb', title: 'File taxes', urgent: false, add_tags: ['home'] }))
+    const outcome = run([TAXES], update({ task_id: 'bbbbbbbb', title: 'File taxes', priority: 'normal', add_tags: ['home'] }))
     expect(outcome.edits).toEqual([])
     expect(outcome.tasks).toEqual([TAXES])
   })
@@ -141,11 +141,11 @@ describe('changing a task (AI-15)', () => {
 
 describe('adding and deleting (AI-15)', () => {
   it('adds a task to the end, worth what a new task is, and tells the model its id', () => {
-    const outcome = run([BANK], { name: 'create_task', args: { title: 'Draft the email', day: '2026-11-04', tags: ['work'], urgent: true } })
+    const outcome = run([BANK], { name: 'create_task', args: { title: 'Draft the email', day: '2026-11-04', tags: ['work'], priority: 'high' } })
     const added = outcome.tasks[1]
 
     expect(outcome.tasks).toHaveLength(2)
-    expect(added).toMatchObject({ title: 'Draft the email', dueDate: '2026-11-04', tags: ['Work'], urgent: true, reward: 5, listId: null })
+    expect(added).toMatchObject({ title: 'Draft the email', dueDate: '2026-11-04', tags: ['Work'], priority: 'high', reward: 5, listId: null })
     expect(outcome.results).toEqual([{ task_id: added?.id.slice(0, 8), title: 'Draft the email' }])
     expect(outcome.edits).toEqual([{ kind: 'created', taskId: added?.id, title: 'Draft the email', value: null }])
   })
@@ -166,7 +166,7 @@ describe('undoing an answer’s edits (AI-16)', () => {
   function answer(): { start: Task[]; end: Task[]; record: AssistantEdits } {
     const start = [BANK, TAXES]
     const first = run(start, update({ task_id: 'aaaaaaaa', day: '2026-11-05' }), update({ task_id: 'bbbbbbbb', done: true }))
-    const second = run(first.tasks, update({ task_id: 'aaaaaaaa', urgent: true }), { name: 'create_task', args: { title: 'Draft' } })
+    const second = run(first.tasks, update({ task_id: 'aaaaaaaa', priority: 'high' }), { name: 'create_task', args: { title: 'Draft' } })
     const record = recordAssistantEdits(recordAssistantEdits(null, start, first.tasks, first.edits), first.tasks, second.tasks, second.edits)
     if (record === null) throw new Error('No record')
     return { start, end: second.tasks, record }
@@ -174,7 +174,7 @@ describe('undoing an answer’s edits (AI-16)', () => {
 
   it('keeps each task as it was before the answer’s first edit and as it left it', () => {
     const { end, record } = answer()
-    expect(record.edits.map((edit) => edit.kind)).toEqual(['day', 'completed', 'urgent', 'created'])
+    expect(record.edits.map((edit) => edit.kind)).toEqual(['day', 'completed', 'priority', 'created'])
     expect(record.before).toEqual([BANK, TAXES])
     expect(record.after.map((left) => left.id).sort()).toEqual(end.map((left) => left.id).sort())
   })

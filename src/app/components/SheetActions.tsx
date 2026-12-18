@@ -24,7 +24,7 @@ interface SheetActionsProps {
 
 /**
  * What a task carries, as **one row of icons** rather than a line each: the
- * schedule, the list, the time, the tags, urgent and the reward. Six lines of
+ * schedule, the list, the time, the tags, the priority and the reward. Six lines of
  * names and values is most of a phone's screen before the checklist is reached,
  * so the names go and what is set is spelled out **under the icon it belongs to**
  * — everything readable at a glance, in a fraction of the height, with nothing to

@@ -124,7 +124,7 @@ describe('geminiAssistantSource', () => {
         {
           content: {
             role: 'model',
-            parts: [{ functionCall: { name: 'update_task', args: { task_id: 'aaaaaaaa', urgent: true } }, thoughtSignature: 'sig' }],
+            parts: [{ functionCall: { name: 'update_task', args: { task_id: 'aaaaaaaa', priority: 'high' } }, thoughtSignature: 'sig' }],
           },
         },
       ],
@@ -133,11 +133,11 @@ describe('geminiAssistantSource', () => {
     it('makes the calls the model asks for, tells it what they came to, its parts sent back as they came, and returns its words', async () => {
       const fetch = vi.fn().mockResolvedValueOnce(reply(200, CALL)).mockResolvedValueOnce(reply(200, ANSWER))
       vi.stubGlobal('fetch', fetch)
-      const run = vi.fn(() => [{ changed: ['urgent'] }])
+      const run = vi.fn(() => [{ changed: ['priority'] }])
 
       expect(await geminiAssistantSource.ask('k', 'Be brief.', HI, { tools: TOOLS, run }, CHOICE)).toEqual({ text: '- Walk\n- Read', model: 'gemini-flash-latest' })
 
-      expect(run).toHaveBeenCalledWith([{ name: 'update_task', args: { task_id: 'aaaaaaaa', urgent: true } }])
+      expect(run).toHaveBeenCalledWith([{ name: 'update_task', args: { task_id: 'aaaaaaaa', priority: 'high' } }])
       const first = JSON.parse((fetch.mock.calls[0] as [string, RequestInit])[1].body as string) as Record<string, unknown>
       expect(first.tools).toEqual([{ functionDeclarations: TOOLS }])
       expect(first.toolConfig).toEqual({ functionCallingConfig: { mode: 'AUTO' } })
@@ -145,7 +145,7 @@ describe('geminiAssistantSource', () => {
       expect(second.contents).toEqual([
         { role: 'user', parts: [{ text: 'hi' }] },
         { role: 'model', parts: CALL.candidates[0]?.content.parts },
-        { role: 'user', parts: [{ functionResponse: { name: 'update_task', response: { changed: ['urgent'] } } }] },
+        { role: 'user', parts: [{ functionResponse: { name: 'update_task', response: { changed: ['priority'] } } }] },
       ])
     })
 

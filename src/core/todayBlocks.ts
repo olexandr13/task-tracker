@@ -1,0 +1,126 @@
+/**
+ * Today divided into blocks: what must be done, what would be nice to do, and
+ * what is left for spare energy. A short list that has to be done is one that
+ * gets done, where one long list of everything is given up on.
+ *
+ * Which block a task is in is derived from the task and the owner's rules, never
+ * stored on the task: a task turning overdue, or a rule changed on Settings,
+ * moves it by itself.
+ */
+
+import { isOverdue } from './due'
+import { isFeatureOn, type FeaturesOff } from './feature'
+import { isInListOrNested, type List, type ListId } from './list'
+import { hasTag, sameTag } from './tag'
+import type { Task } from './task'
+
+export type TodayBlock = 'must' | 'nice' | 'spare'
+
+/** The blocks in the order Today draws them. */
+export const TODAY_BLOCKS: readonly TodayBlock[] = ['must', 'nice', 'spare']
+
+/** The blocks with rules of their own: everything no rule speaks for is nice to do. */
+export type RuledBlock = Exclude<TodayBlock, 'nice'>
+
+/** The lists and tags whose tasks go in a block. */
+interface BlockSources {
+  readonly lists: readonly ListId[]
+  readonly tags: readonly string[]
+}
+
+/** Which of today's tasks go in which block, as the owner set it on Settings. */
+export interface TodayRules {
+  readonly must: BlockSources & {
+    readonly overdue: boolean
+    readonly highPriority: boolean
+    /** Tasks due at an hour. */
+    readonly timed: boolean
+  }
+  readonly spare: BlockSources & {
+    readonly lowPriority: boolean
+  }
+}
+
+/** The rules until the owner sets their own. */
+export const DEFAULT_TODAY_RULES: TodayRules = {
+  must: { overdue: true, highPriority: true, timed: true, lists: [], tags: [] },
+  spare: { lowPriority: true, lists: [], tags: [] },
+}
+
+/** The rules, with every list there is, which a rule naming a list needs to reach the lists inside it. */
+export interface TodayPlan {
+  readonly rules: TodayRules
+  readonly lists: readonly List[]
+}
+
+/**
+ * The block of Today a task still to do belongs in. What must be done is asked
+ * first, so a task both blocks would take — a low priority one that is overdue —
+ * is never put out of sight among the spare.
+ */
+export function todayBlockOf(task: Task, { rules, lists }: TodayPlan, now: Date = new Date()): TodayBlock {
+  const { must, spare } = rules
+  const comesFrom = ({ lists: from, tags }: BlockSources) =>
+    from.some((id) => isInListOrNested(task, id, lists)) || tags.some((tag) => hasTag(task, tag))
+
+  if (
+    (must.overdue && isOverdue(task, now)) ||
+    (must.highPriority && task.priority === 'high') ||
+    (must.timed && task.dueTime !== null) ||
+    comesFrom(must)
+  ) {
+    return 'must'
+  }
+  return (spare.lowPriority && task.priority === 'low') || comesFrom(spare) ? 'spare' : 'nice'
+}
+
+/** The rules less those about a feature switched off, which are kept but ask nothing (FEAT-3). */
+export function rulesInPlay(rules: TodayRules, off: FeaturesOff): TodayRules {
+  const inPlay = <Block extends BlockSources>(block: Block): Block => ({
+    ...block,
+    lists: isFeatureOn(off, 'lists') ? block.lists : [],
+    tags: isFeatureOn(off, 'tags') ? block.tags : [],
+  })
+  return { must: inPlay(rules.must), spare: inPlay(rules.spare) }
+}
+
+const OTHER: Readonly<Record<RuledBlock, RuledBlock>> = { must: 'spare', spare: 'must' }
+
+/** The rules with one block's lists and tags changed, the rest of that block as it was. */
+function withSources(rules: TodayRules, block: RuledBlock, sources: Partial<BlockSources>): TodayRules {
+  return block === 'must'
+    ? { ...rules, must: { ...rules.must, ...sources } }
+    : { ...rules, spare: { ...rules.spare, ...sources } }
+}
+
+/**
+ * Puts a list's tasks in a block, or takes the rule away. A list is in one block
+ * at most, so giving it to one takes it from the other.
+ */
+export function setBlockList(rules: TodayRules, block: RuledBlock, id: ListId, on: boolean): TodayRules {
+  const without = (from: RuledBlock) => rules[from].lists.filter((list) => list !== id)
+  if (!on) return withSources(rules, block, { lists: without(block) })
+  const other = OTHER[block]
+  return withSources(withSources(rules, other, { lists: without(other) }), block, { lists: [...without(block), id] })
+}
+
+/** Puts a tag's tasks in a block, or takes the rule away, as `setBlockList` does a list's. */
+export function setBlockTag(rules: TodayRules, block: RuledBlock, name: string, on: boolean): TodayRules {
+  const without = (from: RuledBlock) => rules[from].tags.filter((tag) => !sameTag(tag, name))
+  if (!on) return withSources(rules, block, { tags: without(block) })
+  const other = OTHER[block]
+  return withSources(withSources(rules, other, { tags: without(other) }), block, { tags: [...without(block), name] })
+}
+
+/** The rules once a tag is renamed: whatever named it names it still. The same rules when none did. */
+export function renameRulesTag(rules: TodayRules, from: string, to: string): TodayRules {
+  const block = (['must', 'spare'] as const).find((name) => rules[name].tags.some((tag) => sameTag(tag, from)))
+  if (block === undefined) return rules
+  return withSources(rules, block, { tags: rules[block].tags.map((tag) => (sameTag(tag, from) ? to : tag)) })
+}
+
+/** The rules once a tag is gone from everywhere. The same rules when none named it. */
+export function removeRulesTag(rules: TodayRules, name: string): TodayRules {
+  const block = (['must', 'spare'] as const).find((at) => rules[at].tags.some((tag) => sameTag(tag, name)))
+  return block === undefined ? rules : setBlockTag(rules, block, name, false)
+}

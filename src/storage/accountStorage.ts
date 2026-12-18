@@ -26,6 +26,7 @@ import { createFirestoreSharing } from './firestoreSharing'
 import { createFirestoreSyncMonitor } from './firestoreSyncMonitor'
 import { createFirestoreTagRepository } from './firestoreTagRepository'
 import { createFirestoreTaskRepository } from './firestoreTaskRepository'
+import { createFirestoreTodayRulesRepository } from './firestoreTodayRulesRepository'
 import { createFirestoreWarmUpRepository } from './firestoreWarmUpRepository'
 import { createFirestoreXpRepository } from './firestoreXpRepository'
 import type { GoalRepository } from './goalRepository'
@@ -54,6 +55,7 @@ import { createLocalSyncMonitor } from './localSyncMonitor'
 import { createLocalTagRepository } from './localTagRepository'
 import { importLocalTasks } from './localTaskImport'
 import { createLocalTaskRepository } from './localTaskRepository'
+import { createLocalTodayRulesRepository } from './localTodayRulesRepository'
 import { forgetLegacyNudge, loadLegacyNudge } from './localStorageNudgeRepository'
 import { createLocalWarmUpRepository } from './localWarmUpRepository'
 import { createLocalXpRepository } from './localXpRepository'
@@ -65,6 +67,7 @@ import type { RewardRepository } from './rewardRepository'
 import type { SyncMonitor } from './syncMonitor'
 import type { TagRepository } from './tagRepository'
 import type { TaskRepository } from './taskRepository'
+import type { TodayRulesRepository } from './todayRulesRepository'
 import type { WarmUpRepository } from './warmUpRepository'
 import type { XpRepository } from './xpRepository'
 
@@ -105,6 +108,8 @@ export interface AccountStorage {
   readonly features: FeatureRepository
   /** The language picked on Settings, or none, to follow the device (LANG-3). */
   readonly language: LanguageRepository
+  /** Which of today's tasks go in which block of Today (STORE-74). */
+  readonly todayRules: TodayRulesRepository
   /** The habits' settings the account keeps: the limit on rests (STORE-63). */
   readonly habitSettings: HabitSettingsRepository
   /** The journal, a day at a time, a week of it (JRN-1). */
@@ -171,6 +176,7 @@ function createFirestoreAccountStorage(account: Account): AccountStorage {
   const checkIn = createFirestoreCheckInRepository(firestore, accountId)
   const features = createFirestoreFeatureRepository(firestore, accountId)
   const language = createFirestoreLanguageRepository(firestore, accountId)
+  const todayRules = createFirestoreTodayRulesRepository(firestore, accountId)
   const habitSettings = createFirestoreHabitSettingsRepository(firestore, accountId)
   const journal = createFirestoreJournalRepository(firestore, accountId)
   const notes = createFirestoreNoteRepository(firestore, accountId)
@@ -192,6 +198,7 @@ function createFirestoreAccountStorage(account: Account): AccountStorage {
     checkIn,
     features,
     language,
+    todayRules,
     habitSettings,
     journal,
     notes,
@@ -204,7 +211,7 @@ function createFirestoreAccountStorage(account: Account): AccountStorage {
         importLocalTasks(tasks).catch((error: unknown) => {
           console.warn('Could not move the tasks kept in this browser into the account; will try again next time.', error)
         }),
-        importGuestAccount(tasks, lists, goals, tags, prizes, rewards, warmUp, nudge, categories, areas, activities, checkIn, features, language, habitSettings, journal, notes, xp).catch((error: unknown) => {
+        importGuestAccount(tasks, lists, goals, tags, prizes, rewards, warmUp, nudge, categories, areas, activities, checkIn, features, language, todayRules, habitSettings, journal, notes, xp).catch((error: unknown) => {
           console.warn('Could not move the guest data into the account; will try again next time.', error)
         }),
       ])
@@ -235,6 +242,7 @@ function createGuestAccountStorage(): AccountStorage {
     checkIn: createLocalCheckInRepository(),
     features: createLocalFeatureRepository(),
     language: createLocalLanguageRepository(),
+    todayRules: createLocalTodayRulesRepository(),
     habitSettings: createLocalHabitSettingsRepository(),
     journal: createLocalJournalRepository(),
     notes: createLocalNoteRepository(),

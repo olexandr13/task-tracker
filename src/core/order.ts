@@ -8,14 +8,16 @@
  * out with gaps, so there is room to move into.
  *
  * The number is only half of what the screen shows: overdue tasks float to the
- * top, urgent next, and done ones sink to the bottom (`sortForDisplay`). Each
- * band of open tasks keeps this order inside it; the done are ordered by when
+ * top, then high priority before normal before low, and done ones sink to the
+ * bottom (`sortForDisplay`). Each band of open tasks keeps this order inside it; the done are ordered by when
  * they were finished instead, so the number says nothing there.
  */
 
 import { isOverdue } from './due'
 import type { Placement } from './placement'
+import { comparePriority } from './priority'
 import { isComplete, type Task, type TaskId } from './task'
+import { TODAY_BLOCKS, todayBlockOf, type TodayPlan } from './todayBlocks'
 
 /** The gap left between neighbours whenever numbers are handed out. */
 export const ORDER_STEP = 1024
@@ -39,10 +41,13 @@ export function sortByOrder(tasks: readonly Task[]): Task[] {
 /**
  * The order a list draws: the overdue still to do first — the run a list heads
  * with **Overdue** (`splitOverdue`) — then the rest still to do, then done.
- * Urgent floats to the top inside each of the two open runs, so an overdue task
- * marked urgent leads the overdue rather than leaving its run. Within each open
- * band the stored order is kept. Sort is stable, so marking one urgent or a day
- * turning overdue does not shuffle the others inside their band.
+ * Inside each of the two open runs high priority comes first and low last, so an
+ * overdue task of high priority leads the overdue rather than leaving its run.
+ * Within each open band the stored order is kept. Sort is stable, so a priority
+ * changed or a day turning overdue does not shuffle the others inside their band.
+ *
+ * Today is drawn in blocks, and gives the `plan` that says which task is in
+ * which: the open tasks then go block by block, sorted as above inside each.
  *
  * The done are ordered by when they were finished, latest first: the last thing
  * ticked off leads them, so a list read from the top says what has just been
@@ -51,20 +56,23 @@ export function sortByOrder(tasks: readonly Task[]): Task[] {
  *
  * Returns a new list; the one passed in is never modified.
  */
-export function sortForDisplay(tasks: readonly Task[], now: Date = new Date()): Task[] {
+export function sortForDisplay(tasks: readonly Task[], now: Date = new Date(), plan: TodayPlan | null = null): Task[] {
+  const blockAt = (task: Task) => (plan === null ? 0 : TODAY_BLOCKS.indexOf(todayBlockOf(task, plan, now)))
+
   return sortByOrder(tasks).sort((a, b) => {
     const aDone = isComplete(a, now)
     const bDone = isComplete(b, now)
     if (aDone !== bDone) return Number(aDone) - Number(bDone)
     if (aDone) return compareCompletion(a, b)
 
+    const byBlock = blockAt(a) - blockAt(b)
+    if (byBlock !== 0) return byBlock
+
     const aOverdue = isOverdue(a, now)
     const bOverdue = isOverdue(b, now)
     if (aOverdue !== bOverdue) return Number(bOverdue) - Number(aOverdue)
 
-    if (a.urgent !== b.urgent) return Number(b.urgent) - Number(a.urgent)
-
-    return 0
+    return comparePriority(a, b)
   })
 }
 

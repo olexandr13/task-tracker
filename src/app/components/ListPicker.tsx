@@ -93,14 +93,14 @@ export function ListPicker({
           onClose={() => { setIsOpen(false) }}
         >
           <div role="group" aria-label={t({ en: 'Lists', uk: 'Списки' })} className="flex max-h-60 flex-col overflow-y-auto">
-            <Choice
+            <ListChoice
               name={VIEW_LABELS.inbox}
               icon={<InboxIcon />}
               chosen={filed === null}
               onSelect={() => { choose(null) }}
             />
             {shown.map((list) => (
-              <Choice
+              <ListChoice
                 key={list.id}
                 name={list.name}
                 icon={<FolderIcon />}
@@ -118,7 +118,8 @@ export function ListPicker({
   )
 }
 
-function Choice({
+/** One list to choose in a panel, ticked while it is chosen. */
+export function ListChoice({
   name,
   icon,
   depth = 0,

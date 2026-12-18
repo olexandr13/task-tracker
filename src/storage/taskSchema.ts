@@ -6,11 +6,14 @@ import { isRecord } from './plainData'
  * changes, and add a step below: storing the version means old saved data can be
  * upgraded rather than silently breaking.
  */
-export const SCHEMA_VERSION = 23
+export const SCHEMA_VERSION = 24
+
+/** Version 23 had a single urgent mark: a task was urgent, or it was like any other. */
+type TaskV23 = Omit<Task, 'priority'> & { readonly urgent: boolean }
 
 /** Version 22 had no optional checklist items: every item had to be ticked. */
 type SubtaskV22 = Omit<Subtask, 'optional'>
-type TaskV22 = Omit<Task, 'subtasks'> & { readonly subtasks: readonly SubtaskV22[] }
+type TaskV22 = Omit<TaskV23, 'subtasks'> & { readonly subtasks: readonly SubtaskV22[] }
 
 /** Version 21 could not set a task aside: every task not done or deleted was in play. */
 type TaskV21 = Omit<TaskV22, 'inactive'>
@@ -92,9 +95,15 @@ type TaskV2 = Omit<TaskV3, 'deletedAt'>
 /** Version 1 knew nothing about repeating either: every task happened once. */
 type TaskV1 = Omit<TaskV2, 'repeat'>
 
+/** Urgent becomes high priority and everything else normal: nothing was ever marked low. */
+function fromV23(task: TaskV23): Task {
+  const { urgent, ...rest } = task
+  return { ...rest, priority: urgent ? 'high' : 'normal' }
+}
+
 /** Every item had to be ticked before version 23, so none starts optional. */
 function fromV22(task: TaskV22): Task {
-  return { ...task, subtasks: task.subtasks.map((subtask) => ({ ...subtask, optional: false })) }
+  return fromV23({ ...task, subtasks: task.subtasks.map((subtask) => ({ ...subtask, optional: false })) })
 }
 
 /** Every task was in play before version 22, so none starts set aside. */
@@ -252,6 +261,8 @@ export function migrateTasks(version: unknown, tasks: unknown): Task[] | null {
       return (tasks as TaskV21[]).map(fromV21)
     case 22:
       return (tasks as TaskV22[]).map(fromV22)
+    case 23:
+      return (tasks as TaskV23[]).map(fromV23)
     case SCHEMA_VERSION:
       return tasks as Task[]
     default:

@@ -47,7 +47,7 @@ import {
   setSubtaskDone,
   setSubtaskOptional,
   setTimeGoal,
-  setUrgent,
+  setPriority,
   setInactive,
   skipOccurrence,
   tagsInUse,
@@ -64,6 +64,7 @@ import {
   type PenaltyChanges,
   type PeriodBonuses,
   type Placement,
+  type Priority,
   type Repeat,
   type RewardChanges,
   type RewardEntry,
@@ -300,7 +301,7 @@ export function useTasks(
       details: {
         description?: string
         reward?: number | null
-        urgent?: boolean
+        priority?: Priority
         timeGoal?: number | null
         timeLog?: readonly { minutes: number; comment: string | null }[]
         subtasks?: readonly { title: string; done: boolean; optional: boolean }[]
@@ -327,8 +328,8 @@ export function useTasks(
         if (details.reward !== undefined) {
           task = setReward(task, details.reward)
         }
-        if (details.urgent === true) {
-          task = setUrgent(task, true)
+        if (details.priority !== undefined) {
+          task = setPriority(task, details.priority)
         }
         if (details.timeGoal !== undefined) {
           task = setTimeGoal(task, details.timeGoal)
@@ -461,10 +462,10 @@ export function useTasks(
     [apply],
   )
 
-  /** Marks a task urgent, or clears the mark. */
-  const changeUrgent = useCallback(
-    (id: TaskId, urgent: boolean) => {
-      apply((current) => current.map((task) => (task.id === id ? setUrgent(task, urgent) : task)))
+  /** Gives a task a priority (TASK-60). */
+  const changePriority = useCallback(
+    (id: TaskId, priority: Priority) => {
+      apply((current) => current.map((task) => (task.id === id ? setPriority(task, priority) : task)))
     },
     [apply],
   )
@@ -726,7 +727,7 @@ export function useTasks(
     unskip,
     changeRepeat,
     changeReward,
-    changeUrgent,
+    changePriority,
     changeInactive,
     changeTimeGoal,
     logTaskTime,
