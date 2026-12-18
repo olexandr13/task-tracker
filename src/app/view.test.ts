@@ -5,6 +5,7 @@ import {
   doneSpans,
   emptyMessage,
   foldedSpans,
+  repeatsStay,
   goalView,
   historyScope,
   isTaskView,
@@ -196,6 +197,13 @@ describe('doneSpans and foldedSpans', () => {
     for (const view of ['inbox', work, tagView('work')] as const) {
       expect(doneSpans(view)).toEqual(['today', 'last7Days', 'last30Days'])
       expect(foldedSpans(view)).toEqual(['last7Days', 'last30Days', 'earlier'])
+    }
+  })
+
+  it('keeps done repeating tasks in place in the Inbox and a list, and nowhere else (TASK-80)', () => {
+    for (const view of ['inbox', work] as const) expect(repeatsStay(view)).toBe(true)
+    for (const view of ['today', 'tomorrow', 'week', 'month', 'tasks', tagView('work')] as const) {
+      expect(repeatsStay(view)).toBe(false)
     }
   })
 

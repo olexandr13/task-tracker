@@ -682,7 +682,8 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   lighter green and bounces, the mark (UI-64) sweeps in rather than appearing whole, and a green ring
   opens past the edge and fades — and the **task is left where it is** while that plays, for half a
   second. Only then is it ticked off: it greys out and is struck through (TASK-16), and sinks under
-  the work still to do (TASK-17), once the tick has landed rather than sliding away from under it.
+  the work still to do (TASK-17) — bar a repeating one in the Inbox or a list, which keeps its
+  place (TASK-80) — once the tick has landed rather than sliding away from under it.
   **Clicking the box again before the tick lands takes it back**, and nothing was done. A box that
   will not finish the task at all — its checklist still having a part to do (CHK-11) — plays no
   flourish and starts no wait: it turns the click down there and then, and the row says why

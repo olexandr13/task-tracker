@@ -136,6 +136,20 @@ describe('sortForDisplay', () => {
     expect(displayTitles(tasks)).toEqual(['read', 'stretch'])
   })
 
+  it('keeps a done repeating task in its place where the list asks for it, and sinks the rest (TASK-80)', () => {
+    const [a, once, daily, b, high] = listOf('a', 'once', 'daily', 'b', 'high')
+    const tasks = [
+      a,
+      completeTask(once, NOW),
+      completeTask({ ...daily, repeat: { kind: 'daily' } }, NOW),
+      b,
+      completeTask({ ...high, repeat: { kind: 'daily' }, priority: 'high' }, NOW),
+    ]
+
+    expect(sortForDisplay(tasks, NOW, null, true).map((task) => task.title)).toEqual(['high', 'a', 'daily', 'b', 'once'])
+    expect(displayTitles(tasks).slice(0, 2)).toEqual(['a', 'b'])
+  })
+
   it('never modifies the list it is given', () => {
     const tasks = listOf('a', 'b')
     sortForDisplay(tasks, NOW)

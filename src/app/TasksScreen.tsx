@@ -164,6 +164,7 @@ import {
   allDoneMessage,
   emptyMessage,
   doneSpans,
+  repeatsStay,
   foldedSpans,
   goalView,
   historyScope,
@@ -614,8 +615,10 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
   // finished puts the most recent first, the order its headings come in.
   const shown = isTaskView(view) ? live.filter((task) => showsTask(view, task, now, lists.lists)) : live
   const spans = isTaskView(view) ? doneSpans(view) : null
+  // The Inbox and a list keep their repeating tasks in place, done or not (TASK-80).
+  const keepRepeats = isTaskView(view) && repeatsStay(view)
   const ordered = spans !== null
-    ? groupByCompletion(sortForDisplay(shown, now), spans, now).flatMap((group) => group.tasks)
+    ? groupByCompletion(sortForDisplay(shown, now, null, keepRepeats), spans, now, keepRepeats).flatMap((group) => group.tasks)
     : sortForDisplay(shown, now, view === 'today' ? todayPlan : null)
   const todayBlocks: TodayBlocks | null =
     view === 'today' ? { plan: todayPlan, folded: viewOptions.foldedBlocks, onFoldChange: foldBlock } : null
@@ -1393,6 +1396,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                           focusId={focusId}
                           dimAll={focusPhase === 'idle'}
                           doneSpans={spans}
+                          repeatsStay={keepRepeats}
                           foldedSpans={foldedSpans(view)}
                           history={history}
                           blocks={todayBlocks}

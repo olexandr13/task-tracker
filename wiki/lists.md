@@ -38,6 +38,7 @@ reasons; requirements here are `LST-`.
 - **LST-8** Every list has **a view of its own**, opened from the Lists page (LST-13): the live
   tasks filed under it, and under the lists inside it (LST-41). It shows what Tasks shows otherwise (LIST-7) — the same rows, overdue
   floating, done sinking, dragging, no rail (UI-2) — its done tasks divided as the Inbox's are (TASK-72),
+  its repeating tasks keeping their place once done (TASK-80),
   and **Lists** stays marked in the sidebar while it is open. It is in
   the address as `#/list/{id}` (UI-36), by the list's id, so a rename does not break a bookmark.
 - **LST-9** A task added in a list's view **goes into that list**, and has no day, as in Tasks.
@@ -50,7 +51,8 @@ reasons; requirements here are `LST-`.
   of its own at `#/inbox`. The Inbox is not a record — it is what "in no list" looks like — so it
   is always there, cannot be renamed or deleted, and has no buttons of its own beside it. A task
   added in the Inbox is in no list, as anywhere else but a list's own view. Of its done tasks the
-  Inbox shows today's, the rest folded away under headings that open them (TASK-72).
+  Inbox shows today's, the rest folded away under headings that open them (TASK-72), and its
+  repeating tasks keep their place once done (TASK-80).
 - **LST-20** Tasks is every live task whatever list it is in, so the Inbox is a part of Tasks and
   not the same thing as it.
 

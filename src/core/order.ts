@@ -13,10 +13,11 @@
  * they were finished instead, so the number says nothing there.
  */
 
+import { sinksWhenDone } from './completed'
 import { isOverdue } from './due'
 import type { Placement } from './placement'
 import { comparePriority } from './priority'
-import { isComplete, type Task, type TaskId } from './task'
+import type { Task, TaskId } from './task'
 import { TODAY_BLOCKS, todayBlockOf, type TodayPlan } from './todayBlocks'
 
 /** The gap left between neighbours whenever numbers are handed out. */
@@ -54,14 +55,22 @@ export function sortByOrder(tasks: readonly Task[]): Task[] {
  * done rather than where the work once sat. Completing a task therefore sends it
  * to the head of the done run, not to wherever its number falls among them.
  *
+ * With `repeatsStay`, a done repeating task does not sink: it keeps its place
+ * among the tasks to do, by its priority and its number (`sinksWhenDone`).
+ *
  * Returns a new list; the one passed in is never modified.
  */
-export function sortForDisplay(tasks: readonly Task[], now: Date = new Date(), plan: TodayPlan | null = null): Task[] {
+export function sortForDisplay(
+  tasks: readonly Task[],
+  now: Date = new Date(),
+  plan: TodayPlan | null = null,
+  repeatsStay = false,
+): Task[] {
   const blockAt = (task: Task) => (plan === null ? 0 : TODAY_BLOCKS.indexOf(todayBlockOf(task, plan, now)))
 
   return sortByOrder(tasks).sort((a, b) => {
-    const aDone = isComplete(a, now)
-    const bDone = isComplete(b, now)
+    const aDone = sinksWhenDone(a, now, repeatsStay)
+    const bDone = sinksWhenDone(b, now, repeatsStay)
     if (aDone !== bDone) return Number(aDone) - Number(bDone)
     if (aDone) return compareCompletion(a, b)
 

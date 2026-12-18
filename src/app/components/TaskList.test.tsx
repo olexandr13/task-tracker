@@ -552,6 +552,34 @@ describe('days a repeating task was done on before (TASK-75)', () => {
   })
 })
 
+describe('done repeating tasks kept in their place (TASK-80)', () => {
+  it('leaves them among the tasks to do, ticked and with a grip, and the rest under Done today', () => {
+    const daily = completeTask(createTask('teeth', { kind: 'daily' }, NOW), NOW)
+    const open = createTask('plan', null, NOW)
+    const once = completeTask(createTask('read', null, NOW), NOW)
+    render(
+      <TaskList
+        actions={NO_TASK_ACTIONS}
+        tasks={[daily, open, once]}
+        now={NOW}
+        doneSpans={ROLLING_SPANS}
+        repeatsStay
+        knownTags={[]}
+        lists={[]}
+        emptyMessage={EMPTY}
+        allDoneMessage={ALL_DONE}
+      />,
+    )
+
+    expect(screen.getAllByRole('heading').map((heading) => heading.textContent)).toEqual(['Done today1'])
+    expect(within(screen.getByRole('region', { name: 'Done today' })).queryByText('teeth')).toBeNull()
+    expect(screen.getByText('teeth').closest('ul')).toBe(screen.getByText('plan').closest('ul'))
+    expect(screen.getByRole('button', { name: 'Mark "teeth" as not done' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Move "teeth"' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Move "read"' })).toBeNull()
+  })
+})
+
 describe('Today in blocks', () => {
   const TODAY = toLocalDay(NOW)
   const due = (title: string, over: Partial<Task> = {}): Task => ({

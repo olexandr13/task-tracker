@@ -485,6 +485,15 @@ export function doneSpans(view: TaskView): CompletionSpans | null {
 }
 
 /**
+ * Whether the view keeps a done repeating task in its place, ticked, rather than
+ * with the done work (TASK-80): the Inbox and a list do, being where the owner
+ * arranges what comes round again.
+ */
+export function repeatsStay(view: TaskView): boolean {
+  return view === 'inbox' || isOneListView(view)
+}
+
+/**
  * The spans of done work the view draws folded away behind their headings until
  * one is opened: everywhere it divides them, all of it bar today's (TASK-72,
  * TASK-73), so a list shows what was done today and says what was done before —

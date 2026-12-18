@@ -46,6 +46,16 @@ export function completionSpan(task: Task, spans: CompletionSpans, now: Date = n
   return spanOfDay(toLocalDay(new Date(task.completedAt)), spans, now)
 }
 
+/**
+ * Whether the task sits with the done work rather than among the tasks to do: it
+ * is done, and the list does not keep it in its place. A list whose `repeatsStay`
+ * keeps its repeating tasks where they are put, ticked (TASK-80): each comes back
+ * to do, so its place is worth arranging whether or not this round is done.
+ */
+export function sinksWhenDone(task: Task, now: Date = new Date(), repeatsStay = false): boolean {
+  return isComplete(task, now) && !(repeatsStay && task.repeat !== null)
+}
+
 /** Which of `spans` a local day falls in, or `earlier` when it is before all of them. */
 function spanOfDay(day: LocalDay, spans: CompletionSpans, now: Date): CompletionSpan {
   return spans.find((span) => day >= firstDayOf(span, now)) ?? 'earlier'
@@ -72,7 +82,7 @@ function firstDayOf(span: BoundedSpan, now: Date): LocalDay {
   }
 }
 
-/** A run of tasks finished in one span, or of the tasks still to do, under none. */
+/** A run of tasks finished in one span, or of the tasks still to do — and the done kept among them — under none. */
 export interface CompletionGroup {
   readonly span: CompletionSpan | null
   readonly tasks: readonly Task[]
@@ -82,14 +92,16 @@ export interface CompletionGroup {
  * The tasks divided by when they were finished: the ones still to do first, then
  * each of `spans` that holds any, most recent first, then `earlier`. Within each
  * the order given is kept, so tasks sorted by `order` stay sorted inside their
- * groups.
+ * groups. With `repeatsStay`, a done repeating task is among the ones still to
+ * do (`sinksWhenDone`).
  */
 export function groupByCompletion(
   tasks: readonly Task[],
   spans: CompletionSpans,
   now: Date = new Date(),
+  repeatsStay = false,
 ): CompletionGroup[] {
-  const found = tasks.map((task) => completionSpan(task, spans, now))
+  const found = tasks.map((task) => (sinksWhenDone(task, now, repeatsStay) ? completionSpan(task, spans, now) : null))
 
   return [null, ...spans, 'earlier' as const]
     .map((span) => ({ span, tasks: tasks.filter((_, index) => found[index] === span) }))

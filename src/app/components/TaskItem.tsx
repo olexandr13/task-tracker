@@ -124,6 +124,12 @@ interface TaskItemProps {
   /** The block of Today the row is drawn in, which it is dragged inside of (LIST-28). */
   block?: TodayBlock | null
   /**
+   * Whether the row is with the done work, where nothing is dragged. A list may
+   * keep a done repeating task in its place instead, ticked and still moved
+   * (TASK-80). Left out, a done task is.
+   */
+  sunk?: boolean
+  /**
    * Folded away with its block (LIST-29). The row is still there, only not shown:
    * given a low priority from its own sheet, a task lands in the folded block,
    * and the sheet open on it has to stay.
@@ -217,6 +223,7 @@ export function TaskItem({
   dimmed = false,
   emphasized = false,
   block = null,
+  sunk,
   hidden = false,
   actions,
   timer,
@@ -308,7 +315,7 @@ export function TaskItem({
   const row = useRef<HTMLLIElement>(null)
   const line = useRef<HTMLDivElement>(null)
   const { setNodeRef, setActivatorNodeRef, listeners, attributes, isDragging, transform, transition } =
-    useSortableTask(task, now, dragGroupOf(task, now, block))
+    useSortableTask(task, now, dragGroupOf(task, now, block, sunk ?? done))
   // The tick this row turned down, its checklist still having a part to do
   // (CHK-11). Every way of ticking the task off goes through it, so the row
   // answers the same however it was asked.
@@ -869,9 +876,9 @@ export function TaskItem({
     >
       {/* In the gutter left of the row, so it takes nothing from the row itself.
           Shown on hover and on the woken row, where the keyboard reaches it. A
-          done row has none: its place is when it was finished (TASK-17), so
-          there is nothing for a drag to change. */}
-      {!done && (
+          row with the done work has none: its place is when it was finished
+          (TASK-70), so there is nothing for a drag to change. */}
+      {!(sunk ?? done) && (
         <button
           type="button"
           ref={setActivatorNodeRef}

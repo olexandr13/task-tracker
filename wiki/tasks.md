@@ -172,7 +172,15 @@ renamed, it is described, it is completed, it is moved, it is duplicated, it is 
   inside each. Taking a tick back puts the task among those still to do, back in the order it was
   put in (TASK-15).
 - **TASK-18** A repeating task is only at the bottom while its current occurrence is done; it comes
-  back up on its own when the next one arrives.
+  back up on its own when the next one arrives. The Inbox and a list's view keep it in its place
+  instead (TASK-80).
+- **TASK-80** In the **Inbox** and a **list's** view, a **repeating task stays in its place** when its
+  current occurrence is done: ticked, greyed and struck through (TASK-16), among the tasks still to do
+  by its priority and the order they were put in, and **still dragged** like them (TASK-41). It comes
+  round again, so the order of a list's repeating tasks can be arranged whichever of them are done.
+  It is not under **Done today** nor counted there; the days it was done on before are still under
+  their spans (TASK-75). A task that happens once sinks as everywhere else (TASK-17), and Today,
+  Tomorrow, Week, Month, Tasks, a tag's view and a goal's sink them both.
 - **TASK-68** The tasks still to do are drawn in **two runs**: the overdue under a heading of their
   own — **Overdue**, in the same red the dates read in (DUE-10), with its count beside it — and then
   the rest, under no heading. The heading is the done spans' (TASK-56) in red, the runs set the same
@@ -205,7 +213,7 @@ renamed, it is described, it is completed, it is moved, it is duplicated, it is 
   and tags do not, spans saying when the work was finished and heading the runs instead (TASK-56,
   TASK-72); nor does Today in Procrastination mode, which draws one run (JUST-5). A list with nothing done has
   no heading, and it goes the moment the last tick is taken back.
-- **TASK-57** A repeating task is under the span of its latest completion while that completion
+- **TASK-57** Where done repeating tasks sink (TASK-80), one is under the span of its latest completion while that completion
   still covers the occurrence in play (TASK-18); once the next occurrence comes it is back among the
   tasks to do, and the day it was done on stays under its span as a row of its own (TASK-75). A
   completion stamped later than today, by a device whose clock ran ahead, counts as today's.
@@ -237,7 +245,8 @@ renamed, it is described, it is completed, it is moved, it is duplicated, it is 
   turns the chevron down; clicking it again folds the span away. Every span starts folded each time
   the view is opened, and whichever were left open is not kept. The spans count back in local days
   as on Tasks (TASK-56), a span with nothing in it has no heading, and an opened span's rows fade
-  by age (TASK-65). Ticking a task off puts it under Done today, so it stays in sight. Going to a
+  by age (TASK-65). Ticking a task off puts it under Done today, so it stays in sight — a repeating
+  one in the Inbox or a list stays in its place (TASK-80). Going to a
   task in a folded span (TIME-20) opens that span.
 - **TASK-73** On **Tasks** the spans fold the same way (TASK-72): **Done today** is open, and
   **Done yesterday**, **Done in the last 7 days**, **Done in the last 30 days** and **Done earlier**
@@ -281,7 +290,8 @@ renamed, it is described, it is completed, it is moved, it is duplicated, it is 
 - **TASK-71** **Done tasks are not dragged.** Their order is when they were finished (TASK-70),
   which no drag could change, so a done row has **no grip** and nothing can be dropped among the
   done. Completing a task takes it out of the reordering, and taking the tick back gives it its
-  place — and its grip — back. On Habits a card is still dragged whether or not today is ticked off,
+  place — and its grip — back. A done repeating task kept in its place in the Inbox or a list is not
+  among the done, and is dragged like those around it (TASK-80). On Habits a card is still dragged whether or not today is ticked off,
   the page having no done band to speak of (HAB-28).
 - **TASK-42** A task keeps its place while it is in the trash: restoring it puts it back where it
   was. New tasks still join the end (TASK-7).
@@ -355,7 +365,7 @@ renamed, it is described, it is completed, it is moved, it is duplicated, it is 
 ---
 
 **Where it lives:** `src/core/task.ts` (the rules), `src/core/priority.ts` (the priority), `src/core/completed.ts` (the spans done tasks are
-divided into, and the days a repeating task was done on before — `pastCompletions`, `doneWork`, TASK-75), `src/app/view.ts` (`doneSpans` and `foldedSpans`: which spans each view divides them into, and which it folds away),
+divided into, and the days a repeating task was done on before — `pastCompletions`, `doneWork`, TASK-75), `src/app/view.ts` (`doneSpans` and `foldedSpans`: which spans each view divides them into, and which it folds away; `repeatsStay`: where done repeating tasks keep their place, TASK-80),
 `src/app/completionLabels.ts` (their headings and what an opened span says), `src/core/history.ts`
 (what is left to load, and whether a span holds all of its tasks), `src/app/useUnheldHistory.ts`
 (asking whether a view has work not loaded), `src/core/due.ts` and `src/core/day.ts` (due dates), `src/core/emphasis.ts` (bold, italic and struck through, written

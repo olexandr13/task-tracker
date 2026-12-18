@@ -5,6 +5,7 @@ import {
   isComplete,
   isSpanHeld,
   pastCompletionsBySpan,
+  sinksWhenDone,
   spanStart,
   splitOverdue,
   TODAY_BLOCKS,
@@ -121,6 +122,12 @@ interface TaskListProps {
    */
   doneSpans?: CompletionSpans | null
   /**
+   * Whether a done repeating task stays in its place among the tasks to do,
+   * ticked and still dragged, rather than joining the done work (TASK-80). The
+   * tasks are then given in that order too (`sortForDisplay`).
+   */
+  repeatsStay?: boolean
+  /**
    * The spans — `earlier` among them when it is — drawn folded away behind their
    * headings, each until its heading is clicked (TASK-72, TASK-73). Folded, a
    * heading still says how many it holds, once they are all held (TASK-74).
@@ -156,6 +163,7 @@ export function TaskList({
   focusId = null,
   dimAll = false,
   doneSpans = null,
+  repeatsStay = false,
   foldedSpans = [],
   history = null,
   blocks = null,
@@ -190,7 +198,7 @@ export function TaskList({
    */
   const headRuns = focusId === null && !dimAll
 
-  /** A row. Done rows are not dragged at all: their place is when they were finished. */
+  /** A row. Those in the done run are not dragged at all: their place is when they were finished. */
   function row(task: Task, block: TodayBlock | null = null, hidden = false) {
     return (
       <TaskItem
@@ -203,6 +211,7 @@ export function TaskList({
         dimmed={dimAll || (focusId !== null && focusId !== task.id)}
         emphasized={!dimAll && focusId !== null && focusId === task.id}
         block={block}
+        sunk={sinksWhenDone(task, now, repeatsStay)}
         hidden={hidden}
         actions={actions}
         timer={timer}
@@ -350,7 +359,7 @@ export function TaskList({
    * finished where the view asks for it, else one run of them (`earlier` holds
    * whatever no span does, so no spans leaves every done task in it).
    */
-  const groups = headRuns ? groupByCompletion(tasks, doneSpans ?? [], now) : [{ span: null, tasks }]
+  const groups = headRuns ? groupByCompletion(tasks, doneSpans ?? [], now, repeatsStay) : [{ span: null, tasks }]
 
   /**
    * The days the repeating tasks were done on before the occurrence in play, by

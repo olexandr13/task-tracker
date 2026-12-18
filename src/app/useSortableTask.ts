@@ -9,10 +9,17 @@ const DONE_GROUP = 'done'
  * Drag group from how the list draws the row: the block of Today it is in, where
  * the list is divided into them, then the overdue run or the rest, each priority
  * apart inside that since the high float above it and the low sink below, and
- * done below them all.
+ * done below them all. `sunk` says whether the row is with the done: a list may
+ * keep a done repeating task among the ones to do, where it is dragged as they
+ * are (TASK-80).
  */
-export function dragGroupOf(task: Task, now: Date, block: TodayBlock | null = null): string {
-  if (isComplete(task, now)) return DONE_GROUP
+export function dragGroupOf(
+  task: Task,
+  now: Date,
+  block: TodayBlock | null = null,
+  sunk: boolean = isComplete(task, now),
+): string {
+  if (sunk) return DONE_GROUP
   return [block ?? 'list', isOverdue(task, now) ? 'overdue' : 'todo', task.priority].join(':')
 }
 
