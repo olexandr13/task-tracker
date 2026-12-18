@@ -75,8 +75,9 @@ it for one commit with `git commit --no-verify`.
 ## Hosting
 
 Live at https://task-tracker-pi-virid-63.vercel.app (Vercel project `task-tracker`, team
-`olexandr13`). Vercel detects Vite on its own, so there is no config file. To deploy what is in
-the working tree:
+`olexandr13`). Vercel detects Vite on its own. It is connected to the GitHub
+repository: a push to `main` deploys the live app, and no other branch deploys anything — previews
+are switched off in `vercel.json`. To deploy what is in the working tree by hand:
 
 ```bash
 npx vercel login   # once per machine
@@ -86,8 +87,7 @@ npx vercel deploy --prod --scope olexandr13
 The `VITE_FIREBASE_*` settings are baked in at build time, so they must also be set in the Vercel
 project's environment variables (Production) before deploying.
 
-There is no Git connection, so nothing deploys unless you run this. Saved data is kept per address,
-so the hosted app does not see tasks saved on `localhost`.
+Saved data is kept per address, so the hosted app does not see tasks saved on `localhost`.
 
 ## How it's organised
 
