@@ -130,6 +130,30 @@ describe('the categories on screen (BAL-7 to BAL-10)', () => {
     expect(written.at(-1)?.saved.map((category) => category.id)).toEqual([REST.id])
   })
 
+  it('moves a category to where another is, saving it alone, and adds the next one last (BAL-20, BAL-7)', () => {
+    const { result, written } = setUp([WORK, { ...REST, order: 1024 }])
+
+    act(() => { result.current.move(REST.id, WORK.id) })
+    expect(names(result.current.categories)).toEqual(['Rest', 'Work'])
+    expect(written.at(-1)?.saved.map((category) => category.name)).toEqual(['Rest'])
+
+    act(() => { result.current.add('Chores') })
+    expect(names(result.current.categories)).toEqual(['Rest', 'Work', 'Chores'])
+  })
+
+  it('logs a timer’s run to the second, and hands back a category deleted right after with the run in it (BAL-21)', () => {
+    const { result } = setUp([WORK, REST])
+
+    let deleted: Category | null = null
+    act(() => {
+      result.current.logSeconds(REST.id, 95, 'reading')
+      deleted = result.current.remove(REST.id)
+    })
+
+    expect(deleted).toMatchObject({ id: REST.id, timeLog: [{ seconds: 95, comment: 'reading' }] })
+    expect(names(result.current.categories)).toEqual(['Work'])
+  })
+
   it('deletes a category, and puts it back as it was', () => {
     const { result, written } = setUp([WORK, REST])
 

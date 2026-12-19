@@ -98,8 +98,8 @@ thing every account keeps.
   are there when Rewards is back — what is earned stays earned (RWD-13). XP is counted while Levels
   is off, and the level is where it stands when Levels is back (LVL-16). A task added while it is
   off still starts at the reward set for new tasks (RWD-45). Time logged on a task while the
-  Activity log is off is still written into it (ACT-21). The journal keeps its last week while it is
-  off, the older days going as ever (JRN-8), the notes stay as they are (NOTE-10), and the
+  Activity log is off is still written into it (ACT-21). The journal (JRN-8) and the notes
+  (NOTE-10) stay as they are, and the
   assistant's keys, its model and effort and its chats stay on the device (AI-9). The backup holds everything
   whatever is switched off (BAK-2).
 

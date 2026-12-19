@@ -136,18 +136,20 @@ describe('what the assistant is told (AI-4)', () => {
     expect(brief({ tasks, goals: [launch] })).toContain('Goals:\n- Launch: 1 of 2 tasks done')
   })
 
-  it('reads the journal, latest day first, a section at a time', () => {
+  it('reads the journal of the last two weeks, latest day first, a section at a time', () => {
     const text = brief({
       journal: [
         journalLine({ id: '1', day: '2026-11-01', text: 'Sunny' }),
         journalLine({ id: '2', section: 'improve', text: 'Sleep earlier' }),
         journalLine({ id: '3', section: 'insights', text: 'Mornings work best' }),
+        journalLine({ id: '4', day: '2026-10-01', text: 'Long ago' }),
       ],
     })
 
     expect(text).toContain(
-      'Journal:\n- 2026-11-02 insight: Mornings work best\n- 2026-11-02 to change/improve: Sleep earlier\n- 2026-11-01 good thing: Sunny',
+      'Journal of the last 14 days:\n- 2026-11-02 insight: Mornings work best\n- 2026-11-02 to change/improve: Sleep earlier\n- 2026-11-01 good thing: Sunny',
     )
+    expect(text).not.toContain('Long ago')
   })
 
   it('adds up the time logged on each activity a day at a time, latest day first, the most first', () => {

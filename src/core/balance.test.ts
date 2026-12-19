@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  appendCategory,
   balanceByDay,
   balanceCompletions,
   balanceSessions,
@@ -20,10 +21,12 @@ import {
   normalizeCategoryName,
   recentCategoryTime,
   removeCategoryTime,
+  categoryAges,
   changeCategoryTime,
   removeTagFromCategories,
   renameCategory,
   renameTagInCategories,
+  moveCategory,
   sortCategories,
   unbindTag,
   type Category,
@@ -86,6 +89,48 @@ describe('naming a category (BAL-7, BAL-8)', () => {
     expect(sortCategories([renameCategory(work, 'Zzz'), rest]).map((made) => made.name)).toEqual(['Zzz', 'Rest'])
     expect(findCategory([work, rest], rest.id)).toBe(rest)
     expect(findCategory([work], 'gone')).toBeNull()
+  })
+})
+
+describe('the order (BAL-20)', () => {
+  const made = (name: string, day: number) => createCategory(name, new Date(2026, 8, day))
+  const three = [made('Work', 1), made('Rest', 2), made('Chores', 3)].reduce<Category[]>(appendCategory, [])
+  const [work, rest, chores] = three
+  const names = (categories: readonly Category[]) => categories.map((category) => category.name)
+
+  it('puts a new category last', () => {
+    expect(names(sortCategories(three))).toEqual(['Work', 'Rest', 'Chores'])
+    expect(appendCategory(three, made('Sport', 1)).at(-1)?.order).toBeGreaterThan(chores.order)
+  })
+
+  it('moves one down to just after another, and up to just before, changing it alone', () => {
+    const down = moveCategory(three, work.id, chores.id)
+    expect(names(down)).toEqual(['Rest', 'Chores', 'Work'])
+    expect(down.slice(0, 2)).toEqual([rest, chores])
+    expect(names(sortCategories(down))).toEqual(names(down))
+
+    const up = moveCategory(three, chores.id, rest.id)
+    expect(names(up)).toEqual(['Work', 'Chores', 'Rest'])
+    expect([up[0], up[2]]).toEqual([work, rest])
+  })
+
+  it('numbers them all afresh when there is no room between two', () => {
+    const close = [work, { ...rest, order: Number.MIN_VALUE }, chores]
+    const moved = moveCategory(close, chores.id, rest.id)
+
+    expect(names(moved)).toEqual(['Work', 'Chores', 'Rest'])
+    expect(moved.map((category) => category.order)).toEqual([0, 1024, 2048])
+  })
+
+  it('changes nothing for a category onto itself, or one that is not there', () => {
+    expect(moveCategory(three, work.id, work.id)).toEqual(three)
+    expect(moveCategory(three, 'gone', work.id)).toEqual(three)
+  })
+
+  it('keeps each one’s place in the order made, wherever it is moved (BAL-6)', () => {
+    const ages = categoryAges(moveCategory(three, chores.id, work.id))
+
+    expect([work, rest, chores].map((category) => ages.get(category.id))).toEqual([0, 1, 2])
   })
 })
 

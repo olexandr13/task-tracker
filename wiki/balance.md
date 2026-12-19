@@ -19,7 +19,8 @@ Time that was never a task — an evening's reading — can be **logged straight
   work; then the period (BAL-2); then two cards, **Time spent** (BAL-3 to BAL-6, BAL-13, BAL-16)
   and **Tasks completed** (BAL-17 to BAL-19), side by side on a wide screen and the tasks under the
   time on a narrow one; then the categories themselves, made and
-  changed in place (BAL-7 to BAL-10), each taking time logged straight to it (BAL-14, BAL-15). It has no box for adding a task and no Plus: it is not a list
+  changed in place (BAL-7 to BAL-10) and dragged into order (BAL-20), each taking time logged straight
+  to it (BAL-14, BAL-15) or timed on it (BAL-21). It has no box for adding a task and no Plus: it is not a list
   of tasks.
 - **BAL-2** Both cards are shown for **Today**, **Week** or **Month**, chosen with three segments
   over them, so the time spent and the tasks completed are always of the same period — the same
@@ -37,7 +38,7 @@ Time that was never a task — an evening's reading — can be **logged straight
   thirty days, and never less than the calendar month, so the month on this page is always whole
   (TIME-8). Such a session is not listed in the clock's panel, so it cannot be taken back there; it
   drops out of the history by itself once old enough. Dropping a task's rule lets go of them early
-  (TIME-8). A timer still running counts once it is stopped and logged (TIME-15). Time logged on a
+  (TIME-8). A timer still running counts once it is stopped and logged (TIME-15, BAL-21). Time logged on a
   task finished before last week and this month counts once that task is loaded (STORE-55).
 - **BAL-4** A task's time is **divided evenly** between the categories its tags are bound to. A
   30-minute walk to the office tagged `job` and `walk` counts 15 minutes toward Work and 15 toward
@@ -51,14 +52,14 @@ Time that was never a task — an evening's reading — can be **logged straight
 ## On screen
 
 - **BAL-6** The time spent is **one chart**: the total, large, and under it a single bar divided
-  into a piece per category with time in the period, in the order the categories were made, then
-  Other. A piece's length is its time; its **share** in whole percent is written inside it when the
+  into a piece per category with time in the period, in the order the categories are listed (BAL-20),
+  then Other. A piece's length is its time; its **share** in whole percent is written inside it when the
   piece is big enough to hold it (12% and up). Under the bar a **legend** names every piece — a
   swatch, its name, its time and its share — so the colours are never the only way to tell them
   apart. Shares add up to exactly 100: each is rounded down, and the points left over go to the
   largest remainders. Each category has a **colour of its own**, the same wherever it is drawn and
-  whatever period is shown, given by its place in the order the categories were made — renaming one
-  leaves its colour alone, deleting one moves the colours of those made after it up one — and Other
+  whatever period is shown, given by its place in the order the categories were made — renaming or
+  moving one (BAL-20) leaves its colour alone, deleting one moves the colours of those made after it up one — and Other
   is grey. The eight colours are chosen so neighbouring pieces stay apart for colour-blind eyes too.
   **Pressing a piece in the legend picks it out**: the other pieces fade, in this chart and the
   day-by-day one (BAL-13), until it is pressed again; pointing at a piece or a legend row, or
@@ -73,7 +74,7 @@ Time that was never a task — an evening's reading — can be **logged straight
   page never opens on it, and pointing at a piece lists nothing — only a press does, and pressing
   the piece again puts the list away. It lists every session that counts toward the piece in the
   period (BAL-3, BAL-14), the **latest first**: the task it was logged on — a task in the trash among
-  them — or **Logged with "Log time"** for one logged straight to the category; when it was logged,
+  them — or **Logged to the category** for one logged straight to it, by hand or by its timer; when it was logged,
   its time today and its date and time before that; its comment under that when it has one; and the
   time it counts here. A session **divided between categories** (BAL-4) counts its share, and says
   what it was split with beside when it was logged: `30m split with Rest`. So the list adds up to
@@ -120,7 +121,7 @@ Time that was never a task — an evening's reading — can be **logged straight
   whatever its case, makes nothing: the box says so and keeps what was typed. **Add** with nothing
   typed says to type a name first rather than being dimmed. There can be **at most eight**
   categories, one for each colour the chart has (BAL-6): a ninth is refused the same way, saying so.
-  The categories are listed in the order they were made, a new one at the end.
+  The categories are listed in the order they were dragged into (BAL-20), a new one at the end.
 - **BAL-8** Beside each category a pencil **renames it in place**, as a tag is renamed (TAG-24): the
   name turns into a box with the caret in it, and Enter or leaving the box renames it. Escape, or the
   name unchanged, leaves it as it was. A name another category has is refused, and the row says so
@@ -142,6 +143,16 @@ Time that was never a task — an evening's reading — can be **logged straight
   device signed in shows the same ones, a guest's are kept in the browser and moved in on signing in
   (STORE-38), and they are in the backup (BAK-2, BAK-17) — with the time logged straight to them
   (BAL-14).
+
+- **BAL-20** The categories are **dragged into any order**; with two or more, a line over them says so:
+  `Drag a category by its name to move it.` With a mouse a category moves once it has been dragged a
+  few pixels, with a finger after holding its name a moment, so a swipe still scrolls. A **grip** in
+  the margin to the name's left shows when the pointer is over the category, and is where the
+  keyboard reaches it: Space or Enter picks it up, the arrow keys move it, Space or Enter drops it
+  and Escape puts it back, a screen reader hearing its name and its place — `position 2 of 5`. The
+  charts and their legends go by the same order (BAL-6), each category keeping its colour. The order
+  is the **account's**, every device showing the same; categories made before there was an order keep
+  the order they were made in.
 
 ## Logged straight to a category
 
@@ -167,6 +178,20 @@ Time that was never a task — an evening's reading — can be **logged straight
   is whole; older ones drop out the next time time is logged to the category. A long list scrolls
   inside the panel.
 
+- **BAL-21** A **timer** can run on a category, for time with no task behind it. The **play button**
+  beside **Log time** starts it at one press, counting up from zero; while it runs the button is a red
+  **Stop**, and **Log time** gives way to the live clock, pulsing. Its panel has the timer too, as a
+  task's has (TIME-15): **Start timer**, or the live clock with **Stop**. Stop logs the time that
+  passed straight to the category, to the second (TIME-22), as one session (BAL-14) — with the comment
+  typed in the panel when it is open — and it is listed, changed and taken back like any other
+  (BAL-15). Under a second logs nothing. It is the **same one timer** a task has (TIME-16): starting
+  it on a category stops and logs the one running on a task or on another category, and the other way
+  round. Like a task's it is kept on this device and lasts through a refresh (TIME-17), and while it
+  runs the chip at the foot of the screen names the category, with the live clock and **Stop**
+  (TIME-18); a tap on the chip's name goes to Balance, with the category in view and its panel open.
+  A category has no goal, so nothing is said at any length. Deleting a category its timer is running
+  on stops and logs the run first, so **Undo** (BAL-10) brings the category back with it.
+
 ## Day by day
 
 - **BAL-13** On **Week** and **Month**, under the legend, the period is drawn **day by day**: a
@@ -184,11 +209,13 @@ Time that was never a task — an evening's reading — can be **logged straight
 ---
 
 **Where it lives:** `src/core/balance.ts` (categories, binding, following a tag renamed or deleted,
-time logged straight to a category and changing it, the totals of time and of tasks completed, and
+their order, time logged straight to a category and changing it, the totals of time and of tasks completed, and
 what is behind a piece), `src/core/timeLog.ts` (how long sessions are
 kept, and a session as logged), `src/app/useCategories.ts`, `src/app/components/BalancePage.tsx`,
 `src/app/components/PeriodChoice.tsx` (the period, shared with [Areas of life](areas.md)),
-`src/app/components/CategoryTimePicker.tsx` (logging straight to a category) and
+`src/app/components/CategoryTimePicker.tsx` (logging straight to a category, and its timer),
+`src/app/useTaskTimer.ts`, `src/app/timerRun.ts` and `src/app/components/TimerControl.tsx` (the timer, shared with
+[Time goals](time-goals.md)) and
 `src/app/components/TimeLogFields.tsx` (its boxes and list), `src/app/components/BalanceSessionList.tsx` (the sessions behind a piece),
 `src/app/components/BalanceCompletionList.tsx` (the tasks behind a piece), `src/app/components/SplitChart.tsx` (the bar and its
 legend) and `src/app/components/DayColumnsChart.tsx` (day by day) — both shared with the

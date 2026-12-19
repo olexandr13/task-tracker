@@ -18,9 +18,15 @@ describe('readCategory (STORE-50, STORE-24)', () => {
   })
 
   it('reads a category saved before time could be logged to it as having none', () => {
-    const { timeLog: _none, ...before } = REST
+    const { timeLog: _none, order: _unordered, ...before } = REST
 
-    expect(readCategory({ version: 1, category: before })).toEqual({ ...REST, timeLog: [] })
+    expect(readCategory({ version: 1, category: before })).toEqual({ ...REST, timeLog: [], order: AT.getTime() })
+  })
+
+  it('gives a category saved before they had an order the moment it was made, so they keep theirs (BAL-20)', () => {
+    const { order: _unordered, ...before } = LOGGED
+
+    expect(readCategory({ version: 2, category: before })).toEqual({ ...LOGGED, order: AT.getTime() })
   })
 
   it('trusts no category with a session not shaped as one', () => {
@@ -47,6 +53,8 @@ describe('readCategory (STORE-50, STORE-24)', () => {
     expect(readCategory({ version: CATEGORY_SCHEMA_VERSION, category: { ...REST, tags: ['two words'] } })).toBeNull()
     expect(readCategory({ version: CATEGORY_SCHEMA_VERSION, category: { ...REST, tags: [3] } })).toBeNull()
     expect(readCategory({ version: CATEGORY_SCHEMA_VERSION, category: { ...REST, createdAt: 'someday' } })).toBeNull()
+    expect(readCategory({ version: CATEGORY_SCHEMA_VERSION, category: { ...REST, order: 'first' } })).toBeNull()
+    expect(readCategory({ version: CATEGORY_SCHEMA_VERSION, category: { ...REST, order: undefined } })).toBeNull()
     expect(readCategory({ version: CATEGORY_SCHEMA_VERSION })).toBeNull()
     expect(readCategory(null)).toBeNull()
   })

@@ -27,6 +27,7 @@
  */
 
 import { offsetDay, startOfLocalDay, toLocalDay, type LocalDay } from './day'
+import { ORDER_STEP, orderBetween } from './order'
 import { periodRange, type Period } from './progress'
 import { distinctTags, normalizeTag, sameTag } from './tag'
 import type { Task } from './task'
@@ -34,6 +35,7 @@ import {
   changedEntry,
   historyEntries,
   minutesEntry,
+  secondsEntry,
   type TimeEntry,
   type TimeEntryChange,
   type TimeEntryId,
@@ -54,6 +56,12 @@ export interface Category {
   readonly timeLog: readonly TimeEntry[]
   /** ISO 8601 timestamp. */
   readonly createdAt: string
+  /**
+   * Where it sits among the others (BAL-20): lower comes first. Its own number
+   * rather than its place in an array, so records from two devices merge one by
+   * one, as an area's do.
+   */
+  readonly order: number
 }
 
 /** As long a name as a category is given room for on screen. */
@@ -96,9 +104,18 @@ export function isCategoryLimitReached(categories: readonly Category[]): boolean
   return categories.length >= MAX_CATEGORIES
 }
 
-/** A category of the given name, bound to no tag yet and with no time logged to it. */
+/**
+ * A category of the given name, bound to no tag yet and with no time logged to
+ * it. `appendCategory` is what puts it last among the others.
+ */
 export function createCategory(name: string, now: Date = new Date()): Category {
-  return { id: crypto.randomUUID(), name: normalizeCategoryName(name), tags: [], timeLog: [], createdAt: now.toISOString() }
+  return { id: crypto.randomUUID(), name: normalizeCategoryName(name), tags: [], timeLog: [], createdAt: now.toISOString(), order: 0 }
+}
+
+/** Adds a category last, where a new one goes (BAL-7). Returns a new list. */
+export function appendCategory(categories: readonly Category[], category: Category): Category[] {
+  const order = categories.length === 0 ? 0 : Math.max(...categories.map((existing) => existing.order)) + ORDER_STEP
+  return [...categories, { ...category, order }]
 }
 
 /** Whether any category is called this already, whatever its case — `except` aside, which is its own. */
@@ -172,18 +189,56 @@ export function removeTagFromCategories<T extends TagBound>(categories: readonly
   return categories.map((category) => unbindTag(category, name))
 }
 
+/** The older first, and then by id, so two merged devices never leave it to chance. */
+function compareAge(a: Category, b: Category): number {
+  const byAge = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+  if (byAge !== 0) return byAge
+  if (a.id === b.id) return 0
+  return a.id < b.id ? -1 : 1
+}
+
 /**
- * The categories in the order they are shown: the order they were made in, so
- * a new one joins at the end and a renamed one stays where it was — with the
- * colour it wears (BAL-6) — and then by id, so two merged devices never leave
- * it to chance. Returns a new array.
+ * The categories in the order they are shown: the one the owner dragged them
+ * into (BAL-20). Two with the same number, which only a merge could produce,
+ * go by age. Returns a new array.
  */
 export function sortCategories(categories: readonly Category[]): Category[] {
-  return [...categories].sort((a, b) => {
-    const byAge = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-    if (byAge !== 0) return byAge
-    if (a.id === b.id) return 0
-    return a.id < b.id ? -1 : 1
+  return [...categories].sort((a, b) => a.order - b.order || compareAge(a, b))
+}
+
+/**
+ * Each category's place in the order they were made, from 0, wherever they have
+ * been dragged since: what its colour goes by (BAL-6), so moving a category
+ * never recolours the charts.
+ */
+export function categoryAges(categories: readonly Category[]): Map<CategoryId, number> {
+  return new Map([...categories].sort(compareAge).map((category, index) => [category.id, index]))
+}
+
+/**
+ * Moves a category to where another is, as a dragged card lands (BAL-20): moved
+ * down, it goes just after `overId`; moved up, just before. Only the moved one
+ * changes — unless its new neighbours' numbers are too close to split, when
+ * every category is numbered afresh, once, in the new order. An id that is not
+ * there, or the category onto itself, changes nothing.
+ *
+ * Returns the categories in their new order; none passed in is modified.
+ */
+export function moveCategory(categories: readonly Category[], id: CategoryId, overId: CategoryId): Category[] {
+  const sorted = sortCategories(categories)
+  const from = sorted.findIndex((category) => category.id === id)
+  const to = sorted.findIndex((category) => category.id === overId)
+  if (from === -1 || to === -1 || from === to) return sorted
+
+  const moving = sorted[from]
+  const rest = sorted.filter((category) => category.id !== id)
+  const sequence = [...rest.slice(0, to), moving, ...rest.slice(to)]
+  const order = orderBetween(sequence[to - 1]?.order, sequence[to + 1]?.order)
+  if (order !== null) return sequence.map((category) => (category === moving ? { ...category, order } : category))
+
+  return sequence.map((category, index) => {
+    const renumbered = index * ORDER_STEP
+    return category.order === renumbered ? category : { ...category, order: renumbered }
   })
 }
 
@@ -204,7 +259,25 @@ export function logCategoryTime(
   now: Date = new Date(),
   comment: string | null = null,
 ): Category {
-  const entry = minutesEntry(minutes, now, comment)
+  return withEntry(category, minutesEntry(minutes, now, comment), now)
+}
+
+/**
+ * Logs a session to the second straight to the category, as a timer ran it
+ * (BAL-21), with what it went on when that is said.
+ *
+ * Returns a new category; the one passed in is never modified.
+ */
+export function logCategorySeconds(
+  category: Category,
+  seconds: number,
+  now: Date = new Date(),
+  comment: string | null = null,
+): Category {
+  return withEntry(category, secondsEntry(seconds, now, comment), now)
+}
+
+function withEntry(category: Category, entry: TimeEntry, now: Date): Category {
   return { ...category, timeLog: [...historyEntries(category.timeLog, now), entry] }
 }
 

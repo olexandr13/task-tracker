@@ -118,7 +118,8 @@ ticked off. The tick itself stays the owner's.
   to the second, as one session (TIME-3, TIME-22). Under a second logs nothing. The panel can stay
   closed while the timer runs.
 - **TIME-16** Only **one timer runs on this device** at a time. Starting on another task stops the
-  one that was running and logs it first, then starts the new one.
+  one that was running and logs it first, then starts the new one. A timer on a Balance category
+  (BAL-21) is the same one timer: starting either stops and logs the other.
 - **TIME-17** The timer is kept **on this device** (not in the account): a refresh or closing the
   panel leaves it running. Elapsed time is read from when it was started; nothing rewrites the
   task until Stop.
@@ -162,6 +163,8 @@ dropped), `src/app/components/TimePicker.tsx` (the clock and its panel), `src/ap
 `src/app/components/ClockIcon.tsx`, `src/app/components/CommentIcon.tsx`, `src/app/components/PlayIcon.tsx`,
 `src/app/components/StopIcon.tsx`, `src/app/durationLabels.ts` (wording, and reading typed lengths),
 `src/app/rowControls.ts` (the ready box), `src/app/useTasks.ts`, `src/app/useTaskTimer.ts`,
+`src/app/timerRun.ts` and `src/app/components/TimerControl.tsx` (the timer in the panel, shared with
+[Balance](balance.md)),
 `src/app/view.ts` (which page goes to the task), `src/app/TasksScreen.tsx` (going there),
 `src/storage/taskTimerRepository.ts`, `src/storage/localStorageTaskTimerRepository.ts`,
 `src/storage/taskSchema.ts` (sessions saved in whole minutes, read as seconds; those saved before comments, given none).

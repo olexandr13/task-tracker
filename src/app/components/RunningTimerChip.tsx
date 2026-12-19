@@ -3,20 +3,23 @@ import { describeElapsedClock } from '../durationLabels'
 import { t } from '../language'
 
 interface RunningTimerChipProps {
+  /** The task or the Balance category the timer is running on. */
   title: string
   startedAt: string
   clock: Date
-  /** Goes to the task the timer is running on (TIME-20). */
+  /** What a tap on the title does, said when it is pointed at: going to the task, or to the category. */
+  openHint: string
+  /** Goes to what the timer is running on (TIME-20, BAL-21). */
   onOpen: () => void
   onStop: () => void
 }
 
 /**
- * A always-on reminder that a timer is running somewhere: the task's title,
+ * An always-on reminder that a timer is running somewhere: what it is on,
  * the live clock, and Stop — so closing the panel or scrolling away cannot
- * hide it on web or phone. A tap on the title and clock goes to the task.
+ * hide it on web or phone. A tap on the title and clock goes there.
  */
-export function RunningTimerChip({ title, startedAt, clock, onOpen, onStop }: RunningTimerChipProps) {
+export function RunningTimerChip({ title, startedAt, clock, openHint, onOpen, onStop }: RunningTimerChipProps) {
   const elapsed = describeElapsedClock(elapsedSeconds(startedAt, clock))
   return (
     <div
@@ -27,10 +30,10 @@ export function RunningTimerChip({ title, startedAt, clock, onOpen, onStop }: Ru
       <button
         type="button"
         onClick={onOpen}
-        title={t({ en: 'Go to the task', uk: 'Перейти до завдання' })}
+        title={openHint}
         className="task-timer-running min-w-0 flex-1 truncate rounded-lg py-2 pr-1 pl-3 text-left transition-colors hover:bg-white/10 active:bg-white/10 dark:hover:bg-black/5 dark:active:bg-black/5"
       >
-        Timer on “{title}” · {elapsed}
+        {t({ en: `Timer on “${title}”`, uk: `Таймер: «${title}»` })} · {elapsed}
       </button>
       <button
         type="button"

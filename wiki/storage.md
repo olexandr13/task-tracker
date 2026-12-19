@@ -221,7 +221,9 @@ changes shape.
   is not kept here: it is read from the tasks' sessions (TIME-8). Time logged **straight to a
   category** (BAL-14) is kept **on the category**, as a task keeps its sessions, and let go of with
   the same history (BAL-15); a category saved before that could be done (version 1) is read as having
-  none logged.
+  none logged. A category carries **its own number in the order** (BAL-20), as an area does, so moving
+  one rewrites that category alone; those saved before the order (versions 1 and 2) take the moment
+  they were made as their number, keeping the order they had.
 
 ## Areas of life
 
@@ -261,10 +263,9 @@ changes shape.
   line**: writing or changing one writes its field, deleting one deletes it, and nothing else on the
   day is touched, so two devices writing about one day keep both. A line holds its section, what was
   written — its bold, italic and struck-through words as Markdown, as a description holds them
-  (TASK-34, JRN-13) — and when; a day whose last line was deleted is read as a day with nothing written. A day
-  the journal no longer keeps (JRN-8) is **deleted whole**, so the account never holds more than a
-  week or so of them. It has **its own version**; a day the app cannot read is ignored with a warning
-  and left as it is (STORE-7), until it too is older than a week. It is readable and writable by the
+  (TASK-34, JRN-13) — and when; a day whose last line was deleted is read as a day with nothing written. Every
+  day is kept (JRN-8). It has **its own version**; a day the app cannot read is ignored with a warning
+  and left as it is (STORE-7). It is readable and writable by the
   account alone (STORE-17), and opens offline and waits for a connection like the tasks (STORE-18).
 
 ## Notes

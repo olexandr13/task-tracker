@@ -13,6 +13,7 @@ import {
   type Category,
   type Task,
 } from '../../core'
+import { TASK_TIMER_IDLE, type TaskTimerState } from '../../storage/taskTimerRepository'
 import { BalancePage } from './BalancePage'
 
 /* The Balance page. BAL ids refer to wiki/balance.md. */
@@ -31,24 +32,46 @@ function task(title: string, tags: readonly string[], minutes: number, at: Date 
 }
 
 function setUp(
-  { categories = [WORK, REST], tasks = [] as readonly Task[], knownTags = ['chill', 'job', 'walk'] } = {} as {
+  {
+    categories = [WORK, REST],
+    tasks = [] as readonly Task[],
+    knownTags = ['chill', 'job', 'walk'],
+    running = TASK_TIMER_IDLE,
+    revealed = null,
+  } = {} as {
     categories?: readonly Category[]
     tasks?: readonly Task[]
     knownTags?: readonly string[]
+    running?: TaskTimerState
+    revealed?: string | null
   },
 ) {
   const handlers = {
     onAdd: vi.fn(() => true),
     onRename: vi.fn(() => true),
+    onMove: vi.fn(),
     onBind: vi.fn(),
     onUnbind: vi.fn(),
     onLogTime: vi.fn(),
     onRemoveTime: vi.fn(),
     onChangeTime: vi.fn(),
     onDelete: vi.fn(),
+    onRevealed: vi.fn(),
   }
-  render(<BalancePage categories={categories} tasks={tasks} knownTags={knownTags} now={NOW} {...handlers} />)
-  return { user: userEvent.setup(), ...handlers }
+  const startCategory = vi.fn()
+  const stop = vi.fn()
+  render(
+    <BalancePage
+      categories={categories}
+      tasks={tasks}
+      knownTags={knownTags}
+      now={NOW}
+      timer={{ state: running, clock: NOW, startCategory, stop }}
+      revealed={revealed}
+      {...handlers}
+    />,
+  )
+  return { user: userEvent.setup(), startCategory, stop, ...handlers }
 }
 
 const chart = () => screen.getByRole('img')
@@ -180,7 +203,7 @@ describe('the sessions behind a piece (BAL-16)', () => {
 
     expect(rows(/^Time logged to Rest this week/).map((row) => row.textContent)).toEqual([
       'nap10:0015m',
-      'Logged with "Log time"Sep 15, 21:00reading45m',
+      'Logged to the categorySep 15, 21:00reading45m',
       'walk the dogSep 14, 09:00round the park20m',
     ])
   })
@@ -509,5 +532,92 @@ describe('time logged straight to a category (BAL-14, BAL-15)', () => {
     })
 
     expect(legend().map((row) => row.getAttribute('aria-label'))).toEqual(['Work: 1h, 50%', 'Rest: 1h, 50%'])
+  })
+})
+
+describe('the order of the categories (BAL-20)', () => {
+  it('says they can be dragged, and offers each a grip to move it by', () => {
+    setUp()
+
+    expect(screen.getByText('Drag a category by its name to move it.')).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Move the category “Work”' })).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Move the category “Rest”' })).toBeDefined()
+  })
+
+  it('says nothing of an order with a single category', () => {
+    setUp({ categories: [WORK] })
+
+    expect(screen.queryByText('Drag a category by its name to move it.')).toBeNull()
+  })
+
+  it('draws the charts in the order dragged into, each category keeping its colour (BAL-6)', () => {
+    const tasks = [task('report', ['job'], 60), task('walk the dog', ['walk'], 60)]
+    const colors = () => pieces().map((piece) => /bg-\[[^\]]+\]/.exec(piece.className)?.[0])
+    setUp({ tasks })
+    const [work, rest] = colors()
+    cleanup()
+
+    setUp({ tasks, categories: [{ ...REST, order: -1 }, WORK] })
+
+    expect(legend().map((row) => row.getAttribute('aria-label'))).toEqual(['Rest: 1h, 50%', 'Work: 1h, 50%'])
+    expect(work).not.toBe(rest)
+    expect(colors()).toEqual([rest, work])
+  })
+})
+
+describe('the timer on a category (BAL-21)', () => {
+  const onRest: TaskTimerState = {
+    status: 'running',
+    kind: 'category',
+    categoryId: REST.id,
+    startedAt: new Date(NOW.getTime() - 65_000).toISOString(),
+    goalNotified: false,
+  }
+  const panel = () => screen.getByRole('dialog', { name: 'Log time to Rest' })
+
+  it('starts at one press on the category', async () => {
+    const { user, startCategory } = setUp()
+
+    await user.click(screen.getByRole('button', { name: 'Start a timer on Rest' }))
+
+    expect(startCategory).toHaveBeenCalledExactlyOnceWith(REST.id)
+  })
+
+  it('shows the live clock on the category it runs on alone, and stops at one press', async () => {
+    const { user, stop } = setUp({ running: onRest })
+
+    expect(screen.getByRole('button', { name: 'Log time to Rest' }).textContent).toBe('1:05')
+    expect(screen.getByRole('button', { name: 'Log time to Work' }).textContent).toBe('Log time')
+    expect(screen.getByRole('button', { name: 'Start a timer on Work' })).toBeDefined()
+
+    await user.click(screen.getByRole('button', { name: 'Stop the timer on Rest' }))
+    expect(stop).toHaveBeenCalledExactlyOnceWith(null)
+  })
+
+  it('is not taken for a timer on a task', () => {
+    setUp({ running: { ...onRest, kind: 'task', taskId: REST.id } })
+
+    expect(screen.queryByRole('button', { name: /^Stop the timer/ })).toBeNull()
+  })
+
+  it('stops from the panel with the comment typed there (TIME-23)', async () => {
+    const { user, stop } = setUp({ running: onRest })
+
+    await user.click(screen.getByRole('button', { name: 'Log time to Rest' }))
+    expect(within(panel()).getByRole('timer').textContent).toBe('1:05')
+    await user.type(within(panel()).getByRole('textbox', { name: 'Comment on the time logged' }), 'read a chapter')
+    await user.click(within(panel()).getByRole('button', { name: 'Stop' }))
+
+    expect(stop).toHaveBeenCalledExactlyOnceWith('read a chapter')
+  })
+
+  it('brings the category up with its panel open when gone to from the chip', () => {
+    const scrolled = vi.fn()
+    Element.prototype.scrollIntoView = scrolled
+    const { onRevealed } = setUp({ running: onRest, revealed: REST.id })
+
+    expect(panel()).toBeDefined()
+    expect(scrolled).toHaveBeenCalled()
+    expect(onRevealed).toHaveBeenCalledOnce()
   })
 })

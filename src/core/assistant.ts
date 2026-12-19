@@ -164,7 +164,7 @@ export function assistantBrief(data: AssistantData, now: Date = new Date()): str
     section('Habits', habitLines(live, now, refs)),
     section('Goals', goalLines(live, data.goals, now)),
     section(`Finished in the last ${String(ASSISTANT_LOOKBACK_DAYS)} days`, doneLines(live, now, refs)),
-    section('Journal', journalLines(data.journal)),
+    section(`Journal of the last ${String(ASSISTANT_LOOKBACK_DAYS)} days`, journalLines(data.journal, today)),
     section(`Time logged in the last ${String(ASSISTANT_LOOKBACK_DAYS)} days, by day`, activityLines(data.activities, today)),
     section('Notes', noteLines(data.notes)),
   ]
@@ -309,9 +309,11 @@ const JOURNAL_NAMES: Readonly<Record<JournalSection, string>> = {
   thoughts: 'thought',
 }
 
-/** The journal the app still keeps (JRN-8), a day at a time, latest first. */
-function journalLines(entries: readonly JournalEntry[]): string[] {
-  return [...entries]
+/** The journal since the lookback began, a day at a time, latest first: all of it is kept (JRN-8), too much to send. */
+function journalLines(entries: readonly JournalEntry[], today: LocalDay): string[] {
+  const since = offsetDay(today, -ASSISTANT_LOOKBACK_DAYS)
+  return entries
+    .filter((entry) => entry.day >= since)
     .sort(
       (a, b) =>
         b.day.localeCompare(a.day) ||

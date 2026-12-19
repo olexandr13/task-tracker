@@ -1,4 +1,4 @@
-import { deleteField, doc, getDocsFromCache, onSnapshot, type Firestore, type WriteBatch } from 'firebase/firestore'
+import { deleteField, doc, onSnapshot, type Firestore, type WriteBatch } from 'firebase/firestore'
 import type { JournalEntry } from '../core'
 import { accountCollection } from './firestoreAccount'
 import { commitInBatches } from './firestoreBatches'
@@ -12,10 +12,8 @@ import { JOURNAL_SCHEMA_VERSION, readJournalDay, toStoredJournalFields } from '.
  *
  * A day is only ever written field by field — merged, never replaced — so two
  * devices writing about one day keep both, as the activity log does
- * (./firestoreActivityRepository). A day the journal no longer keeps is deleted
- * whole (JRN-8), so the collection never holds more than a week or so of
- * documents. Like the tasks it opens offline from the browser's copy, and
- * changes wait for a connection.
+ * (./firestoreActivityRepository). Every day is kept (JRN-8). Like the tasks it
+ * opens offline from the browser's copy, and changes wait for a connection.
  */
 export function createFirestoreJournalRepository(firestore: Firestore, accountId: string): JournalRepository {
   const days = accountCollection(firestore, accountId, 'journalDays')
@@ -47,20 +45,6 @@ export function createFirestoreJournalRepository(firestore: Firestore, accountId
         ...removed.map((entry) => write(entry, deleteField())),
         ...saved.map((entry) => write(entry, toStoredJournalFields(entry))),
       ])
-    },
-
-    async forgetBefore(day) {
-      // Filed under their days, which sort as text in date order — a day that
-      // cannot be read included, being a day all the same. Asked of the copy
-      // the subscription keeps, every day being in it, so it never waits on a
-      // connection; the deletes wait for one like any change.
-      const held = await getDocsFromCache(days)
-      const old = held.docs.filter((saved) => saved.id < day)
-      if (old.length === 0) return
-      await commitInBatches(
-        firestore,
-        old.map((saved) => (batch: WriteBatch) => batch.delete(saved.ref)),
-      )
     },
   }
 }

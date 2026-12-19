@@ -1,6 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent } from 'react'
 import {
-  elapsedSeconds,
   isTimeGoal,
   sessionSeconds,
   wholeMinutes,
@@ -12,9 +11,9 @@ import { describeDuration, describeElapsedClock, describeTimeSummary, parseDurat
 import { controlOff, controlOn, controlRunning, detailReached, rowControlIcon } from '../rowControls'
 import { ClockIcon } from './ClockIcon'
 import { PickerPanel } from './PickerPanel'
-import { PlayIcon } from './PlayIcon'
-import { StopIcon } from './StopIcon'
 import { LogTimeFields, SessionList, timeDivider, timeField } from './TimeLogFields'
+import { TimerControl } from './TimerControl'
+import { runSeconds, type TimerRun } from '../timerRun'
 import { t } from '../language'
 
 interface TimePickerProps {
@@ -38,15 +37,7 @@ interface TimePickerProps {
    * A live timer for this task, when the screen offers one. Without it the
    * panel only logs sessions by hand (as when adding a task that has no id yet).
    */
-  timer?: {
-    readonly running: boolean
-    readonly startedAt: string | null
-    /** Wall clock while the timer ticks; ignored when not running. */
-    readonly clock: Date
-    readonly onStart: () => void
-    /** Ends the run, logging it with the comment typed for it or null for none (TIME-23). */
-    readonly onStop: (comment: string | null) => void
-  }
+  timer?: TimerRun
   /** Opens the panel as a tap on the clock would, once the clock is drawn (TIME-20). */
   startOpen?: boolean
 }
@@ -85,10 +76,7 @@ export function TimePicker({
   const said = comment.trim() === '' ? null : comment.trim()
 
   const spentSeconds = sessionSeconds(sessions)
-  const liveSeconds =
-    timer?.running === true && timer.startedAt !== null
-      ? elapsedSeconds(timer.startedAt, timer.clock)
-      : 0
+  const liveSeconds = runSeconds(timer)
   // Logged and live time add up to the second; only the total is read in minutes.
   const shownSpent = wholeMinutes(spentSeconds + liveSeconds)
   const reached = goal !== null && shownSpent >= goal
@@ -226,44 +214,15 @@ export function TimePicker({
             )}
           </div>
 
-          {timer !== undefined &&
-            (running ? (
-              <div
-                role="group"
-                aria-label={t({ en: 'Timer', uk: 'Таймер' })}
-                className="flex h-11 items-center gap-2.5 rounded-xl bg-blue-600/10 pr-1.5 pl-3.5 md:h-8 md:gap-2 md:rounded-lg md:pr-1 md:pl-2.5 dark:bg-blue-400/10"
-              >
-                <span aria-hidden="true" className="task-timer-running size-2 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400" />
-                <span
-                  role="timer"
-                  className="text-lg font-semibold tabular-nums text-blue-700 md:text-sm dark:text-blue-300"
-                >
-                  {describeElapsedClock(liveSeconds)}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    timer.onStop(said)
-                    setComment('')
-                  }}
-                  className="ml-auto flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-red-600 px-3 text-sm font-medium text-white transition-colors hover:bg-red-700 active:bg-red-700 md:h-6 md:rounded-md md:px-2 md:text-xs dark:bg-red-500 dark:hover:bg-red-400 [&>svg]:size-3.5 md:[&>svg]:size-3"
-                >
-                  <StopIcon />
-                  {t({ en: 'Stop', uk: 'Стоп' })}
-                </button>
-              </div>
-            ) : (
-              <div role="group" aria-label={t({ en: 'Timer', uk: 'Таймер' })}>
-                <button
-                  type="button"
-                  onClick={() => { timer.onStart() }}
-                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-base font-medium text-white transition-colors hover:bg-blue-700 active:bg-blue-700 md:h-8 md:gap-1.5 md:rounded-lg md:text-sm dark:bg-blue-500 dark:hover:bg-blue-400 dark:active:bg-blue-400 [&>svg]:size-4 md:[&>svg]:size-3.5"
-                >
-                  <PlayIcon />
-                  {t({ en: 'Start timer', uk: 'Запустити таймер' })}
-                </button>
-              </div>
-            ))}
+          {timer !== undefined && (
+            <TimerControl
+              timer={timer}
+              onStop={() => {
+                timer.onStop(said)
+                setComment('')
+              }}
+            />
+          )}
 
           <LogTimeFields comment={comment} onCommentChange={setComment} onLog={log} />
 

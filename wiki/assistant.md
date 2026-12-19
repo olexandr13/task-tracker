@@ -80,7 +80,7 @@ goes straight from the browser to Anthropic or Google.
   - each **goal** with how many of its tasks are done (GOAL-7);
   - what was **finished in the last 14 days**, latest first, at the hour it was ticked off where
     that is known, a repeating task once for each day it was done (RPT-27), at most 100;
-  - the **journal** the app still keeps (JRN-8), latest day first;
+  - the **journal** of the last 14 days, latest day first, the rest of it (JRN-8) not sent;
   - the **time logged** in the last 14 days, a day at a time, latest first, each activity's total
     that day, the most first;
   - the **notes**, newest first, each by its first line, at most 15.

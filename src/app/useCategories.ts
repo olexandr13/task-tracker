@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
+  appendCategory,
   bindTag,
   categoryXp,
   changeCategoryTime,
   createCategory,
+  findCategory,
   isCategoryLimitReached,
   isCategoryNameTaken,
+  logCategorySeconds,
   logCategoryTime,
+  moveCategory,
   removeCategoryTime,
   removeTagFromCategories,
   renameCategory,
@@ -98,7 +102,7 @@ export function useCategories(
       if (isCategoryNameTaken(latest.current, name) || isCategoryLimitReached(latest.current)) return false
 
       const made = createCategory(name)
-      apply((current) => [...current, made])
+      apply((current) => appendCategory(current, made))
       return true
     },
     [apply],
@@ -111,6 +115,14 @@ export function useCategories(
 
       apply((current) => current.map((category) => (category.id === id ? renameCategory(category, name) : category)))
       return true
+    },
+    [apply],
+  )
+
+  /** Moves a category to where another is in the list (BAL-20). */
+  const move = useCallback(
+    (id: CategoryId, overId: CategoryId) => {
+      apply((current) => moveCategory(current, id, overId))
     },
     [apply],
   )
@@ -141,6 +153,18 @@ export function useCategories(
     [apply],
   )
 
+  /** Logs a timer's run straight to a category, to the second (BAL-21). */
+  const logSeconds = useCallback(
+    (id: CategoryId, seconds: number, comment: string | null) => {
+      apply((current) =>
+        current.map((category) =>
+          category.id === id ? logCategorySeconds(category, seconds, new Date(), comment) : category,
+        ),
+      )
+    },
+    [apply],
+  )
+
   /** Takes back a session logged straight to a category (BAL-15). */
   const removeTime = useCallback(
     (id: CategoryId, entryId: TimeEntryId) => {
@@ -163,11 +187,14 @@ export function useCategories(
 
   /**
    * Deletes a category. The tags and the time logged on tasks stay as they are;
-   * the time logged straight to it goes with it (BAL-10).
+   * the time logged straight to it goes with it (BAL-10). Returns the category
+   * as it was when it went, for the undo, or null when there is none of that id.
    */
   const remove = useCallback(
-    (id: CategoryId) => {
-      apply((current) => current.filter((category) => category.id !== id))
+    (id: CategoryId): Category | null => {
+      const deleted = findCategory(latest.current, id)
+      if (deleted !== null) apply((current) => current.filter((category) => category.id !== id))
+      return deleted
     },
     [apply],
   )
@@ -196,5 +223,21 @@ export function useCategories(
     [apply],
   )
 
-  return { categories, isLoading, add, rename, bind, unbind, logTime, removeTime, changeTime, remove, restore, renameTag, removeTag }
+  return {
+    categories,
+    isLoading,
+    add,
+    rename,
+    move,
+    bind,
+    unbind,
+    logTime,
+    logSeconds,
+    removeTime,
+    changeTime,
+    remove,
+    restore,
+    renameTag,
+    removeTag,
+  }
 }

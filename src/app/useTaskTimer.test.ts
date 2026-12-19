@@ -6,7 +6,7 @@ import {
   type TaskTimerRepository,
   type TaskTimerState,
 } from '../storage/taskTimerRepository'
-import { useTaskTimer, type TaskTimerInfo } from './useTaskTimer'
+import { useTaskTimer, type TaskTimerInfo, type TimerLogs } from './useTaskTimer'
 
 function memory(initial: TaskTimerState = TASK_TIMER_IDLE): TaskTimerRepository {
   let saved = initial
@@ -16,6 +16,11 @@ function memory(initial: TaskTimerState = TASK_TIMER_IDLE): TaskTimerRepository 
       saved = next
     },
   }
+}
+
+/** Where the runs go: a task's to `task`, a category's to `category`. */
+function logs(task: TimerLogs['task'] = vi.fn(), category: TimerLogs['category'] = vi.fn()): TimerLogs {
+  return { task, category }
 }
 
 const INFO: Record<string, TaskTimerInfo> = {
@@ -34,7 +39,7 @@ describe('useTaskTimer', () => {
     const onLog = vi.fn()
     const repo = memory()
     const { result } = renderHook(() =>
-      useTaskTimer(repo, (id) => INFO[id] ?? null, onLog),
+      useTaskTimer(repo, (id) => INFO[id] ?? null, logs(onLog)),
     )
 
     act(() => { result.current.start('a') })
@@ -53,7 +58,7 @@ describe('useTaskTimer', () => {
     vi.useFakeTimers({ now: new Date('2026-09-21T10:00:00.000Z') })
     const onLog = vi.fn()
     const { result } = renderHook(() =>
-      useTaskTimer(memory(), (id) => INFO[id] ?? null, onLog),
+      useTaskTimer(memory(), (id) => INFO[id] ?? null, logs(onLog)),
     )
 
     act(() => { result.current.start('a') })
@@ -67,7 +72,7 @@ describe('useTaskTimer', () => {
     vi.useFakeTimers({ now: new Date('2026-09-21T10:00:00.000Z') })
     const onLog = vi.fn()
     const { result } = renderHook(() =>
-      useTaskTimer(memory(), (id) => INFO[id] ?? null, onLog),
+      useTaskTimer(memory(), (id) => INFO[id] ?? null, logs(onLog)),
     )
 
     act(() => { result.current.start('a') })
@@ -81,7 +86,7 @@ describe('useTaskTimer', () => {
     vi.useFakeTimers({ now: new Date('2026-09-21T10:00:00.000Z') })
     const onLog = vi.fn()
     const { result } = renderHook(() =>
-      useTaskTimer(memory(), (id) => INFO[id] ?? null, onLog),
+      useTaskTimer(memory(), (id) => INFO[id] ?? null, logs(onLog)),
     )
 
     act(() => { result.current.start('a') })
@@ -95,7 +100,7 @@ describe('useTaskTimer', () => {
     vi.useFakeTimers({ now: new Date('2026-09-21T10:00:00.000Z') })
     const onLog = vi.fn()
     const { result } = renderHook(() =>
-      useTaskTimer(memory(), (id) => INFO[id] ?? null, onLog),
+      useTaskTimer(memory(), (id) => INFO[id] ?? null, logs(onLog)),
     )
 
     act(() => { result.current.start('a') })
@@ -114,7 +119,7 @@ describe('useTaskTimer', () => {
 
     const info = { title: 'sport', goal: 2, spentSeconds: 0 }
     const { result } = renderHook(() =>
-      useTaskTimer(memory(), () => info, vi.fn()),
+      useTaskTimer(memory(), () => info, logs()),
     )
 
     act(() => { result.current.start('a') })
@@ -133,7 +138,7 @@ describe('useTaskTimer', () => {
     vi.useFakeTimers({ now: new Date('2026-09-21T10:00:00.000Z') })
     const info = { title: 'sport', goal: 1, spentSeconds: 40 }
     const { result } = renderHook(() =>
-      useTaskTimer(memory(), () => info, vi.fn()),
+      useTaskTimer(memory(), () => info, logs()),
     )
 
     act(() => { result.current.start('a') })
@@ -147,13 +152,53 @@ describe('useTaskTimer', () => {
   it('restores a running timer from the repository', () => {
     const repo = memory({
       status: 'running',
+      kind: 'task',
       taskId: 'a',
       startedAt: '2026-09-21T10:00:00.000Z',
       goalNotified: false,
     })
     const { result } = renderHook(() =>
-      useTaskTimer(repo, (id) => INFO[id] ?? null, vi.fn()),
+      useTaskTimer(repo, (id) => INFO[id] ?? null, logs()),
     )
     expect(result.current.state).toMatchObject({ status: 'running', taskId: 'a' })
+  })
+
+  it('runs on a Balance category and logs to it, saying nothing of a goal (BAL-21)', () => {
+    vi.useFakeTimers({ now: new Date('2026-09-21T10:00:00.000Z') })
+    const task = vi.fn()
+    const category = vi.fn()
+    const repo = memory()
+    const { result } = renderHook(() => useTaskTimer(repo, (id) => INFO[id] ?? null, logs(task, category)))
+
+    // The same id as a task's: what it runs on is told apart by its kind.
+    act(() => { result.current.startCategory('a') })
+    expect(repo.load()).toMatchObject({ status: 'running', kind: 'category', categoryId: 'a' })
+    expect(result.current.isRunningFor('a')).toBe(false)
+
+    act(() => { vi.advanceTimersByTime(3_700_000) })
+    expect(result.current.goalNotice).toBeNull()
+    act(() => { result.current.stop('reading') })
+
+    expect(category).toHaveBeenCalledExactlyOnceWith('a', 3700, 'reading')
+    expect(task).not.toHaveBeenCalled()
+  })
+
+  it('is one timer for tasks and categories: starting on one stops and logs the other (TIME-16)', () => {
+    vi.useFakeTimers({ now: new Date('2026-09-21T10:00:00.000Z') })
+    const task = vi.fn()
+    const category = vi.fn()
+    const { result } = renderHook(() => useTaskTimer(memory(), (id) => INFO[id] ?? null, logs(task, category)))
+
+    act(() => { result.current.start('b') })
+    act(() => { vi.advanceTimersByTime(60_000) })
+    act(() => { result.current.startCategory('rest') })
+    expect(task).toHaveBeenCalledExactlyOnceWith('b', 60, null)
+
+    act(() => { vi.advanceTimersByTime(30_000) })
+    act(() => { result.current.startCategory('rest') })
+    expect(category).not.toHaveBeenCalled()
+    act(() => { result.current.start('b') })
+    expect(category).toHaveBeenCalledExactlyOnceWith('rest', 30, null)
+    expect(result.current.isRunningFor('b')).toBe(true)
   })
 })

@@ -1,4 +1,15 @@
-import { useId, useState, type KeyboardEvent, type ReactNode } from 'react'
+import {
+  closestCenter,
+  DndContext,
+  KeyboardSensor,
+  useSensor,
+  useSensors,
+  type Announcements,
+  type Modifier,
+} from '@dnd-kit/core'
+import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { useCallback, useEffect, useEffectEvent, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import {
   balanceByDay,
   balanceCompletions,
@@ -22,6 +33,7 @@ import {
   BALANCE_HEADING,
   BALANCE_INTRO,
   CATEGORIES_HELP,
+  CATEGORIES_ORDER_HINT,
   CATEGORY_LIMIT,
   CATEGORY_NAME_EMPTY,
   CATEGORY_NAME_TAKEN,
@@ -35,11 +47,15 @@ import {
 } from '../balanceLabels'
 import { balancePieces, type BalancePiece, type PieceKey } from '../balancePieces'
 import { TASKS_MEASURE, TIME_MEASURE, type ChartMeasure } from '../chartLabels'
-import { deleteControl } from '../rowControls'
+import { DRAG_INSTRUCTIONS } from '../dragLabels'
+import { NestedMouseSensor, NestedTouchSensor } from '../dragSensors'
+import { deleteControl, dragGrip } from '../rowControls'
+import type { TaskTimer } from '../useTaskTimer'
 import { BalanceCompletionList } from './BalanceCompletionList'
 import { BalanceSessionList } from './BalanceSessionList'
 import { CategoryTimePicker } from './CategoryTimePicker'
 import { DayColumnsChart } from './DayColumnsChart'
+import { GripIcon } from './GripIcon'
 import { InfoButton } from './InfoButton'
 import { PeriodChoice } from './PeriodChoice'
 import { PencilIcon } from './PencilIcon'
@@ -57,6 +73,10 @@ const field =
 const warning = 'px-1 text-xs text-red-600 dark:text-red-400'
 const smallControl =
   'flex size-8 shrink-0 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-900 md:size-6 dark:hover:bg-neutral-800 dark:hover:text-neutral-100'
+/** In the page's gutter, level with the name, so it takes nothing from the card. */
+const grip = `${dragGrip} top-3`
+/** A card rides straight up and down: the categories are one column. */
+const straightUpAndDown: Modifier = ({ transform }) => ({ ...transform, x: 0 })
 const chip = 'flex max-w-40 min-w-0 items-center gap-0.5 rounded-full py-0.5 pr-0.5 pl-2 text-xs'
 /** A bound tag's label while the tag has no colour (TAG-26). */
 const chipPlain = 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300'
@@ -72,6 +92,8 @@ interface BalancePageProps {
   onAdd: (name: string) => boolean
   /** Renames a category. False when another is called that already. */
   onRename: (id: CategoryId, name: string) => boolean
+  /** A category dropped where another one is (BAL-20). */
+  onMove: (id: CategoryId, overId: CategoryId) => void
   onBind: (id: CategoryId, tag: string) => void
   onUnbind: (id: CategoryId, tag: string) => void
   /** Logs time straight to a category, with what it went on or null for nothing said (BAL-14). */
@@ -81,6 +103,12 @@ interface BalancePageProps {
   /** Changes how long a session logged straight to a category was and what it went on (BAL-15). */
   onChangeTime: (id: CategoryId, entryId: TimeEntryId, change: TimeEntryChange) => void
   onDelete: (id: CategoryId) => void
+  /** This device's timer, which can run on a category (BAL-21). */
+  timer: Pick<TaskTimer, 'state' | 'clock' | 'startCategory' | 'stop'>
+  /** The category being gone to from the running timer's chip, or null (BAL-21). */
+  revealed?: CategoryId | null
+  /** Told once that category is in view, for the request to be let go of. */
+  onRevealed?: () => void
 }
 
 /**
@@ -93,20 +121,8 @@ interface BalancePageProps {
  * The period is not kept: the page opens on Today, which is the one asked about
  * most — whether there has been any rest yet (BAL-2).
  */
-export function BalancePage({
-  categories,
-  tasks,
-  knownTags,
-  now,
-  onAdd,
-  onRename,
-  onBind,
-  onUnbind,
-  onLogTime,
-  onRemoveTime,
-  onChangeTime,
-  onDelete,
-}: BalancePageProps) {
+export function BalancePage({ tasks, ...listed }: BalancePageProps) {
+  const { categories, now } = listed
   const [period, setPeriod] = useState<Period>('today')
 
   return (
@@ -168,19 +184,7 @@ export function BalancePage({
         </div>
       </div>
 
-      <Categories
-        categories={categories}
-        knownTags={knownTags}
-        now={now}
-        onAdd={onAdd}
-        onRename={onRename}
-        onBind={onBind}
-        onUnbind={onUnbind}
-        onLogTime={onLogTime}
-        onRemoveTime={onRemoveTime}
-        onChangeTime={onChangeTime}
-        onDelete={onDelete}
-      />
+      <Categories {...listed} />
     </div>
   )
 }
@@ -269,19 +273,7 @@ function ChartCard({ title, measure, period, now, totals, byDay, nothing, listFo
   )
 }
 
-interface CategoriesProps {
-  categories: readonly Category[]
-  knownTags: readonly string[]
-  now: Date
-  onAdd: (name: string) => boolean
-  onRename: (id: CategoryId, name: string) => boolean
-  onBind: (id: CategoryId, tag: string) => void
-  onUnbind: (id: CategoryId, tag: string) => void
-  onLogTime: (id: CategoryId, minutes: number, comment: string | null) => void
-  onRemoveTime: (id: CategoryId, entryId: TimeEntryId) => void
-  onChangeTime: (id: CategoryId, entryId: TimeEntryId, change: TimeEntryChange) => void
-  onDelete: (id: CategoryId) => void
-}
+type CategoriesProps = Omit<BalancePageProps, 'tasks'>
 
 /** Why a name typed for a category is refused, or a new one at all. */
 type Refusal = 'empty' | 'invalid' | 'taken' | 'full'
@@ -301,29 +293,48 @@ function checkName(name: string): Refusal | null {
 /**
  * The categories, edited where they are listed (BAL-7 to BAL-10): a box on top
  * makes one, and each row renames itself in place, binds and unbinds its tags,
- * takes time logged straight to it (BAL-14), and deletes itself. A refused name
+ * takes time logged straight to it (BAL-14) or timed on it (BAL-21), and
+ * deletes itself. The rows are dragged into the owner's order (BAL-20), as the
+ * areas of life are (AREA-14). A refused name
  * is said under its box rather than the button being dimmed, so the reason is
  * there when the click is.
  */
-function Categories({
-  categories,
-  knownTags,
-  now,
-  onAdd,
-  onRename,
-  onBind,
-  onUnbind,
-  onLogTime,
-  onRemoveTime,
-  onChangeTime,
-  onDelete,
-}: CategoriesProps) {
-  const tagColors = useTagColors()
+function Categories({ categories, onAdd, onRename, onMove, revealed = null, ...row }: CategoriesProps) {
   const headingId = useId()
   const [typed, setTyped] = useState('')
   const [refused, setRefused] = useState<Refusal | null>(null)
   // The category being renamed, what has been typed over its name, and why it was last refused.
-  const [editing, setEditing] = useState<{ id: CategoryId; name: string; refused: Refusal | null } | null>(null)
+  const [editing, setEditing] = useState<Editing | null>(null)
+
+  // A few pixels with a mouse, a held moment with a finger, as an area of life asks (AREA-14).
+  const sensors = useSensors(
+    useSensor(NestedMouseSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(NestedTouchSensor, { activationConstraint: { delay: 250, tolerance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
+
+  const nameOf = (id: string | number) => categories.find((category) => category.id === id)?.name ?? ''
+  /** Where a category is, as a person counts. */
+  const placeOf = (id: string | number) => {
+    const place = String(categories.findIndex((category) => category.id === id) + 1)
+    const count = String(categories.length)
+    return t({ en: `position ${place} of ${count}`, uk: `позиція ${place} з ${count}` })
+  }
+
+  const announcements: Announcements = {
+    onDragStart: ({ active }) =>
+      t({ en: `Picked up “${nameOf(active.id)}”, ${placeOf(active.id)}.`, uk: `Узято «${nameOf(active.id)}», ${placeOf(active.id)}.` }),
+    onDragOver: ({ active, over }) =>
+      over === null
+        ? t({ en: `“${nameOf(active.id)}” is not over the categories.`, uk: `«${nameOf(active.id)}» не над категоріями.` })
+        : t({ en: `“${nameOf(active.id)}” is over ${placeOf(over.id)}.`, uk: `«${nameOf(active.id)}» над: ${placeOf(over.id)}.` }),
+    onDragEnd: ({ active, over }) =>
+      over === null
+        ? t({ en: `“${nameOf(active.id)}” dropped.`, uk: `«${nameOf(active.id)}» відпущено.` })
+        : t({ en: `“${nameOf(active.id)}” dropped at ${placeOf(over.id)}.`, uk: `«${nameOf(active.id)}» відпущено: ${placeOf(over.id)}.` }),
+    onDragCancel: ({ active }) =>
+      t({ en: `Moving “${nameOf(active.id)}” was cancelled.`, uk: `Переміщення «${nameOf(active.id)}» скасовано.` }),
+  }
 
   function handleAdd() {
     const refusal = checkName(typed) ?? (isCategoryLimitReached(categories) ? 'full' : null)
@@ -423,106 +434,237 @@ function Categories({
           {t({ en: 'No categories yet. Add one above, such as Work or Rest.', uk: 'Категорій ще немає. Додайте одну вгорі, як-от Робота чи Відпочинок.' })}
         </p>
       ) : (
-        <ul className="flex flex-col gap-1.5">
-          {categories.map((category) => (
-            <li key={category.id} className={`${card} flex flex-col gap-2 py-2 pr-1.5 pl-3`}>
-              <div className="flex items-center gap-1">
-                {editing?.id === category.id ? (
-                  <input
-                    type="text"
-                    name="category-name"
-                    value={editing.name}
-                    onChange={(event) => { setEditing({ id: category.id, name: event.target.value, refused: null }) }}
-                    onKeyDown={handleRenameKeys}
-                    onBlur={commitRename}
-                    // Asking to rename is asking to type: the caret goes there, over the old name.
-                    autoFocus
-                    aria-label={t({ en: `Name of the category "${category.name}"`, uk: `Назва категорії «${category.name}»` })}
-                    aria-invalid={editing.refused !== null}
-                    autoComplete="off"
-                    enterKeyHint="done"
-                    className={field}
-                  />
-                ) : (
-                  <span className="min-w-0 flex-1 truncate text-sm font-medium text-neutral-900 dark:text-neutral-100">
-                    {category.name}
-                  </span>
-                )}
+        <>
+          {categories.length > 1 && <p className={note}>{CATEGORIES_ORDER_HINT}</p>}
 
-                {editing?.id !== category.id && (
-                  <CategoryTimePicker
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            modifiers={[straightUpAndDown]}
+            accessibility={{ announcements, screenReaderInstructions: DRAG_INSTRUCTIONS }}
+            onDragEnd={({ active, over }) => {
+              if (over !== null && active.id !== over.id) onMove(String(active.id), String(over.id))
+            }}
+          >
+            <SortableContext items={categories.map((category) => category.id)} strategy={verticalListSortingStrategy}>
+              <ul className="flex flex-col gap-1.5">
+                {categories.map((category) => (
+                  <CategoryRow
+                    key={category.id}
+                    {...row}
                     category={category}
-                    now={now}
-                    onLog={(minutes, comment) => { onLogTime(category.id, minutes, comment) }}
-                    onRemove={(entryId) => { onRemoveTime(category.id, entryId) }}
-                    onChange={(entryId, change) => { onChangeTime(category.id, entryId, change) }}
+                    editing={editing?.id === category.id ? editing : null}
+                    onStartRename={() => { setEditing({ id: category.id, name: category.name, refused: null }) }}
+                    onType={(name) => { setEditing({ id: category.id, name, refused: null }) }}
+                    onRenameKeys={handleRenameKeys}
+                    onCommitRename={commitRename}
+                    revealed={revealed === category.id}
                   />
-                )}
+                ))}
+              </ul>
+            </SortableContext>
+          </DndContext>
+        </>
+      )}
+    </section>
+  )
+}
 
-                {editing?.id !== category.id && (
-                  <button
-                    type="button"
-                    onClick={() => { setEditing({ id: category.id, name: category.name, refused: null }) }}
-                    aria-label={t({ en: `Rename the category "${category.name}"`, uk: `Перейменувати категорію «${category.name}»` })}
-                    title={t({ en: 'Rename category', uk: 'Перейменувати категорію' })}
-                    className={smallControl}
-                  >
-                    <PencilIcon className="size-3.5 shrink-0" />
-                  </button>
-                )}
+/** A rename under way: whose, what has been typed, and why it was last refused. */
+interface Editing {
+  readonly id: CategoryId
+  readonly name: string
+  readonly refused: Refusal | null
+}
 
+interface CategoryRowProps
+  extends Omit<CategoriesProps, 'categories' | 'onAdd' | 'onRename' | 'onMove' | 'revealed'> {
+  category: Category
+  /** The rename under way, when it is this category's. */
+  editing: Editing | null
+  onStartRename: () => void
+  onType: (name: string) => void
+  onRenameKeys: (event: KeyboardEvent<HTMLInputElement>) => void
+  onCommitRename: () => void
+  /** Whether the running timer's chip was followed here (BAL-21). */
+  revealed: boolean
+}
+
+/** One category's card: dragged into its place (BAL-20), renamed, timed, bound, deleted. */
+function CategoryRow({
+  category,
+  knownTags,
+  now,
+  editing,
+  onStartRename,
+  onType,
+  onRenameKeys,
+  onCommitRename,
+  onBind,
+  onUnbind,
+  onLogTime,
+  onRemoveTime,
+  onChangeTime,
+  onDelete,
+  timer,
+  revealed,
+  onRevealed,
+}: CategoryRowProps) {
+  const tagColors = useTagColors()
+  const row = useRef<HTMLLIElement | null>(null)
+  const { setNodeRef, setActivatorNodeRef, listeners, attributes, isDragging, transform, transition } = useSortable({
+    id: category.id,
+  })
+  // The same function every render, so a timer's tick does not take the card from under a drag.
+  const setRow = useCallback(
+    (element: HTMLLIElement | null) => {
+      row.current = element
+      setNodeRef(element)
+    },
+    [setNodeRef],
+  )
+  // The timer's run, when it is on this category (BAL-21).
+  const { state } = timer
+  const run = state.status === 'running' && state.kind === 'category' && state.categoryId === category.id ? state : null
+
+  const bringUp = useEffectEvent(() => {
+    row.current?.scrollIntoView({ block: 'center' })
+    onRevealed?.()
+  })
+
+  useEffect(() => {
+    if (revealed) bringUp()
+  }, [revealed])
+
+  return (
+    <li
+      ref={setRow}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={`group/card relative ${card} flex flex-col gap-2 py-2 pr-1.5 pl-3${isDragging ? ' z-10 shadow-lg' : ''}`}
+    >
+      {/* Shown on hover, and where the keyboard reaches it; a phone holds the name instead. */}
+      <button
+        type="button"
+        ref={setActivatorNodeRef}
+        {...attributes}
+        {...listeners}
+        aria-label={t({ en: `Move the category “${category.name}”`, uk: `Перемістити категорію «${category.name}»` })}
+        title={t({ en: 'Drag to move', uk: 'Перетягніть, щоб перемістити' })}
+        className={
+          isDragging ? `${grip} opacity-100` : `${grip} opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100`
+        }
+      >
+        <GripIcon className="size-3.5" />
+      </button>
+
+      <div className="flex items-center gap-1">
+        {editing !== null ? (
+          <input
+            type="text"
+            name="category-name"
+            value={editing.name}
+            onChange={(event) => { onType(event.target.value) }}
+            onKeyDown={onRenameKeys}
+            onBlur={onCommitRename}
+            // Asking to rename is asking to type: the caret goes there, over the old name.
+            autoFocus
+            aria-label={t({ en: `Name of the category "${category.name}"`, uk: `Назва категорії «${category.name}»` })}
+            aria-invalid={editing.refused !== null}
+            autoComplete="off"
+            enterKeyHint="done"
+            className={field}
+          />
+        ) : (
+          <span
+            // A pointer picks the card up by its name: a few pixels with a mouse,
+            // a held moment with a finger, so a swipe still scrolls. Not from the
+            // controls beside it, whose panel has boxes to select text in.
+            {...listeners}
+            onContextMenu={(event) => { event.preventDefault() }}
+            className="min-w-0 flex-1 touch-manipulation truncate py-1 text-sm font-medium text-neutral-900 select-none dark:text-neutral-100"
+          >
+            {category.name}
+          </span>
+        )}
+
+        {editing === null && (
+          <CategoryTimePicker
+            category={category}
+            now={now}
+            onLog={(minutes, comment) => { onLogTime(category.id, minutes, comment) }}
+            onRemove={(entryId) => { onRemoveTime(category.id, entryId) }}
+            onChange={(entryId, change) => { onChangeTime(category.id, entryId, change) }}
+            timer={{
+              running: run !== null,
+              startedAt: run?.startedAt ?? null,
+              clock: timer.clock,
+              onStart: () => { timer.startCategory(category.id) },
+              onStop: timer.stop,
+            }}
+            startOpen={revealed}
+          />
+        )}
+
+        {editing === null && (
+          <button
+            type="button"
+            onClick={onStartRename}
+            aria-label={t({ en: `Rename the category "${category.name}"`, uk: `Перейменувати категорію «${category.name}»` })}
+            title={t({ en: 'Rename category', uk: 'Перейменувати категорію' })}
+            className={smallControl}
+          >
+            <PencilIcon className="size-3.5 shrink-0" />
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={() => { onDelete(category.id) }}
+          aria-label={t({ en: `Delete the category "${category.name}"`, uk: `Видалити категорію «${category.name}»` })}
+          title={t({ en: 'Delete category', uk: 'Видалити категорію' })}
+          className={`flex h-8 shrink-0 items-center rounded-lg px-2 text-base leading-none md:h-6 md:px-1.5 ${deleteControl}`}
+        >
+          ×
+        </button>
+      </div>
+
+      {editing !== null && editing.refused !== null && (
+        <p role="alert" className={warning}>
+          {REFUSALS[editing.refused]}
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        {category.tags.length === 0 ? (
+          <span className={note}>{t({ en: 'No tags bound yet.', uk: 'Теги ще не прив’язано.' })}</span>
+        ) : (
+          <ul aria-label={t({ en: `Tags bound to ${category.name}`, uk: `Теги, прив’язані до «${category.name}»` })} className="flex min-w-0 flex-wrap gap-1">
+            {category.tags.map((tag) => (
+              <li key={tag} className={`${chip} ${tagChipTone(tagColorOf(tagColors, tag), chipPlain)}`}>
+                <span className="min-w-0 truncate">#{tag}</span>
                 <button
                   type="button"
-                  onClick={() => { onDelete(category.id) }}
-                  aria-label={t({ en: `Delete the category "${category.name}"`, uk: `Видалити категорію «${category.name}»` })}
-                  title={t({ en: 'Delete category', uk: 'Видалити категорію' })}
-                  className={`flex h-8 shrink-0 items-center rounded-lg px-2 text-base leading-none md:h-6 md:px-1.5 ${deleteControl}`}
+                  onClick={() => { onUnbind(category.id, tag) }}
+                  aria-label={t({ en: `Unbind "${tag}" from ${category.name}`, uk: `Відв’язати «${tag}» від «${category.name}»` })}
+                  title={t({ en: 'Unbind tag', uk: 'Відв’язати тег' })}
+                  className={`flex size-5 shrink-0 items-center justify-center rounded-full leading-none ${deleteControl}`}
                 >
                   ×
                 </button>
-              </div>
+              </li>
+            ))}
+          </ul>
+        )}
 
-              {editing?.id === category.id && editing.refused !== null && (
-                <p role="alert" className={warning}>
-                  {REFUSALS[editing.refused]}
-                </p>
-              )}
-
-              <div className="flex flex-wrap items-center gap-1.5">
-                {category.tags.length === 0 ? (
-                  <span className={note}>{t({ en: 'No tags bound yet.', uk: 'Теги ще не прив’язано.' })}</span>
-                ) : (
-                  <ul aria-label={t({ en: `Tags bound to ${category.name}`, uk: `Теги, прив’язані до «${category.name}»` })} className="flex min-w-0 flex-wrap gap-1">
-                    {category.tags.map((tag) => (
-                      <li key={tag} className={`${chip} ${tagChipTone(tagColorOf(tagColors, tag), chipPlain)}`}>
-                        <span className="min-w-0 truncate">#{tag}</span>
-                        <button
-                          type="button"
-                          onClick={() => { onUnbind(category.id, tag) }}
-                          aria-label={t({ en: `Unbind "${tag}" from ${category.name}`, uk: `Відв’язати «${tag}» від «${category.name}»` })}
-                          title={t({ en: 'Unbind tag', uk: 'Відв’язати тег' })}
-                          className={`flex size-5 shrink-0 items-center justify-center rounded-full leading-none ${deleteControl}`}
-                        >
-                          ×
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                <TagPicker
-                  tags={category.tags}
-                  known={knownTags}
-                  onAdd={(tag) => { onBind(category.id, tag) }}
-                  onRemove={(tag) => { onUnbind(category.id, tag) }}
-                  label={t({ en: `Tags bound to ${category.name}`, uk: `Теги, прив’язані до «${category.name}»` })}
-                  align="left"
-                />
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+        <TagPicker
+          tags={category.tags}
+          known={knownTags}
+          onAdd={(tag) => { onBind(category.id, tag) }}
+          onRemove={(tag) => { onUnbind(category.id, tag) }}
+          label={t({ en: `Tags bound to ${category.name}`, uk: `Теги, прив’язані до «${category.name}»` })}
+          align="left"
+        />
+      </div>
+    </li>
   )
 }

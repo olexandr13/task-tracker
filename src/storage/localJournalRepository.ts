@@ -22,12 +22,6 @@ export function createLocalJournalRepository(): JournalRepository {
     async save({ saved, removed }) {
       collection.apply(saved, removed.map((entry) => entry.id))
     },
-
-    async forgetBefore(day) {
-      const old = collection.load().filter((entry) => entry.day < day)
-      if (old.length === 0) return
-      collection.apply([], old.map((entry) => entry.id))
-    },
   }
 }
 

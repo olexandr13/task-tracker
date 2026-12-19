@@ -17,6 +17,7 @@ function setup() {
       title="stretch"
       startedAt="2026-09-16T09:00:00.000Z"
       clock={new Date('2026-09-16T09:01:05.000Z')}
+      openHint="Go to the task"
       onOpen={onOpen}
       onStop={onStop}
     />,

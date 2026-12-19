@@ -8,14 +8,11 @@
  * section asks for about three lines (`JOURNAL_GOAL`); that is something to aim
  * at, not a limit.
  *
- * The journal is a habit of noticing, not an archive: it keeps today and the
- * week before it, and lets go of the days before that (JRN-8). Which days are
- * kept follows from the day and now, as a task's time in the trash does
- * (./trash), so a page left open past midnight drops a day on its next render
- * and storage catches up the next time it loads.
+ * Every day written in is kept for good (JRN-8), to be read back however long
+ * ago it was; only its owner deletes a line.
  */
 
-import { offsetDay, toLocalDay, type LocalDay } from './day'
+import { toLocalDay, type LocalDay } from './day'
 import { plainEmphasis } from './emphasis'
 
 /** The things a day is written up by, in the order the page asks for them. */
@@ -46,8 +43,8 @@ export const JOURNAL_GOAL = 3
 /** As long as a line can be, in what it reads rather than its markers: a sentence or two, not an essay. */
 export const MAX_JOURNAL_TEXT_LENGTH = 200
 
-/** How many days before today the journal keeps (JRN-8). */
-export const JOURNAL_HISTORY_DAYS = 7
+/** How many days gone by the history shows at first, and how many more each time it is asked (JRN-6). */
+export const JOURNAL_HISTORY_STEP = 30
 
 export class InvalidJournalTextError extends Error {
   constructor(text: string) {
@@ -114,16 +111,6 @@ export function journalLines(entries: readonly JournalEntry[], day: LocalDay, se
     .sort((a, b) => a.writtenAt.localeCompare(b.writtenAt) || a.id.localeCompare(b.id))
 }
 
-/** The earliest day the journal still keeps at `now`: a week before today (JRN-8). */
-export function firstKeptJournalDay(now: Date): LocalDay {
-  return offsetDay(toLocalDay(now), -JOURNAL_HISTORY_DAYS)
-}
-
-/** Whether a line is still kept at `now`, its day not having fallen out of the week (JRN-8). */
-export function isJournalEntryKept(entry: JournalEntry, now: Date): boolean {
-  return entry.day >= firstKeptJournalDay(now)
-}
-
 /** One day gone by, as the history shows it: each section's lines, in the order they were written. */
 export interface JournalDay {
   readonly day: LocalDay
@@ -131,19 +118,25 @@ export interface JournalDay {
 }
 
 /**
- * The week before today, latest day first (JRN-6): the days with anything
- * written, each with its sections' lines. Today is not in it — it is the page
- * itself — and neither is anything older than the journal keeps.
+ * The days before today with anything written, latest first (JRN-6), each with
+ * its sections' lines. Today is not in it: it is the page itself.
  */
 export function journalHistory(entries: readonly JournalEntry[], now: Date): JournalDay[] {
   const today = toLocalDay(now)
-  const days: JournalDay[] = []
-  for (let back = 1; back <= JOURNAL_HISTORY_DAYS; back += 1) {
-    const day = offsetDay(today, -back)
-    const sections = Object.fromEntries(
-      JOURNAL_SECTIONS.map((section) => [section, journalLines(entries, day, section)]),
-    ) as Record<JournalSection, JournalEntry[]>
-    if (JOURNAL_SECTIONS.some((section) => sections[section].length > 0)) days.push({ day, sections })
+  // Sorted into days first, so a section reads its own day's lines, not years of them.
+  const days = new Map<LocalDay, JournalEntry[]>()
+  for (const entry of entries) {
+    if (entry.day >= today) continue
+    const written = days.get(entry.day)
+    if (written === undefined) days.set(entry.day, [entry])
+    else written.push(entry)
   }
-  return days
+  return [...days]
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([day, written]) => ({
+      day,
+      sections: Object.fromEntries(
+        JOURNAL_SECTIONS.map((section) => [section, journalLines(written, day, section)]),
+      ) as Record<JournalSection, JournalEntry[]>,
+    }))
 }

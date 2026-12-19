@@ -2,9 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   changeJournalText,
   createJournalEntry,
-  firstKeptJournalDay,
   InvalidJournalTextError,
-  isJournalEntryKept,
   isJournalSection,
   isJournalText,
   journalHistory,
@@ -87,24 +85,16 @@ describe('the lines of a section (JRN-3)', () => {
   })
 })
 
-describe('what is kept (JRN-8)', () => {
-  it('is today and the seven days before it', () => {
-    expect(firstKeptJournalDay(NOW)).toBe('2026-10-03')
-    expect(isJournalEntryKept(line({ day: '2026-10-03' }), NOW)).toBe(true)
-    expect(isJournalEntryKept(line({ day: '2026-10-02' }), NOW)).toBe(false)
-  })
-})
-
 describe('the history (JRN-6)', () => {
-  it('is the week before today, latest day first, leaving out days with nothing written', () => {
+  it('is every day before today with anything written, latest first, however long ago (JRN-8)', () => {
     const entries = [
       line({ id: 'today' }),
       line({ id: 'yesterday', day: '2026-10-09', section: 'gratitude' }),
-      line({ id: 'a week ago', day: '2026-10-03' }),
-      line({ id: 'too old', day: '2026-10-02' }),
+      line({ id: 'years ago', day: '2024-02-29' }),
+      line({ id: 'a month ago', day: '2026-09-10' }),
     ]
     const history = journalHistory(entries, NOW)
-    expect(history.map((day) => day.day)).toEqual(['2026-10-09', '2026-10-03'])
+    expect(history.map((day) => day.day)).toEqual(['2026-10-09', '2026-09-10', '2024-02-29'])
     expect(history[0].sections.gratitude.map((entry) => entry.id)).toEqual(['yesterday'])
     expect(history[0].sections.good).toEqual([])
   })

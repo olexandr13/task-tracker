@@ -4,6 +4,7 @@ import {
   canSkipOccurrence,
   countInboxOpen,
   featuresOn,
+  findCategory,
   findGoal,
   goalProgress,
   isModeAvailable,
@@ -192,6 +193,7 @@ import {
   type RevealPart,
   type View,
 } from './view'
+import { GO_TO_CATEGORY } from './balanceLabels'
 import { t } from './language'
 
 interface TasksScreenProps {
@@ -258,7 +260,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
   // The activity log, hour by hour (ACT-1), ahead of the tasks: time logged on
   // a task is written into it as well (ACT-21), switched off or not (FEAT-5).
   const activities = useActivities(storage.activities, storageProblem.report, xp.record)
-  // Today's insights, good things, achievements, gratitude, what to improve and thoughts, and the week before (JRN-1).
+  // Today's insights, good things, achievements, gratitude, what to improve and thoughts, and the days before (JRN-1).
   const journal = useJournal(storage.journal, storageProblem.report, xp.record)
   // Anything written down to keep (NOTE-1).
   const notes = useNotes(storage.notes, storageProblem.report)
@@ -497,13 +499,18 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
       if (task === undefined) return null
       return { title: task.title, goal: task.timeGoal, spentSeconds: secondsSpent(task, now) }
     },
-    logTaskSeconds,
+    { task: logTaskSeconds, category: categories.logSeconds },
   )
-  const runningTimerTaskId = taskTimer.state.status === 'running' ? taskTimer.state.taskId : null
+  const runningTimer = taskTimer.state.status === 'running' ? taskTimer.state : null
+  const runningTimerTaskId = runningTimer?.kind === 'task' ? runningTimer.taskId : null
   const runningTimerTask =
     runningTimerTaskId === null
       ? null
       : live.find((task) => task.id === runningTimerTaskId) ?? null
+  // The Balance category it is running on instead, when it is (BAL-21).
+  const runningTimerCategoryId = runningTimer?.kind === 'category' ? runningTimer.categoryId : null
+  const runningTimerCategory =
+    runningTimerCategoryId === null ? null : findCategory(categories.categories, runningTimerCategoryId)
   // The task the nudge is pointing at, as it stands now: gone from the list,
   // there is nothing left to open.
   const nudgeNotice = nudge.notice
@@ -522,11 +529,20 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
       stopTaskTimer(null)
     }
   }, [isLoading, runningTimerTaskId, runningTimerTask, stopTaskTimer])
+  // The same for a category deleted elsewhere; one deleted here has its run logged first.
+  useEffect(() => {
+    if (categories.isLoading) return
+    if (runningTimerCategoryId !== null && runningTimerCategory === null) {
+      stopTaskTimer(null)
+    }
+  }, [categories.isLoading, runningTimerCategoryId, runningTimerCategory, stopTaskTimer])
   // The task being gone to from the timer's chip (TIME-20), until its row or card has
   // brought itself into view and opened — then let go of, so no row opening later,
   // on another view, takes it for a new request.
   const [reveal, setReveal] = useState<Reveal | null>(null)
   const revealed = () => { setReveal(null) }
+  // The category being gone to from the chip instead (BAL-21), until Balance has brought it up.
+  const [revealedCategory, setRevealedCategory] = useState<CategoryId | null>(null)
 
   /** Folds a block of Today away on this device, or brings it back (LIST-29). */
   function foldBlock(block: TodayBlock, folded: boolean) {
@@ -947,10 +963,11 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
 
   /** Deletes a Balance category, with a few seconds to take it back (BAL-10). */
   function handleDeleteCategory(id: CategoryId) {
-    const deleted = categories.categories.find((category) => category.id === id)
-    if (deleted === undefined) return
+    // A timer running on it is logged first, so Undo brings the category back with the run (BAL-21).
+    if (runningTimerCategoryId === id) stopTaskTimer(null)
+    const deleted = categories.remove(id)
+    if (deleted === null) return
 
-    categories.remove(id)
     undo.show({ kind: 'category', category: deleted })
   }
 
@@ -1496,12 +1513,16 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                           now={now}
                           onAdd={categories.add}
                           onRename={categories.rename}
+                          onMove={categories.move}
                           onBind={handleBindTag}
                           onUnbind={categories.unbind}
                           onLogTime={categories.logTime}
                           onRemoveTime={categories.removeTime}
                           onChangeTime={categories.changeTime}
                           onDelete={handleDeleteCategory}
+                          timer={taskTimer}
+                          revealed={revealedCategory}
+                          onRevealed={() => { setRevealedCategory(null) }}
                         />
                       )}
                     </section>
@@ -1732,11 +1753,25 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
             <StorageProblemNotice problem={storageProblem.problem} onDismiss={storageProblem.dismiss} />
           )}
           {syncNotice !== null && <SyncBadge notice={syncNotice} />}
-          {runningTimerTask !== null && taskTimer.state.status === 'running' && (
+          {runningTimerCategory !== null && runningTimer !== null && (
+            <RunningTimerChip
+              title={runningTimerCategory.name}
+              startedAt={runningTimer.startedAt}
+              clock={taskTimer.clock}
+              openHint={GO_TO_CATEGORY}
+              onOpen={() => {
+                setView('balance')
+                setRevealedCategory(runningTimerCategory.id)
+              }}
+              onStop={() => { taskTimer.stop(null) }}
+            />
+          )}
+          {runningTimerTask !== null && runningTimer !== null && (
             <RunningTimerChip
               title={runningTimerTask.title}
-              startedAt={taskTimer.state.startedAt}
+              startedAt={runningTimer.startedAt}
               clock={taskTimer.clock}
+              openHint={t({ en: 'Go to the task', uk: 'Перейти до завдання' })}
               onOpen={() => { revealTask(runningTimerTask, 'time') }}
               onStop={() => { taskTimer.stop(null) }}
             />

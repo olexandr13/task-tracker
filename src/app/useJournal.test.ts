@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createJournalEntry, type JournalEntry, type LocalDay } from '../core'
+import { describe, expect, it, vi } from 'vitest'
+import { createJournalEntry, type JournalEntry } from '../core'
 import type { JournalChanges, JournalRepository } from '../storage/journalRepository'
 import { expectConsole } from '../test/consoleGuard'
 import { useJournal } from './useJournal'
@@ -14,7 +14,6 @@ const TODAY = '2026-10-10'
 
 function fakeRepository(initial: JournalEntry[] = [], saveFails = false) {
   const saved: JournalChanges[] = []
-  const forgotten: LocalDay[] = []
   const repository: JournalRepository = {
     subscribe(onEntries) {
       onEntries(initial)
@@ -24,17 +23,9 @@ function fakeRepository(initial: JournalEntry[] = [], saveFails = false) {
       saved.push(changes)
       return saveFails ? Promise.reject(new Error('permission denied')) : Promise.resolve()
     },
-    forgetBefore(day) {
-      forgotten.push(day)
-      return Promise.resolve()
-    },
   }
-  return { repository, saved, forgotten }
+  return { repository, saved }
 }
-
-afterEach(() => {
-  vi.useRealTimers()
-})
 
 describe('useJournal', () => {
   it('writes a line, changes it and takes it out, saving only what changed (JRN-2, JRN-4, JRN-5)', () => {
@@ -66,14 +57,6 @@ describe('useJournal', () => {
     act(() => { result.current.restore(sunny) })
 
     expect(result.current.entries).toEqual([sunny])
-  })
-
-  it('lets go of the days the journal no longer keeps once it has loaded (JRN-8)', () => {
-    vi.useFakeTimers({ now: NOW })
-    const { repository, forgotten } = fakeRepository()
-    renderHook(() => useJournal(repository))
-
-    expect(forgotten).toEqual(['2026-10-03'])
   })
 
   it('says on screen when a change is refused (STORE-13)', async () => {

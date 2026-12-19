@@ -12,7 +12,7 @@ import { isRecord } from './plainData'
  *   What was written came to carry bold, italic and struck through as Markdown
  *   (JRN-13) within it too: a line saved before reads as its characters did
  *   unless it held `*` or `~~` around words — a week's lines at most, the
- *   journal keeping no more (JRN-8).
+ *   journal having kept no more back then.
  */
 export const JOURNAL_SCHEMA_VERSION = 1
 

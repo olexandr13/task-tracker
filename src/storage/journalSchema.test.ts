@@ -16,7 +16,6 @@ import { clearGuestJournal, createLocalJournalRepository, loadGuestJournal } fro
 const AT = new Date('2026-10-10T18:00:00.000Z')
 const SUNNY = { ...createJournalEntry('good', 'Sun came out', '2026-10-10', AT), id: 'sunny' }
 const RAN = { ...createJournalEntry('achievements', 'Ran 5 km', '2026-10-10', AT), id: 'ran' }
-const THANKS = { ...createJournalEntry('gratitude', 'A friend called', '2026-10-02', AT), id: 'thanks' }
 
 describe('a saved day (STORE-60)', () => {
   it('holds a field per line, keyed by its id, and reads back as written', () => {
@@ -78,12 +77,5 @@ describe('the guest’s journal (STORE-37)', () => {
     await createLocalJournalRepository().save({ saved: [], removed: [SUNNY] })
 
     expect(loadGuestJournal()).toEqual([RAN])
-  })
-
-  it('lets go of every day before the one it is told (JRN-8)', async () => {
-    await createLocalJournalRepository().save({ saved: [SUNNY, THANKS], removed: [] })
-    await createLocalJournalRepository().forgetBefore('2026-10-03')
-
-    expect(loadGuestJournal()).toEqual([SUNNY])
   })
 })

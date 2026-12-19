@@ -1,4 +1,4 @@
-import type { JournalEntry, LocalDay } from '../core'
+import type { JournalEntry } from '../core'
 
 /**
  * What one change to the journal comes to, line by line. A line taken out
@@ -45,6 +45,4 @@ export interface JournalRepository {
    */
   subscribe(onEntries: (entries: JournalEntry[]) => void, onError: (error: unknown) => void): () => void
   save(changes: JournalChanges): Promise<void>
-  /** Lets go of every day before `day`, whole — the days the journal no longer keeps (JRN-8). */
-  forgetBefore(day: LocalDay): Promise<void>
 }

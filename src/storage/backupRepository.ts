@@ -5,7 +5,6 @@ import {
   type Area,
   type AreaId,
   isExpired,
-  isJournalEntryKept,
   type Category,
   type CategoryId,
   type CaseSettings,
@@ -263,8 +262,7 @@ export function countRecords(data: AccountData): RecordCounts {
  * `incoming` is taken once.
  *
  * A task whose time in the trash ran out since the file was made is left out:
- * it would only be purged again the moment it arrived (`purgeExpired`), and so
- * is a journal line about a day the journal no longer keeps (JRN-8). A tag
+ * it would only be purged again the moment it arrived (`purgeExpired`). A tag
  * is the account's already when a tag of its name is kept, whatever the case,
  * so an import never makes a second record of one tag. The bonuses and what a
  * point is worth are the things in here that are no records: the file's are
@@ -340,7 +338,7 @@ export function newRecords(
       categories: unseen(incoming.categories, (category) => category.id, known.categoryIds),
       areas: unseen(incoming.areas, (area) => area.id, known.areaIds),
       activities: unseen(incoming.activities, (entry) => entry.id, takenActivities),
-      journal: unseen(incoming.journal, (entry) => entry.id, takenJournal).filter((entry) => isJournalEntryKept(entry, now)),
+      journal: unseen(incoming.journal, (entry) => entry.id, takenJournal),
       notes: unseen(incoming.notes, (note) => note.id, known.noteIds),
       entries: unseen(incoming.entries, entryKey, takenEntries),
       redemptions: unseen(incoming.redemptions, (redemption) => redemption.id, known.redemptionIds),

@@ -47,7 +47,6 @@ const REST = createCategory('Rest', AT)
 const HEALTH = createArea('Health', AT)
 const READING = createActivityEntry('Reading', 900, { day: '2026-09-18', hour: 14 }, AT)
 const CHECKING_IN: CheckInPreference = { on: true, window: { from: '08:00', to: '20:00' } }
-// Written the day before AT, so still kept a week later (JRN-8).
 const SUNNY = createJournalEntry('good', 'Sun came out', '2026-09-18', AT)
 const FILMS = createNote('Films to watch\n- *Heat*', AT)
 const XP_BEGUN = { xp: 12, startedOn: '2026-09-15', settledThrough: null, addsOn: null, adds: 0 }
@@ -367,10 +366,13 @@ describe('importing the journal (BAK-21)', () => {
     })
   })
 
-  it('leaves out a line about a day the journal no longer keeps (JRN-8)', () => {
-    const later = new Date('2026-09-28T09:00:00.000Z')
+  it('brings back a line however long ago it was written (JRN-8)', () => {
+    const later = new Date('2028-09-28T09:00:00.000Z')
 
-    expect(newRecords({ ...EMPTY, journal: [SUNNY] }, NOTHING_KNOWN, later)).toEqual({ fresh: EMPTY, alreadyHere: 0 })
+    expect(newRecords({ ...EMPTY, journal: [SUNNY] }, NOTHING_KNOWN, later)).toEqual({
+      fresh: { ...EMPTY, journal: [SUNNY] },
+      alreadyHere: 0,
+    })
   })
 })
 

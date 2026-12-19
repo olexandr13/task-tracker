@@ -166,7 +166,7 @@ describe('JournalPage', () => {
     expect(document.activeElement).toBe(waiting)
   })
 
-  it('keeps the week gone by out of sight until asked for, latest day first (JRN-6)', async () => {
+  it('keeps the days gone by out of sight until asked for, latest day first (JRN-6)', async () => {
     const yesterday = createJournalEntry('achievements', 'Ran 5 km', '2026-10-09', NOW)
     const earlier = createJournalEntry('gratitude', 'A friend called', '2026-10-06', NOW)
     const user = userEvent.setup()
@@ -174,24 +174,41 @@ describe('JournalPage', () => {
 
     expect(screen.queryByText('Ran 5 km')).toBeNull()
 
-    await user.click(screen.getByRole('button', { name: 'Show the last 7 days' }))
+    await user.click(screen.getByRole('button', { name: 'Show earlier days' }))
     const days = screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)
     expect(days.slice(-2)).toEqual(['Yesterday', 'Tue, Oct 6'])
     expect(screen.getByText('Ran 5 km')).toBeDefined()
 
-    await user.click(screen.getByRole('button', { name: 'Hide the last 7 days' }))
+    await user.click(screen.getByRole('button', { name: 'Hide earlier days' }))
     expect(screen.queryByText('Ran 5 km')).toBeNull()
   })
 
-  it('says so when nothing was written in the week gone by (JRN-6)', async () => {
+  it('says so when nothing was written before today (JRN-6)', async () => {
     const user = userEvent.setup()
     render(<Journal />)
 
-    await user.click(screen.getByRole('button', { name: 'Show the last 7 days' }))
-    expect(screen.getByText('Nothing written in the last 7 days.')).toBeDefined()
+    await user.click(screen.getByRole('button', { name: 'Show earlier days' }))
+    expect(screen.getByText('Nothing written before today.')).toBeDefined()
   })
 
-  it('draws the sections in the order they were moved into, the week gone by too (JRN-11)', async () => {
+  it('shows the latest thirty days written at first and more on asking, naming another year (JRN-6, JRN-8)', async () => {
+    const days = Array.from({ length: 30 }, (_, at) =>
+      createJournalEntry('good', `Day ${String(at)}`, `2026-09-${String(at + 1).padStart(2, '0')}`, NOW),
+    )
+    const longAgo = createJournalEntry('good', 'Long ago', '2025-10-08', NOW)
+    const user = userEvent.setup()
+    render(<Journal initial={[longAgo, ...days]} />)
+
+    await user.click(screen.getByRole('button', { name: 'Show earlier days' }))
+    expect(screen.getByText('Day 0')).toBeDefined()
+    expect(screen.queryByText('Long ago')).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'Show more days' }))
+    expect(within(screen.getByRole('region', { name: 'Wed, Oct 8, 2025' })).getByText('Long ago')).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'Show more days' })).toBeNull()
+  })
+
+  it('draws the sections in the order they were moved into, the days gone by too (JRN-11)', async () => {
     const yesterday = [
       createJournalEntry('insights', 'Sleep matters', '2026-10-09', NOW),
       createJournalEntry('thoughts', 'Rain tomorrow', '2026-10-09', NOW),
@@ -204,7 +221,7 @@ describe('JournalPage', () => {
     expect(titles().slice(0, 2)).toEqual(['💭Thoughts', '💡Insights'])
     expect(screen.getByRole('button', { name: 'Move “Thoughts”' })).toBeDefined()
 
-    await user.click(screen.getByRole('button', { name: 'Show the last 7 days' }))
+    await user.click(screen.getByRole('button', { name: 'Show earlier days' }))
     const yesterdayCard = within(screen.getByRole('region', { name: 'Yesterday' }))
     expect(yesterdayCard.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent)).toEqual([
       '💭Thoughts',
@@ -254,7 +271,7 @@ describe('JournalPage', () => {
     const user = userEvent.setup()
     render(<Journal initial={[yesterday]} />)
 
-    await user.click(screen.getByRole('button', { name: 'Show the last 7 days' }))
+    await user.click(screen.getByRole('button', { name: 'Show earlier days' }))
     expect(within(screen.getByRole('region', { name: 'Yesterday' })).getByText('5 km').tagName).toBe('STRONG')
   })
 

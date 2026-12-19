@@ -1,6 +1,5 @@
 import {
   JOURNAL_GOAL,
-  JOURNAL_HISTORY_DAYS,
   journalPlainText,
   offsetDay,
   startOfLocalDay,
@@ -30,10 +29,7 @@ export const JOURNAL_INTRO = [
   t({ en: 'While you write, use the "B", "I" and "S" buttons beside a section’s name for bold, italic and strikethrough. Select words first to format them, or press a button and keep typing.', uk: 'Під час письма кнопки «B», «I» і «S» біля назви розділу роблять текст жирним, курсивним чи закресленим. Спершу виділіть слова, щоб їх відформатувати, або натисніть кнопку й пишіть далі.' }),
   t({ en: 'The keys work too: Cmd+B or Ctrl+B for bold, Cmd+I or Ctrl+I for italic, and Cmd+Shift+X or Ctrl+Shift+X for strikethrough.', uk: 'Працюють і клавіші: Cmd+B або Ctrl+B — жирний, Cmd+I або Ctrl+I — курсив, Cmd+Shift+X або Ctrl+Shift+X — закреслення.' }),
   t({ en: 'Press a section’s name to fold it away, and again to bring it back. Drag a section by its name to move it up or down. Both are kept on this device.', uk: 'Натисніть назву розділу, щоб згорнути його, і ще раз — щоб розгорнути. Перетягніть розділ за назву, щоб перемістити вище чи нижче. Обидва налаштування зберігаються на цьому пристрої.' }),
-  t({
-    en: `The journal keeps today and the ${String(JOURNAL_HISTORY_DAYS)} days before it, and deletes older days. Press "Show the last ${String(JOURNAL_HISTORY_DAYS)} days" to read them.`,
-    uk: `Щоденник зберігає сьогодні й ${String(JOURNAL_HISTORY_DAYS)} попередніх днів, а давніші видаляє. Натисніть «Показати останні ${String(JOURNAL_HISTORY_DAYS)} днів», щоб їх прочитати.`,
-  }),
+  t({ en: 'The journal keeps every day you write in. Press "Show earlier days" to read them.', uk: 'Щоденник зберігає кожен день, коли ви щось записали. Натисніть «Показати попередні дні», щоб їх прочитати.' }),
 ] as const
 
 interface SectionLabels {
@@ -110,25 +106,30 @@ export function describeGoal(count: number): string {
 
 const todayFormat = new Intl.DateTimeFormat(locale(), { weekday: 'long', month: 'long', day: 'numeric' })
 const dayFormat = new Intl.DateTimeFormat(locale(), { weekday: 'short', month: 'short', day: 'numeric' })
+const otherYearFormat = new Intl.DateTimeFormat(locale(), { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
 
 /** The day the page is writing about, under its heading: `Saturday, October 10`. */
 export function describeToday(now: Date): string {
   return todayFormat.format(now)
 }
 
-/** A day of the history (JRN-6): `Yesterday`, `Thu, Oct 8`. */
+/** A day of the history (JRN-6): `Yesterday`, `Thu, Oct 8`, and in another year `Wed, Oct 8, 2025`. */
 export function describeJournalDay(day: LocalDay, now: Date): string {
   if (day === offsetDay(toLocalDay(now), -1)) return t({ en: 'Yesterday', uk: 'Вчора' })
-  return dayFormat.format(startOfLocalDay(day))
+  const date = startOfLocalDay(day)
+  return (date.getFullYear() === now.getFullYear() ? dayFormat : otherYearFormat).format(date)
 }
 
-/** The button that shows the week gone by and puts it away again (JRN-6). */
+/** The button that shows the days gone by and puts them away again (JRN-6). */
 export const HISTORY_TOGGLE = {
-  show: t({ en: `Show the last ${String(JOURNAL_HISTORY_DAYS)} days`, uk: `Показати останні ${String(JOURNAL_HISTORY_DAYS)} днів` }),
-  hide: t({ en: `Hide the last ${String(JOURNAL_HISTORY_DAYS)} days`, uk: `Сховати останні ${String(JOURNAL_HISTORY_DAYS)} днів` }),
+  show: t({ en: 'Show earlier days', uk: 'Показати попередні дні' }),
+  hide: t({ en: 'Hide earlier days', uk: 'Сховати попередні дні' }),
 } as const
 
-export const NOTHING_IN_HISTORY = t({ en: `Nothing written in the last ${String(JOURNAL_HISTORY_DAYS)} days.`, uk: `За останні ${String(JOURNAL_HISTORY_DAYS)} днів нічого не записано.` })
+/** Under the days shown, while there are more before them (JRN-6). */
+export const SHOW_MORE_DAYS = t({ en: 'Show more days', uk: 'Показати ще дні' })
+
+export const NOTHING_IN_HISTORY = t({ en: 'Nothing written before today.', uk: 'До сьогодні нічого не записано.' })
 
 /** As much of a line as a toast has room for. */
 const SHORT_LINE = 40

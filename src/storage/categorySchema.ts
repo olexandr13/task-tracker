@@ -7,10 +7,13 @@ import { isRecord } from './plainData'
  * as a task does (../core/balance), so the two never reach into each other.
  * Bump this whenever the shape below changes, and upgrade on reading.
  *
- * Version 1 had no time logged straight to the category (BAL-14): a category
- * saved then is read as having none.
+ * - 1: no time logged straight to the category (BAL-14); read as having none.
+ * - 2: that time, and no order of its own.
+ * - 3: an `order` (BAL-20). An older category takes the moment it was made as
+ *   its number, so the categories keep the order they were listed in, each
+ *   worked out from its own record alone.
  */
-export const CATEGORY_SCHEMA_VERSION = 2
+export const CATEGORY_SCHEMA_VERSION = 3
 
 export interface StoredCategory {
   version: number
@@ -40,7 +43,7 @@ function readTimeEntry(data: unknown): TimeEntry | null {
   return { id, seconds, loggedAt, comment }
 }
 
-/** The sessions a version 2 category holds, or null when any of them cannot be trusted. */
+/** The sessions a category holds since version 2, or null when any of them cannot be trusted. */
 function readTimeLog(data: unknown): TimeEntry[] | null {
   if (!Array.isArray(data)) return null
 
@@ -54,17 +57,22 @@ function readTimeLog(data: unknown): TimeEntry[] | null {
 }
 
 /**
- * A saved category in today's shape, upgraded from the one before it, or null
+ * A saved category in today's shape, upgraded from the ones before it, or null
  * when it can't be trusted — an unknown version, or anything in it that is not
  * what it should be. A category that cannot be read is left unread rather than
  * deleted, as a list is.
  */
 export function readCategory(data: unknown): Category | null {
-  if (!isRecord(data) || (data.version !== CATEGORY_SCHEMA_VERSION && data.version !== 1) || !isRecord(data.category)) {
+  if (
+    !isRecord(data) ||
+    (data.version !== 1 && data.version !== 2 && data.version !== CATEGORY_SCHEMA_VERSION) ||
+    !isRecord(data.category)
+  ) {
     return null
   }
 
   const { id, name, tags, createdAt } = data.category
+  const order = data.version === CATEGORY_SCHEMA_VERSION ? data.category.order : new Date(String(createdAt)).getTime()
   if (
     typeof id !== 'string' ||
     id === '' ||
@@ -73,7 +81,9 @@ export function readCategory(data: unknown): Category | null {
     !Array.isArray(tags) ||
     !tags.every((tag) => typeof tag === 'string' && isTagName(tag)) ||
     typeof createdAt !== 'string' ||
-    Number.isNaN(new Date(createdAt).getTime())
+    Number.isNaN(new Date(createdAt).getTime()) ||
+    typeof order !== 'number' ||
+    !Number.isFinite(order)
   ) {
     return null
   }
@@ -81,5 +91,5 @@ export function readCategory(data: unknown): Category | null {
   const timeLog = data.version === 1 ? [] : readTimeLog(data.category.timeLog)
   if (timeLog === null) return null
 
-  return { id, name, tags: tags as string[], timeLog, createdAt }
+  return { id, name, tags: tags as string[], timeLog, createdAt, order }
 }

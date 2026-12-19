@@ -2,7 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import {
   changeJournalText,
   createJournalEntry,
-  firstKeptJournalDay,
   journalXp,
   type JournalEntry,
   type JournalEntryId,
@@ -22,12 +21,10 @@ function ignoreXp(): void {}
  * through the subscription. The rules themselves live in ../core/journal; this
  * only wires them to React.
  *
- * Once loaded, and again on each new day it stays open, it lets go of the days
- * the journal no longer keeps (JRN-8). A load or a save the repository refuses
- * is told to `onProblem` (STORE-13).
+ * A load or a save the repository refuses is told to `onProblem` (STORE-13).
  *
  * What a day written in gives and takes in XP is told to `onXp` after every
- * change to it (LVL-8). Letting go of the days no longer kept takes nothing.
+ * change to it (LVL-8).
  */
 export function useJournal(
   repository: JournalRepository,
@@ -58,15 +55,6 @@ export function useJournal(
       },
     )
   }, [repository, onProblem])
-
-  const firstKept = firstKeptJournalDay(new Date())
-  useEffect(() => {
-    if (isLoading) return
-    repository.forgetBefore(firstKept).catch((error: unknown) => {
-      console.error('Could not let go of the journal’s older days.', error)
-      onProblem('save')
-    })
-  }, [repository, onProblem, isLoading, firstKept])
 
   const apply = useCallback(
     (change: (current: JournalEntry[]) => JournalEntry[]) => {

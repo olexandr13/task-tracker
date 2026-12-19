@@ -15,7 +15,7 @@ about the day and what it taught, so an evening ends on what went right, and on 
   order (they can be moved, JRN-11):
   💡 **Insights** — what the day made clear, a lesson or a conclusion — ☀️ **Good things today**,
   🏆 **Achievements**, 🙏 **Gratitude**, 🌱 **What to change/improve** — what to do differently
-  next time — and 💭 **Thoughts**, anything else on the mind; then the button to the week
+  next time — and 💭 **Thoughts**, anything else on the mind; then the button to the days
   gone by (JRN-6). It has no box for adding a task, no Plus and no rail: it is not a list of tasks.
 
 ## Writing it
@@ -79,23 +79,23 @@ about the day and what it taught, so an evening ends on what went right, and on 
 
 ## Looking back
 
-- **JRN-6** Under the cards, **Show the last 7 days** shows the week gone by, and **Hide the last 7
-  days** puts it away again. It is **hidden** whenever the page is opened: which way it was left is
-  not kept. Each day with anything written is a card of its own, **latest first** — `Yesterday`,
-  then `Thu, Oct 8` — holding its sections, in the page's order (JRN-11), and each section's lines
-  in the order they were written, a section with
-  nothing in it left out. The days gone by are **read, not changed**. With nothing written all week
-  it says `Nothing written in the last 7 days.`
+- **JRN-6** Under the cards, **Show earlier days** shows the days gone by, and **Hide earlier
+  days** puts them away again. They are **hidden** whenever the page is opened: which way it was left
+  is not kept. Each day with anything written is a card of its own, **latest first** — `Yesterday`,
+  then `Thu, Oct 8`, a day of another year naming it, `Wed, Oct 8, 2025` — holding its sections, in
+  the page's order (JRN-11), and each section's lines in the order they were written, a section with
+  nothing in it left out. The latest **30** days written in are shown at first, and **Show more
+  days** under them adds 30 more each time, until there are none before them. The days gone by are
+  **read, not changed**. With nothing written before today it says `Nothing written before today.`
 
 ## What is kept
 
 - **JRN-7** The journal is the **account's** (STORE-60): every device signed in shows the same
   lines, a line written on one appears on the others, a guest's is kept in the browser and moved in
   on signing in (STORE-37, STORE-38), and it is in the backup (BAK-21).
-- **JRN-8** The journal keeps **today and the 7 days before it**, and **deletes the days older
-  than that**, whole: it is a habit of noticing, not an archive. They are let go of as the journal
-  loads, and again each day the app stays open, on every device — while **Journal** is switched off
-  too (FEAT-5). A backup imported later does not bring them back (BAK-21).
+- **JRN-8** The journal keeps **every day written in, for good**: nothing is deleted for its age,
+  only a line its owner deletes (JRN-5). A backup brings back lines however long ago they were
+  written (BAK-21).
 - **JRN-9** The page is always **today's**: what is written goes under the local day it is written
   on (PRIN-1). Nothing moves at midnight; a page left open starts the new day's cards empty on its
   next render, and the day before is in the history (JRN-6). Anything half typed on a line not yet
@@ -103,12 +103,12 @@ about the day and what it taught, so an evening ends on what went right, and on 
 - **JRN-10** **Journal** can be switched off on Settings (FEAT-1). Off, the page goes from the
   sidebar and from Reflect (FEAT-2), and an address naming it opens Reflect — or Today, once Balance,
   the Activity log and the Assistant are off too (UI-37); what was written
-  stays, the week kept as ever (JRN-8).
+  stays (JRN-8).
 
 ---
 
-**Where it lives:** `src/core/journal.ts` (a line, the sections, the goal, which days are kept, the
-history), `src/app/useJournal.ts` (holding it, and letting the old days go),
+**Where it lives:** `src/core/journal.ts` (a line, the sections, the goal, the
+history), `src/app/useJournal.ts` (holding it),
 `src/app/components/JournalPage.tsx` (the page and the history),
 `src/app/components/JournalSection.tsx` (a section's lines, the waiting line, the dots, the
 formatting buttons), `src/core/emphasis.ts` and `src/app/descriptionBox.ts` (bold, italic and

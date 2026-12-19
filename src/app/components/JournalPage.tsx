@@ -13,6 +13,7 @@ import {
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useId, useState } from 'react'
 import {
+  JOURNAL_HISTORY_STEP,
   journalHistory,
   journalLines,
   toLocalDay,
@@ -30,6 +31,7 @@ import {
   JOURNAL_INTRO,
   JOURNAL_SECTION_LABELS,
   NOTHING_IN_HISTORY,
+  SHOW_MORE_DAYS,
 } from '../journalLabels'
 import { ChevronIcon } from './ChevronIcon'
 import { FormattedLine } from './FormattedText'
@@ -60,10 +62,10 @@ interface JournalPageProps {
 
 /**
  * The journal (JRN-1): today's insights, good things, achievements,
- * gratitude, what to improve and thoughts, a few lines each, and — on asking — the week before, to read back (JRN-6).
+ * gratitude, what to improve and thoughts, a few lines each, and — on asking — the days before, to read back (JRN-6).
  *
  * The sections come in the order they were dragged into (JRN-11), each folded
- * away or not as it was left (JRN-12). Whether the week is shown is not kept:
+ * away or not as it was left (JRN-12). Whether the days before are shown is not kept:
  * the page opens on today alone, the day being written.
  */
 export function JournalPage({ entries, now, layout, onMove, onFold, onAdd, onChange, onRemove }: JournalPageProps) {
@@ -160,32 +162,44 @@ export function JournalPage({ entries, now, layout, onMove, onFold, onAdd, onCha
 }
 
 /**
- * The week gone by, to read back (JRN-6): a card a day with anything written,
- * latest first, its sections in the page's order (JRN-11).
+ * The days gone by, to read back (JRN-6): a card a day with anything written,
+ * latest first, its sections in the page's order (JRN-11) — the latest few at
+ * first, and more on asking, the journal keeping every one (JRN-8).
  */
 function JournalHistory({ days, order, now }: { days: readonly JournalDay[]; order: readonly Section[]; now: Date }) {
+  const [shown, setShown] = useState(JOURNAL_HISTORY_STEP)
+
   if (days.length === 0) {
     return <p className="px-2 text-sm text-neutral-500 dark:text-neutral-400">{NOTHING_IN_HISTORY}</p>
   }
 
-  return days.map(({ day, sections }) => (
-    <section key={day} aria-label={describeJournalDay(day, now)} className={`${card} flex flex-col gap-3 px-4 py-3.5`}>
-      <h3 className="text-sm font-medium text-neutral-900 dark:text-neutral-100">{describeJournalDay(day, now)}</h3>
-      {order.filter((section) => sections[section].length > 0).map((section) => (
-        <div key={section} className="flex flex-col gap-1">
-          <h4 className="flex items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
-            <span aria-hidden="true">{JOURNAL_SECTION_LABELS[section].emoji}</span>
-            {JOURNAL_SECTION_LABELS[section].pastTitle}
-          </h4>
-          <ol className="flex list-decimal flex-col gap-0.5 pl-9 text-sm break-words text-neutral-700 marker:text-neutral-400 dark:text-neutral-200 dark:marker:text-neutral-500">
-            {sections[section].map((entry) => (
-              <li key={entry.id}>
-                <FormattedLine text={entry.text} />
-              </li>
-            ))}
-          </ol>
-        </div>
+  return (
+    <>
+      {days.slice(0, shown).map(({ day, sections }) => (
+        <section key={day} aria-label={describeJournalDay(day, now)} className={`${card} flex flex-col gap-3 px-4 py-3.5`}>
+          <h3 className="text-sm font-medium text-neutral-900 dark:text-neutral-100">{describeJournalDay(day, now)}</h3>
+          {order.filter((section) => sections[section].length > 0).map((section) => (
+            <div key={section} className="flex flex-col gap-1">
+              <h4 className="flex items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
+                <span aria-hidden="true">{JOURNAL_SECTION_LABELS[section].emoji}</span>
+                {JOURNAL_SECTION_LABELS[section].pastTitle}
+              </h4>
+              <ol className="flex list-decimal flex-col gap-0.5 pl-9 text-sm break-words text-neutral-700 marker:text-neutral-400 dark:text-neutral-200 dark:marker:text-neutral-500">
+                {sections[section].map((entry) => (
+                  <li key={entry.id}>
+                    <FormattedLine text={entry.text} />
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </section>
       ))}
-    </section>
-  ))
+      {days.length > shown && (
+        <button type="button" onClick={() => { setShown(shown + JOURNAL_HISTORY_STEP) }} className={reveal}>
+          {SHOW_MORE_DAYS}
+        </button>
+      )}
+    </>
+  )
 }
