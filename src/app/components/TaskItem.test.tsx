@@ -318,10 +318,10 @@ describe('a task row with Show task details on', () => {
 
   it('spells out a priority at rest, and nothing for a normal one (TASK-62)', () => {
     const row = renderRow({ ...createTask(TASK, null, NOW), priority: 'low' })
-    expect(row.getByText('Low priority')).toBeDefined()
+    expect(row.getByText('Low')).toBeDefined()
 
     cleanup()
-    expect(renderRow(createTask(TASK, null, NOW)).queryByText(/priority/)).toBeNull()
+    expect(renderRow(createTask(TASK, null, NOW)).queryByText('Normal')).toBeNull()
   })
 
   it('spells the hour out with the day it falls on (DUE-19)', () => {
@@ -375,21 +375,39 @@ describe('a task’s priority', () => {
     expect(onChangePriority).toHaveBeenCalledWith(expect.any(String), 'low')
   })
 
-  it('does not show its label on a resting row (TASK-62)', () => {
+  it.each([
+    ['high', 'High'],
+    ['low', 'Low'],
+  ] as const)('has one flag on a resting row and a woken one, %s spelled out once woken (TASK-62)', async (priority, word) => {
+    const user = userEvent.setup()
     render(
       <ul>
         <TaskItem
           actions={NO_TASK_ACTIONS}
-          task={{ ...createTask(TASK, null, NOW), priority: 'high' }}
+          task={{ ...createTask(TASK, null, NOW), priority }}
           now={NOW}
           knownTags={[]}
           lists={[]}
         />
       </ul>,
     )
+    expect(screen.getByRole('button', { name: `Priority for "${TASK}": ${word}` })).toBeDefined()
+    expect(screen.queryByText(word)).toBeNull()
 
-    expect(screen.queryByText('High priority')).toBeNull()
+    await user.click(screen.getByRole('listitem'))
+
+    expect(screen.getAllByRole('button', { name: /^Priority for/ })).toHaveLength(1)
+    expect(screen.getByText(word)).toBeDefined()
+  })
+
+  it('has no flag at rest while normal, and a plain one with nothing under it once woken (TASK-61, TASK-62)', async () => {
+    const user = setup(null)
     expect(screen.queryByRole('button', { name: /^Priority for/ })).toBeNull()
+
+    await user.click(screen.getByRole('listitem'))
+
+    expect(screen.getByRole('button', { name: `Priority for "${TASK}": Normal` })).toBeDefined()
+    expect(screen.queryByText('Normal')).toBeNull()
   })
 
   it('marks a high priority open task on the row itself (TASK-64, UI-51)', () => {
@@ -520,17 +538,17 @@ describe('the menu actions on a woken row', () => {
     expect(screen.getByRole('button', { name: `Duplicate "${TASK}"` })).toBeDefined()
   })
 
-  it('offers tags, priority and duplicate once the row is opened (UI-53)', async () => {
+  it('offers tags, inactive and duplicate once the row is opened (UI-53)', async () => {
     const user = setup(null)
 
     expect(screen.queryByRole('button', { name: /^Tags for/ })).toBeNull()
-    expect(screen.queryByRole('button', { name: /^Priority for/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: `Inactive: "${TASK}"` })).toBeNull()
     expect(screen.queryByRole('button', { name: `Duplicate "${TASK}"` })).toBeNull()
 
     await user.click(screen.getByRole('listitem'))
 
     expect(screen.getByRole('button', { name: `Tags for "${TASK}": No tags` })).toBeDefined()
-    expect(screen.getByRole('button', { name: `Priority for "${TASK}": Normal` })).toBeDefined()
+    expect(screen.getByRole('button', { name: `Inactive: "${TASK}"` })).toBeDefined()
     expect(screen.getByRole('button', { name: `Duplicate "${TASK}"` })).toBeDefined()
   })
 
@@ -663,7 +681,6 @@ describe('the controls on a task row', () => {
     expect(screen.getByRole('button', { name: `Time for "${TASK}": No time goal` })).toBeDefined()
     expect(screen.queryByRole('button', { name: /^Reward for/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /^Add a description to/ })).toBeNull()
-    // The priority is no control on a resting row, set or not (TASK-62).
     expect(screen.queryByRole('button', { name: /^Priority for/ })).toBeNull()
   })
 
@@ -1994,7 +2011,7 @@ describe('on a phone, tapping a task', () => {
   it('shows no marks on a bare task (UI-50)', () => {
     setup(null)
 
-    expect(screen.queryByRole('group', { name: /Daily|Checklist|Description|Tags/ })).toBeNull()
+    expect(screen.queryByRole('group', { name: /Daily|Checklist|Description|Tags|priority/ })).toBeNull()
   })
 
   it('leaves tags off the rest row, keeping the button for the sheet (TAG-16)', async () => {

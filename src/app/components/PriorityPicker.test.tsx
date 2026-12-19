@@ -29,6 +29,16 @@ describe('PriorityPicker', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
+  it.each([
+    ['high', 'bg-amber-600/5'],
+    ['normal', 'hover:bg-neutral-100'],
+    ['low', 'bg-neutral-500/5'],
+  ] as const)('tells a %s priority by its colour (TASK-62)', (priority, tone) => {
+    setup(priority)
+
+    expect(screen.getByRole('button').classList.contains(tone)).toBe(true)
+  })
+
   it('says what the task already has, and closes on Escape with nothing chosen', async () => {
     const { user, onChange } = setup('low')
     const flag = screen.getByRole('button', { name: 'Priority: Low' })

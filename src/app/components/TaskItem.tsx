@@ -4,6 +4,7 @@ import {
   canSkipOccurrence,
   countSubtasks,
   currentEntries,
+  DEFAULT_PRIORITY,
   defaultReward,
   dueDay,
   elapsedSeconds,
@@ -52,6 +53,8 @@ import { describeRepeatBriefly } from '../repeatLabels'
 import { describeReward, describeRewardHint } from '../rewardLabels'
 import {
   controlMarker,
+  controlMarkerHigh,
+  controlMarkerLow,
   controlMarkerOverdue,
   controlMarkerRunning,
   controlOff,
@@ -81,6 +84,7 @@ import { ContextMenu, type ContextMenuEntry } from './ContextMenu'
 import { DueChoices } from './DueChoices'
 import { DueTimeChoices } from './DueTimeChoices'
 import { DuplicateIcon } from './DuplicateIcon'
+import { FlagIcon } from './FlagIcon'
 import { FloatingPanel } from './FloatingPanel'
 import { FolderIcon } from './FolderIcon'
 import { GripIcon } from './GripIcon'
@@ -173,19 +177,19 @@ const slot = 'flex w-6 shrink-0 items-center'
 
 /**
  * The columns of a task's line: the completion box, the title, the schedule (the
- * date or the repeat rule), checklist, time and reward slots, the description and
- * delete.
+ * date or the repeat rule), checklist, time, reward and priority slots, the
+ * description and delete.
  * The slots are fixed, so what is spelled out under them can run wider without
  * widening them. A phone has no room for the time and reward *controls* beside the
  * title; its time and reward are set from the sheet a tap opens instead, and the
  * rest row shows tinted marks for what is set (UI-50). The list
  * and the tags have no slot anywhere: a task is filed and tagged from its menu,
  * or on a phone from that sheet as well — and tags have no resting mark there
- * either (TAG-16). A priority is the same: given from the menu
- * or the sheet, never a control on the resting row (TASK-62).
+ * either (TAG-16). The priority comes after the reward, where the description beside
+ * it spells nothing out and so leaves its word room (TASK-62).
  */
 const lineColumns =
-  'grid-cols-[auto_minmax(0,1fr)_repeat(2,--spacing(6))_auto_auto] md:grid-cols-[auto_minmax(0,1fr)_repeat(4,--spacing(6))_auto_auto]'
+  'grid-cols-[auto_minmax(0,1fr)_repeat(2,--spacing(6))_auto_auto] md:grid-cols-[auto_minmax(0,1fr)_repeat(5,--spacing(6))_auto_auto]'
 
 /**
  * A tag the task carries, on the line of details under its title: a label on the
@@ -242,6 +246,8 @@ export function TaskItem({
   const goals = useKnownGoals()
   const done = isComplete(task, now)
   const pressing = !done && task.priority === 'high'
+  // Normal is what every task starts as, so it is nothing to show (TASK-62).
+  const prioritized = task.priority !== DEFAULT_PRIORITY
   const checklist = countSubtasks(task, now)
   // The time that counts for the occurrence in play; once it meets the goal the
   // box invites a tick, and ticking it is still the owner's to do.
@@ -390,20 +396,21 @@ export function TaskItem({
   const count = detailed && checklisted ? `${String(checklist.done)}/${String(checklist.total)}` : null
   const time = detailed && timed ? timeLabel(' · ') : null
   const points = detailed ? rewardLabel : null
-  // The priority and Inactive are read in details alone; the row's fade says inactive at rest (TASK-78).
-  const markNames = [describePriority(task.priority), task.inactive ? TASK_WORDS.inactive : null].filter((name) => name !== null)
-  const marksLabel = detailed && markNames.length > 0 ? markNames.join(' · ') : null
+  const priorityName = detailed && prioritized ? PRIORITY_WORDS[task.priority] : null
+  // Inactive is read in details alone; the row's fade says it at rest (TASK-78).
+  const inactiveLabel = detailed && task.inactive ? TASK_WORDS.inactive : null
   // On a phone, marks for what the task carries — set ones only, not buttons.
   // A tap on them is a tap on the row and opens the sheet. Tags have none: they
-  // live in the sheet, as the priority does (TAG-16, TASK-62).
+  // live in the sheet (TAG-16).
   const marks =
-    phone && (scheduled || timed || rewarded || checklisted || described)
+    phone && (scheduled || timed || rewarded || prioritized || checklisted || described)
       ? {
           label: [
             scheduleLabel,
             checklisted ? t({ en: `Checklist ${String(checklist.done)} of ${String(checklist.total)}`, uk: `Чекліст ${String(checklist.done)} з ${String(checklist.total)}` }) : null,
             timed ? timeLabel(', ') : null,
             rewardLabel,
+            prioritized ? describePriority(task.priority) : null,
             described ? TASK_WORDS.description : null,
           ]
             .filter((part): part is string => part !== null)
@@ -872,7 +879,7 @@ export function TaskItem({
       ]
         .filter(Boolean)
         .join(' ')}
-      title={pressing ? (describePriority(task.priority) ?? undefined) : undefined}
+      title={pressing ? describePriority(task.priority) : undefined}
     >
       {/* In the gutter left of the row, so it takes nothing from the row itself.
           Shown on hover and on the woken row, where the keyboard reaches it. A
@@ -1028,6 +1035,11 @@ export function TaskItem({
                 <StarIcon />
               </span>
             )}
+            {prioritized && (
+              <span className={task.priority === 'high' ? controlMarkerHigh : controlMarkerLow}>
+                <FlagIcon />
+              </span>
+            )}
             {described && (
               <span className={controlMarker}>
                 <NoteIcon />
@@ -1108,6 +1120,16 @@ export function TaskItem({
               </div>
             )}
 
+            <div className={slot}>
+              {(isActive || prioritized) && (
+                <PriorityPicker
+                  priority={task.priority}
+                  onChange={(next) => { actions.changePriority(task.id, next) }}
+                  label={forTask(TASK_WORDS.priority, task.title)}
+                />
+              )}
+            </div>
+
             {/* In a slot of its own like the rest, so the delete beside it keeps its place
                 whether or not there is a description to show. */}
             <div className={slot}>
@@ -1154,10 +1176,10 @@ export function TaskItem({
                 button would run into the details beside it, so the schedule's detail ends under
                 its button instead and runs left over the title's column, sharing that with the
                 tags, which give up room to it. An overdue date is red; a rule is no day, so not. */}
-            {(tags !== null || marksLabel !== null || schedule !== null) && (
+            {(tags !== null || inactiveLabel !== null || schedule !== null) && (
               <div className={`${detail} col-start-2 col-end-4 flex min-w-0 gap-2`}>
                 {tags}
-                {marksLabel !== null && <p className="shrink-0">{marksLabel}</p>}
+                {inactiveLabel !== null && <p className="shrink-0">{inactiveLabel}</p>}
                 {schedule !== null && (
                   <p
                     className={
@@ -1187,6 +1209,15 @@ export function TaskItem({
             )}
 
             {points !== null && <p className={`${detail} col-start-6 justify-self-center`}>{points}</p>}
+
+            {/* A word wider than its button runs right, under the description, which spells nothing
+                out, rather than both ways into the reward. Without rewards there is no reward
+                slot, and the flag is a column sooner. */}
+            {priorityName !== null && (
+              <p className={`${detail} ${rewardsOn ? 'col-start-7' : 'col-start-6'} min-w-6 justify-self-start text-center`}>
+                {priorityName}
+              </p>
+            )}
           </>
         )}
       </div>
@@ -1196,16 +1227,16 @@ export function TaskItem({
       {refused && <CompletionRefusal className={`pb-1.5 ${indent}`} />}
       {restRefusal.refused && noRest !== undefined && <RestRefusal note={noRest} className={`pb-1.5 ${indent}`} />}
 
-      {/* A phone's line of details (UI-42): the tags and the priority, which have no mark, then
+      {/* A phone's line of details (UI-42): the tags and inactive, which have no mark, then
           the words for the marks beside the title. The marks already name those to a
           screen reader, so the words are for the eye alone. */}
-      {phone && detailed && (tags !== null || marksLabel !== null || schedule !== null || count !== null || time !== null || points !== null) && (
+      {phone && detailed && (tags !== null || inactiveLabel !== null || priorityName !== null || schedule !== null || count !== null || time !== null || points !== null) && (
         <div
           aria-hidden={isActive ? true : undefined}
           className={`${phoneDetail} -mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 pr-3 pb-2 pl-11`}
         >
           {tags}
-          {marksLabel !== null && <p>{marksLabel}</p>}
+          {inactiveLabel !== null && <p>{inactiveLabel}</p>}
           {schedule !== null && (
             <p aria-hidden className={task.repeat === null && overdue ? 'text-red-600 dark:text-red-400' : undefined}>
               {schedule}
@@ -1214,10 +1245,11 @@ export function TaskItem({
           {count !== null && <p aria-hidden>{count}</p>}
           {time !== null && <p aria-hidden className={ready ? detailReached : undefined}>{time}</p>}
           {points !== null && <p aria-hidden>{points}</p>}
+          {priorityName !== null && <p aria-hidden>{describePriority(task.priority)}</p>}
         </div>
       )}
 
-      {/* The menu's actions, once the row is open — the list, tags, priority,
+      {/* The menu's actions, once the row is open — the list, tags, inactive,
           duplicate — so a wide screen need not right-click for what a phone's sheet
           already has. The day is not among them: the row's own schedule control
           (UI-18) opens the date panel, which holds every day there is to pick. */}
@@ -1253,12 +1285,6 @@ export function TaskItem({
               align="left"
             />
           )}
-          <PriorityPicker
-            priority={task.priority}
-            onChange={(next) => { actions.changePriority(task.id, next) }}
-            label={forTask(TASK_WORDS.priority, task.title)}
-            align="left"
-          />
           <InactiveToggle
             inactive={task.inactive}
             onChange={(next) => { actions.changeInactive(task.id, next) }}

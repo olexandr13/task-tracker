@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import {
+  DEFAULT_PRIORITY,
   canSkipOccurrence,
   currentEntries,
-  DEFAULT_PRIORITY,
   defaultReward,
   dueDay,
   hasOpenSubtasks,

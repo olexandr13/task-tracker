@@ -35,15 +35,15 @@ export const PRIORITY_WORDS: Readonly<Record<Priority, string>> = {
   low: t({ en: 'Low', uk: 'Низький' }),
 }
 
-/** A task's priority on its own, `High priority`, or null for a normal one, which is nothing to say. */
-export function describePriority(priority: Priority): string | null {
+/** A task's priority on its own: `High priority`. */
+export function describePriority(priority: Priority): string {
   switch (priority) {
     case 'high':
       return t({ en: 'High priority', uk: 'Високий пріоритет' })
     case 'low':
       return t({ en: 'Low priority', uk: 'Низький пріоритет' })
     case 'normal':
-      return null
+      return t({ en: 'Normal priority', uk: 'Звичайний пріоритет' })
   }
 }
 

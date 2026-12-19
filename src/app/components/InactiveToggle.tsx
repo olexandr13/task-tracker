@@ -14,7 +14,7 @@ interface InactiveToggleProps {
  * aside; clicking it flips that with nothing to confirm.
  *
  * Lives on a woken wide-screen row and in a sheet's row of icons, beside
- * the priority, not on the resting row, which shows it by being faded (TASK-78).
+ * the priority there, not on the resting row, which shows it by being faded (TASK-78).
  */
 export function InactiveToggle({ inactive, onChange, label = t({ en: 'Inactive', uk: 'Неактивне' }) }: InactiveToggleProps) {
   return (

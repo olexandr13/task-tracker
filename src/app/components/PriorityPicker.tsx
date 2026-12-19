@@ -1,11 +1,10 @@
 import { useRef, useState } from 'react'
-import { DEFAULT_PRIORITY, PRIORITIES, type Priority } from '../../core'
+import { PRIORITIES, type Priority } from '../../core'
 import { panelOption as option, panelOptionOff as optionOff, panelOptionOn as optionOn } from '../panelControls'
-import { controlOff, controlOn, rowControlIcon } from '../rowControls'
+import { controlOff, controlOnHigh, controlOnLow, rowControlIcon } from '../rowControls'
 import { describePriority, PRIORITY_WORDS, TASK_WORDS } from '../taskLabels'
 import { FlagIcon } from './FlagIcon'
 import { PickerPanel } from './PickerPanel'
-import { t } from '../language'
 
 interface PriorityPickerProps {
   priority: Priority
@@ -16,19 +15,24 @@ interface PriorityPickerProps {
   align?: 'left' | 'right'
 }
 
+/** The flag's colour says which priority it is, a normal one being nothing to point out (TASK-62). */
+const TONES: Readonly<Record<Priority, string>> = {
+  high: controlOnHigh,
+  normal: controlOff,
+  low: controlOnLow,
+}
+
 /**
- * How much a task matters (TASK-60): a flag, tinted once the task is anything but
- * normal, that opens a panel with the three priorities, the task's own ticked.
+ * How much a task matters (TASK-60): a flag, amber for high, grey on a
+ * faint ground for low and plain for normal, that opens a panel with the three priorities, the task's own ticked.
  * Like the list picker it **closes on a choice**, a task having one priority.
  *
- * Lives on a woken wide-screen row and in a sheet's row of icons (UI-63), not on
- * the resting row: a priority is given from details (or the task's menu), not
- * from a control slot on every task (TASK-62, TASK-63).
+ * Lives in a slot of its own on a wide-screen row, at rest only when the priority is
+ * not normal (TASK-62), and in a sheet's row of icons (UI-63).
  */
 export function PriorityPicker({ priority, onChange, label = TASK_WORDS.priority, align = 'right' }: PriorityPickerProps) {
   const [isOpen, setIsOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
-  const set = priority !== DEFAULT_PRIORITY
 
   return (
     <div
@@ -47,8 +51,8 @@ export function PriorityPicker({ priority, onChange, label = TASK_WORDS.priority
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-label={`${label}: ${PRIORITY_WORDS[priority]}`}
-        title={describePriority(priority) ?? t({ en: 'Set a priority', uk: 'Задати пріоритет' })}
-        className={`${rowControlIcon} w-full ${set ? controlOn : controlOff}`}
+        title={describePriority(priority)}
+        className={`${rowControlIcon} w-full ${TONES[priority]}`}
       >
         <FlagIcon />
       </button>

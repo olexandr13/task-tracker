@@ -38,6 +38,17 @@ export const controlOn =
   'bg-blue-600/5 text-blue-600/70 hover:bg-blue-600/10 hover:text-blue-600 dark:bg-blue-400/5 dark:text-blue-300/55 dark:hover:bg-blue-400/10 dark:hover:text-blue-300/90'
 
 /**
+ * A high priority: the amber of the bar on its row (UI-51), as quiet as any other
+ * set control, so the two read as one thing said twice. A normal one is `controlOff`.
+ */
+export const controlOnHigh =
+  'bg-amber-600/5 text-amber-700/80 hover:bg-amber-600/10 hover:text-amber-700 dark:bg-amber-400/5 dark:text-amber-400/70 dark:hover:bg-amber-400/10 dark:hover:text-amber-400'
+
+/** A low priority: grey, there to be overlooked, on the faint ground that says it is set. */
+export const controlOnLow =
+  'bg-neutral-500/5 text-neutral-400 hover:bg-neutral-500/10 hover:text-neutral-900 dark:bg-neutral-400/5 dark:text-neutral-500 dark:hover:bg-neutral-400/10 dark:hover:text-neutral-100'
+
+/**
  * A timer is running against this task. Stronger than a set control, and a
  * quiet pulse so it stays noticeable while the panel is closed.
  */
@@ -50,6 +61,12 @@ export const controlRunning =
  * Same quiet tint as a set control, without the hover that invites a click.
  */
 export const controlMarker = 'text-blue-600/70 dark:text-blue-300/55'
+
+/** A high priority, as a mark: the same amber as its control. */
+export const controlMarkerHigh = 'text-amber-700/80 dark:text-amber-400/70'
+
+/** A low priority, as a mark: the same grey as its control. */
+export const controlMarkerLow = 'text-neutral-400 dark:text-neutral-500'
 
 /** A timer running, as a phone mark: the same pulse as the control. */
 export const controlMarkerRunning = 'task-timer-running text-blue-600 dark:text-blue-300'

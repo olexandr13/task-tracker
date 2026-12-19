@@ -131,8 +131,8 @@ it is deleted, whether or not a task carries it.
 - **TAG-16** On a phone the sheet a tap opens (UI-48) has a **tag button**, in its row of icons
   (UI-63) — tinted when the task carries any, the tags themselves left to the panel it opens, a row
   of icons having no width for them — and that is the same panel (TAG-7), a tap away rather than a
-  menu away (UI-44). A resting row shows **no tag mark**: tags are in the sheet, as the priority is
-  (TASK-62), not among the tinted icons for what is set (UI-50) — and spelled out under the title
+  menu away (UI-44). A resting row shows **no tag mark**: tags are in the sheet,
+  not among the tinted icons for what is set (UI-50) — and spelled out under the title
   once Show task details is on (TAG-12, UI-42).
 - **TAG-17** In the sidebar the Tags page has an entry of its own, under Organize (UI-30, UI-81),
   which stays marked while the Tags page or a tag's list is open — or Organize does, while what is

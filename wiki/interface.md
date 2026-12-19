@@ -475,7 +475,7 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   has it first (UI-10). On a phone a tap opens that as a sheet instead of growing the row (UI-48).
 - **UI-18** A resting row shows the controls that **hold something**, and no others — the schedule
   (the date, or the rule on a repeating task, DUE-13), the checklist, the time (TIME-10), the reward
-  (RWD-5), the description — tinted (UI-26), so the list reads as what its tasks carry rather than as
+  (RWD-5), a high or low priority (TASK-62), the description — tinted (UI-26), so the list reads as what its tasks carry rather than as
   rows of the same empty buttons. The **clock** is the one exception, **out on every row** set or
   not, plain while empty, so logging time is a click on it and one in its panel, without waking the
   row first (TIME-10). A task with nothing set is its title and its clock. Waking the row brings
@@ -486,11 +486,10 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   row wakes and rests. On a phone the rest row is the box, the title and **marks** for what is set
   (UI-50); the controls themselves live in the sheet a tap opens (UI-48).
 - **UI-50** On a phone, a resting row shows **tinted icons** for what the task carries — the
-  schedule (calendar, or looping arrows once it repeats), the checklist, the clock, the star and the
-  description — **set ones only**, and **not as buttons**: a tap on them is a tap on
+  schedule (calendar, or looping arrows once it repeats), the checklist, the clock, the star, the
+  flag of a high or low priority (TASK-62) and the description — **set ones only**, and **not as buttons**: a tap on them is a tap on
   the row and opens the sheet (UI-48). Empty ones stay off, so a task with nothing set stays the
-  box and the title alone. Tags have no resting mark: they are in the sheet (TAG-16), as the priority is
-  (TASK-62). An overdue date is red, as on a wide screen (DUE-10). A task put off again and again
+  box and the title alone. Tags have no resting mark: they are in the sheet (TAG-16). An overdue date is red, as on a wide screen (DUE-10). A task put off again and again
   carries its **Put off 2×** beside the title, as on a wide screen (DUE-29). The words those
   icons stand for are inside the sheet (UI-48), and on the row only once **Show task details** is
   on (UI-42).
@@ -500,25 +499,25 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   beside it is padded to a square — and a small gap is between one slot and the next, enough that each icon
   reads as its own button while the controls still sit together and read as one group at the end of the row rather than as buttons scattered along it. The list and the
   tags have no slot at all on the resting row: they are set from the task's menu (LST-14, TAG-7),
-  from a strip on the woken row (UI-53), and so is the priority (TASK-63). On a phone the rest row
+  from a strip on the woken row (UI-53). On a phone the rest row
   has no control slots; the clock, the reward, the list, the tags and the priority are set from the sheet a tap opens
   (UI-48, TIME-10, RWD-8, LST-23, TAG-16, TASK-63), and set ones still read at a glance as marks on the row
-  (UI-50) — the priority and the tags being the exceptions: a priority has no resting mark, only its label in the sheet and, when high, the
-  amber bar (TASK-62, TASK-64), and tags none either, only the button in the sheet (TAG-16). What a control holds — the due date
-  (DUE-5) or the repeat rule (RPT-17), the checklist count (CHK-5), the time (TIME-12), the reward (RWD-7) — is not put
+  (UI-50) — the tags being the exception, with only the button in the sheet (TAG-16). What a control holds — the due date
+  (DUE-5) or the repeat rule (RPT-17), the checklist count (CHK-5), the time (TIME-12), the reward (RWD-7), the priority (TASK-62) — is not put
   beside its icon but on a **line of details under the task's line**, in muted small text, each
-  detail **under its own button**, centred on it and free to run wider than it. The task's tags and
-  priority, having no button at rest, are on that line under the title, starting where it does (TAG-12,
-  TASK-62). The line belongs
+  detail **under its own button**, centred on it and free to run wider than it. The task's tags,
+  having no button at rest, are on that line under the title, starting where it does (TAG-12), and
+  **Inactive** after them (TASK-78). The line belongs
   to the **woken row** only, unless **Show task details** is on (UI-42) — and on a phone, where a
   tap opens the sheet rather than waking the row, to that option alone: without it the tinted icons
   say what is set, so every resting row is the same single line high, dated or not. The schedule's detail, the first,
   ends under its button instead of centring on it and runs left over the title's column, the tags
-  there giving up room to it, so however long a rule is it never reaches the details beside it. A woken row with nothing to
+  there giving up room to it, so however long a rule is it never reaches the details beside it. The priority's, the last, starts
+  under its button and runs right, below the description's, which has no detail (TASK-62). A woken row with nothing to
   spell out has no such line. The line is part of the task's own line (UI-28).
 - **UI-53** On a wide screen, waking a row also brings a **strip of the menu's actions** under the
-  task's line — list (once there is one to choose), tags, priority and Duplicate — so those need not
-  wait for a right-click (UI-31, LST-14, TAG-7, TASK-63, TASK-51). They sit as **icons on one row**,
+  task's line — list (once there is one to choose), tags, inactive and Duplicate — so those need not
+  wait for a right-click (UI-31, LST-14, TAG-7, TASK-76, TASK-51). They sit as **icons on one row**,
   each naming itself on hover, and rest with the row. **No day is set from the strip**: the schedule
   control on the row's own line, out on every woken row (UI-18), opens the date panel (DUE-9), which
   holds the quick days, the calendar and the skip in one place, so the same days are not offered
@@ -529,8 +528,8 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   only high priority tasks stand out at a glance.
 - **UI-26** A control with something set is **tinted quietly**, and brightens on hover. Every row
   can carry several, so a strong tint would turn the list into a column of highlights and drown the
-  titles. An overdue date is the exception, being a warning (DUE-10). A high priority's bar is the
-  other (UI-51): it marks the row without tinting its controls.
+  titles. An overdue date is the exception, being a warning (DUE-10). The
+  priority's flag is the other, amber when high and grey when low (TASK-62), and so is a high one's bar (UI-51).
 - **UI-19** The completion box is the exception: ticking a task off leaves its row as it was. That
   is finishing a task, not settling down to work on it.
 - **UI-20** Keyboard focus wakes a row too, so nothing on it is reachable by mouse only. The row
@@ -599,15 +598,15 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   and is tinted while anything in it differs from how the app starts, as a set control is (UI-26).
   The panel sits **above** the list under it, so a row's controls never show through.
 - **UI-42** **Show task details** puts the line of details (UI-27) under **every row**, at rest as
-  well as woken: the date or the repeat rule, the checklist count, the time, the reward and the tags. Nothing
+  well as woken: the date or the repeat rule, the checklist count, the time, the reward, the priority and the tags. Nothing
   else changes — a row's checklist and description still come up only when it is clicked into
   (UI-17). Off, which is how the app starts, the details are the woken row's alone. It is set from
   the View settings button (UI-41) and from **Settings → Appearance** (UI-35), the same option in
   both, kept on this device (STORE-30) — so a phone, which has no View settings button, turns it on
   there, and a phone and a desktop can each be set their own way. On a **phone** the details are a
   **line of their own under the title**, starting where it does, in small grey words a size up from a
-  wide screen's: the **tags** first, then the priority and inactive, then the date or rule, the checklist
-  count, the time and the reward, wrapping onto a second line rather than cutting any off. The tinted
+  wide screen's: the **tags** first, then inactive, then the date or rule, the checklist
+  count, the time, the reward and the priority, wrapping onto a second line rather than cutting any off. The tinted
   marks stay beside the title (UI-50); the line is labels, not controls, so a tap on it opens the
   sheet as a tap on the row does (UI-48). Off, a phone's row is the box, the title and its marks,
   and the words are in the sheet (UI-6).

@@ -325,27 +325,27 @@ renamed, it is described, it is completed, it is moved, it is duplicated, it is 
   completion record, same stored order — and it counts for nothing in any period's bar.
 - **TASK-61** A new task is **normal**. Most tasks need no other until one is given: high and low are
   for the few worth telling apart, not a ranking every task has to be put through.
-- **TASK-62** A priority is **shown only in details**, and only when it is **not normal** — as *High
-  priority* or *Low priority* on the woken row's line of details, under every row once **Show task
-  details** is on (UI-42), a phone's included, and in a phone's sheet (UI-48). A resting row without
-  that option says nothing of it, and there is **no priority control** on the row at rest (unlike the
-  date, checklist, time and reward). The one exception is a high priority task still to do, which is
-  marked out quietly on the row itself (TASK-64).
-- **TASK-63** A priority is set from the **task's menu** — a **Priority** group of the three, the
-  task's own ticked (UI-31) — from a **flag on the woken wide-screen row** (UI-53), and from the sheet's
-  row of icons, when adding a task and on a phone (UI-63), with `High` or `Low` read under the flag.
-  The flag is tinted when the priority is not normal, and opens a panel of the three that closes on a
-  choice. Every choice is saved as it is made; there is nothing to confirm.
+- **TASK-62** A priority is **shown as a flag** when it is **not normal**, its colour saying which:
+  **amber** for high, **grey** for low. A normal task has no flag at rest, normal being what every task
+  starts as and so nothing to point out. On a wide screen the flag is a control with a **slot of its
+  own after the reward** (UI-18, UI-27), with `High` or `Low` under it on the line of details; on a
+  phone it is one of the row's marks (UI-50), spelled out as *High priority* once **Show task
+  details** is on (UI-42), and in the sheet (UI-48). A done task's flag keeps its colour.
+- **TASK-63** A priority is set from the **flag on the row** on a wide screen — out on every woken row,
+  plain with nothing under it while the priority is normal — from the **task's menu**, a **Priority**
+  group of the three, the task's own ticked (UI-31), and from the sheet's row of icons, when adding a
+  task and on a phone (UI-63), with `High` or `Low` read under the flag. The flag opens a panel of the
+  three that closes on a choice. Every choice is saved as it is made; there is nothing to confirm.
 - **TASK-64** A task still to do of **high priority** is highlighted by a **thin amber bar on the left
-  of its row** — enough to catch the eye when scanning, not enough to turn the list into a column of
-  warnings. Done tasks lose the highlight, and a low priority has none: it is there to be overlooked.
+  of its row**, beside its amber flag — enough to catch the eye when scanning, not enough to turn the
+  list into a column of warnings. Done tasks lose the bar, and the other priorities have none.
 
 ## Inactive
 
 - **TASK-76** A task can be made **inactive**: set aside for now, for something not relevant at the
   moment but worth keeping rather than deleting. It is set from the **task's menu** — an **Inactive**
   choice that toggles, tinted while it is on (UI-31) — from a **pause icon on the woken wide-screen
-  row** (UI-53), next to the priority flag, and on a phone from the sheet's row of icons (UI-63), read as
+  row** (UI-53), and on a phone from the sheet's row of icons (UI-63), read as
   **Inactive** under the icon while it is on. Choosing it again makes the task active. Nothing else
   about the task changes — its day, rule, checklist, history and time stay as they were, so an
   active-again task is back as it was. A new task is active.
