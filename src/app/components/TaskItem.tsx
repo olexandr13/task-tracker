@@ -1229,8 +1229,9 @@ export function TaskItem({
 
       {/* A phone's line of details (UI-42): the tags and inactive, which have no mark, then
           the words for the marks beside the title. The marks already name those to a
-          screen reader, so the words are for the eye alone. */}
-      {phone && detailed && (tags !== null || inactiveLabel !== null || priorityName !== null || schedule !== null || count !== null || time !== null || points !== null) && (
+          screen reader, so the words are for the eye alone. The priority's flag says it
+          all, so it has no words here (TASK-62). */}
+      {phone && detailed && (tags !== null || inactiveLabel !== null || schedule !== null || count !== null || time !== null || points !== null) && (
         <div
           aria-hidden={isActive ? true : undefined}
           className={`${phoneDetail} -mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 pr-3 pb-2 pl-11`}
@@ -1245,7 +1246,6 @@ export function TaskItem({
           {count !== null && <p aria-hidden>{count}</p>}
           {time !== null && <p aria-hidden className={ready ? detailReached : undefined}>{time}</p>}
           {points !== null && <p aria-hidden>{points}</p>}
-          {priorityName !== null && <p aria-hidden>{describePriority(task.priority)}</p>}
         </div>
       )}
 

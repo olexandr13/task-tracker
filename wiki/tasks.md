@@ -329,8 +329,8 @@ renamed, it is described, it is completed, it is moved, it is duplicated, it is 
   **amber** for high, **grey** for low. A normal task has no flag at rest, normal being what every task
   starts as and so nothing to point out. On a wide screen the flag is a control with a **slot of its
   own after the reward** (UI-18, UI-27), with `High` or `Low` under it on the line of details; on a
-  phone it is one of the row's marks (UI-50), spelled out as *High priority* once **Show task
-  details** is on (UI-42), and in the sheet (UI-48). A done task's flag keeps its colour.
+  phone it is one of the row's marks (UI-50), its flag alone even once **Show task details** is on
+  (UI-42), the colour saying enough, and spelled out in the sheet (UI-48). A done task's flag keeps its colour.
 - **TASK-63** A priority is set from the **flag on the row** on a wide screen — out on every woken row,
   plain with nothing under it while the priority is normal — from the **task's menu**, a **Priority**
   group of the three, the task's own ticked (UI-31), and from the sheet's row of icons, when adding a

@@ -492,7 +492,7 @@ How the screen is laid out, and the behaviour that is not tied to one feature.
   box and the title alone. Tags have no resting mark: they are in the sheet (TAG-16). An overdue date is red, as on a wide screen (DUE-10). A task put off again and again
   carries its **Put off 2×** beside the title, as on a wide screen (DUE-29). The words those
   icons stand for are inside the sheet (UI-48), and on the row only once **Show task details** is
-  on (UI-42).
+  on (UI-42) — all but the priority's, whose flag is enough (TASK-62).
 - **UI-27** The controls **line up down the list**: each is its icon alone, in a slot of its own
   that sits in the same place on every row, whatever the rows beside it hold — and whether or not
   the control is there, an unset one other than the clock leaving its slot empty at rest (UI-18). A slot is **no wider than the button in it** — an icon with no words

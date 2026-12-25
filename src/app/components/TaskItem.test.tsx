@@ -2056,6 +2056,21 @@ describe('on a phone, tapping a task', () => {
     expect(within(sheet()).getByRole('button', { name: `Tags for "${TASK}": home` })).toBeDefined()
   })
 
+  it('leaves the priority to its flag once Show task details is on (TASK-62, UI-42)', () => {
+    const task = { ...createTask(TASK, { kind: 'daily' }, NOW), priority: 'high' as const }
+    render(
+      <ul>
+        <TaskItem actions={NO_TASK_ACTIONS} task={task} now={NOW} knownTags={[]} lists={[]} showDetails />
+      </ul>,
+    )
+
+    // The flag's mark still names it to a screen reader; the line spells out the rest alone.
+    expect(screen.getByRole('group', { name: /High priority/ })).toBeDefined()
+    expect(screen.getByText('Daily')).toBeDefined()
+    expect(screen.queryByText('High priority')).toBeNull()
+    expect(screen.queryByText('High')).toBeNull()
+  })
+
   it('keeps a phone\'s row to its marks with Show task details off (UI-42, UI-50)', () => {
     const task = { ...createTask(TASK, { kind: 'daily' }, NOW), reward: 5, tags: ['home'] }
     render(
