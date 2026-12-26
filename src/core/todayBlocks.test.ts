@@ -12,6 +12,7 @@ import {
   rulesInPlay,
   setBlockList,
   setBlockTag,
+  summarizeBlocks,
   todayBlockOf,
   type TodayRules,
 } from './todayBlocks'
@@ -41,6 +42,12 @@ describe('todayBlockOf', () => {
 
   it('keeps a task both blocks would take in what must be done (LIST-28)', () => {
     expect(blockOf(setPriority(overdue, 'low'))).toBe('must')
+  })
+
+  it('keeps a done task in the block it was finished in (PROG-18)', () => {
+    expect([overdue, high, timed, low].map((task) => blockOf(completeTask(task, NOW)))).toEqual(['must', 'must', 'must', 'spare'])
+    // Finished on its day, it was never late, however long ago that is.
+    expect(blockOf(completeTask(overdue, new Date(2026, 8, 14, 10, 0)))).toBe('nice')
   })
 
   it('leaves each kind out once its rule is off (LIST-30)', () => {
@@ -127,5 +134,21 @@ describe('sorting Today', () => {
       'write',
       'tidy',
     ])
+  })
+})
+
+describe('summarizeBlocks', () => {
+  const plan = { rules: DEFAULT_TODAY_RULES, lists: [] }
+  const counts = (tasks: Task[]) =>
+    summarizeBlocks(tasks, 'today', plan, NOW).map(({ block, completed, total }) => [block, completed, total])
+
+  it('counts each block by itself, most pressing first, leaving out the empty ones (PROG-18)', () => {
+    expect(counts([low, completeTask(high, NOW), timed])).toEqual([['must', 1, 2], ['spare', 0, 1]])
+    expect(counts([])).toEqual([])
+  })
+
+  it('fills what must be done when an overdue task is finished, rather than shrinking it (PROG-18)', () => {
+    expect(counts([overdue, high])).toEqual([['must', 0, 2]])
+    expect(counts([completeTask(overdue, NOW), high])).toEqual([['must', 1, 2]])
   })
 })

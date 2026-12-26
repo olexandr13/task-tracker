@@ -11,6 +11,12 @@ export const TODAY_BLOCK_LABELS: Readonly<Record<TodayBlock, string>> = {
   spare: t({ en: 'If there’s energy left', uk: 'Якщо лишаться сили' }),
 }
 
+/** The same blocks as the milestones of a progress bar (PROG-18), short enough to share a line with its period. */
+export const MILESTONE_LABELS: Readonly<Record<TodayBlock, string>> = {
+  ...TODAY_BLOCK_LABELS,
+  spare: t({ en: 'If there’s energy left', uk: 'Якщо є сили' }),
+}
+
 /** What Today says once nothing that must be done is left, with other tasks still open (LIST-32). */
 export const MUST_CLEARED = t({
   en: 'Everything you must do today is done. Great work! The rest is optional.',

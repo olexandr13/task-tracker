@@ -12,6 +12,7 @@ import { completionSpan } from './completed'
 import { isOverdue } from './due'
 import { isFeatureOn, type FeaturesOff } from './feature'
 import { isInListOrNested, type List, type ListId } from './list'
+import { summarize, type Period, type Progress } from './progress'
 import { hasTag, sameTag } from './tag'
 import { isComplete, type Task } from './task'
 
@@ -55,9 +56,10 @@ export interface TodayPlan {
 }
 
 /**
- * The block of Today a task still to do belongs in. What must be done is asked
- * first, so a task both blocks would take — a low priority one that is overdue —
- * is never put out of sight among the spare.
+ * The block of Today a task belongs in. What must be done is asked first, so a
+ * task both blocks would take — a low priority one that is overdue — is never put
+ * out of sight among the spare. A done task keeps the block it was finished in, so
+ * finishing one never moves it to another (PROG-18).
  */
 export function todayBlockOf(task: Task, { rules, lists }: TodayPlan, now: Date = new Date()): TodayBlock {
   const { must, spare } = rules
@@ -65,7 +67,7 @@ export function todayBlockOf(task: Task, { rules, lists }: TodayPlan, now: Date 
     from.some((id) => isInListOrNested(task, id, lists)) || tags.some((tag) => hasTag(task, tag))
 
   if (
-    (must.overdue && isOverdue(task, now)) ||
+    (must.overdue && wasOverdue(task, now)) ||
     (must.highPriority && task.priority === 'high') ||
     (must.timed && task.dueTime !== null) ||
     comesFrom(must)
@@ -73,6 +75,34 @@ export function todayBlockOf(task: Task, { rules, lists }: TodayPlan, now: Date 
     return 'must'
   }
   return (spare.lowPriority && task.priority === 'low') || comesFrom(spare) ? 'spare' : 'nice'
+}
+
+/** Whether the task is late, or was when it was finished: a done task is no longer overdue itself. */
+function wasOverdue(task: Task, now: Date): boolean {
+  if (task.completedAt === null || !isComplete(task, now)) return isOverdue(task, now)
+  return isOverdue({ ...task, status: 'todo', completedAt: null }, new Date(task.completedAt))
+}
+
+/** How far one block of a period's tasks has got. */
+export interface BlockProgress extends Progress {
+  readonly block: TodayBlock
+}
+
+/**
+ * A period's tasks counted block by block, in the blocks' order: the milestones
+ * its bar is divided by (PROG-18). A block with nothing in it is left out. The
+ * tasks are those `summarize` counts, each in one block, so the blocks add up to it.
+ */
+export function summarizeBlocks(
+  tasks: readonly Task[],
+  period: Period,
+  plan: TodayPlan,
+  now: Date = new Date(),
+): BlockProgress[] {
+  return TODAY_BLOCKS.map((block) => ({
+    block,
+    ...summarize(tasks.filter((task) => todayBlockOf(task, plan, now) === block), period, now),
+  })).filter(({ total }) => total > 0)
 }
 
 /**

@@ -41,13 +41,25 @@ separately, on the [Rewards](rewards.md) pages — where clearing a bar of its o
 
 ## What is shown
 
-- **PROG-9** Each bar shows the period, how many of its tasks are done out of how many there are,
-  how many are left to reach 100%, and the percentage.
+- **PROG-9** Each bar shows the period, the **milestone to go for next** (PROG-18) with how many of its
+  tasks are done out of how many there are — `Must do · 1/3` — and the percentage of all the period's
+  tasks. How many of all of them are done, and how many are left, is said on pointing at the percentage.
+- **PROG-18** A bar is divided by **milestones**, one for each of Today's blocks (LIST-28): **Must
+  do**, then **Nice to do**, then **If there's energy left**. Each has a stretch of the bar, longer
+  the more tasks it holds but never in full proportion, so a few that must be done stay easy to see,
+  with a ring at its end that becomes a green tick once everything in it is done; the ring of the next
+  one to reach is green. A stretch fills only with its own tasks, so optional work done first never
+  looks like progress on what must be done; what is done past the next milestone is a **paler green**,
+  turning full once that milestone is reached. A block with nothing in it has no stretch. Pointing at
+  a stretch says what it is and its count. The week and the month are divided by the same rules
+  (LIST-30), though their lists have no blocks. A done task counts in the block it was in when it was
+  **finished**: an overdue one finished today fills Must do rather than leaving it.
 - **PROG-10** The percentage is rounded **down**, so 100% only ever means everything is done.
-- **PROG-11** "all done" replaces the count of what is left once a period is clear.
+- **PROG-11** "All done" replaces the milestone once a period is clear.
 - **PROG-12** A period with nothing in it reads "Nothing due", with an empty bar and no percentage.
 - **PROG-13** The bars appear only once the tasks have loaded, so they never count an empty list.
-- **PROG-14** Each bar is announced as a progress bar with its caption as the spoken value.
+- **PROG-14** Each bar is announced as a progress bar, its spoken value being how many of all its tasks are
+  done, how many are left, and the count of each milestone.
 
 ## Deliberately not counted
 
@@ -63,5 +75,7 @@ separately, on the [Rewards](rewards.md) pages — where clearing a bar of its o
 ---
 
 **Where it lives:** `src/core/progress.ts` (the counting), `src/core/due.ts` (`isInPeriod`: what a
-list shows, which is what a bar counts of the tasks still to do), `src/app/components/ProgressPanel.tsx`.
-**Tested in:** `src/core/progress.test.ts`.
+list shows, which is what a bar counts of the tasks still to do), `src/core/todayBlocks.ts`
+(`summarizeBlocks`: the milestones), `src/app/components/ProgressPanel.tsx`.
+**Tested in:** `src/core/progress.test.ts`, `src/core/todayBlocks.test.ts`,
+`src/app/components/ProgressPanel.test.tsx`.

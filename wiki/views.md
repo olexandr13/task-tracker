@@ -78,7 +78,8 @@ on. So Today asks first for the few tasks that matter, and lets the rest wait.
   everywhere (TASK-17) — the overdue, then high, normal and low priority, then the order they were put
   in — and a drag stays inside the block (TASK-41). An overdue task's date is red (DUE-10) without a
   heading of its own. A block with nothing in it is not drawn, and the done stay under **Done**. Today
-  alone has blocks: Tomorrow, Week, Month and the lists are as they were.
+  alone has blocks: Tomorrow, Week, Month and the lists are as they were. The progress bars are divided
+  by the same three (PROG-18).
 - **LIST-29** **Nice to do** and **If there's energy left** fold away from their headings, which keep
   saying how many tasks are in them; **Must do** never folds. The last starts **folded**, so Today
   opens on what matters. What is folded is kept on this device (STORE-30). Going to a task in a folded

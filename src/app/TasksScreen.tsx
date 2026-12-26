@@ -1731,7 +1731,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                   <div className={`flex flex-col gap-5 ${RAIL_WIDTH}`}>
                     {on.progress && (
                       <aside aria-label={t({ en: 'Progress', uk: 'Прогрес' })}>
-                        {!isLoading && <ProgressPanel tasks={live} now={now} dimmed={dimChrome} />}
+                        {!isLoading && <ProgressPanel tasks={live} plan={todayPlan} now={now} dimmed={dimChrome} />}
                       </aside>
                     )}
 
