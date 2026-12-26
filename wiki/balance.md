@@ -154,6 +154,33 @@ Time that was never a task — an evening's reading — can be **logged straight
   is the **account's**, every device showing the same; categories made before there was an order keep
   the order they were made in.
 
+## Filtering the tasks
+
+- **BAL-22** Every page of tasks — Today, Tomorrow, Week, Month, Tasks, the Inbox, a list's, a tag's
+  and a goal's — and **Habits** has a **strip of the categories** over the tasks, under the add box: a
+  chip each, with the category's colour (BAL-6), in the order they are listed (BAL-20), then **Other**
+  for the tasks in no category (BAL-5). **Pressing a chip** shows only the tasks in it; pressing more
+  shows the tasks in **any** of them; pressing one again takes it off, and **Show all**, at the end
+  while something is chosen, takes them all off. A task in two categories (BAL-4) is under both. A
+  category with no tag bound has no chip, having no tasks to show, and with no such category there is
+  no strip. More chips than fit scroll sideways. The choice is **one for all these pages**, so going
+  from Today to Week keeps it, and it is not saved: opening or reloading the app shows every task. A
+  category deleted, or left with no tag, is let go of.
+- **BAL-23** The filter changes only **which tasks are listed**. The blocks, headings, order and
+  dragging are as without it, over the tasks shown, and so is Habits' count of today's (HAB-41). The progress bars, the counts beside lists and a goal's
+  progress still count every task. While it keeps something out, an empty list says there is nothing
+  in the chosen categories and how to see the rest, and the praise for everything done (TASK-50)
+  speaks only of those categories; the praise for what must be done (LIST-32) is held back, since
+  something that must be done may be among the hidden.
+- **BAL-24** A task **added** while one category is chosen, and that category has **one tag**, gets
+  the tag, so it goes where you are looking; the add sheet shows it, to be taken off. With several
+  categories or tags to pick from none is guessed. A task added that the filter would hide turns the
+  filter **off**, so it is seen.
+- **BAL-25** **Going to a task** from elsewhere — a reminder, a nudge, the running timer (TIME-20) —
+  turns the filter off when it hides the task. While **Procrastination mode** is on (JUST-1), Today has
+  no filter: the mode picks from all of it. A task whose tags are changed out of the chosen
+  categories leaves the list at once, as it leaves a tag's.
+
 ## Logged straight to a category
 
 - **BAL-14** Time that was not spent on a task can be **logged straight to a category**, with no task
@@ -209,10 +236,10 @@ Time that was never a task — an evening's reading — can be **logged straight
 ---
 
 **Where it lives:** `src/core/balance.ts` (categories, binding, following a tag renamed or deleted,
-their order, time logged straight to a category and changing it, the totals of time and of tasks completed, and
+their order, filtering tasks by them, time logged straight to a category and changing it, the totals of time and of tasks completed, and
 what is behind a piece), `src/core/timeLog.ts` (how long sessions are
 kept, and a session as logged), `src/app/useCategories.ts`, `src/app/components/BalancePage.tsx`,
-`src/app/components/PeriodChoice.tsx` (the period, shared with [Areas of life](areas.md)),
+`src/app/components/CategoryFilter.tsx` (the strip over the tasks), `src/app/components/PeriodChoice.tsx` (the period, shared with [Areas of life](areas.md)),
 `src/app/components/CategoryTimePicker.tsx` (logging straight to a category, and its timer),
 `src/app/useTaskTimer.ts`, `src/app/timerRun.ts` and `src/app/components/TimerControl.tsx` (the timer, shared with
 [Time goals](time-goals.md)) and
@@ -225,7 +252,7 @@ chart is divided into), `src/app/chartColors.ts` (the colours), `src/app/compone
 `src/app/components/SideNav.tsx`, `src/app/components/ReflectPage.tsx`, `src/app/useUndoToast.ts`;
 saving: [Storage](storage.md).
 **Tested in:** `src/core/balance.test.ts`, `src/core/timeLog.test.ts` (the history kept),
-`src/app/useCategories.test.ts`, `src/app/components/BalancePage.test.tsx`, `src/app/chartLabels.test.ts`,
+`src/app/useCategories.test.ts`, `src/app/components/BalancePage.test.tsx`, `src/app/components/CategoryFilter.test.tsx`, `src/app/chartLabels.test.ts`,
 `src/app/components/UndoToast.test.tsx`, `src/storage/categorySchema.test.ts`,
 `src/storage/localCategoryRepository.test.ts`, `src/app/components/ReflectPage.test.tsx`,
 `src/app/components/SideNav.test.tsx`, `src/app/components/BottomNav.test.tsx`, `src/app/view.test.ts`,

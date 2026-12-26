@@ -18,7 +18,8 @@ It is the task itself, read over time from the days it was done on (RPT-27).
   today (HAB-31) asked nothing of the day, and neither did one whose rule starts later (HAB-12), so
   neither is in the count — unless it was done anyway, which counts as done. An **inactive** habit
   (TASK-76) is in neither count, done or not, and its card is faded (TASK-78). While today asks nothing of
-  any habit the line is not there. A screen reader hears it as `3 of 7 habits done today`.
+  any habit the line is not there. A screen reader hears it as `3 of 7 habits done today`. With the cards
+  filtered by category (BAL-22), the count is of the habits shown.
 
 ## A habit's card
 

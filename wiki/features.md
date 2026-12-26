@@ -68,6 +68,8 @@ thing every account keeps.
     the tags spelled out under a title (TAG-12), and the suggestions that `#` offers in a
     description (TAG-8), where a `#` is only a character again, and the tags chosen for a block of
     Today, which ask nothing meanwhile (LIST-30).
+  - **Balance** — the strip of categories over the tasks, and any filter chosen on it (BAL-22): every
+    task is listed.
   - **Rewards** — the reward on a task's sheet, the add sheet and a row (its column too, an empty
     one on every row being a gap), the points spelled out on a row, and **Reward +1** on
     Procrastination's win card (JUST-9).

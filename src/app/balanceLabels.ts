@@ -133,3 +133,21 @@ export const CATEGORY_LIMIT = t({
 
 /** What the period is called in a sentence: `today`, `this week`, `this month`. */
 export const PERIOD_IN_A_SENTENCE: Record<Period, string> = { today: t({ en: 'today', uk: 'сьогодні' }), week: t({ en: 'this week', uk: 'цього тижня' }), month: t({ en: 'this month', uk: 'цього місяця' }) }
+
+/** What the strip of categories over the tasks is called, to a screen reader (BAL-22). */
+export const FILTER_LABEL = t({ en: 'Filter by category', uk: 'Фільтр за категорією' })
+
+/** The button that turns the whole filter off (BAL-22). */
+export const FILTER_CLEAR = t({ en: 'Show all', uk: 'Показати всі' })
+
+/** What a list says when the filter leaves nothing in it (BAL-23). */
+export const FILTER_EMPTY = t({
+  en: 'No tasks here in the categories you chose. Press “Show all” to see the rest.',
+  uk: 'Тут немає завдань у вибраних категоріях. Натисніть «Показати всі», щоб побачити решту.',
+})
+
+/** What a list says once every task the filter shows is done, the others being out of sight (BAL-23). */
+export const FILTER_ALL_DONE = t({
+  en: 'Everything here in the categories you chose is done. Great work!',
+  uk: 'Усе тут у вибраних категоріях виконано. Чудова робота!',
+})

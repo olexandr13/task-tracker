@@ -3,9 +3,10 @@ import { createList, moveToList, nestList } from './list'
 import { sortForDisplay, appendTask } from './order'
 import { setPriority } from './priority'
 import { addTag } from './tag'
-import { createTask, setDueDate, setDueTime, type Task } from './task'
+import { completeTask, createTask, setDueDate, setDueTime, type Task } from './task'
 import {
   DEFAULT_TODAY_RULES,
+  isMustCleared,
   removeRulesTag,
   renameRulesTag,
   rulesInPlay,
@@ -60,6 +61,31 @@ describe('todayBlockOf', () => {
     expect(blockOf(moveToList(due('report'), work.id), rules, lists)).toBe('must')
     expect(blockOf(moveToList(due('invoice'), client.id), rules, lists)).toBe('must')
     expect(blockOf(addTag(due('read'), 'someday'), rules, lists)).toBe('spare')
+  })
+})
+
+describe('isMustCleared', () => {
+  const cleared = (...tasks: Task[]) => isMustCleared(tasks, { rules: DEFAULT_TODAY_RULES, lists: [] }, NOW)
+  const done = (task: Task, at = NOW) => completeTask(task, at)
+
+  it('is so once only optional tasks are open and one was finished today (LIST-32)', () => {
+    expect(cleared(done(high), due('write'))).toBe(true)
+    expect(cleared(done(overdue), low)).toBe(true)
+    expect(cleared(done(due('read')), due('write'))).toBe(true)
+  })
+
+  it('is not while something that must be done is open (LIST-32)', () => {
+    expect(cleared(done(high), timed, due('write'))).toBe(false)
+  })
+
+  it('is not when nothing was finished today (LIST-32)', () => {
+    expect(cleared(due('write'), low)).toBe(false)
+    expect(cleared(done(high, new Date(2026, 8, 15, 18, 0)), due('write'))).toBe(false)
+  })
+
+  it('leaves a day with nothing open to the praise for all of it (TASK-50)', () => {
+    expect(cleared(done(high))).toBe(false)
+    expect(cleared()).toBe(false)
   })
 })
 

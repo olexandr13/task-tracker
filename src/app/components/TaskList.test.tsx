@@ -20,6 +20,7 @@ import {
 import { NO_TASK_ACTIONS } from '../../test/taskActions'
 import type { TaskActions } from '../taskActions'
 import { PHONE_QUERY } from '../usePhoneLayout'
+import { MUST_CLEARED } from '../todayLabels'
 import { TaskList, type ListHistory } from './TaskList'
 
 /* What a list says around its tasks. TASK ids refer to wiki/tasks.md, DUE ids to wiki/due-dates.md. */
@@ -588,7 +589,17 @@ describe('Today in blocks', () => {
   })
 
   /** Today with its tasks and what is folded held above it, as the screen holds them. */
-  function Today({ from, actions = {}, focusId = null }: { from: readonly Task[]; actions?: Partial<TaskActions>; focusId?: string | null }) {
+  function Today({
+    from,
+    actions = {},
+    focusId = null,
+    filtered = false,
+  }: {
+    from: readonly Task[]
+    actions?: Partial<TaskActions>
+    focusId?: string | null
+    filtered?: boolean
+  }) {
     const [tasks, setTasks] = useState(from)
     const [folded, setFolded] = useState<readonly TodayBlock[]>(['spare'])
     const plan: TodayPlan = { rules: DEFAULT_TODAY_RULES, lists: [] }
@@ -607,6 +618,7 @@ describe('Today in blocks', () => {
         blocks={{
           plan,
           folded,
+          filtered,
           onFoldChange: (block, fold) => {
             setFolded((current) => (fold ? [...current, block] : current.filter((other) => other !== block)))
           },
@@ -657,6 +669,37 @@ describe('Today in blocks', () => {
     render(<Today from={[due('call', { priority: 'high' })]} />)
 
     expect(screen.queryByRole('button', { name: /Must do/ })).toBeNull()
+  })
+
+  it('praises what must be done once it is, and all of it once nothing is open (LIST-32, TASK-50)', () => {
+    const call = completeTask(due('call', { priority: 'high' }), NOW)
+    render(<Today from={[call, due('write')]} />)
+    expect(screen.getByRole('status').textContent).toBe(MUST_CLEARED)
+    cleanup()
+
+    render(<Today from={[call, completeTask(due('write'), NOW)]} />)
+    expect(screen.getByRole('status').textContent).toBe(ALL_DONE)
+  })
+
+  it('says nothing with something that must be done open, or nothing done yet (LIST-32)', () => {
+    render(<Today from={[completeTask(due('write'), NOW), due('call', { priority: 'high' })]} />)
+    expect(screen.queryByRole('status')).toBeNull()
+    cleanup()
+
+    render(<Today from={[due('write')]} />)
+    expect(screen.queryByRole('status')).toBeNull()
+  })
+
+  it('does not praise what must be done while a filter hides some of Today (LIST-32, BAL-23)', () => {
+    render(<Today from={[completeTask(due('call', { priority: 'high' }), NOW), due('write')]} filtered />)
+    expect(screen.queryByRole('status')).toBeNull()
+  })
+
+  it('keeps the praise for what must be done out of Procrastination mode (LIST-32, JUST-5)', () => {
+    const write = due('write')
+    render(<Today from={[completeTask(due('call', { priority: 'high' }), NOW), write]} focusId={write.id} />)
+
+    expect(screen.queryByRole('status')).toBeNull()
   })
 
   it('shows every task with no headings while Procrastination mode is on (JUST-5)', () => {

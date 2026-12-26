@@ -20,6 +20,9 @@ requirements were written with, so older references to them still mean what they
   **Month**, done or not, whatever its day. It stays in Tasks, its list, its tags and its goal,
   faded (TASK-78), and making it active again brings it back into whichever of them its day says.
 
+- **LIST-33** The tasks of any view can be **filtered by the Balance categories**, from a strip of
+  chips above them — see [Balance](balance.md) (BAL-22 to BAL-25).
+
 ## Today
 
 - **LIST-2** A task still to do is in Today when it is **due today or overdue**. A day missed does
@@ -48,7 +51,8 @@ requirements were written with, so older references to them still mean what they
   into blocks (LIST-28) rather than under an **Overdue** heading (TASK-68), and it has the rail (UI-2),
   whose bars count every task rather than only today's.
 - **LIST-8** An empty Today greets a fresh day and says to add a task. Once everything in it
-  is done, it praises the day's work instead (TASK-50).
+  is done, it praises the day's work instead (TASK-50), and before that, once what must be done is
+  (LIST-32).
 - **LIST-9** Nothing moves at midnight. What is in Today follows from the day it is, so a page left
   open picks up the new day on its next render (PRIN-2).
 - **LIST-21** Today can enter **Procrastination mode** — one open task in focus, the rest faded —
@@ -91,6 +95,13 @@ on. So Today asks first for the few tasks that matter, and lets the rest wait.
   part of the page is gone and its rules are passed over, and both are back with it.
 - **LIST-31** A tag **renamed** on the Tags page (TAG-24) stays chosen under its new name, and one
   **deleted** there is taken off. A list deleted is simply no longer among those chosen.
+- **LIST-32** Once nothing in **Must do** is left open while other tasks still are, Today shows the
+  praise banner (TASK-50) above them, saying that everything you must do today is done and the rest
+  is optional: the block itself is gone by then, and only optional tasks would be left to look at.
+  It takes **at least one task finished today**, from any block, so a day that starts with nothing in
+  Must do is not praised before anything is done. It goes when a task that must be done turns up, and
+  gives way to the praise for the whole day once nothing is open. Procrastination mode leaves it out,
+  as it does the blocks (LIST-21).
 
 ## Tomorrow
 

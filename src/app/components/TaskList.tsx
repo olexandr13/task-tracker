@@ -3,6 +3,7 @@ import {
   doneWork,
   groupByCompletion,
   isComplete,
+  isMustCleared,
   isSpanHeld,
   pastCompletionsBySpan,
   sinksWhenDone,
@@ -22,7 +23,7 @@ import {
 } from '../../core'
 import { COMPLETION_SPAN_LABELS, DONE_LABEL, SPAN_EMPTY, SPAN_LOADING } from '../completionLabels'
 import { OVERDUE_LABEL } from '../dueLabels'
-import { TODAY_BLOCK_LABELS } from '../todayLabels'
+import { MUST_CLEARED, TODAY_BLOCK_LABELS } from '../todayLabels'
 import { CelebrateIcon } from './CelebrateIcon'
 import { ChevronIcon } from './ChevronIcon'
 import { PastCompletionRow } from './PastCompletionRow'
@@ -90,6 +91,11 @@ export interface TodayBlocks {
   readonly plan: TodayPlan
   readonly folded: readonly TodayBlock[]
   readonly onFoldChange: (block: TodayBlock, folded: boolean) => void
+  /**
+   * Whether a filter keeps some of Today's tasks out of the list (BAL-23): what
+   * must be done may be among them, so it is not praised as done.
+   */
+  readonly filtered?: boolean
 }
 
 interface TaskListProps {
@@ -197,6 +203,14 @@ export function TaskList({
    * follows it — and headings are a distraction the mode is there to remove.
    */
   const headRuns = focusId === null && !dimAll
+
+  /**
+   * The praise above the tasks: for all of them done (TASK-50), or on Today for
+   * what must be done (LIST-32) — whose block is gone by then, leaving only the
+   * optional work to look at. That one goes with the blocks in Procrastination mode.
+   */
+  const mustCleared = blocks !== null && blocks.filtered !== true && headRuns && isMustCleared(tasks, blocks.plan, now)
+  const praise = allDone ? allDoneMessage : mustCleared ? MUST_CLEARED : null
 
   /** A row. Those in the done run are not dragged at all: their place is when they were finished. */
   function row(task: Task, block: TodayBlock | null = null, hidden = false) {
@@ -380,13 +394,13 @@ export function TaskList({
 
   return (
     <>
-      {allDone && (
+      {praise !== null && (
         <div
           role="status"
           className="mb-3 flex items-center justify-center gap-2 rounded-xl border border-green-300/70 bg-green-50 px-4 py-3 dark:border-green-500/35 dark:bg-green-950/50"
         >
-          <CelebrateIcon className="size-5 text-amber-500 dark:text-amber-300" />
-          <p className="text-sm font-medium text-green-900 dark:text-green-100">{allDoneMessage}</p>
+          <CelebrateIcon className="size-5 shrink-0 text-amber-500 dark:text-amber-300" />
+          <p className="text-sm font-medium text-green-900 dark:text-green-100">{praise}</p>
         </div>
       )}
       <div className="flex flex-col gap-3">

@@ -11,6 +11,12 @@ export const TODAY_BLOCK_LABELS: Readonly<Record<TodayBlock, string>> = {
   spare: t({ en: 'If there’s energy left', uk: 'Якщо лишаться сили' }),
 }
 
+/** What Today says once nothing that must be done is left, with other tasks still open (LIST-32). */
+export const MUST_CLEARED = t({
+  en: 'Everything you must do today is done. Great work! The rest is optional.',
+  uk: 'Усе обов’язкове на сьогодні виконано. Чудова робота! Решта — за бажанням.',
+})
+
 export const MUST_INTRO = t({
   en: 'A task for today goes in this block if any of these is true of it.',
   uk: 'Завдання на сьогодні потрапляє в цей блок, якщо для нього виконується хоч одна з умов.',

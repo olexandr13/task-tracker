@@ -7,14 +7,17 @@ import {
   balanceShares,
   balanceTotals,
   bindTag,
+  chosenCategoryTags,
   completionsByDay,
   completionTotals,
   createCategory,
+  filterableCategories,
   findCategory,
   InvalidCategoryError,
   isCategoryName,
   isCategoryLimitReached,
   isCategoryNameTaken,
+  isInChosenCategories,
   logCategoryTime,
   MAX_CATEGORIES,
   MAX_CATEGORY_NAME_LENGTH,
@@ -28,6 +31,7 @@ import {
   renameTagInCategories,
   moveCategory,
   sortCategories,
+  standingChoices,
   unbindTag,
   type Category,
 } from './balance'
@@ -579,5 +583,42 @@ describe('balanceCompletions (BAL-19)', () => {
     expect(balanceCompletions([work], [errand, completeTask(task('report', ['job']), NOW)], null, 'today', NOW).map(({ task: made }) => made.title)).toEqual([
       'post office',
     ])
+  })
+})
+
+describe('filtering tasks by category', () => {
+  const work = category('Work', ['job'])
+  const rest = category('Rest', ['walk', 'chill'])
+  const bare = category('Chores')
+  const all = [work, rest, bare]
+
+  it('shows every task with nothing chosen (BAL-22)', () => {
+    expect(isInChosenCategories(task('Anything', []), all, [])).toBe(true)
+  })
+
+  it('shows a task in any of the chosen categories, whatever case its tag is in (BAL-22)', () => {
+    expect(isInChosenCategories(task('Report', ['Job']), all, [work.id])).toBe(true)
+    expect(isInChosenCategories(task('Report', ['job']), all, [rest.id])).toBe(false)
+    expect(isInChosenCategories(task('Report', ['job']), all, [rest.id, work.id])).toBe(true)
+    expect(isInChosenCategories(task('Walk to work', ['job', 'walk']), all, [rest.id])).toBe(true)
+  })
+
+  it('shows under Other the tasks in no category (BAL-22)', () => {
+    expect(isInChosenCategories(task('Loose', ['misc']), all, ['other'])).toBe(true)
+    expect(isInChosenCategories(task('Loose', []), all, [work.id])).toBe(false)
+    expect(isInChosenCategories(task('Report', ['job']), all, ['other'])).toBe(false)
+  })
+
+  it('offers only the categories with a tag, and lets go of a choice no longer offered (BAL-22)', () => {
+    expect(filterableCategories(all)).toEqual([work, rest])
+    expect(standingChoices(all, [work.id, bare.id, 'gone', 'other'])).toEqual([work.id, 'other'])
+    expect(standingChoices([bare], ['other'])).toEqual([])
+  })
+
+  it('tags a new task only where one category with one tag is chosen (BAL-24)', () => {
+    expect(chosenCategoryTags(all, [work.id])).toEqual(['job'])
+    expect(chosenCategoryTags(all, [rest.id])).toEqual([])
+    expect(chosenCategoryTags(all, [work.id, rest.id])).toEqual([])
+    expect(chosenCategoryTags(all, ['other'])).toEqual([])
   })
 })

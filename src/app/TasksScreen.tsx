@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   allTags,
   canSkipOccurrence,
+  chosenCategoryTags,
   countInboxOpen,
+  distinctTags,
   featuresOn,
   findCategory,
   findGoal,
@@ -16,12 +18,14 @@ import {
   groupByCompletion,
   habitTasks,
   isComplete,
+  isInChosenCategories,
   liveTasks,
   pinFocusedFirst,
   sameTag,
   secondsSpent,
   skipCost,
   sortForDisplay,
+  standingChoices,
   summarizeGoals,
   summarizeLists,
   summarizeTags,
@@ -32,6 +36,7 @@ import {
   type JournalEntry,
   type Note,
   type AreaId,
+  type CategoryChoice,
   type CategoryId,
   type GoalId,
   type HourSlot,
@@ -61,6 +66,7 @@ import { AddTaskSheet } from './components/AddTaskSheet'
 import { AssistantPage } from './components/AssistantPage'
 import { BalancePage } from './components/BalancePage'
 import { BottomNav } from './components/BottomNav'
+import { CategoryFilter } from './components/CategoryFilter'
 import { CheckInSettings } from './components/CheckInSettings'
 import { CheckInToast } from './components/CheckInToast'
 import { FolderIcon } from './components/FolderIcon'
@@ -193,7 +199,7 @@ import {
   type RevealPart,
   type View,
 } from './view'
-import { GO_TO_CATEGORY } from './balanceLabels'
+import { FILTER_ALL_DONE, FILTER_EMPTY, GO_TO_CATEGORY } from './balanceLabels'
 import { t } from './language'
 
 interface TasksScreenProps {
@@ -399,6 +405,11 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
   })
   // How the task views are shown: one set for all of them, kept on this device.
   const [viewOptions, setViewOptions] = useDeviceSetting(deviceStorage.viewOptions)
+  // The Balance categories the tasks are filtered by (BAL-22): one filter for every
+  // page of tasks, and none once the app is opened again, so tasks are never
+  // missing for a choice made days ago. It goes with Balance (FEAT-3).
+  const [chosenCategories, setChosenCategories] = useState<readonly CategoryChoice[]>([])
+  const categoryFilter = on.balance ? standingChoices(categories.categories, chosenCategories) : []
   // How the habits view is shown, set on Settings (HAB-23) and kept on this
   // device too, apart from the task views'.
   const [habitViewOptions, setHabitViewOptions] = useDeviceSetting(deviceStorage.habitViewOptions)
@@ -558,6 +569,8 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
     const shownOn = viewShowingTask(task, view, now, lists.lists)
     // Folded away with its block, the task would be gone to without being seen (LIST-29).
     if (shownOn === 'today' && !isComplete(task, now)) foldBlock(todayBlockOf(task, todayPlan, now), false)
+    // Filtered out, it would not be there to go to (BAL-25).
+    if (!isInChosenCategories(task, categories.categories, categoryFilter)) setChosenCategories([])
     setView(shownOn)
     setReveal({ taskId: task.id, part })
   }
@@ -633,7 +646,17 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
   // band keeps the order it was given. A repeating task is only done for its
   // current occurrence. A view dividing its done tasks by when they were
   // finished puts the most recent first, the order its headings come in.
-  const shown = isTaskView(view) ? live.filter((task) => showsTask(view, task, now, lists.lists)) : live
+  const inView = isTaskView(view) ? live.filter((task) => showsTask(view, task, now, lists.lists)) : live
+  // Procrastination as Today feels it: off, whatever the account says, while the
+  // modes are switched off (FEAT-9).
+  const focusPhase = procrastinationOn ? procrastination.phase : 'off'
+  // Procrastination mode picks from all of Today, so no filter is there to hide what it picked (BAL-25).
+  const filterOffered = on.balance && !(view === 'today' && focusPhase !== 'off')
+  const passesFilter = (task: Task) =>
+    !filterOffered || isInChosenCategories(task, categories.categories, categoryFilter)
+  const shown = isTaskView(view) ? inView.filter(passesFilter) : inView
+  // Whether the filter keeps anything out: what the list says of itself is then only about what it shows (BAL-23).
+  const isFiltered = shown.length < inView.length
   const spans = isTaskView(view) ? doneSpans(view) : null
   // The Inbox and a list keep their repeating tasks in place, done or not (TASK-80).
   const keepRepeats = isTaskView(view) && repeatsStay(view)
@@ -641,19 +664,17 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
     ? groupByCompletion(sortForDisplay(shown, now, null, keepRepeats), spans, now, keepRepeats).flatMap((group) => group.tasks)
     : sortForDisplay(shown, now, view === 'today' ? todayPlan : null)
   const todayBlocks: TodayBlocks | null =
-    view === 'today' ? { plan: todayPlan, folded: viewOptions.foldedBlocks, onFoldChange: foldBlock } : null
+    view === 'today' ? { plan: todayPlan, folded: viewOptions.foldedBlocks, onFoldChange: foldBlock, filtered: isFiltered } : null
 
   // Habits are the tasks themselves, in the order of the task list (HAB-2).
-  const habits = habitTasks(tasks)
+  const allHabits = habitTasks(tasks)
+  const habits = allHabits.filter(passesFilter)
   // What a drag can pick up on the page open, in the order it is drawn: the habit
   // cards on Habits, the rows anywhere else. Which side of a target a dropped one
   // lands on is read from this order (`dropOutcome`), and it is the place a screen
   // reader hears as one is carried, so it has to be the order on screen.
   const draggable = view === 'habits' ? habits : ordered
 
-  // Procrastination as Today feels it: off, whatever the account says, while the
-  // modes are switched off (FEAT-9).
-  const focusPhase = procrastinationOn ? procrastination.phase : 'off'
   // Focus dims every other row; a win keeps the finished task highlighted until Rest / next.
   const focusId = view === 'today' && focusPhase !== 'off' ? procrastination.taskId : null
   // A finished focused task would sink with done work; keep it above the dimmed rows.
@@ -1100,6 +1121,8 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
 
     if (time !== null && on.reminders) reminders.ask()
     addTask(title, repeat, day, time, taskTags, listId, { reward: rewards.newTaskReward, ...details })
+    // Out of the filter's sight, a task just added would look lost (BAL-24).
+    if (!isInChosenCategories({ tags: taskTags }, categories.categories, categoryFilter)) setChosenCategories([])
     return true
   }
 
@@ -1111,6 +1134,12 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
     setView(oneListView(made.id))
     return true
   }
+
+  // What a task added under the filter is tagged with (BAL-24).
+  const filterTags = filterOffered ? chosenCategoryTags(categories.categories, categoryFilter) : []
+  const categoryStrip = filterOffered && (
+    <CategoryFilter categories={categories.categories} chosen={categoryFilter} onChange={setChosenCategories} />
+  )
 
   // The pages with the add box also have the Plus floating in the corner (UI-54).
   const hasPlus = isTaskView(view) || view === 'habits'
@@ -1384,11 +1413,13 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                         onOpenSheet={() => { setAdding(true) }}
                         viewButton={phone ? null : <ViewOptionsMenu options={viewOptions} onChange={setViewOptions} />}
                         onAdd={(title, repeat, dueDate, dueTime) => {
-                          handleAddTask(title, repeat, dueDate, dueTime, newTaskTags(view), newTaskListId(view), {
+                          handleAddTask(title, repeat, dueDate, dueTime, [...newTaskTags(view), ...filterTags], newTaskListId(view), {
                             goalId: newTaskGoalId(view),
                           })
                         }}
                       />
+
+                      {categoryStrip}
 
                       {view === 'today' && focusPhase !== 'off' && (
                         <ProcrastinationPanel
@@ -1421,8 +1452,8 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                           foldedSpans={foldedSpans(view)}
                           history={history}
                           blocks={todayBlocks}
-                          emptyMessage={tasksNotLoaded ? TASKS_NOT_LOADED : emptyMessage(view, lists.lists, goals.goals)}
-                          allDoneMessage={allDoneMessage(view, lists.lists, goals.goals)}
+                          emptyMessage={tasksNotLoaded ? TASKS_NOT_LOADED : isFiltered ? FILTER_EMPTY : emptyMessage(view, lists.lists, goals.goals)}
+                          allDoneMessage={isFiltered ? FILTER_ALL_DONE : allDoneMessage(view, lists.lists, goals.goals)}
                           actions={taskActions}
                           timer={taskTimer}
                           reveal={reveal}
@@ -1652,12 +1683,15 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                         label={t({ en: 'Add habit', uk: 'Додати звичку' })}
                         onOpenSheet={() => { setAdding(true) }}
                         onAdd={(title, repeat, dueDate, dueTime) => {
-                          handleAddTask(title, repeat ?? { kind: 'daily' }, dueDate, dueTime, [], null)
+                          handleAddTask(title, repeat ?? { kind: 'daily' }, dueDate, dueTime, filterTags, null)
                         }}
                       />
 
+                      {categoryStrip}
+
                       <section aria-label={VIEW_LABELS.habits}>
                         <HabitList
+                          emptyMessage={habits.length < allHabits.length ? FILTER_EMPTY : undefined}
                           habits={habits}
                           now={now}
                           showDetails={habitViewOptions.showDetails}
@@ -1718,7 +1752,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
             label={view === 'habits' ? t({ en: 'Add habit', uk: 'Додати звичку' }) : t({ en: 'Add task', uk: 'Додати завдання' })}
             defaultDueDate={isTaskView(view) ? newTaskDueDay(view, now) : null}
             defaultRepeat={view === 'habits' ? { kind: 'daily' } : undefined}
-            defaultTags={isTaskView(view) ? newTaskTags(view) : []}
+            defaultTags={distinctTags([...(isTaskView(view) ? newTaskTags(view) : []), ...filterTags])}
             defaultListId={isTaskView(view) ? newTaskListId(view) : null}
             defaultGoalId={isTaskView(view) ? newTaskGoalId(view) : null}
             newTaskReward={rewards.newTaskReward}

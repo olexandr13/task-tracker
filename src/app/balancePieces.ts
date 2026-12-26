@@ -1,13 +1,23 @@
-import { categoryAges, MAX_CATEGORIES, type BalanceTotals, type CategoryId } from '../core'
+import { categoryAges, MAX_CATEGORIES, type BalanceTotals, type Category, type CategoryChoice, type CategoryId } from '../core'
 import { OTHER_LABEL } from './balanceLabels'
-import { chartColor, OTHER_COLOR } from './chartColors'
+import { chartColor, OTHER_COLOR, type ChartColor } from './chartColors'
 import { chartPieces, type ChartPiece } from './chartPieces'
 
 /** What a piece of a Balance chart stands for: a category, or Other (BAL-5). */
-export type PieceKey = CategoryId | 'other'
+export type PieceKey = CategoryChoice
 
 /** One piece of a Balance chart, as it is drawn and named (BAL-6). */
 export type BalancePiece = ChartPiece
+
+/**
+ * The colour each category wears wherever it is drawn (BAL-6): its place in the
+ * order they were made, so every category there is has to be given.
+ */
+export function categoryColors(categories: readonly Category[]): Map<CategoryId, ChartColor> {
+  return new Map(
+    [...categoryAges(categories)].map(([id, age]) => [id, age < MAX_CATEGORIES ? chartColor(age) : OTHER_COLOR]),
+  )
+}
 
 /**
  * The pieces of a period or a day that have anything in them — time, or tasks
@@ -18,19 +28,16 @@ export type BalancePiece = ChartPiece
  * (MAX_CATEGORIES), so none is ever reused.
  */
 export function balancePieces(totals: BalanceTotals): BalancePiece[] {
-  const ages = categoryAges(totals.categories.map(({ category }) => category))
+  const colors = categoryColors(totals.categories.map(({ category }) => category))
 
   return chartPieces(
     [
-      ...totals.categories.map(({ category, amount }) => {
-        const age = ages.get(category.id) ?? MAX_CATEGORIES
-        return {
-          key: category.id,
-          label: category.name,
-          amount,
-          color: age < MAX_CATEGORIES ? chartColor(age) : OTHER_COLOR,
-        }
-      }),
+      ...totals.categories.map(({ category, amount }) => ({
+        key: category.id,
+        label: category.name,
+        amount,
+        color: colors.get(category.id) ?? OTHER_COLOR,
+      })),
       { key: 'other', label: OTHER_LABEL, amount: totals.other, color: OTHER_COLOR },
     ],
     totals.total,

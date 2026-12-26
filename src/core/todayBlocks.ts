@@ -8,11 +8,12 @@
  * moves it by itself.
  */
 
+import { completionSpan } from './completed'
 import { isOverdue } from './due'
 import { isFeatureOn, type FeaturesOff } from './feature'
 import { isInListOrNested, type List, type ListId } from './list'
 import { hasTag, sameTag } from './tag'
-import type { Task } from './task'
+import { isComplete, type Task } from './task'
 
 export type TodayBlock = 'must' | 'nice' | 'spare'
 
@@ -72,6 +73,21 @@ export function todayBlockOf(task: Task, { rules, lists }: TodayPlan, now: Date 
     return 'must'
   }
   return (spare.lowPriority && task.priority === 'low') || comesFrom(spare) ? 'spare' : 'nice'
+}
+
+/**
+ * Whether the day's must-do work is over with other tasks still open, which
+ * Today praises (LIST-32). `tasks` are Today's own. Something has to have been
+ * finished today: a day that asked for nothing yet has nothing to praise, and
+ * nor has one whose only done task was ticked off ahead, on a day before.
+ */
+export function isMustCleared(tasks: readonly Task[], plan: TodayPlan, now: Date = new Date()): boolean {
+  const open = tasks.filter((task) => !isComplete(task, now))
+  return (
+    open.length > 0 &&
+    open.every((task) => todayBlockOf(task, plan, now) !== 'must') &&
+    tasks.some((task) => completionSpan(task, ['today'], now) === 'today')
+  )
 }
 
 /** The rules less those about a feature switched off, which are kept but ask nothing (FEAT-3). */

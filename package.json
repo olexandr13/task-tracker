@@ -1,7 +1,7 @@
 {
   "name": "task-tracker",
   "private": true,
-  "version": "0.205.1",
+  "version": "0.207.0",
   "type": "module",
   "scripts": {
     "dev": "vite",

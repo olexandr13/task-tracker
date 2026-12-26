@@ -361,10 +361,66 @@ function totalsOf(categories: readonly Category[], tally: Tally): BalanceTotals 
 }
 
 /** The categories one of the task's tags is bound to, in the order given. */
-function boundCategories(categories: readonly Category[], task: Task): Category[] {
+function boundCategories(categories: readonly Category[], task: Pick<Task, 'tags'>): Category[] {
   return categories.filter((category) =>
     category.tags.some((tag) => task.tags.some((carried) => sameTag(carried, tag))),
   )
+}
+
+/** What the tasks can be filtered by (BAL-22): a category, or Other for the tasks bound to none. */
+export type CategoryChoice = CategoryId | 'other'
+
+/**
+ * The categories worth filtering by: those bound to a tag, since one bound to
+ * none has no tasks to show. In the order given.
+ */
+export function filterableCategories(categories: readonly Category[]): Category[] {
+  return categories.filter((category) => category.tags.length > 0)
+}
+
+/**
+ * The choices that still stand for something. A category deleted or left with
+ * no tag — here or on another device — is let go of, and so is everything once
+ * there is no category to filter by, so no filter is ever on with nothing on
+ * screen to turn it off.
+ */
+export function standingChoices(
+  categories: readonly Category[],
+  chosen: readonly CategoryChoice[],
+): readonly CategoryChoice[] {
+  const offered = filterableCategories(categories)
+  if (offered.length === 0) return []
+  return chosen.filter((choice) => choice === 'other' || offered.some((category) => category.id === choice))
+}
+
+/**
+ * Whether a filter shows the task (BAL-22): it is in **any** of the chosen
+ * categories, or in none at all where Other is chosen. Nothing chosen shows
+ * every task.
+ */
+export function isInChosenCategories(
+  task: Pick<Task, 'tags'>,
+  categories: readonly Category[],
+  chosen: readonly CategoryChoice[],
+): boolean {
+  if (chosen.length === 0) return true
+  const bound = boundCategories(categories, task)
+  if (bound.length === 0) return chosen.includes('other')
+  return bound.some((category) => chosen.includes(category.id))
+}
+
+/**
+ * The tags a task added under a filter starts with (BAL-24): the tag of the one
+ * category chosen, where it has only one. With several to pick from, none is
+ * guessed.
+ */
+export function chosenCategoryTags(
+  categories: readonly Category[],
+  chosen: readonly CategoryChoice[],
+): readonly string[] {
+  if (chosen.length !== 1) return []
+  const tags = categories.find((category) => category.id === chosen[0])?.tags ?? []
+  return tags.length === 1 ? tags : []
 }
 
 /**

@@ -52,6 +52,8 @@ interface HabitListProps {
   knownTags: readonly string[]
   /** Every list there is, to offer when filing a habit. */
   lists: readonly List[]
+  /** What an empty page says, when it is not for want of habits: a filter hiding them all (BAL-23). */
+  emptyMessage?: string
   /** What a card can do to its habit. */
   actions: TaskActions
   /** Marks a day up to today done, or not done: what clicking a day in the grid asks for. */
@@ -118,6 +120,7 @@ export function HabitList({
   showDetails,
   knownTags,
   lists,
+  emptyMessage = t({ en: 'No habits yet. Give a task a daily repeat and it is tracked here.', uk: 'Звичок ще немає. Задайте завданню щоденний повтор, і воно відстежуватиметься тут.' }),
   actions,
   onSetDay,
   timer,
@@ -150,7 +153,7 @@ export function HabitList({
   if (habits.length === 0) {
     return (
       <p className="py-10 text-center text-neutral-400 dark:text-neutral-600">
-        {t({ en: 'No habits yet. Give a task a daily repeat and it is tracked here.', uk: 'Звичок ще немає. Задайте завданню щоденний повтор, і воно відстежуватиметься тут.' })}
+        {emptyMessage}
       </p>
     )
   }
@@ -255,7 +258,7 @@ function HabitCard({
   isOpen: boolean
   onToggleOpen: () => void
   revealed: RevealPart | null
-} & Omit<HabitListProps, 'habits' | 'showDetails' | 'reveal'>) {
+} & Omit<HabitListProps, 'habits' | 'showDetails' | 'reveal' | 'emptyMessage'>) {
   const done = isComplete(habit, now)
   const timeReady = !done && isTimeGoalReached(habit, now)
   // A habit's checklist comes back open with every occurrence (CHK-16), so its
