@@ -140,14 +140,11 @@ export const FILTER_LABEL = t({ en: 'Filter by category', uk: 'Фільтр за
 /** The button that turns the whole filter off (BAL-22). */
 export const FILTER_CLEAR = t({ en: 'Show all', uk: 'Показати всі' })
 
+/** Why a category in the strip is dimmed (BAL-26). */
+export const FILTER_NO_TASKS = t({ en: 'No tasks here', uk: 'Тут немає завдань' })
+
 /** What a list says when the filter leaves nothing in it (BAL-23). */
 export const FILTER_EMPTY = t({
   en: 'No tasks here in the categories you chose. Press “Show all” to see the rest.',
   uk: 'Тут немає завдань у вибраних категоріях. Натисніть «Показати всі», щоб побачити решту.',
-})
-
-/** What a list says once every task the filter shows is done, the others being out of sight (BAL-23). */
-export const FILTER_ALL_DONE = t({
-  en: 'Everything here in the categories you chose is done. Great work!',
-  uk: 'Усе тут у вибраних категоріях виконано. Чудова робота!',
 })

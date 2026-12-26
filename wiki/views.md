@@ -21,7 +21,7 @@ requirements were written with, so older references to them still mean what they
   faded (TASK-78), and making it active again brings it back into whichever of them its day says.
 
 - **LIST-33** The tasks of any view can be **filtered by the Balance categories**, from a strip of
-  chips above them — see [Balance](balance.md) (BAL-22 to BAL-25).
+  chips above them — see [Balance](balance.md) (BAL-22 to BAL-26).
 
 ## Today
 

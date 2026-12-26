@@ -149,8 +149,8 @@ interface TaskListProps {
   blocks?: TodayBlocks | null
   /** What an empty list says, pointing at the box above it. */
   emptyMessage: string
-  /** What the list says above its tasks once every one of them is done. */
-  allDoneMessage: string
+  /** What the list says above its tasks once every one of them is done; null while a filter hides some (BAL-23). */
+  allDoneMessage: string | null
   /** What a row can do to its task. */
   actions: TaskActions
   timer?: Pick<TaskTimer, 'clock' | 'start' | 'stop' | 'isRunningFor' | 'state'>

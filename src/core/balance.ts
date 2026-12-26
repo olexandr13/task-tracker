@@ -409,6 +409,20 @@ export function isInChosenCategories(
   return bound.some((category) => chosen.includes(category.id))
 }
 
+/** The choices that would show any of these tasks (BAL-26): the categories they are in, and Other where one is in none. */
+export function choicesWithTasks(
+  tasks: readonly Pick<Task, 'tags'>[],
+  categories: readonly Category[],
+): ReadonlySet<CategoryChoice> {
+  const held = new Set<CategoryChoice>()
+  for (const task of tasks) {
+    const bound = boundCategories(categories, task)
+    if (bound.length === 0) held.add('other')
+    for (const category of bound) held.add(category.id)
+  }
+  return held
+}
+
 /**
  * The tags a task added under a filter starts with (BAL-24): the tag of the one
  * category chosen, where it has only one. With several to pick from, none is

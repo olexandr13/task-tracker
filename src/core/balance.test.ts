@@ -31,6 +31,7 @@ import {
   renameTagInCategories,
   moveCategory,
   sortCategories,
+  choicesWithTasks,
   standingChoices,
   unbindTag,
   type Category,
@@ -613,6 +614,14 @@ describe('filtering tasks by category', () => {
     expect(filterableCategories(all)).toEqual([work, rest])
     expect(standingChoices(all, [work.id, bare.id, 'gone', 'other'])).toEqual([work.id, 'other'])
     expect(standingChoices([bare], ['other'])).toEqual([])
+  })
+
+  it('knows which choices have a task to show, Other for one in no category (BAL-26)', () => {
+    expect(choicesWithTasks([], all)).toEqual(new Set())
+    expect(choicesWithTasks([task('Report', ['Job'])], all)).toEqual(new Set([work.id]))
+    expect(choicesWithTasks([task('Walk to work', ['job', 'walk']), task('Loose', [])], all)).toEqual(
+      new Set([work.id, rest.id, 'other']),
+    )
   })
 
   it('tags a new task only where one category with one tag is chosen (BAL-24)', () => {

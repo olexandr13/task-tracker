@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   allTags,
   canSkipOccurrence,
+  choicesWithTasks,
   chosenCategoryTags,
   countInboxOpen,
   distinctTags,
@@ -199,7 +200,7 @@ import {
   type RevealPart,
   type View,
 } from './view'
-import { FILTER_ALL_DONE, FILTER_EMPTY, GO_TO_CATEGORY } from './balanceLabels'
+import { FILTER_EMPTY, GO_TO_CATEGORY } from './balanceLabels'
 import { t } from './language'
 
 interface TasksScreenProps {
@@ -655,7 +656,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
   const passesFilter = (task: Task) =>
     !filterOffered || isInChosenCategories(task, categories.categories, categoryFilter)
   const shown = isTaskView(view) ? inView.filter(passesFilter) : inView
-  // Whether the filter keeps anything out: what the list says of itself is then only about what it shows (BAL-23).
+  // Whether the filter keeps anything out: the list is then not praised as done, being only part of the page (BAL-23).
   const isFiltered = shown.length < inView.length
   const spans = isTaskView(view) ? doneSpans(view) : null
   // The Inbox and a list keep their repeating tasks in place, done or not (TASK-80).
@@ -1138,7 +1139,13 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
   // What a task added under the filter is tagged with (BAL-24).
   const filterTags = filterOffered ? chosenCategoryTags(categories.categories, categoryFilter) : []
   const categoryStrip = filterOffered && (
-    <CategoryFilter categories={categories.categories} chosen={categoryFilter} onChange={setChosenCategories} />
+    <CategoryFilter
+      categories={categories.categories}
+      chosen={categoryFilter}
+      // What the page would list with no filter; not known while the tasks could not be loaded.
+      withTasks={tasksNotLoaded ? null : choicesWithTasks(view === 'habits' ? allHabits : inView, categories.categories)}
+      onChange={setChosenCategories}
+    />
   )
 
   // The pages with the add box also have the Plus floating in the corner (UI-54).
@@ -1453,7 +1460,7 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                           history={history}
                           blocks={todayBlocks}
                           emptyMessage={tasksNotLoaded ? TASKS_NOT_LOADED : isFiltered ? FILTER_EMPTY : emptyMessage(view, lists.lists, goals.goals)}
-                          allDoneMessage={isFiltered ? FILTER_ALL_DONE : allDoneMessage(view, lists.lists, goals.goals)}
+                          allDoneMessage={isFiltered ? null : allDoneMessage(view, lists.lists, goals.goals)}
                           actions={taskActions}
                           timer={taskTimer}
                           reveal={reveal}

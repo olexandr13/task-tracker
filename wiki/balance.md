@@ -159,9 +159,11 @@ Time that was never a task — an evening's reading — can be **logged straight
 - **BAL-22** Every page of tasks — Today, Tomorrow, Week, Month, Tasks, the Inbox, a list's, a tag's
   and a goal's — and **Habits** has a **strip of the categories** over the tasks, under the add box: a
   chip each, with the category's colour (BAL-6), in the order they are listed (BAL-20), then **Other**
-  for the tasks in no category (BAL-5). **Pressing a chip** shows only the tasks in it; pressing more
-  shows the tasks in **any** of them; pressing one again takes it off, and **Show all**, at the end
-  while something is chosen, takes them all off. A task in two categories (BAL-4) is under both. A
+  for the tasks in no category (BAL-5). **Pressing a chip** shows only the tasks in it, in place of
+  any chosen before; pressing it again takes it off. With **Shift** or **Cmd/Ctrl** held, a press adds
+  a chip to those chosen or takes it off, and the tasks in **any** of them are shown; a plain press on
+  one of several leaves only that one. A phone, with no such keys, chooses one at a time. **Show all**,
+  at the end while something is chosen, takes them all off. A task in two categories (BAL-4) is under both. A
   category with no tag bound has no chip, having no tasks to show, and with no such category there is
   no strip. More chips than fit scroll sideways. The choice is **one for all these pages**, so going
   from Today to Week keeps it, and it is not saved: opening or reloading the app shows every task. A
@@ -169,9 +171,8 @@ Time that was never a task — an evening's reading — can be **logged straight
 - **BAL-23** The filter changes only **which tasks are listed**. The blocks, headings, order and
   dragging are as without it, over the tasks shown, and so is Habits' count of today's (HAB-41). The progress bars, the counts beside lists and a goal's
   progress still count every task. While it keeps something out, an empty list says there is nothing
-  in the chosen categories and how to see the rest, and the praise for everything done (TASK-50)
-  speaks only of those categories; the praise for what must be done (LIST-32) is held back, since
-  something that must be done may be among the hidden.
+  in the chosen categories and how to see the rest, and neither praise is shown — for everything done
+  (TASK-50) or for what must be done (LIST-32) — since tasks still to do may be among the hidden.
 - **BAL-24** A task **added** while one category is chosen, and that category has **one tag**, gets
   the tag, so it goes where you are looking; the add sheet shows it, to be taken off. With several
   categories or tags to pick from none is guessed. A task added that the filter would hide turns the
@@ -180,6 +181,10 @@ Time that was never a task — an evening's reading — can be **logged straight
   turns the filter off when it hides the task. While **Procrastination mode** is on (JUST-1), Today has
   no filter: the mode picks from all of it. A task whose tags are changed out of the chosen
   categories leaves the list at once, as it leaves a tag's.
+- **BAL-26** A category with **no tasks on the page open**, done ones counted, has its chip **dimmed**;
+  it can still be pressed, and pointing at it says `No tasks here`. **Other** with none is **left out**
+  of the strip. One that is chosen is neither dimmed nor left out, so it can be taken off. On Habits
+  it is the habits that are counted.
 
 ## Logged straight to a category
 

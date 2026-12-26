@@ -31,7 +31,7 @@ const ALL_DONE = 'Great work!'
 
 afterEach(cleanup)
 
-function setup(tasks: Task[], doneSpans: CompletionSpans | null = null, focusId: string | null = null, dimAll = false) {
+function setup(tasks: Task[], doneSpans: CompletionSpans | null = null, focusId: string | null = null, dimAll = false, allDoneMessage: string | null = ALL_DONE) {
   render(
     <TaskList
       actions={NO_TASK_ACTIONS}
@@ -43,7 +43,7 @@ function setup(tasks: Task[], doneSpans: CompletionSpans | null = null, focusId:
       knownTags={[]}
       lists={[]}
       emptyMessage={EMPTY}
-      allDoneMessage={ALL_DONE}
+      allDoneMessage={allDoneMessage}
     />,
   )
 }
@@ -62,6 +62,13 @@ describe('TaskList', () => {
     const praise = screen.getByRole('status')
     expect(within(praise).getByText(ALL_DONE)).toBeTruthy()
     expect(screen.queryByText(EMPTY)).toBeNull()
+  })
+
+  it('does not praise done tasks while a filter hides others (BAL-23)', () => {
+    setup([completeTask(createTask('read', null, NOW), NOW)], null, null, false, null)
+
+    expect(screen.getByText('read')).toBeTruthy()
+    expect(screen.queryByRole('status')).toBeNull()
   })
 
   it('says nothing while a task is still open (TASK-50)', () => {
