@@ -3,6 +3,7 @@ import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   CASE_DAILY_ID,
+  CASE_MUST_ID,
   CASE_TODAY_ID,
   CASE_WEEK_ID,
   caseQuarter,
@@ -10,7 +11,9 @@ import {
   createTask,
   dailyKeyTime,
   DEFAULT_CASES,
+  DEFAULT_TODAY_RULES,
   setDueDate,
+  setPriority,
   type CaseOpen,
   type CaseSettings,
   type RewardEntry,
@@ -26,6 +29,8 @@ import type { DailyCaseWatch } from './useCaseKey'
 const ACCOUNT = 'account-a'
 const WED_16 = new Date(2026, 8, 16, 9, 0)
 const THU_17 = new Date(2026, 8, 17, 9, 0)
+/** Today's blocks as an account starts with them. */
+const PLAN = { rules: DEFAULT_TODAY_RULES, lists: [] }
 
 afterEach(() => {
   cleanup()
@@ -44,9 +49,9 @@ function allowNotifications(): ReturnType<typeof vi.fn> {
   return NotificationMock
 }
 
-/** A task due today, done or not. */
+/** A task due today, done or not, of the block that earns no case of its own: it is Payday's alone. */
 function today(title: string, done = false): Task {
-  const task = setDueDate(createTask(title, null, WED_16), '2026-09-17')
+  const task = setPriority(setDueDate(createTask(title, null, WED_16), '2026-09-17'), 'low')
   return done ? completeTask(task, THU_17) : task
 }
 
@@ -76,7 +81,7 @@ function setUp({
   const saveEarning = vi.fn()
   const setCaseSettings = vi.fn()
   const ledger = { entries, cases: settings, saveEarning, setCaseSettings }
-  const { result } = renderHook(() => useCases(tasks, ledger, device.device, ACCOUNT, now, ready, watch))
+  const { result } = renderHook(() => useCases(tasks, PLAN, ledger, device.device, ACCOUNT, now, ready, watch))
   return { result, saveEarning, setCaseSettings, device }
 }
 
@@ -182,6 +187,24 @@ describe('opening it', () => {
       day: '2026-09-17',
       points: given?.points,
     })
+  })
+
+  it('opens the Must do case under its own name while the rest of the day is open (CHST-34)', () => {
+    const must = setPriority(today('pay rent', true), 'high')
+    const entries = [{ taskId: must.id, day: '2026-09-17', points: 9 }]
+    const { result, saveEarning } = setUp({ tasks: [must, setPriority(today('read'), 'normal')], entries })
+
+    let nice: CaseOpen | null = null
+    act(() => {
+      nice = result.current.open('nice')
+    })
+    expect(nice).toBeNull()
+
+    act(() => {
+      result.current.open('must')
+    })
+    // A block of one task pays exactly its points.
+    expect(saveEarning.mock.calls).toEqual([[{ taskId: CASE_MUST_ID, day: '2026-09-17', points: 9 }]])
   })
 
   it('refuses a second press before the write has come back, which would write over the first (CHST-4)', () => {

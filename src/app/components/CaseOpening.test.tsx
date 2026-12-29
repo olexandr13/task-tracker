@@ -88,7 +88,7 @@ describe('a case with no key behind it', () => {
     setup({ blocked: 'opened', openedPoints: 9, openedQuarter: 2, opening: null })
 
     expect(screen.getByText('Payday gave +9.')).toBeTruthy()
-    expect(screen.getByText('Payday and the Drop are open. Come back tomorrow.')).toBeTruthy()
+    expect(screen.getByText('Today’s cases are open. Come back tomorrow.')).toBeTruthy()
   })
 
   it('shakes where it was pressed and settles again', () => {

@@ -11,7 +11,7 @@ import {
   type Redemption,
   type RewardEntry,
 } from '../../core'
-import { describeCasesOffer } from '../caseLabels'
+import { describeCasesOffer, type CaseOffer } from '../caseLabels'
 import { describeAmount, describeMoney, describePoints } from '../rewardLabels'
 import { VIEW_LABELS } from '../view'
 import { BonusTiles } from './BonusTiles'
@@ -35,15 +35,15 @@ interface RewardsPageProps {
   /** The moment the totals are counted for: which day, week, month and year it is. */
   now: Date
   /**
-   * What a cleared day's key plays for, and where Cases stands (CHST-22);
+   * What the cases on offer can pay, and where Cases stands (CHST-22);
    * null while Cases is switched off on Settings (FEAT-3).
    */
   cases: {
-    readonly today: { readonly least: number; readonly most: number }
-    readonly daily: { readonly least: number; readonly most: number }
-    /** The Haul’s range on Monday, or null while that case is only planned (CHST-30). */
-    readonly share: { readonly least: number; readonly most: number } | null
+    /** The cases to name, each with what it can pay, in the order Cases shows them. */
+    readonly offers: readonly CaseOffer[]
+    /** Whether a case is ready to open. */
     readonly waiting: boolean
+    /** What today's cases gave between them, or null while none is open. */
     readonly gave: number | null
   } | null
   onOpenPrizes: () => void
@@ -148,13 +148,13 @@ export function RewardsPage({
           >
             <div className="flex min-w-0 flex-col gap-0.5">
               <p className="text-sm text-neutral-900 dark:text-neutral-100">
-                {cases.gave !== null
-                  ? t({ en: `Opened today, for ${describePoints(cases.gave)}.`, uk: `Відкрито сьогодні, отримано ${describePoints(cases.gave)}.` })
-                  : cases.waiting
-                    ? t({ en: 'A case is waiting.', uk: 'Кейс чекає.' })
-                    : t({ en: 'Finish everything in Today to earn a case.', uk: 'Виконайте все в «Сьогодні», щоб отримати кейс.' })}
+                {cases.waiting
+                  ? t({ en: 'A case is waiting.', uk: 'Кейс чекає.' })
+                  : cases.gave !== null
+                    ? t({ en: `Opened today, for ${describePoints(cases.gave)}.`, uk: `Відкрито сьогодні, отримано ${describePoints(cases.gave)}.` })
+                    : t({ en: 'Finish the tasks in Today to earn cases.', uk: 'Виконуйте завдання в «Сьогодні», щоб отримувати кейси.' })}
               </p>
-              <p className={note}>{describeCasesOffer(cases.today, cases.daily, cases.share)}</p>
+              <p className={note}>{describeCasesOffer(cases.offers)}</p>
             </div>
           </div>
         </section>

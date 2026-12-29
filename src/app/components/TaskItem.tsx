@@ -6,6 +6,7 @@ import {
   currentEntries,
   DEFAULT_PRIORITY,
   defaultReward,
+  distinctTags,
   dueDay,
   elapsedSeconds,
   goalOf,
@@ -358,11 +359,12 @@ export function TaskItem({
   const described = hasDescription(task)
   const tagged = tagsOn && hasTags(task)
   // Labels, not controls: a click on one is a click on the row. One line of them,
-  // each giving up room to the rest when there is not enough.
+  // each giving up room to the rest when there is not enough. In alphabetical order,
+  // so the same tags read the same on every row (TAG-12).
   const tags =
     detailed && tagged ? (
       <ul aria-label={t({ en: 'Tags', uk: 'Теги' })} className="flex min-w-0 gap-1 overflow-hidden">
-        {task.tags.map((tag) => (
+        {distinctTags(task.tags).map((tag) => (
           <li key={tag} className={`${chip} ${tagChipTone(tagColorOf(tagColors, tag), chipPlain)}`}>
             {tag}
           </li>

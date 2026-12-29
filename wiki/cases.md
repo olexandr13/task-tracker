@@ -1,9 +1,11 @@
 # Cases
 
-A cleared day earns **Payday**. Another case, the **Drop**, arrives once a day, at a random time.
-A third, the **Haul**, is ready on Monday and planned on every other day. The three pay different
+Finishing **Must do** earns a case, finishing **Nice to do** after it earns another, and clearing the
+whole day earns **Payday**. Another case, the **Drop**, arrives once a day, at a random time. The last,
+the **Haul**, is ready on Monday and planned on every other day. They pay different
 ranges (CHST-10). **Payday** pays any whole number from the points of the cheapest task finished
 today up to half of what today's tasks earned plus the tasks finished today without points. The
+**Must do** and **Nice to do** cases pay the same way, from the tasks of their own block alone. The
 **Drop** pays any whole number from 0 up to yesterday's average task plus every task finished
 yesterday. The **Haul** pays any whole number from the points of the cheapest task finished last
 week up to last week's average task plus every task finished last week. A task finished without
@@ -29,7 +31,18 @@ slowing to a crawl — are as much the feature as the points are.
   it earns the key; there is no number of tasks it has to reach. How much Payday then pays is what
   keeps a small day small (CHST-10): a day of one task pays exactly that task's points, with no
   gamble in it, and a bigger day is what opens the range up.
-- **CHST-4** It is **one a day**, however much more is finished after it. The ledger names what was
+- **CHST-34** Two of Today's blocks (LIST-28) earn a case of their own, so a day too long to clear still
+  pays for the part that mattered. The **Must do** case is ready once everything in **Must do** is done,
+  whatever else is open. The **Nice to do** case is ready once everything in **Nice to do** is done **and
+  Must do is too**: optional work is never paid ahead of what has to be done, as the bar does not count
+  it so (PROG-18). **If there's energy left** earns no case, and counts towards Payday alone, which still
+  asks for all of Today. A block with nothing in it has no case that day; with nothing in Must do, Nice
+  to do waits for itself only. A task is in the block it was in when it was finished (PROG-18). Each is
+  one a day (CHST-4) and, once opened, stays opened though its block fills again (CHST-5). On a day
+  whose tasks are all in one block, finishing them readies that block's case and Payday together.
+  Which task is in which block is the account's to say (LIST-30), so no case is ready until its rules
+  and its lists have arrived (CHST-20).
+- **CHST-4** Each case is **one a day**, however much more is finished after it. The ledger names what was
   earned by the task and the day together, and Cases is recorded under a name of its own, so the
   one record **is** the day's opening: two devices seeing the same one count it once.
 - **CHST-5** **Opened stays opened.** Anything that leaves Today unclear again — unticking a task,
@@ -48,7 +61,7 @@ slowing to a crawl — are as much the feature as the points are.
   grows with the day: every task finished before Payday is opened can raise what that case pays.
 - **CHST-8** Cases' own opening is **left out** of what any case is worked out from: it cannot
   be part of the sum it was drawn from, and the Today tile goes on to count it once it is open.
-- **CHST-9** Payday and the Haul are never asked to pay less than **1**; the Drop's least is **0**
+- **CHST-9** No case but the Drop is ever asked to pay less than **1**; the Drop's least is **0**
   (CHST-11). A case's most is never under its least. A day that earned nothing yet, or a previous
   week with no tasks, pays 1 rather than nothing; a yesterday with no tasks pays 0.
 - **CHST-10** Each case pays **any whole number from its least to its most, every one of them as
@@ -69,6 +82,9 @@ slowing to a crawl — are as much the feature as the points are.
   points**. A bonus is not counted (CHST-7). Where that most is less than the
   cheapest task — a day of one task is the usual one — the case pays **exactly** that task's
   points, so it never pays less than the cheapest task.
+  The **Must do** and **Nice to do** cases (CHST-34) run exactly as Payday does, over the tasks finished
+  today **in their own block** alone. So a task counts towards its block's case and Payday both. One
+  gone to the trash since is in no block, and counts towards Payday only.
   The **Drop**, the one that arrives at a random moment, runs from **0** up to **yesterday's
   average task plus the number of tasks finished yesterday**, with points and without. Yesterday
   with no tasks pays 0.
@@ -83,7 +99,7 @@ slowing to a crawl — are as much the feature as the points are.
   **Count unrewarded tasks**, *Each
   task done without points adds 1 to the most a case can pay.* It is **on** to begin with, which is
   how every case was worked out before there was a switch. **Off**, such a task adds nothing
-  anywhere: Payday runs up to half of what today's tasks earned and no further, and the Drop and
+  anywhere: Payday and the blocks' cases run up to half of what their tasks earned and no further, and the Drop and
   the Haul add one for each task **with points** only. The averages are of tasks with points either
   way, and the least a case pays does not change, so a day of tasks without points alone still
   gives Payday's 1 and an empty Drop. Every line that says how a case is worked out — under a
@@ -97,20 +113,22 @@ slowing to a crawl — are as much the feature as the points are.
 
 ## What a case holds
 
-- **CHST-11** **Payday and the Haul are never empty**: the least they give is 1 point. An app that
+- **CHST-11** **No case but the Drop is ever empty**: the least the others give is 1 point. An app that
   fights procrastination must not answer a cleared day, or a week of work, with nothing, however
   good a gamble that would make it. The **Drop** can be empty: its least is **0**. It is not earned
   by clearing anything, and a yesterday with nothing done is worth nothing. An empty Drop opens as
   any other, and writes *0* to the ledger: nothing gained has no sign.
-- **CHST-28** The page shows **three cases** until the day ends (CHST-30). The cards share their
+- **CHST-28** The page shows **up to five cases** until the day ends (CHST-30): **Must do**, **Nice to
+  do** and **Payday**, which tasks earn, then the **Drop** and the **Haul**, which arrive by themselves.
+  The cards share their
   rows, so the names stay level. A possible win sits inside a ready case, above the crate. While any
-  case is ready, every case keeps that band, so the crates stay level. The three sit in a row once there is room; on a narrow screen the Haul wraps
-  under the other two.
-  **Payday** is earned by finishing everything in Today, and the **Drop** arrives at a random
+  case is ready, every case keeps that band, so the crates stay level. They sit three to a row once there is room, and two to a row on a narrow screen.
+  A block's case is earned by finishing the block (CHST-34), **Payday** by finishing everything in Today,
+  and the **Drop** arrives at a random
   moment; each pays inside a range of its own (CHST-10). A ready case says that rule under it. While a case is planned and not yet
-  available — Today still has work left, the Drop's moment has not come, or the Haul is waiting for
+  available — there are tasks left to finish for it, the Drop's moment has not come, or the Haul is waiting for
   Monday — it is shown **half transparent**, its crate **grey**, and a **padlock** on the crate
-  says when it will be ready (CHST-31). A planned Payday says how many tasks are left. A planned
+  says when it will be ready (CHST-31). A planned case that is earned says how many tasks are left. A planned
   Drop carries a small **timer** on it, counting down in hours and minutes, until that moment
   arrives and the case is ready (CHST-29). A planned Haul carries a timer too, counting down to
   Monday (CHST-30). A case that has been opened stays until the end of the day, with its
@@ -119,7 +137,7 @@ slowing to a crawl — are as much the feature as the points are.
   rather than merely faint. Only a ready case has a line under its name; a planned or opened one
   has its name alone. When each case comes is said behind the **i** (CHST-22).
   The next day the opened case is gone, and the Haul is planned again until the following Monday. An
-  empty day plans no Payday. Pressing a ready case opens it. The big cabinet is not on
+  empty day plans no Payday, and an empty block no case. Pressing a ready case opens it. The big cabinet is not on
   the page until then: it appears for that opening, plays it, and leaves a moment after the show
   has finished (CHST-25). A case is not chosen
   first, and none is drawn with a frame around it.
@@ -127,7 +145,8 @@ slowing to a crawl — are as much the feature as the points are.
   crate itself. Its crate loses its colour and fades, so it reads as shut rather than merely faint
   beside a ready one, and across the dial sits a dark tag with a **padlock** and what will open it,
   which stays solid while the rest of the case is half transparent. **Payday** says how many tasks
-  are left: *3 tasks left*, *1 task left*. That is the tasks in Today still to be finished. It changes as tasks are
+  are left: *3 tasks left*, *1 task left*. That is the tasks in Today still to be finished. **Must do** says the same of its block, and **Nice to
+  do** of its own and Must do's together, being what stands between it and ready (CHST-34). It changes as tasks are
   ticked off and has no clock: Payday is earned, not waited for. The **Drop** reads *Arrives in
   2h 15m* (CHST-29) and the **Haul** *Arrives in 5d 16h* (CHST-30). Each is drawn light on dark
   whatever the theme (CHST-25). The moment a countdown runs out, the padlock goes with it. A case
@@ -138,7 +157,9 @@ slowing to a crawl — are as much the feature as the points are.
   out in gold, or *0–7 points* where the Drop can come up empty. Under a ready Payday and the Haul the
   rule is written out: *From the cheapest task today, up to half of today’s task points plus
   today’s tasks without points.* and *From the cheapest task last week, up to last week’s average task plus
-  last week’s tasks.* While tasks without points are not counted (CHST-32), Payday's reads *From
+  last week’s tasks.* Under a ready Must do it is *From
+  the cheapest Must do task today, up to half of today’s Must do points plus Must do tasks without
+  points.*, and Nice to do's says the same of its own. While tasks without points are not counted (CHST-32), Payday's reads *From
   the cheapest task today, up to half of today’s task points.*, and the Haul's ends *tasks with points.*
   Under a ready Drop is a nudge instead of its rule: *Earn more points today to get a bigger reward
   tomorrow.* A case that
@@ -276,7 +297,10 @@ slowing to a crawl — are as much the feature as the points are.
   the case's colour as its card on the page is (CHST-28), with the case's name at the top and,
   under it, **When**, **Min** and **Max** as small labels beside what each one is. The ÷ and + in
   a rule are drawn heavier than the words between them, so the sum reads at a glance. This is the
-  one place that says when a case comes: the cards on the page do not (CHST-28). Payday's When is
+  one place that says when a case comes: the cards on the page do not (CHST-28). Must do's When is
+  *Finish everything in Must do to get this case.* and Nice to do's *Finish everything in Must do and Nice
+  to do to get this case.*, the blocks' names set in bold; their Min and Max are Payday's, of *Must do*
+  or *Nice to do* tasks. Payday's When is
   *Finish everything in Today to get this case.*, with **Today** set in bold; the Drop's *Arrives
   once a day, at a random time.*; the Haul's *Arrives every Monday, from last week’s work.* Payday's Min is *Cheapest
   task finished today (only tasks with reward count)* and its Max *Half of today’s task points
@@ -287,7 +311,7 @@ slowing to a crawl — are as much the feature as the points are.
   Max says which tasks it takes**, so an average of the tasks with points is never read as a count
   of every task; nothing is set under it. While tasks without points are not counted (CHST-32), Payday's Max is *Half of today’s task
   points (bonuses don’t count)*, and the Drop's and the Haul's count reads *number of tasks done
-  yesterday (only tasks with reward count)*, of *last week* for the Haul, in place of *all*. Nothing follows the three cases. The page itself holds the cases (CHST-28), what each can give while a key is waiting
+  yesterday (only tasks with reward count)*, of *last week* for the Haul, in place of *all*. Nothing follows the cases. The page itself holds the cases (CHST-28), what each can give while a key is waiting
   (CHST-26), the cabinet once a case is opened, what today's cases gave (CHST-33), and, while
   practice mode is on, how the practice run is going (CHST-21); whether tasks without
   points count (CHST-32) is switched on Settings, as is practice mode where a build offers it. While a key is
@@ -298,7 +322,7 @@ slowing to a crawl — are as much the feature as the points are.
 - **CHST-33** Under the cases, the page says **what each case opened today gave**, in a list
   headed **Opened today**: a row for each, its name and what it gave as the ledger spells it —
   *Payday +14*, *Drop 0* — banded down its side in the case's colour as its card is (CHST-28).
-  The rows go in the cases' own order, Payday, the Drop, then the Haul: the ledger keeps which case
+  The rows go in the cases' own order (CHST-28): the ledger keeps which case
   gave how much, not when (RWD-44). It is **today's only** — every day's is on History (RWD-38),
   which is where a row is deleted; here there is nothing to press. With nothing opened yet today
   there is no list. What an opening gives is written the moment its case is pressed (CHST-16),
@@ -334,13 +358,13 @@ slowing to a crawl — are as much the feature as the points are.
   (STORE-49). Whether it counts tasks without
   points (CHST-32) is the account's (STORE-48) — how someone wants to be paid travels with them — but the room you are
   in is not, and the ledger says what
-  Payday, the Drop or the Haul gave without saying which colour it gave it in, that being the show rather than the
+  each case gave without saying which colour it gave it in, that being the show rather than the
   record.
 
 ---
 
 **Where it lives:** `src/core/cases.ts` (what an opening draws, each case’s range, which quarter of it an
-amount is, whether a key is waiting, and what today's cases gave), `src/core/caseKind.ts` (how a range is spread), `src/app/useCases.ts` (Cases as its page reads it, and
+amount is, whether a key is waiting, and what today's cases gave), `src/core/caseKind.ts` (how a range is spread), `src/core/todayBlocks.ts` (which block a task is in), `src/app/useCases.ts` (Cases as its page reads it, and
 the one way to open it), `src/app/useCaseKey.ts` (watching for the Drop's moment), `src/app/components/KeyTimer.tsx` (the countdown on it, and on the Haul), `src/app/components/CaseLock.tsx` and `LockIcon.tsx` (the padlock on a case still on its way), `src/app/components/CasesPage.tsx` (the page, and what today's cases gave), `src/app/components/CaseCards.tsx` (the cases),
 `src/app/components/CaseOpening.tsx` (the opening), `src/app/components/CaseArt.tsx` (the crate),
 `src/app/components/CaseReel.tsx` (the screen, the reel, the cards and the card once it is out),

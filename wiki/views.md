@@ -79,7 +79,7 @@ on. So Today asks first for the few tasks that matter, and lets the rest wait.
   in — and a drag stays inside the block (TASK-41). An overdue task's date is red (DUE-10) without a
   heading of its own. A block with nothing in it is not drawn, and the done stay under **Done**. Today
   alone has blocks: Tomorrow, Week, Month and the lists are as they were. The progress bars are divided
-  by the same three (PROG-18).
+  by the same three (PROG-18), and finishing Must do, then Nice to do, earns a case each (CHST-34).
 - **LIST-29** **Nice to do** and **If there's energy left** fold away from their headings, which keep
   saying how many tasks are in them; **Must do** never folds. The last starts **folded**, so Today
   opens on what matters. What is folded is kept on this device (STORE-30). Going to a task in a folded
@@ -89,8 +89,8 @@ on. So Today asks first for the few tasks that matter, and lets the rest wait.
   do there is a switch for each of **It is overdue**, **It has a high priority** and **It is set for a
   certain hour**, all on to begin with, and for If there's energy left one for **It has a low
   priority**, on as well. Both have the **lists** and the **tags** whose tasks go there, none to begin
-  with, each picked from a panel and taken off with its ×. A list takes in the lists inside it
-  (LST-41). One true condition is enough. A list or a tag is in one block at most: choosing it for one
+  with, each picked from a panel and taken off with its ×, the tags in
+  alphabetical order. A list takes in the lists inside it (LST-41). One true condition is enough. A list or a tag is in one block at most: choosing it for one
   takes it from the other. Nice to do has nothing to set, taking whatever is left. The rules are the
   account's, the same on every device (STORE-74). With **Lists** or **Tags** switched off (FEAT-3) its
   part of the page is gone and its rules are passed over, and both are back with it.

@@ -7,7 +7,6 @@ import {
   SOURCE_LABEL,
 } from '../caseLabels'
 import { CASE_STRIPE } from '../caseTones'
-import { t } from '../language'
 
 /** The arithmetic in a rule, set apart from the words between it. */
 const OPERATOR = /(÷ \d+|\+)/
@@ -37,7 +36,7 @@ export function CaseRules({ countUnpaid }: { countUnpaid: boolean }) {
           <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">{SOURCE_LABEL[rule.source]}</h3>
           <dl className="mt-2 grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-2">
             <dt className={label}>{CASES_RULE_WHEN}</dt>
-            <dd>{emphasizeToday(rule.when)}</dd>
+            <dd>{emphasize(rule.when, rule.names)}</dd>
             <dt className={label}>{CASES_RULE_MIN}</dt>
             <dd>{formula(rule.min)}</dd>
             <dt className={label}>{CASES_RULE_MAX}</dt>
@@ -62,16 +61,16 @@ function formula(text: string): ReactNode[] {
   )
 }
 
-/** Sets the list name apart where a line names it, so it reads as the list. */
-function emphasizeToday(text: string): ReactNode {
-  const name = t({ en: 'Today', uk: 'Сьогодні' })
-  const at = text.indexOf(name)
-  if (at < 0) return text
-  return (
-    <>
-      {text.slice(0, at)}
-      <strong className="font-semibold text-neutral-800 dark:text-neutral-100">{name}</strong>
-      {text.slice(at + name.length)}
-    </>
+/** Sets apart the names of a list or a block in a line, so they read as names. */
+function emphasize(text: string, names: readonly string[]): ReactNode[] {
+  if (names.length === 0) return [text]
+  return text.split(new RegExp(`(${names.join('|')})`)).map((part, index) =>
+    index % 2 === 1 ? (
+      <strong key={index} className="font-semibold text-neutral-800 dark:text-neutral-100">
+        {part}
+      </strong>
+    ) : (
+      part
+    ),
   )
 }

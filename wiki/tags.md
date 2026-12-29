@@ -51,7 +51,9 @@ it is deleted, whether or not a task carries it.
 - **TAG-12** A task's tags are **not on its line**: they show as **small labels on its line of
   details** (UI-27), under the title and starting where it does — so on the woken row, or on every
   row with Show task details on (UI-42), and never on a resting row otherwise. On a phone they are
-  on that line only with Show task details on, first on it (UI-42). On a wide screen they keep to one
+  on that line only with Show task details on, first on it (UI-42). They are in **alphabetical
+  order**, whatever order they were put on in, so the same tags read the same on every row; the tag
+  button names them in that order too. On a wide screen they keep to one
   line, each giving up room when there is not enough, and give up room to a repeat rule running
   left under the title (UI-27). They are labels, not controls: a click on one is a click on the
   row (UI-28).

@@ -1,6 +1,8 @@
 import {
   bonusPeriod,
   CASE_DAILY_ID,
+  CASE_MUST_ID,
+  CASE_NICE_ID,
   CASE_TODAY_ID,
   CASE_WEEK_ID,
   isSkipPenalty,
@@ -62,6 +64,12 @@ export const BONUS_EARNED_TAGS: Record<Period, string> = {
 export const NEW_TASK_REWARD_HINT =
   t({ en: 'Every task you add starts with these points. You can still change them on the task. Tasks you already have keep theirs.', uk: 'Кожне нове завдання починається з цими балами. Їх можна змінити на самому завданні. Наявні завдання зберігають свої.' })
 
+/** The Must do case, where a task's title would be: called a case, so it is not read as a task (RWD-44). */
+export const CASE_MUST_TITLE = t({ en: 'Must do case', uk: 'Кейс «Обов’язкові»' })
+
+/** The Nice to do case, where a task's title would be (RWD-44). */
+export const CASE_NICE_TITLE = t({ en: 'Nice to do case', uk: 'Кейс «Гарно зробити»' })
+
 /** What an opened case reads as, where a task's title would be (RWD-44). */
 export const CASE_TODAY_TITLE = t({ en: 'Payday', uk: 'Зарплата' })
 
@@ -78,6 +86,8 @@ export const CASE_WEEK_TITLE = t({ en: 'Haul', uk: 'Улов' })
 export function describeEarningTitle(taskId: TaskId, taskTitles: ReadonlyMap<TaskId, string>): string {
   const period = bonusPeriod(taskId)
   if (period !== null) return BONUS_TITLES[period]
+  if (taskId === CASE_MUST_ID) return CASE_MUST_TITLE
+  if (taskId === CASE_NICE_ID) return CASE_NICE_TITLE
   if (taskId === CASE_TODAY_ID) return CASE_TODAY_TITLE
   if (taskId === CASE_DAILY_ID) return CASE_DAILY_TITLE
   if (taskId === CASE_WEEK_ID) return CASE_WEEK_TITLE

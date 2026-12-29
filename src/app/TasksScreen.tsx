@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   allTags,
+  CASE_SOURCES,
   canSkipOccurrence,
   choicesWithTasks,
   chosenCategoryTags,
@@ -479,14 +480,24 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
     storageProblem.report,
     { onOpen: openActivityLog },
   )
-  // Cases a cleared day earns the key to (CHST-2). Every live task, since
-  // "everything in Today" is asked of the whole set the way the bars ask it;
+  // Cases that finishing Today, a block at a time, earns the keys to (CHST-2,
+  // CHST-34). Every live task, since "everything in Today" is asked of the whole
+  // set the way the bars ask it, divided by the account's own rules — so nothing
+  // is ready before those are in, or a case could open by the app's own rules;
   // what it asks and plays for is the account's (CHST-7), and the noise, the
   // last opening are this device's (CHST-24). The Drop's moment is the
   // account's own (CHST-29).
-  const cases = useCases(live, rewards, deviceStorage.cases, account.id, now, !rewards.isLoading && !isLoading, {
+  const casesReady = !rewards.isLoading && !isLoading && !todayRules.isLoading && !lists.isLoading
+  const cases = useCases(live, todayPlan, rewards, deviceStorage.cases, account.id, now, casesReady, {
     watching: on.cases,
   })
+  // What Rewards names (RWD-20): Payday and the Drop always, a block's case on a
+  // day that has one, the Haul on its Monday.
+  const caseOffers = CASE_SOURCES.filter((source) => {
+    const slot = cases.slots.find((each) => each.source === source)
+    if (source === 'week') return slot !== undefined && slot.state !== 'waiting'
+    return slot !== undefined || source === 'today' || source === 'daily'
+  }).map((source) => ({ source, span: cases.spans[source] }))
   // Cases practice, switched on Settings where the build offers it, and played
   // on Cases' page (CHST-21). Kept nowhere, so it is off whenever the app is opened.
   const [casesPractice, setCasesPractice] = useState(false)
@@ -1380,13 +1391,12 @@ export function TasksScreen({ account, onSignOut, theme, onThemeChange }: TasksS
                           cases={
                             on.cases
                               ? {
-                                  today: cases.spans.today,
-                                  daily: cases.spans.daily,
-                                  share: cases.slots.some((slot) => slot.source === 'week' && slot.state !== 'waiting')
-                                    ? cases.spans.week
-                                    : null,
+                                  offers: caseOffers,
                                   waiting: cases.blocked === null,
-                                  gave: cases.opened?.points ?? null,
+                                  gave:
+                                    cases.openings.length === 0
+                                      ? null
+                                      : cases.openings.reduce((sum, { points }) => sum + points, 0),
                                 }
                               : null
                           }

@@ -61,7 +61,7 @@ function casesFor(over: Partial<CasesState> = {}): CasesState {
     isLoading: false,
     settings: DEFAULT_CASES,
     jackpot,
-    spans: { today: span(jackpot), daily: span(jackpot), week: span(jackpot) },
+    spans: { must: span(jackpot), nice: span(jackpot), today: span(jackpot), daily: span(jackpot), week: span(jackpot) },
     blocked,
     opened: null,
     openings: [],
@@ -137,6 +137,12 @@ describe('what the page says', () => {
     // A card for each case: when it comes beside "When", its least and most beside "Min" and "Max".
     // Each part says which tasks it takes: the cheapest and the average only those with points,
     // the count all tasks (CHST-10).
+    expect(rule(sheet, 'Must do')).toEqual([
+      'When: Finish everything in Must do to get this case.',
+      'Min: Cheapest Must do task finished today (only tasks with reward count)',
+      'Max: Half of today’s Must do task points (bonuses don’t count) + number of Must do tasks done today (only tasks without reward)',
+    ])
+    expect(rule(sheet, 'Nice to do')[0]).toBe('When: Finish everything in Must do and Nice to do to get this case.')
     expect(rule(sheet, 'Payday')).toEqual([
       'When: Finish everything in Today to get this case.',
       'Min: Cheapest task finished today (only tasks with reward count)',
@@ -154,8 +160,8 @@ describe('what the page says', () => {
     ])
     // Nothing is set under a Max: what it takes is said in the Max itself.
     expect(within(sheet).getAllByRole('definition').every((value) => value.querySelector('dl') === null)).toBe(true)
-    // Nothing follows the three cases: which tasks a Max takes is said in that case's own card.
-    expect(within(sheet).getAllByRole('region').map((card) => card.getAttribute('aria-label'))).toEqual(['Payday', 'Drop', 'Haul'])
+    // Nothing follows the cases: which tasks a Max takes is said in that case's own card.
+    expect(within(sheet).getAllByRole('region').map((card) => card.getAttribute('aria-label'))).toEqual(['Must do', 'Nice to do', 'Payday', 'Drop', 'Haul'])
     expect(within(sheet).queryByText(/The average counts/)).toBeNull()
     const payday = within(sheet).getByRole('region', { name: 'Payday' })
     expect(within(payday).getByText('Today', { selector: 'strong' }).className).toContain('font-semibold')
@@ -193,6 +199,8 @@ describe('what the page says', () => {
     setup({
       jackpot: 40,
       spans: {
+        must: { least: 1, most: 1 },
+        nice: { least: 1, most: 1 },
         today: { least: 4, most: 20 },
         daily: { least: 1, most: 7 },
         week: { least: 3, most: 8 },
@@ -266,6 +274,25 @@ describe('what the page says', () => {
 
     setup({ slots: [{ source: 'today', state: 'waiting', at: null, tasksLeft: 1 }] })
     expect(caseText('Payday')).toContain('1 task left')
+  })
+
+  it('has a case for Must do and one for Nice to do, each saying what is left or where its win comes from (CHST-34)', async () => {
+    const { user, open } = setup({
+      slots: [
+        { source: 'must', state: 'ready', at: null },
+        { source: 'nice', state: 'waiting', at: null, tasksLeft: 3 },
+        { source: 'today', state: 'waiting', at: null, tasksLeft: 5 },
+      ],
+    })
+
+    expect(caseText('Must do')).toContain(
+      'From the cheapest Must do task today, up to half of today’s Must do points plus Must do tasks without points.',
+    )
+    expect(caseText('Nice to do')).toContain('3 tasks left')
+    expect(caseText('Payday')).toContain('5 tasks left')
+
+    await user.click(screen.getByRole('button', { name: /^Open the Must do case/ }))
+    expect(open).toHaveBeenCalledWith('must')
   })
 
   it('keeps the cabinet off the page until a case is opened (CHST-13)', () => {
@@ -621,7 +648,7 @@ describe('how the points read', () => {
   it('shows every case ready in practice, even while the day is not clear (CHST-21, CHST-26)', () => {
     setup({ blocked: 'unclear', jackpot: 25 }, { practising: true })
 
-    expect(screen.getAllByText('Possible win')).toHaveLength(3)
+    expect(screen.getAllByText('Possible win')).toHaveLength(5)
     expect(screen.getByRole('button', { name: /Open the Haul case/ })).toBeTruthy()
     expect(screen.queryByRole('timer')).toBeNull()
   })
@@ -655,6 +682,8 @@ describe('how the points read', () => {
         { source: 'week', state: 'ready', at: null },
       ],
       spans: {
+        must: { least: 1, most: 1 },
+        nice: { least: 1, most: 1 },
         today: { least: 1, most: 1 },
         daily: { least: 1, most: 1 },
         week: { least: 3, most: 8 },

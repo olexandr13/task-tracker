@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import {
   CASE_FOR_SOURCE,
   CASE_QUARTERS,
+  CASE_SOURCES,
   caseQuarter,
   oddsForSpan,
   openCase,
@@ -138,22 +139,19 @@ export function CasesPage({ cases, practising, onPractisingChange }: CasesPagePr
 
   const practiceFor = Math.max(1, Math.round(Number(practiceJackpot) || cases.jackpot))
   const practiceRange = oddsForSpan({ least: 1, most: practiceFor })
-  const ranges: Readonly<Record<CaseSource, CaseOdds>> = practising
-    ? { today: practiceRange, daily: practiceRange, week: practiceRange }
-    : {
-        today: oddsForSpan(cases.spans.today),
-        daily: oddsForSpan(cases.spans.daily),
-        week: oddsForSpan(cases.spans.week),
-      }
+  const rangeOf = (source: CaseSource): CaseOdds => (practising ? practiceRange : oddsForSpan(cases.spans[source]))
+  const ranges: Readonly<Record<CaseSource, CaseOdds>> = {
+    must: rangeOf('must'),
+    nice: rangeOf('nice'),
+    today: rangeOf('today'),
+    daily: rangeOf('daily'),
+    week: rangeOf('week'),
+  }
   // Practice spends nothing, so every case is ready to try, the Haul included,
   // without waiting for Monday. Otherwise the day shows the cases it holds,
   // including one already opened and the Haul while it is only planned.
   const slots: readonly CaseSlot[] = practising
-    ? [
-        { source: 'today', state: 'ready', at: null },
-        { source: 'daily', state: 'ready', at: null },
-        { source: 'week', state: 'ready', at: null },
-      ]
+    ? CASE_SOURCES.map((source) => ({ source, state: 'ready', at: null }))
     : cases.slots
   // An opening is in the ledger from the press (CHST-16), so its row waits for
   // the reel to stop rather than saying first what the show is about to.

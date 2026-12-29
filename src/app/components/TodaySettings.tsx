@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import {
+  distinctTags,
   sameTag,
   setBlockList,
   setBlockTag,
@@ -171,7 +172,7 @@ function BlockSources({
           }
           empty={t({ en: 'No tags chosen', uk: 'Тегів не вибрано' })}
         >
-          {tags.map((tag) => (
+          {distinctTags(tags).map((tag) => (
             <Chip
               key={tag}
               name={`#${tag}`}

@@ -66,6 +66,8 @@ export const CASE_UNKNOWN_TONE: CaseTone = {
  * CHST-28).
  */
 export const CASE_STRIPE: Record<CaseSource, string> = {
+  must: 'bg-red-400',
+  nice: 'bg-emerald-400',
   today: 'bg-amber-400',
   daily: 'bg-fuchsia-400',
   week: 'bg-sky-400',

@@ -14,6 +14,7 @@ import {
   type Prize,
   type RewardEntry,
 } from '../../core'
+import type { CaseOffer } from '../caseLabels'
 import { RewardsPage } from './RewardsPage'
 
 /* How the points stand. RWD ids refer to wiki/rewards.md. */
@@ -36,9 +37,10 @@ function setup({
   bonuses = NO_BONUSES as PeriodBonuses,
   pointValue = null as PointValue | null,
   cases = {
-    today: { least: 1, most: 20 },
-    daily: { least: 1, most: 20 },
-    share: null as { least: number; most: number } | null,
+    offers: [
+      { source: 'today', span: { least: 1, most: 20 } },
+      { source: 'daily', span: { least: 1, most: 20 } },
+    ] as readonly CaseOffer[],
     waiting: false,
     gave: null as number | null,
   },
@@ -146,7 +148,7 @@ describe('what the balance reaches (RWD-37, RWD-40)', () => {
 
 describe('Cases', () => {
   it('says a key is waiting, and what it plays for (CHST-22)', () => {
-    setup({ cases: { today: { least: 4, most: 18 }, daily: { least: 1, most: 6 }, share: null, waiting: true, gave: null } })
+    setup({ cases: { offers: [{ source: 'today', span: { least: 4, most: 18 } }, { source: 'daily', span: { least: 1, most: 6 } }], waiting: true, gave: null } })
 
     expect(screen.getByText('A case is waiting.')).toBeTruthy()
     expect(screen.getByText('Payday pays 4 to 18 points. The Drop pays 1 to 6 points.')).toBeTruthy()
@@ -155,9 +157,11 @@ describe('Cases', () => {
   it('says what the Haul pays on Monday (CHST-30)', () => {
     setup({
       cases: {
-        today: { least: 4, most: 18 },
-        daily: { least: 1, most: 6 },
-        share: { least: 3, most: 8 },
+        offers: [
+          { source: 'today', span: { least: 4, most: 18 } },
+          { source: 'daily', span: { least: 1, most: 6 } },
+          { source: 'week', span: { least: 3, most: 8 } },
+        ],
         waiting: true,
         gave: null,
       },
@@ -166,21 +170,40 @@ describe('Cases', () => {
     expect(screen.getByText('Payday pays 4 to 18 points. The Drop pays 1 to 6 points. The Haul pays 3 to 8 points.')).toBeTruthy()
   })
 
+  it('names the cases of the blocks on a day that has them, and says one is waiting over what others gave (CHST-34)', () => {
+    setup({
+      cases: {
+        offers: [
+          { source: 'must', span: { least: 4, most: 9 } },
+          { source: 'nice', span: { least: 1, most: 1 } },
+          { source: 'today', span: { least: 4, most: 18 } },
+        ],
+        waiting: true,
+        gave: 7,
+      },
+    })
+
+    expect(screen.getByText('A case is waiting.')).toBeTruthy()
+    expect(
+      screen.getByText('The Must do case pays 4 to 9 points. The Nice to do case pays 1 point. Payday pays 4 to 18 points.'),
+    ).toBeTruthy()
+  })
+
   it('says what today’s gave once it is open', () => {
-    setup({ cases: { today: { least: 4, most: 18 }, daily: { least: 1, most: 6 }, share: null, waiting: false, gave: 7 } })
+    setup({ cases: { offers: [{ source: 'today', span: { least: 4, most: 18 } }, { source: 'daily', span: { least: 1, most: 6 } }], waiting: false, gave: 7 } })
 
     expect(screen.getByText('Opened today, for 7 points.')).toBeTruthy()
   })
 
   it('says what would earn a key while the day is unclear', () => {
-    setup({ cases: { today: { least: 1, most: 1 }, daily: { least: 1, most: 1 }, share: null, waiting: false, gave: null } })
+    setup({ cases: { offers: [{ source: 'today', span: { least: 1, most: 1 } }, { source: 'daily', span: { least: 1, most: 1 } }], waiting: false, gave: null } })
 
-    expect(screen.getByText('Finish everything in Today to earn a case.')).toBeTruthy()
+    expect(screen.getByText('Finish the tasks in Today to earn cases.')).toBeTruthy()
   })
 
   it('goes to Cases', async () => {
     const { user, onOpenCases } = setup({
-      cases: { today: { least: 4, most: 18 }, daily: { least: 1, most: 6 }, share: null, waiting: true, gave: null },
+      cases: { offers: [{ source: 'today', span: { least: 4, most: 18 } }, { source: 'daily', span: { least: 1, most: 6 } }], waiting: true, gave: null },
     })
 
     await user.click(screen.getByRole('button', { name: 'Open it' }))

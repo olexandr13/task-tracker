@@ -21,6 +21,7 @@ import {
   type OpenedCase,
   type RewardEntry,
   type Task,
+  type TodayPlan,
 } from '../core'
 import type { CaseDeviceRepository } from '../storage/caseDeviceRepository'
 import { useDeviceSetting } from './useDeviceSetting'
@@ -78,8 +79,9 @@ interface Ledger {
  * already happened.
  *
  * `tasks` is the live tasks, which is what "everything in Today" is asked of,
+ * `plan` how they fall into Today's blocks, two of which earn a case (CHST-34),
  * `accountId` whose Drop moment it is (CHST-29), and `ready` says whether they
- * and the ledger have arrived. **Nothing is
+ * all and the ledger have arrived. **Nothing is
  * answered before they have.** A ledger not read yet reads as a case not
  * opened, which would say a key was waiting over one already spent — and worse,
  * would let an opening write over what the morning's gave, the two being one
@@ -88,6 +90,7 @@ interface Ledger {
  */
 export function useCases(
   tasks: readonly Task[],
+  plan: TodayPlan,
   ledger: Ledger,
   device: CaseDeviceRepository,
   accountId: string,
@@ -122,16 +125,19 @@ export function useCases(
   }, [watching, shareDue])
   const moment = shareClock !== null && shareClock.getTime() > keyTimer.now.getTime() ? shareClock : keyTimer.now
   const today = toLocalDay(moment)
-  const blocked = ready ? caseBlock(tasks, ledger.entries, accountId, moment) : 'unclear'
+  const blocked = ready ? caseBlock(tasks, plan, ledger.entries, accountId, moment) : 'unclear'
   const opened = caseOpened(ledger.entries, moment)
   const openings = caseOpenings(ledger.entries, moment)
   const jackpot = caseJackpot(ledger.entries, moment)
+  const spanOf = (source: CaseSource) => caseSpan(source, tasks, plan, ledger.entries, settings, moment)
   const spans = {
-    today: caseSpan('today', tasks, ledger.entries, settings, moment),
-    daily: caseSpan('daily', tasks, ledger.entries, settings, moment),
-    week: caseSpan('week', tasks, ledger.entries, settings, moment),
+    must: spanOf('must'),
+    nice: spanOf('nice'),
+    today: spanOf('today'),
+    daily: spanOf('daily'),
+    week: spanOf('week'),
   }
-  const slots = caseSlots(tasks, ledger.entries, accountId, moment)
+  const slots = caseSlots(tasks, plan, ledger.entries, accountId, moment)
 
   // The last opening and the Haul's notice both belong to a day, so a day that has
   // turned leaves them behind rather than glowing over this morning's cases.
@@ -155,15 +161,15 @@ export function useCases(
     const day = toLocalDay(moment)
     const mark = `${day}/${source}`
     if (!ready || openedHere.current.has(mark)) return null
-    const slot = caseSlots(tasks, ledger.entries, accountId, moment).find((item) => item.source === source)
+    const slot = caseSlots(tasks, plan, ledger.entries, accountId, moment).find((item) => item.source === source)
     if (slot?.state !== 'ready') return null
 
-    const result = openSpan(caseSpan(source, tasks, ledger.entries, settings, moment))
+    const result = openSpan(caseSpan(source, tasks, plan, ledger.entries, settings, moment))
     openedHere.current.add(mark)
     ledger.saveEarning({ taskId: caseIdFor(source), day, points: result.points })
     setKept({ ...latest.current, lastOpen: { day, quarter: caseQuarter(result.points, result.jackpot) } })
     return result
-  }, [ready, tasks, ledger, settings, accountId, moment, setKept])
+  }, [ready, tasks, plan, ledger, settings, accountId, moment, setKept])
 
   const setSound = useCallback(
     (on: boolean) => {

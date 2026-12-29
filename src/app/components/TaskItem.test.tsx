@@ -764,6 +764,17 @@ describe('the tags on a task row', () => {
     expect(chips()).toEqual(['health', 'morning'])
   })
 
+  it('are in alphabetical order, whatever order they were put on in (TAG-12)', () => {
+    const tagged = ['rest', 'health', 'habit'].reduce((task, tag) => addTag(task, tag), createTask(TASK, null, NOW))
+    render(
+      <ul>
+        <TaskItem actions={NO_TASK_ACTIONS} task={tagged} now={NOW} knownTags={[]} lists={[]} showDetails />
+      </ul>,
+    )
+
+    expect(chips()).toEqual(['habit', 'health', 'rest'])
+  })
+
   it('are tinted with a tag\'s colour, and grey for one with none (TAG-26)', () => {
     renderTagged(true, new Map([['health', 'teal']]))
 

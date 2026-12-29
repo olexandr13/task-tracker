@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { distinctTags } from '../../core'
 import { controlOff, controlOn, rowControlIcon } from '../rowControls'
 import { PickerPanel } from './PickerPanel'
 import { TagIcon } from './TagIcon'
@@ -37,7 +38,7 @@ export function TagPicker({
   const [isOpen, setIsOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
 
-  const summary = tags.length === 0 ? t({ en: 'No tags', uk: 'Без тегів' }) : tags.join(', ')
+  const summary = tags.length === 0 ? t({ en: 'No tags', uk: 'Без тегів' }) : distinctTags(tags).join(', ')
 
   const button = `${rowControlIcon} w-full`
 

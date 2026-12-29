@@ -53,7 +53,7 @@ describe('opening a case', () => {
   })
 
   it('draws every source as a fair span across the jackpot it is handed (CHST-10)', () => {
-    expect(CASE_FOR_SOURCE).toEqual({ today: 'fair', daily: 'fair', week: 'fair' })
+    expect(CASE_FOR_SOURCE).toEqual({ must: 'fair', nice: 'fair', today: 'fair', daily: 'fair', week: 'fair' })
     expect(caseOdds(CASE_FOR_SOURCE.daily, 101)).toEqual({ shape: 'span', least: 1, most: 101 })
     expect(openCase(CASE_FOR_SOURCE.daily, 101, rolls(0)).points).toBe(1)
     expect(openCase(CASE_FOR_SOURCE.daily, 101, rolls(0.5)).points).toBe(51)

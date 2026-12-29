@@ -23,13 +23,19 @@ export const CASE_KINDS = ['steady', 'fair', 'toss'] as const
 export type CaseKindId = (typeof CASE_KINDS)[number]
 
 /**
- * How each case spreads the range `caseSpan` gives it. Today, the daily case
- * and the Haul each pay any whole number from their least to their most,
- * each as likely as any other. The ends are not this kind's: Today's least is
- * the cheapest task today, the daily case's range is yesterday's and starts at
+ * How each case spreads the range `caseSpan` gives it. Every one pays any whole
+ * number from its least to its most, each as likely as any other. The ends are
+ * not this kind's: Today's least is the cheapest task today, a block's case's
+ * the cheapest in that block, the daily case's range is yesterday's and starts at
  * 0, and the Haul's ends are last week's.
  */
-export const CASE_FOR_SOURCE = { today: 'fair', daily: 'fair', week: 'fair' } as const satisfies Record<CaseSource, CaseKindId>
+export const CASE_FOR_SOURCE = {
+  must: 'fair',
+  nice: 'fair',
+  today: 'fair',
+  daily: 'fair',
+  week: 'fair',
+} as const satisfies Record<CaseSource, CaseKindId>
 
 /** How a case's possible win is said: one amount, a span, or one or the other. */
 export type CaseShape = 'exact' | 'span' | 'either'

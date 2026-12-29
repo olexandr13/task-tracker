@@ -8,11 +8,15 @@
  * Drop pays from 1 up to everything earned yesterday divided by how
  * many tasks that was. The Haul, ready on Monday and planned until then, pays
  * from the cheapest task finished last week up to everything earned last week
- * divided by how many tasks that was. Inside a range, every whole number is as likely as any
- * other (`openSpan`). Finishing the day is worth coming back to rather than
- * worth a number already known before the day began.
+ * divided by how many tasks that was. The Must do and Nice to do cases pay as
+ * Payday does, from the tasks of their own block of Today alone. Inside a range,
+ * every whole number is as likely as any other (`openSpan`). Finishing the day is
+ * worth coming back to rather than worth a number already known before the day
+ * began.
  *
- * Clearing Today earns one **key**, and the key opens one case. Like a bonus,
+ * Finishing Must do earns a **key**, finishing Nice to do after it another, and
+ * clearing Today the last (CHST-2, CHST-34): a day too long to clear still pays
+ * for the part that mattered. A key opens one case. Like a bonus,
  * what a case gives rides in the same ledger as every completion (./reward),
  * under an id of its own — so it counts towards the balance and the period
  * tiles, shows among the earnings, and stays earned whatever becomes of the
@@ -30,8 +34,9 @@ import { offsetDay, toLocalDay, type LocalDay } from './day'
 import { periodRange, summarize } from './progress'
 import { completionDays, type RewardEntry } from './reward'
 import type { Task, TaskId } from './task'
+import { summarizeBlocks, todayBlockOf, type TodayBlock, type TodayPlan } from './todayBlocks'
 import { liveTasks } from './trash'
-import { dailyCaseOpened, dailyKeyTime, todayCaseOpened, weekCaseOpened } from './caseKey'
+import { dailyKeyTime, isCaseOpened } from './caseKey'
 
 /** What one opening gave. */
 export interface CaseOpen {
@@ -76,12 +81,18 @@ export const CASE_TODAY_ID: TaskId = 'chest-open'
  */
 export const CASE_DAILY_ID: TaskId = 'chest-daily'
 
-/** The Haul, the case Monday brings, recorded apart from the other two. */
+/** The Haul, the case Monday brings, recorded apart from the others. */
 export const CASE_WEEK_ID: TaskId = 'chest-week'
+
+/** The case finishing Must do earns (CHST-34). */
+export const CASE_MUST_ID: TaskId = 'case-must'
+
+/** The case finishing Nice to do earns, once Must do is done (CHST-34). */
+export const CASE_NICE_ID: TaskId = 'case-nice'
 
 /** Whether a ledger row is a case opening, rather than a task or a bonus. */
 export function isCaseEarning(taskId: TaskId): boolean {
-  return taskId === CASE_TODAY_ID || taskId === CASE_DAILY_ID || taskId === CASE_WEEK_ID
+  return CASE_SOURCES.some((source) => caseIdFor(source) === taskId)
 }
 
 /**
@@ -102,13 +113,27 @@ export const DEFAULT_CASES: CaseSettings = { countUnpaid: true }
 /** Why there is no case to open just now, or null while one is ready. */
 export type CaseBlock = 'opened' | 'unclear' | 'bonusWaiting'
 
-/** Where a case comes from: clearing Today, the moment that arrives on its own, or the week. */
-export type CaseSource = 'today' | 'daily' | 'week'
+/**
+ * The blocks of Today that earn a case of their own (CHST-34). What is left for
+ * spare energy earns none, being asked of nobody; it counts towards Payday.
+ */
+export type CaseBlockSource = Extract<TodayBlock, 'must' | 'nice'>
 
-/** The cases in the order the page shows them: Payday, the Drop, then the Haul (CHST-28). */
-export const CASE_SOURCES: readonly CaseSource[] = ['today', 'daily', 'week']
+/**
+ * Where a case comes from: finishing a block of Today, clearing all of it, the
+ * moment that arrives on its own, or the week.
+ */
+export type CaseSource = CaseBlockSource | 'today' | 'daily' | 'week'
+
+/**
+ * The cases in the order the page shows them (CHST-28): those finishing tasks
+ * earns, in the order they are earned, then those that arrive by themselves.
+ */
+export const CASE_SOURCES: readonly CaseSource[] = ['must', 'nice', 'today', 'daily', 'week']
 
 const CASE_ID_FOR_SOURCE = {
+  must: CASE_MUST_ID,
+  nice: CASE_NICE_ID,
   today: CASE_TODAY_ID,
   daily: CASE_DAILY_ID,
   week: CASE_WEEK_ID,
@@ -130,10 +155,11 @@ export interface CaseSlot {
   /**
    * When a waiting case arrives on its own: the Drop at its moment today, the Haul
    * at midnight on the coming Monday (CHST-29, CHST-30). Payday has no clock,
-   * being earned rather than waited for, and neither has a case ready or opened.
+   * being earned rather than waited for, nor have the blocks' cases, and neither
+   * has a case ready or opened.
    */
   readonly at: Date | null
-  /** How many more tasks Today needs finished before a waiting Payday is ready (CHST-31). */
+  /** How many more tasks need finishing before a waiting case that is earned is ready (CHST-31). */
   readonly tasksLeft?: number
 }
 
@@ -145,21 +171,38 @@ export interface CaseSlot {
  * midnight, then ready from the start of that day. Each one stays, opened,
  * until the day ends. An empty day plans no Today case: there was nothing to
  * clear.
+ *
+ * A block's case is planned and ready the same way, by the tasks of its block
+ * alone, and a block with nothing in it has none (CHST-34). Nice to do waits for
+ * Must do as well, so optional work is never paid ahead of what has to be done.
  */
 export function caseSlots(
   tasks: readonly Task[],
+  plan: TodayPlan,
   entries: readonly RewardEntry[],
   accountId: string,
   now: Date = new Date(),
 ): CaseSlot[] {
   const slots: CaseSlot[] = []
+
+  /** Plans a case earned by finishing tasks: `total` it is about, `left` still between it and being ready. */
+  const planEarned = (source: CaseSource, total: number, left: number) => {
+    if (isCaseOpened(source, entries, now)) slots.push({ source, state: 'opened', at: null })
+    else if (total > 0 && left === 0) slots.push({ source, state: 'ready', at: null })
+    else if (total > 0) slots.push({ source, state: 'waiting', at: null, tasksLeft: left })
+  }
+
+  const blocks = summarizeBlocks(tasks, 'today', plan, now)
+  const must = blocks.find(({ block }) => block === 'must')
+  const nice = blocks.find(({ block }) => block === 'nice')
+  const mustLeft = must?.remaining ?? 0
+  planEarned('must', must?.total ?? 0, mustLeft)
+  planEarned('nice', nice?.total ?? 0, mustLeft + (nice?.remaining ?? 0))
+
   const { total, remaining } = summarize(tasks, 'today', now)
+  planEarned('today', total, remaining)
 
-  if (todayCaseOpened(entries, now)) slots.push({ source: 'today', state: 'opened', at: null })
-  else if (total > 0 && remaining === 0) slots.push({ source: 'today', state: 'ready', at: null })
-  else if (total > 0) slots.push({ source: 'today', state: 'waiting', at: null, tasksLeft: remaining })
-
-  if (dailyCaseOpened(entries, now)) slots.push({ source: 'daily', state: 'opened', at: null })
+  if (isCaseOpened('daily', entries, now)) slots.push({ source: 'daily', state: 'opened', at: null })
   else {
     const at = dailyKeyTime(toLocalDay(now), accountId)
     if (now.getTime() >= at.getTime()) slots.push({ source: 'daily', state: 'ready', at: null })
@@ -167,7 +210,7 @@ export function caseSlots(
   }
 
   if (!isMonday(now)) slots.push({ source: 'week', state: 'waiting', at: nextShareAt(now) })
-  else if (weekCaseOpened(entries, now)) slots.push({ source: 'week', state: 'opened', at: null })
+  else if (isCaseOpened('week', entries, now)) slots.push({ source: 'week', state: 'opened', at: null })
   else slots.push({ source: 'week', state: 'ready', at: null })
 
   return slots
@@ -230,9 +273,12 @@ export function openSpan(span: CaseSpan, random: () => number = Math.random): Ca
  */
 export type CaseWorking = TodayWorking | DailyWorking | WeekWorking
 
-/** Payday: the cheapest task today, half of what today's tasks earned, and the tasks that earned nothing. */
+/**
+ * Payday: the cheapest task today, half of what today's tasks earned, and the
+ * tasks that earned nothing. A block's case is the same, of that block's tasks.
+ */
 export interface TodayWorking {
-  readonly source: 'today'
+  readonly source: 'today' | CaseBlockSource
   /** Points of the cheapest task finished today, or null when today has no task with points. */
   readonly cheapest: number | null
   /** What today's tasks with points earned, bonuses and cases left out. */
@@ -283,6 +329,10 @@ export interface WeekWorking {
  * Where that most falls short of the cheapest task — a day of one
  * task — the case pays exactly those points.
  *
+ * The **Must do** and **Nice to do** cases run the same way, over the tasks of
+ * their own block alone (CHST-34). A task is in the block it was finished in, and
+ * one gone to the trash since is in none.
+ *
  * The **Drop** runs from 0 up to yesterday's average task — what the tasks
  * with points earned divided by how many they were, the remainder dropped —
  * plus how many tasks were finished yesterday, with points or without. A
@@ -304,17 +354,19 @@ export interface WeekWorking {
 export function caseSpan(
   source: CaseSource,
   tasks: readonly Task[],
+  plan: TodayPlan,
   entries: readonly RewardEntry[],
   settings: CaseSettings,
   now: Date = new Date(),
 ): CaseSpan {
-  return caseWorking(source, tasks, entries, settings, now).span
+  return caseWorking(source, tasks, plan, entries, settings, now).span
 }
 
 /** The working behind `caseSpan`: the numbers the range is taken from (CHST-10). */
 export function caseWorking(
   source: CaseSource,
   tasks: readonly Task[],
+  plan: TodayPlan,
   entries: readonly RewardEntry[],
   settings: CaseSettings,
   now: Date = new Date(),
@@ -322,7 +374,12 @@ export function caseWorking(
   const { countUnpaid } = settings
   if (source === 'daily') return dailyWorking(tasks, entries, offsetDay(toLocalDay(now), -1), countUnpaid)
   if (source === 'week') return weekWorking(tasks, entries, daysOfPreviousWeek(now), countUnpaid)
-  return todayWorking(tasks, entries, toLocalDay(now), countUnpaid)
+  if (source === 'today') return todayWorking(source, tasks, entries, toLocalDay(now), countUnpaid)
+
+  const inBlock = tasks.filter((task) => todayBlockOf(task, plan, now) === source)
+  const ids = new Set(inBlock.map((task) => task.id))
+  const theirs = entries.filter((entry) => ids.has(entry.taskId))
+  return todayWorking(source, inBlock, theirs, toLocalDay(now), countUnpaid)
 }
 
 /** The tasks finished on one day, as a case counts them. */
@@ -359,6 +416,7 @@ function earnedOn(entries: readonly RewardEntry[], day: LocalDay): number {
 }
 
 function todayWorking(
+  source: TodayWorking['source'],
   tasks: readonly Task[],
   entries: readonly RewardEntry[],
   day: LocalDay,
@@ -371,7 +429,7 @@ function todayWorking(
   const least = cheapest === null ? MIN_CASE_POINTS : Math.max(MIN_CASE_POINTS, cheapest)
   const most = half + (countUnpaid ? unpaid : 0)
 
-  return { source: 'today', cheapest, paidPoints, half, unpaid, span: { least, most: Math.max(least, most) } }
+  return { source, cheapest, paidPoints, half, unpaid, span: { least, most: Math.max(least, most) } }
 }
 
 function dailyWorking(
@@ -477,29 +535,30 @@ export function caseOpened(entries: readonly RewardEntry[], now: Date = new Date
 /**
  * Why Cases has nothing to give just now, or null while a key is waiting.
  *
- * A day holds two keys (CHST-27): one for clearing Today, one at a random
- * moment. Opened is answered **first**, so a day that came clear, was opened
- * and then came undone again still reads as opened rather than as unclear:
- * Cases was opened, and that is the whole of it. What it gave is never
+ * A day holds a key for each block of Today that earns one, one for clearing
+ * Today and one at a random moment. Opened is answered **first**, so a day that
+ * came clear, was opened and then came undone again still reads as opened rather
+ * than as unclear: Cases was opened, and that is the whole of it. What it gave is never
  * taken back either, unlike a period bonus (RWD-26) — there is no undoing a
  * thing whose point was the moment it happened.
  *
- * With one key gone, the bonus key's time decides: if it has not come yet,
- * Cases says so (`bonusWaiting`); if it has, Cases is open to be
- * pressed. With no key gone, the day being clear is the first thing asked,
- * and the bonus time the second — a day that is not clear but whose bonus
- * moment has passed still has a key to give.
+ * Any key ready is a key waiting, however it came: a day that is not clear but
+ * whose Must do is done, or whose bonus moment has passed, still has one to give.
+ * With none ready, tasks left to finish are said first (`unclear`), and the
+ * bonus key still on its way only once it is all there is to wait for
+ * (`bonusWaiting`).
  *
  * A day with nothing in it is never clear (`isPeriodCleared`), so an empty day
  * earns nothing.
  */
 export function caseBlock(
   tasks: readonly Task[],
+  plan: TodayPlan,
   entries: readonly RewardEntry[],
   accountId: string,
   now: Date = new Date(),
 ): CaseBlock | null {
-  const slots = caseSlots(tasks, entries, accountId, now)
+  const slots = caseSlots(tasks, plan, entries, accountId, now)
   // The Haul is on the page every day, and only a key on Monday. While it is
   // planned it does not decide whether a key is waiting today (CHST-30).
   const due = slots.filter((slot) => !(slot.source === 'week' && slot.state === 'waiting'))
@@ -508,19 +567,20 @@ export function caseBlock(
   const pending = due.filter((slot) => slot.state !== 'opened')
   if (pending.length === 0) return 'opened'
 
-  // Nothing is ready. Today's case, when it is still planned, has work left on
-  // the day. Otherwise the only thing left is the daily case, on its clock.
-  return pending.some((slot) => slot.source === 'today') ? 'unclear' : 'bonusWaiting'
+  // Nothing is ready. A case still to be earned has work left on the day.
+  // Otherwise the only thing left is the daily case, on its clock.
+  return pending.some((slot) => slot.source !== 'daily') ? 'unclear' : 'bonusWaiting'
 }
 
 /** Whether a key is waiting, which is what the page and the notice ask. */
 export function hasKey(
   tasks: readonly Task[],
+  plan: TodayPlan,
   entries: readonly RewardEntry[],
   accountId: string,
   now: Date = new Date(),
 ): boolean {
-  return caseBlock(tasks, entries, accountId, now) === null
+  return caseBlock(tasks, plan, entries, accountId, now) === null
 }
 
 /** One case opened today, and what it gave (CHST-33). */
@@ -532,8 +592,8 @@ export interface OpenedCase {
 /**
  * What today's cases gave (CHST-33), in the order the page shows the cases.
  * The ledger keeps which case and how much, not when, so that is the only
- * order there is. Each case opens once a day (CHST-4), so there are three at
- * most, and an earlier day's are not among them.
+ * order there is. Each case opens once a day (CHST-4), so there is one of
+ * each at most, and an earlier day's are not among them.
  */
 export function caseOpenings(entries: readonly RewardEntry[], now: Date = new Date()): OpenedCase[] {
   const today = toLocalDay(now)

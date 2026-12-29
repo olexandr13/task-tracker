@@ -39,10 +39,10 @@ const panel = () => screen.queryByRole('dialog', { name: 'Tags' })
 const nameBox = () => screen.getByRole('textbox', { name: 'Tag name' })
 
 describe('TagPicker', () => {
-  it('names the tags the task carries, and none when it has none (UI-12)', () => {
+  it('names the tags the task carries in alphabetical order, and none when it has none (UI-12, TAG-12)', () => {
     setup({ initial: ['work', 'home'] })
 
-    expect(trigger()).toHaveProperty('ariaLabel', 'Tags: work, home')
+    expect(trigger()).toHaveProperty('ariaLabel', 'Tags: home, work')
   })
 
   it('lists every tag, the task\'s own ticked, with the caret in the box (TAG-7)', async () => {
@@ -74,7 +74,7 @@ describe('TagPicker', () => {
     await user.type(nameBox(), '#work{Enter}')
     await user.type(nameBox(), 'trip{Enter}')
 
-    expect(trigger()).toHaveProperty('ariaLabel', 'Tags: Work, trip')
+    expect(trigger()).toHaveProperty('ariaLabel', 'Tags: trip, Work')
     expect(nameBox()).toHaveProperty('value', '')
   })
 

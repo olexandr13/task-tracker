@@ -30,11 +30,12 @@ interface CaseCardsProps {
 /**
  * The day's cases (CHST-28). A ready case is the button that opens it
  * (CHST-13): one press, and the cabinet appears for that opening. Nothing is
- * chosen first. A case that is planned and not yet — Today still has work
- * left, the daily case has not reached its time, or the Haul is waiting for
- * Monday — is shown half transparent, its crate grey, and a padlock on the
- * crate says when it will be ready: Payday how many tasks are left (CHST-31),
- * the Drop and the Haul a countdown (CHST-29, CHST-30).
+ * chosen first. A case that is planned and not yet — there are tasks left to
+ * finish for it, the daily case has not reached its time, or the Haul is
+ * waiting for Monday — is shown half transparent, its crate grey, and a padlock
+ * on the crate says when it will be ready: a case that is earned how many tasks
+ * are left (CHST-31, CHST-34), the Drop and the Haul a countdown (CHST-29,
+ * CHST-30).
  * One already opened stays until the day ends, with the lid up, the picture
  * dimmed and *Opened* on the crate where the padlock would be, and it is not
  * a button. The Haul is among them every day: planned until Monday, then ready
@@ -43,8 +44,9 @@ interface CaseCardsProps {
  *
  * The cards share their rows, so the names stay level (CHST-28). A possible
  * win sits inside a ready case, above the crate. While any case is ready,
- * every case keeps that band, so the crates stay level. The three sit in a
- * row once there is room; on a narrow screen the Haul wraps under the other two.
+ * every case keeps that band, so the crates stay level. They sit three to a
+ * row once there is room, so the cases a day's tasks earn are over those that
+ * arrive by themselves, and two to a row on a narrow screen.
  */
 export function CaseCards({ ranges, slots, busy, countUnpaid, onOpen }: CaseCardsProps) {
   if (slots.length === 0) return null
@@ -136,11 +138,12 @@ export function CaseCards({ ranges, slots, busy, countUnpaid, onOpen }: CaseCard
 
 /**
  * The padlock on a case still on its way, saying when it will be ready:
- * Payday how many tasks are left (CHST-31), the Drop and the Haul a countdown
- * (CHST-29, CHST-30). Nothing on a ready case; an opened one has its own tag.
+ * a case that is earned how many tasks are left (CHST-31), the Drop and the Haul
+ * a countdown (CHST-29, CHST-30). Nothing on a ready case; an opened one has its own tag.
  */
 function whenReady(slot: CaseSlot) {
-  if (slot.source !== 'today' && slot.at !== null) return <KeyTimer at={slot.at} label={TIMER_LABEL[slot.source]} />
+  const label = TIMER_LABEL[slot.source]
+  if (label !== undefined && slot.at !== null) return <KeyTimer at={slot.at} label={label} />
   if (slot.tasksLeft !== undefined) return <TasksLeft tasks={slot.tasksLeft} />
   return null
 }
@@ -158,7 +161,7 @@ function OpenedTag() {
 }
 
 /**
- * How many tasks are still between a planned Payday and being ready, under
+ * How many tasks are still between a case that is earned and being ready, under
  * its padlock as the timer is under the others'. It changes as tasks are
  * ticked, so there is no clock to watch.
  */

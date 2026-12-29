@@ -77,8 +77,8 @@ ledger of its own, so earned stays earned whatever becomes of the task afterward
   same day leaves one completion's worth, and two devices recording the same completion count
   it once.
 
-- **RWD-44** What **Cases** gave is a row of the ledger like any other (RWD-23), named **Payday**,
-  **Drop** or **Haul** rather than for a task, deleted the same way, and counting the same way towards the
+- **RWD-44** What **Cases** gave is a row of the ledger like any other (RWD-23), named **Must do
+  case**, **Nice to do case**, **Payday**, **Drop** or **Haul** rather than for a task, deleted the same way, and counting the same way towards the
   balance and the period tiles (RWD-17, RWD-21). It is earned on the day Cases was opened, and —
   unlike a period's bonus (RWD-26) — is **never taken back** by the day coming unclear again
   (CHST-5). The rest of it is on [its own page](cases.md).
@@ -262,12 +262,12 @@ ledger of its own, so earned stays earned whatever becomes of the task afterward
   money where a point has a value (RWD-32); what was **earned** in each period (RWD-21); **Finish
   everything, earn extra** — the three period bonuses **side by side in one row**, each its amount
   and where it stands: `+5 earned`, `+20 all done = earned`, or `— no bonus` (RWD-27, RWD-29); where
-  **Cases** stands — Payday for clearing Today, the Drop, which arrives at a random time, and the Haul, ready on Monday and planned until then, each with what it can pay (CHST-10), and
-  whether one is waiting or already spent (CHST-26, CHST-28); and what the balance reaches on each
+  **Cases** stands — the Must do and Nice to do cases on a day with tasks in those blocks (CHST-34), Payday for clearing Today, the Drop, which arrives at a random time, and the Haul, ready on Monday and planned until then, each with what it can pay (CHST-10), and
+  whether one is waiting or, with none waiting, what those opened today gave between them (CHST-26, CHST-28); and what the balance reaches on each
   list (RWD-37). Nothing is spent or set here. None of the five pages has a box for adding a task,
   or a rail (UI-2).
-- **RWD-30** Rewards is **six pages**: **Rewards** itself (RWD-20), **Cases**, which a cleared day
-  earns a key to ([Cases](cases.md), CHST-22), **History** (RWD-38),
+- **RWD-30** Rewards is **six pages**: **Rewards** itself (RWD-20), **Cases**, which finishing Today's blocks
+  and all of Today earns keys to ([Cases](cases.md), CHST-22), **History** (RWD-38),
   **Prizes** and **Wishlist** (RWD-40) and **Rules** (RWD-39). Their addresses are `#/rewards`,
   `#/rewards/cases`,
   `#/rewards/history`, `#/rewards/prizes`, `#/rewards/wishlist` and `#/rewards/rules` (UI-36). Cases comes **first of the five under Rewards**: it is the only one with something waiting on it. A **strip of
@@ -339,7 +339,7 @@ and their addresses), `src/app/components/SideNav.tsx` (the entry and its fold),
 `src/storage/rewardRepository.ts`, `firestoreRewardRepository.ts`, `rewardSchema.ts`,
 `prizeRepository.ts`, `firestorePrizeRepository.ts`, `localPrizeRepository.ts`, `prizeSchema.ts` —
 see [Storage](storage.md).
-**Cases**, which a cleared day earns the key to, has [a page of its own](cases.md).
+**Cases**, which finishing Today earns the keys to, has [a page of its own](cases.md).
 **Tested in:** `src/core/reward.test.ts`, `src/core/bonus.test.ts`, `src/core/penalty.test.ts`, `src/core/prize.test.ts`,
 `src/core/pointValue.test.ts`, `src/core/redemption.test.ts`, `src/core/task.test.ts`,
 `src/storage/rewardSchema.test.ts`, `src/storage/prizeSchema.test.ts`,

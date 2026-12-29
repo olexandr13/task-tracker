@@ -7,6 +7,7 @@ import {
   type CaseSpan,
 } from '../core'
 import { plural, t } from './language'
+import { TODAY_BLOCK_LABELS } from './todayLabels'
 
 /**
  * How Cases reads on screen. The rules live in ../core/cases; wording is
@@ -31,6 +32,8 @@ export const CASES_RULE_MAX = t({ en: 'Max', uk: 'Макс.' })
 export interface CaseRule {
   readonly source: CaseSource
   readonly when: string
+  /** The parts of the app `when` names, set in bold so they read as names. */
+  readonly names: readonly string[]
   readonly min: string
   readonly max: string
 }
@@ -53,10 +56,33 @@ export function describeCasesRules(countUnpaid: boolean): readonly CaseRule[] {
     countUnpaid
       ? t({ en: `number of all tasks done ${when}`, uk: `кількість усіх завдань, виконаних ${when}` })
       : t({ en: `number of tasks done ${when} ${WITH_REWARD}`, uk: `кількість завдань, виконаних ${when} ${WITH_REWARD}` })
+  const { must, nice } = TODAY_BLOCK_LABELS
+  const block = (name: string) => ({
+    min: t({ en: `Cheapest ${name} task finished today ${WITH_REWARD}`, uk: `Найдешевше завдання з «${name}», виконане сьогодні ${WITH_REWARD}` }),
+    max: countUnpaid
+      ? t({
+          en: `Half of today’s ${name} task points ${NO_BONUSES} + number of ${name} tasks done today ${WITHOUT_REWARD}`,
+          uk: `Половина сьогоднішніх балів за завдання з «${name}» ${NO_BONUSES} + кількість завдань з «${name}», виконаних сьогодні ${WITHOUT_REWARD}`,
+        })
+      : t({ en: `Half of today’s ${name} task points ${NO_BONUSES}`, uk: `Половина сьогоднішніх балів за завдання з «${name}» ${NO_BONUSES}` }),
+  })
   return [
+    {
+      source: 'must',
+      when: t({ en: `Finish everything in ${must} to get this case.`, uk: `Виконайте все в «${must}», щоб отримати цей кейс.` }),
+      names: [must],
+      ...block(must),
+    },
+    {
+      source: 'nice',
+      when: t({ en: `Finish everything in ${must} and ${nice} to get this case.`, uk: `Виконайте все в «${must}» і «${nice}», щоб отримати цей кейс.` }),
+      names: [must, nice],
+      ...block(nice),
+    },
     {
       source: 'today',
       when: t({ en: 'Finish everything in Today to get this case.', uk: 'Виконайте все в «Сьогодні», щоб отримати цей кейс.' }),
+      names: [t({ en: 'Today', uk: 'Сьогодні' })],
       min: t({ en: `Cheapest task finished today ${WITH_REWARD}`, uk: `Найдешевше завдання, виконане сьогодні ${WITH_REWARD}` }),
       max: countUnpaid
         ? t({
@@ -68,6 +94,7 @@ export function describeCasesRules(countUnpaid: boolean): readonly CaseRule[] {
     {
       source: 'daily',
       when: t({ en: 'Arrives once a day, at a random time.', uk: 'Приходить раз на день, у випадковий час.' }),
+      names: [],
       min: '0',
       max: t({
         en: `Yesterday’s average task points ${WITH_REWARD} + ${tasksDone('yesterday')}`,
@@ -77,6 +104,7 @@ export function describeCasesRules(countUnpaid: boolean): readonly CaseRule[] {
     {
       source: 'week',
       when: t({ en: 'Arrives every Monday, from last week’s work.', uk: 'Приходить щопонеділка — за роботу минулого тижня.' }),
+      names: [],
       min: t({ en: `Cheapest task finished last week ${WITH_REWARD}`, uk: `Найдешевше завдання, виконане минулого тижня ${WITH_REWARD}` }),
       max: t({
         en: `Last week’s average task points ${WITH_REWARD} + ${tasksDone('last week')}`,
@@ -103,7 +131,7 @@ export function describeCaseBlock(block: CaseBlock): string {
     case 'unclear':
       return ''
     case 'opened':
-      return t({ en: 'Payday and the Drop are open. Come back tomorrow.', uk: '«Зарплату» й «Сюрприз» відкрито. Повертайтеся завтра.' })
+      return t({ en: 'Today’s cases are open. Come back tomorrow.', uk: 'Сьогоднішні кейси відкрито. Повертайтеся завтра.' })
     case 'bonusWaiting':
       return t({ en: 'The Drop is on its way. The timer shows when it arrives.', uk: '«Сюрприз» уже в дорозі. Таймер показує, коли він прийде.' })
   }
@@ -112,8 +140,10 @@ export function describeCaseBlock(block: CaseBlock): string {
 /** What the page heads the range a case can give with (CHST-26). */
 export const RANGE_LABEL = t({ en: 'Possible win', uk: 'Можливий виграш' })
 
-/** The ways a case arrives, as the card names them. */
+/** The ways a case arrives, as the card names them. A block's case goes by the block's name. */
 export const SOURCE_LABEL: Record<CaseSource, string> = {
+  must: TODAY_BLOCK_LABELS.must,
+  nice: TODAY_BLOCK_LABELS.nice,
   today: t({ en: 'Payday', uk: 'Зарплата' }),
   daily: t({ en: 'Drop', uk: 'Сюрприз' }),
   week: t({ en: 'Haul', uk: 'Улов' }),
@@ -126,15 +156,15 @@ export function describeOpenCase(source: CaseSource): string {
 
 /**
  * What the countdown on a case still on its way is called (CHST-29, CHST-30).
- * Payday has none: it is earned, not waited for.
+ * The others have none: they are earned, not waited for.
  */
-export const TIMER_LABEL: Record<Exclude<CaseSource, 'today'>, string> = {
+export const TIMER_LABEL: Partial<Record<CaseSource, string>> = {
   daily: t({ en: 'Time until the Drop', uk: 'До «Сюрпризу»' }),
   week: t({ en: 'Time until the Haul', uk: 'До «Улову»' }),
 }
 
 /**
- * What follows the number on a planned Payday, which says how many tasks are
+ * What follows the number on a planned case that is earned, which says how many tasks are
  * still between it and being ready (CHST-31): `3` `tasks left`, `1` `task left`.
  */
 export function describeTasksLeftUnit(tasks: number): string {
@@ -145,7 +175,7 @@ export function describeTasksLeftUnit(tasks: number): string {
 export const OPENED_TAG = t({ en: 'Opened', uk: 'Відкрито' })
 
 /**
- * The line under a ready case (CHST-10). For Payday and the Haul the number in
+ * The line under a ready case (CHST-10). For all but the Drop the number in
  * front of it is what that rule comes to today; this line says where the number
  * comes from, and names only the tasks that are counted (CHST-32). The Drop
  * says instead that what today earns raises tomorrow's.
@@ -153,6 +183,19 @@ export const OPENED_TAG = t({ en: 'Opened', uk: 'Відкрито' })
 export function describeSourceRule(source: CaseSource, countUnpaid: boolean): string {
   const withPoints = countUnpaid ? '' : t({ en: ' with points', uk: ' з балами' })
   switch (source) {
+    case 'must':
+    case 'nice': {
+      const name = TODAY_BLOCK_LABELS[source]
+      return countUnpaid
+        ? t({
+            en: `From the cheapest ${name} task today, up to half of today’s ${name} points plus ${name} tasks without points.`,
+            uk: `Від найдешевшого завдання з «${name}» сьогодні до половини сьогоднішніх балів за них плюс такі завдання без балів.`,
+          })
+        : t({
+            en: `From the cheapest ${name} task today, up to half of today’s ${name} points.`,
+            uk: `Від найдешевшого завдання з «${name}» сьогодні до половини сьогоднішніх балів за них.`,
+          })
+    }
     case 'today':
       return countUnpaid
         ? t({ en: 'From the cheapest task today, up to half of today’s task points plus today’s tasks without points.', uk: 'Від найдешевшого завдання сьогодні до половини сьогоднішніх балів за завдання плюс сьогоднішні завдання без балів.' })
@@ -191,18 +234,29 @@ export function describeCaseRange(least: number, most: number): string {
     : t({ en: `${String(least)} to ${String(most)} points`, uk: `від ${String(least)} до ${String(most)} ${plural(most, { en: ['point', 'points'], uk: ['бал', 'бали', 'балів'] })}` })
 }
 
-/**
- * How Cases stands on Rewards: what each case can pay, as the ledger stands.
- * The Haul’s range is said only on Monday, when that case is ready or already
- * open. While it is only planned, it has no possible win (CHST-26, CHST-30).
- */
-export function describeCasesOffer(today: CaseSpan, daily: CaseSpan, share: CaseSpan | null = null): string {
-  const lines = [
-    t({ en: `Payday pays ${describeCaseRange(today.least, today.most)}.`, uk: `«Зарплата» дає ${describeCaseRange(today.least, today.most)}.` }),
-    t({ en: `The Drop pays ${describeCaseRange(daily.least, daily.most)}.`, uk: `«Сюрприз» дає ${describeCaseRange(daily.least, daily.most)}.` }),
-  ]
-  if (share !== null) lines.push(t({ en: `The Haul pays ${describeCaseRange(share.least, share.most)}.`, uk: `«Улов» дає ${describeCaseRange(share.least, share.most)}.` }))
-  return lines.join(' ')
+/** One case and what it can pay, for the line on Rewards. */
+export interface CaseOffer {
+  readonly source: CaseSource
+  readonly span: CaseSpan
+}
+
+/** Each case as the subject of a sentence. */
+const OFFER_NAME: Record<CaseSource, string> = {
+  must: t({ en: `The ${TODAY_BLOCK_LABELS.must} case`, uk: `Кейс «${TODAY_BLOCK_LABELS.must}»` }),
+  nice: t({ en: `The ${TODAY_BLOCK_LABELS.nice} case`, uk: `Кейс «${TODAY_BLOCK_LABELS.nice}»` }),
+  today: t({ en: 'Payday', uk: '«Зарплата»' }),
+  daily: t({ en: 'The Drop', uk: '«Сюрприз»' }),
+  week: t({ en: 'The Haul', uk: '«Улов»' }),
+}
+
+/** How Cases stands on Rewards: what each case offered can pay, as the ledger stands (RWD-20). */
+export function describeCasesOffer(offers: readonly CaseOffer[]): string {
+  return offers
+    .map(({ source, span }) => {
+      const range = describeCaseRange(span.least, span.most)
+      return t({ en: `${OFFER_NAME[source]} pays ${range}.`, uk: `${OFFER_NAME[source]} дає ${range}.` })
+    })
+    .join(' ')
 }
 
 /** What the line under the crate says while a key is waiting. */

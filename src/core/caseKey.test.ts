@@ -2,26 +2,17 @@ import { describe, expect, it } from 'vitest'
 import {
   bonusKeyAvailable,
   dailyKeyTime,
-  anyKeyAvailable,
-  keysOpened,
+  isCaseOpened,
   KEY_HOUR_EARLIEST,
   KEY_HOUR_LATEST,
   nextKeyTime,
 } from './caseKey'
-import { CASE_DAILY_ID, CASE_TODAY_ID, CASE_WEEK_ID, DEFAULT_CASES } from './cases'
+import { CASE_DAILY_ID, CASE_TODAY_ID, DEFAULT_CASES } from './cases'
 import type { RewardEntry } from './reward'
-import { completeTask, createTask, setDueDate, type Task } from './task'
 
 /** The account the Drop's moment is worked out for: 12:25 on THU_17. */
 const ACCOUNT = 'account-a'
-const WED_16 = new Date(2026, 8, 16, 9, 0)
 const THU_17 = new Date(2026, 8, 17, 9, 0)
-const MON_14 = new Date(2026, 8, 14, 5, 0)
-
-function today(title: string, done = false): Task {
-  const task = setDueDate(createTask(title, null, WED_16), '2026-09-17')
-  return done ? completeTask(task, THU_17) : task
-}
 
 function earned(taskId: string, day: string, points: number): RewardEntry {
   return { taskId, day, points }
@@ -79,24 +70,12 @@ describe('dailyKeyTime', () => {
   })
 })
 
-describe('keysOpened', () => {
-  it('counts only cases entries for today', () => {
-    const entries = [
-      earned(CASE_TODAY_ID, '2026-09-17', 12),
-      earned(CASE_DAILY_ID, '2026-09-17', 5),
-      earned(CASE_TODAY_ID, '2026-09-16', 8),
-      earned('task-1', '2026-09-17', 3),
-    ]
-    expect(keysOpened(entries, THU_17)).toBe(2)
-  })
+describe('isCaseOpened', () => {
+  it('is asked of one case and one day', () => {
+    const entries = [earned(CASE_TODAY_ID, '2026-09-16', 8), earned(CASE_DAILY_ID, '2026-09-17', 5)]
 
-  it('returns 0 when no cases entries exist', () => {
-    expect(keysOpened([], THU_17)).toBe(0)
-  })
-
-  it('counts Monday’s Haul among the cases opened that day', () => {
-    const entries = [earned(CASE_WEEK_ID, '2026-09-14', 4), earned(CASE_TODAY_ID, '2026-09-14', 1)]
-    expect(keysOpened(entries, MON_14)).toBe(2)
+    expect(isCaseOpened('daily', entries, THU_17)).toBe(true)
+    expect(isCaseOpened('today', entries, THU_17)).toBe(false)
   })
 })
 
@@ -147,40 +126,5 @@ describe('nextKeyTime', () => {
   it('returns null once the daily case can be opened, there being nothing left to count', () => {
     const after = new Date(2026, 8, 17, 23, 0)
     expect(nextKeyTime([], [], DEFAULT_CASES, ACCOUNT, after)).toBeNull()
-  })
-})
-
-describe('anyKeyAvailable', () => {
-  it('is true when the day is clear', () => {
-    const tasks = [today('pack', true)]
-    expect(anyKeyAvailable(tasks, [], ACCOUNT, THU_17)).toBe(true)
-  })
-
-  it('is true when the bonus time has passed', () => {
-    const after = new Date(2026, 8, 17, 23, 0)
-    expect(anyKeyAvailable([], [], ACCOUNT, after)).toBe(true)
-  })
-
-  it('is false when neither condition is met', () => {
-    const before = new Date(2026, 8, 17, 5, 0)
-    expect(anyKeyAvailable([], [], ACCOUNT, before)).toBe(false)
-  })
-
-  it('is false when both keys have been opened', () => {
-    const entries = [
-      earned(CASE_TODAY_ID, '2026-09-17', 12),
-      earned(CASE_DAILY_ID, '2026-09-17', 5),
-    ]
-    const tasks = [today('pack', true)]
-    expect(anyKeyAvailable(tasks, entries, ACCOUNT, THU_17)).toBe(false)
-  })
-
-  it('is true on Monday morning, the Haul being ready before the Drop (CHST-30)', () => {
-    expect(anyKeyAvailable([], [], ACCOUNT, MON_14)).toBe(true)
-  })
-
-  it('is false on Monday once the Haul is open and nothing else is ready', () => {
-    const entries = [earned(CASE_WEEK_ID, '2026-09-14', 4)]
-    expect(anyKeyAvailable([], entries, ACCOUNT, MON_14)).toBe(false)
   })
 })

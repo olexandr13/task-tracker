@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { BONUS_IDS } from './bonus'
 import {
   CASE_DAILY_ID,
+  CASE_MUST_ID,
+  CASE_NICE_ID,
   CASE_TODAY_ID,
   CASE_WEEK_ID,
   CASE_QUARTERS,
@@ -23,7 +25,9 @@ import {
 } from './cases'
 import { setReward, type RewardEntry } from './reward'
 import { dailyKeyTime } from './caseKey'
+import { setPriority, type Priority } from './priority'
 import { completeTask, createTask, deleteTask, setDueDate, type Task } from './task'
+import { DEFAULT_TODAY_RULES, type TodayPlan } from './todayBlocks'
 
 /*
  * Cases. CHST ids refer to wiki/cases.md. Local dates on purpose: a key is
@@ -37,15 +41,21 @@ const THU_17 = new Date(2026, 8, 17, 9, 0)
 /** Monday 14 September, before the Drop's earliest hour. */
 const MON_14 = new Date(2026, 8, 14, 5, 0)
 
+/** Today's blocks as an account starts with them. */
+const PLAN: TodayPlan = { rules: DEFAULT_TODAY_RULES, lists: [] }
+
 /** A roll of each number in turn, so a draw is exactly what a test asked for. */
 function rolls(...numbers: readonly number[]): () => number {
   let next = 0
   return () => numbers[next++] ?? 0
 }
 
-/** A task due today, done or not. */
+/**
+ * A task due today, done or not, of the block that earns no case of its own: it
+ * is Payday's alone. The blocks' cases have tests of their own (CHST-34).
+ */
 function today(title: string, done = false): Task {
-  const task = setDueDate(createTask(title, null, WED_16), '2026-09-17')
+  const task = setPriority(setDueDate(createTask(title, null, WED_16), '2026-09-17'), 'low')
   return done ? completeTask(task, THU_17) : task
 }
 
@@ -135,8 +145,8 @@ describe('what each case can pay', () => {
     ]
 
     // 8 + 3 + 25 = 36, half is 18. The cheapest task is 3; the bonus is not a task, so it adds nothing.
-    expect(caseSpan('today', [], entries, DEFAULT_CASES, THU_17)).toEqual({ least: 3, most: 18 })
-    expect(caseWorking('today', [], entries, DEFAULT_CASES, THU_17)).toEqual({
+    expect(caseSpan('today', [], PLAN, entries, DEFAULT_CASES, THU_17)).toEqual({ least: 3, most: 18 })
+    expect(caseWorking('today', [], PLAN, entries, DEFAULT_CASES, THU_17)).toEqual({
       source: 'today',
       cheapest: 3,
       paidPoints: 36,
@@ -152,7 +162,7 @@ describe('what each case can pay', () => {
     const entries = [earned(paid.id, '2026-09-17', 10), earned('d', '2026-09-17', 20)]
 
     // 30 earned, half is 15. `water` and `stretch` earned nothing: 15 + 2 = 17. `post` is not done.
-    expect(caseWorking('today', tasks, entries, DEFAULT_CASES, THU_17)).toEqual({
+    expect(caseWorking('today', tasks, PLAN, entries, DEFAULT_CASES, THU_17)).toEqual({
       source: 'today',
       cheapest: 10,
       paidPoints: 30,
@@ -166,8 +176,8 @@ describe('what each case can pay', () => {
     const tasks = [today('water', true)]
 
     // Nothing earned today: least is 1, and the one task without points raises the most to 1.
-    expect(caseSpan('today', tasks, [], DEFAULT_CASES, THU_17)).toEqual({ least: 1, most: 1 })
-    expect(caseSpan('today', [...tasks, today('stretch', true)], [], DEFAULT_CASES, THU_17)).toEqual({ least: 1, most: 2 })
+    expect(caseSpan('today', tasks, PLAN, [], DEFAULT_CASES, THU_17)).toEqual({ least: 1, most: 1 })
+    expect(caseSpan('today', [...tasks, today('stretch', true)], PLAN, [], DEFAULT_CASES, THU_17)).toEqual({ least: 1, most: 2 })
   })
 
   it('leaves yesterday, and a case already opened, out of Today', () => {
@@ -179,38 +189,38 @@ describe('what each case can pay', () => {
     ]
 
     // 10 earned today. Half is 5, which is under the cheapest task, so the case pays 10.
-    expect(caseSpan('today', [], entries, DEFAULT_CASES, THU_17)).toEqual({ least: 10, most: 10 })
+    expect(caseSpan('today', [], PLAN, entries, DEFAULT_CASES, THU_17)).toEqual({ least: 10, most: 10 })
   })
 
   it('counts a task finished twice as one task', () => {
     const entries = [earned('a', '2026-09-17', 4), earned('a', '2026-09-17', 20), earned('b', '2026-09-17', 6)]
 
     // The first writing of `a` is its points, so the cheapest is 4, and only it is counted: 4 + 6 = 10, half 5.
-    expect(caseSpan('today', [], entries, DEFAULT_CASES, THU_17)).toEqual({ least: 4, most: 5 })
+    expect(caseSpan('today', [], PLAN, entries, DEFAULT_CASES, THU_17)).toEqual({ least: 4, most: 5 })
   })
 
   it('pays exactly the cheapest task when half of today is less, as a day of one task is', () => {
     const entries = [earned('a', '2026-09-17', 9)]
 
-    expect(caseSpan('today', [], entries, DEFAULT_CASES, THU_17)).toEqual({ least: 9, most: 9 })
+    expect(caseSpan('today', [], PLAN, entries, DEFAULT_CASES, THU_17)).toEqual({ least: 9, most: 9 })
   })
 
   it('pays 1 when today has no task to take a cheapest from', () => {
-    expect(caseSpan('today', [], [], DEFAULT_CASES, THU_17)).toEqual({ least: 1, most: 1 })
-    expect(caseSpan('today', [], [earned(BONUS_IDS.today, '2026-09-17', 5)], DEFAULT_CASES, THU_17)).toEqual({ least: 1, most: 1 })
+    expect(caseSpan('today', [], PLAN, [], DEFAULT_CASES, THU_17)).toEqual({ least: 1, most: 1 })
+    expect(caseSpan('today', [], PLAN, [earned(BONUS_IDS.today, '2026-09-17', 5)], DEFAULT_CASES, THU_17)).toEqual({ least: 1, most: 1 })
   })
 
   it('does not count a task with points twice, as one with points and one without', () => {
     const task = today('pack', true)
 
     // `pack` is done today and in the ledger, so it is a task with points, not one without.
-    expect(caseWorking('today', [task], [earned(task.id, '2026-09-17', 10)], DEFAULT_CASES, THU_17)).toMatchObject({ unpaid: 0 })
+    expect(caseWorking('today', [task], PLAN, [earned(task.id, '2026-09-17', 10)], DEFAULT_CASES, THU_17)).toMatchObject({ unpaid: 0 })
   })
 
   it('leaves a task in the trash out of the tasks without points', () => {
     const tasks = [deleteTask(today('water', true), THU_17)]
 
-    expect(caseWorking('today', tasks, [], DEFAULT_CASES, THU_17)).toMatchObject({ unpaid: 0 })
+    expect(caseWorking('today', tasks, PLAN, [], DEFAULT_CASES, THU_17)).toMatchObject({ unpaid: 0 })
   })
 
   it('pays the Drop from 0 up to yesterday’s average task plus yesterday’s tasks (CHST-10)', () => {
@@ -225,8 +235,8 @@ describe('what each case can pay', () => {
 
     // 10 + 21 = 31 across two tasks with points, so the average is 15. Three tasks were
     // finished, `water` among them: 15 + 3 = 18. The bonus, today’s 100 and yesterday’s case stay out.
-    expect(caseSpan('daily', [unpaid], entries, DEFAULT_CASES, THU_17)).toEqual({ least: 0, most: 18 })
-    expect(caseWorking('daily', [unpaid], entries, DEFAULT_CASES, THU_17)).toEqual({
+    expect(caseSpan('daily', [unpaid], PLAN, entries, DEFAULT_CASES, THU_17)).toEqual({ least: 0, most: 18 })
+    expect(caseWorking('daily', [unpaid], PLAN, entries, DEFAULT_CASES, THU_17)).toEqual({
       source: 'daily',
       paidPoints: 31,
       paidTasks: 2,
@@ -237,8 +247,8 @@ describe('what each case can pay', () => {
   })
 
   it('pays the Drop 0 when yesterday had no tasks (CHST-11)', () => {
-    expect(caseSpan('daily', [], [], DEFAULT_CASES, THU_17)).toEqual({ least: 0, most: 0 })
-    expect(caseSpan('daily', [], [earned(BONUS_IDS.today, '2026-09-16', 40)], DEFAULT_CASES, THU_17)).toEqual({ least: 0, most: 0 })
+    expect(caseSpan('daily', [], PLAN, [], DEFAULT_CASES, THU_17)).toEqual({ least: 0, most: 0 })
+    expect(caseSpan('daily', [], PLAN, [earned(BONUS_IDS.today, '2026-09-16', 40)], DEFAULT_CASES, THU_17)).toEqual({ least: 0, most: 0 })
   })
 
   it('pays the Drop up to the count alone when yesterday’s tasks had no points', () => {
@@ -247,7 +257,7 @@ describe('what each case can pay', () => {
       completeTask(setDueDate(createTask('stretch', null, WED_16), '2026-09-16'), WED_16),
     ]
 
-    expect(caseSpan('daily', tasks, [], DEFAULT_CASES, THU_17)).toEqual({ least: 0, most: 2 })
+    expect(caseSpan('daily', tasks, PLAN, [], DEFAULT_CASES, THU_17)).toEqual({ least: 0, most: 2 })
   })
 
   it('pays the Haul from the cheapest task last week up to that week’s average task plus its tasks (CHST-30)', () => {
@@ -263,8 +273,8 @@ describe('what each case can pay', () => {
     // Previous week is 7–13 September. 4 + 6 + 11 = 21 across three tasks, an average of 7;
     // three tasks finished, so the most is 10. The same task on two days counts twice. The
     // bonus, last Monday's Haul and this Monday stay out.
-    expect(caseSpan('week', [], entries, DEFAULT_CASES, MON_14)).toEqual({ least: 4, most: 10 })
-    expect(caseWorking('week', [], entries, DEFAULT_CASES, MON_14)).toEqual({
+    expect(caseSpan('week', [], PLAN, entries, DEFAULT_CASES, MON_14)).toEqual({ least: 4, most: 10 })
+    expect(caseWorking('week', [], PLAN, entries, DEFAULT_CASES, MON_14)).toEqual({
       source: 'week',
       cheapest: 4,
       paidPoints: 21,
@@ -296,7 +306,7 @@ describe('what each case can pay', () => {
     // 4 + 8 across two tasks with points is an average of 6. Four tasks were finished
     // 7–13 September — `pack` and `call` once each, though they are in the ledger and the
     // tasks both — so the most is 6 + 4 = 10. The bonus and the days either side stay out.
-    expect(caseWorking('week', [pack, call, water, priced, before, after], entries, DEFAULT_CASES, MON_14)).toEqual({
+    expect(caseWorking('week', [pack, call, water, priced, before, after], PLAN, entries, DEFAULT_CASES, MON_14)).toEqual({
       source: 'week',
       cheapest: 4,
       paidPoints: 12,
@@ -318,7 +328,7 @@ describe('what each case can pay', () => {
     const entries = [earned(pack.id, '2026-09-16', 3), earned(call.id, '2026-09-16', 6), earned(todays.id, '2026-09-17', 1)]
 
     // (3 + 6) ÷ 2 is 4, the remainder dropped; four tasks finished yesterday, so 4 + 4 = 8.
-    expect(caseWorking('daily', [pack, call, water, stretch, todays], entries, DEFAULT_CASES, THU_17)).toMatchObject({
+    expect(caseWorking('daily', [pack, call, water, stretch, todays], PLAN, entries, DEFAULT_CASES, THU_17)).toMatchObject({
       paidTasks: 2,
       average: 4,
       tasks: 4,
@@ -333,14 +343,14 @@ describe('what each case can pay', () => {
     const entries = [earned('a', '2026-09-07', 6)]
 
     // One task with points, an average of 6, and three tasks finished: `water` on two days.
-    expect(caseWorking('week', [habit], entries, DEFAULT_CASES, MON_14)).toMatchObject({ tasks: 3, span: { least: 6, most: 9 } })
+    expect(caseWorking('week', [habit], PLAN, entries, DEFAULT_CASES, MON_14)).toMatchObject({ tasks: 3, span: { least: 6, most: 9 } })
   })
 
   it('counts the same task written twice on one day as one task', () => {
     const entries = [earned('a', '2026-09-07', 4), earned('a', '2026-09-07', 20)]
 
     // The first writing is the task: an average of 4, one task, so the most is 5.
-    expect(caseSpan('week', [], entries, DEFAULT_CASES, MON_14)).toEqual({ least: 4, most: 5 })
+    expect(caseSpan('week', [], PLAN, entries, DEFAULT_CASES, MON_14)).toEqual({ least: 4, most: 5 })
   })
 
   it('pays the Haul from 1 up to the count alone when last week’s tasks had no points', () => {
@@ -348,18 +358,18 @@ describe('what each case can pay', () => {
     habit = completeTask(habit, new Date(2026, 8, 8, 9, 0))
     habit = completeTask(habit, new Date(2026, 8, 9, 9, 0))
 
-    expect(caseSpan('week', [habit], [], DEFAULT_CASES, MON_14)).toEqual({ least: 1, most: 2 })
+    expect(caseSpan('week', [habit], PLAN, [], DEFAULT_CASES, MON_14)).toEqual({ least: 1, most: 2 })
   })
 
   it('pays the Haul 1 when last week had no tasks', () => {
-    expect(caseSpan('week', [], [], DEFAULT_CASES, MON_14)).toEqual({ least: 1, most: 1 })
-    expect(caseSpan('week', [], [earned(BONUS_IDS.week, '2026-09-13', 40)], DEFAULT_CASES, MON_14)).toEqual({ least: 1, most: 1 })
+    expect(caseSpan('week', [], PLAN, [], DEFAULT_CASES, MON_14)).toEqual({ least: 1, most: 1 })
+    expect(caseSpan('week', [], PLAN, [earned(BONUS_IDS.week, '2026-09-13', 40)], DEFAULT_CASES, MON_14)).toEqual({ least: 1, most: 1 })
   })
 
   it('leaves a case opened last week out of this Monday’s Haul (CHST-8)', () => {
     const entries = [earned('a', '2026-09-08', 6), earned(CASE_TODAY_ID, '2026-09-08', 40), earned(CASE_DAILY_ID, '2026-09-09', 40)]
 
-    expect(caseSpan('week', [], entries, DEFAULT_CASES, MON_14)).toEqual({ least: 6, most: 7 })
+    expect(caseSpan('week', [], PLAN, entries, DEFAULT_CASES, MON_14)).toEqual({ least: 6, most: 7 })
   })
 
   it('adds nothing for tasks without points to Payday’s most while they are not counted (CHST-32)', () => {
@@ -368,12 +378,12 @@ describe('what each case can pay', () => {
     const entries = [earned(paid.id, '2026-09-17', 10), earned('d', '2026-09-17', 20)]
 
     // 30 earned, half is 15; `water` and `stretch` would have made it 17.
-    expect(caseWorking('today', tasks, entries, settings({ countUnpaid: false }), THU_17)).toMatchObject({
+    expect(caseWorking('today', tasks, PLAN, entries, settings({ countUnpaid: false }), THU_17)).toMatchObject({
       unpaid: 2,
       span: { least: 10, most: 15 },
     })
     // A day of tasks without points alone still pays 1 (CHST-11).
-    expect(caseSpan('today', [today('water', true)], [], settings({ countUnpaid: false }), THU_17)).toEqual({ least: 1, most: 1 })
+    expect(caseSpan('today', [today('water', true)], PLAN, [], settings({ countUnpaid: false }), THU_17)).toEqual({ least: 1, most: 1 })
   })
 
   it('counts only yesterday’s tasks with points towards the Drop while the others are not counted (CHST-32)', () => {
@@ -381,9 +391,9 @@ describe('what each case can pay', () => {
     const entries = [earned('a', '2026-09-16', 10), earned('b', '2026-09-16', 21)]
 
     // An average of 15, plus the two tasks with points: 17. `water` would have made it 18.
-    expect(caseSpan('daily', [unpaid], entries, settings({ countUnpaid: false }), THU_17)).toEqual({ least: 0, most: 17 })
+    expect(caseSpan('daily', [unpaid], PLAN, entries, settings({ countUnpaid: false }), THU_17)).toEqual({ least: 0, most: 17 })
     // Yesterday’s tasks had no points: the Drop is empty.
-    expect(caseSpan('daily', [unpaid], [], settings({ countUnpaid: false }), THU_17)).toEqual({ least: 0, most: 0 })
+    expect(caseSpan('daily', [unpaid], PLAN, [], settings({ countUnpaid: false }), THU_17)).toEqual({ least: 0, most: 0 })
   })
 
   it('counts only last week’s tasks with points towards the Haul while the others are not counted (CHST-32)', () => {
@@ -393,11 +403,11 @@ describe('what each case can pay', () => {
     const entries = [earned('a', '2026-09-07', 6)]
 
     // An average of 6, plus the one task with points: 7. `water`, done twice, would have made it 9.
-    expect(caseWorking('week', [habit], entries, settings({ countUnpaid: false }), MON_14)).toMatchObject({
+    expect(caseWorking('week', [habit], PLAN, entries, settings({ countUnpaid: false }), MON_14)).toMatchObject({
       tasks: 3,
       span: { least: 6, most: 7 },
     })
-    expect(caseSpan('week', [habit], [], settings({ countUnpaid: false }), MON_14)).toEqual({ least: 1, most: 1 })
+    expect(caseSpan('week', [habit], PLAN, [], settings({ countUnpaid: false }), MON_14)).toEqual({ least: 1, most: 1 })
   })
 
   it('draws any amount in the range, the ends included, and says what it was playing for', () => {
@@ -453,32 +463,32 @@ describe('what the key plays for', () => {
 
 describe('earning a key', () => {
   it('is earned by a day with everything done (CHST-2)', () => {
-    expect(caseBlock([today('pack', true)], [], ACCOUNT, THU_17)).toBeNull()
-    expect(hasKey([today('pack', true)], [], ACCOUNT, THU_17)).toBe(true)
+    expect(caseBlock([today('pack', true)], PLAN, [], ACCOUNT, THU_17)).toBeNull()
+    expect(hasKey([today('pack', true)], PLAN, [], ACCOUNT, THU_17)).toBe(true)
   })
 
   it('is not earned while anything is still to do', () => {
-    expect(caseBlock([today('pack', true), today('post')], [], ACCOUNT, THU_17)).toBe('unclear')
+    expect(caseBlock([today('pack', true), today('post')], PLAN, [], ACCOUNT, THU_17)).toBe('unclear')
   })
 
   it('is not earned by a day with nothing on it, so only the daily case is still on its way', () => {
-    expect(caseBlock([], [], ACCOUNT, THU_17)).toBe('bonusWaiting')
+    expect(caseBlock([], PLAN, [], ACCOUNT, THU_17)).toBe('bonusWaiting')
   })
 
   it('is one a day: an opened cases leaves no key', () => {
     const opened = [earned(CASE_TODAY_ID, '2026-09-17', 12)]
-    expect(caseBlock([today('pack', true)], opened, ACCOUNT, THU_17)).toBe('bonusWaiting')
+    expect(caseBlock([today('pack', true)], PLAN, opened, ACCOUNT, THU_17)).toBe('bonusWaiting')
   })
 
   it('still reads as opened once the day comes undone again (CHST-5)', () => {
     const opened = [earned(CASE_TODAY_ID, '2026-09-17', 12)]
-    expect(caseBlock([today('pack', true), today('post')], opened, ACCOUNT, THU_17)).toBe('bonusWaiting')
+    expect(caseBlock([today('pack', true), today('post')], PLAN, opened, ACCOUNT, THU_17)).toBe('bonusWaiting')
   })
 
   it('leaves yesterday’s opening out of today', () => {
     const opened = [earned(CASE_TODAY_ID, '2026-09-16', 12)]
     expect(caseOpened(opened, THU_17)).toBeNull()
-    expect(caseBlock([today('pack', true)], opened, ACCOUNT, THU_17)).toBeNull()
+    expect(caseBlock([today('pack', true)], PLAN, opened, ACCOUNT, THU_17)).toBeNull()
   })
 
   it('says what today’s case gave', () => {
@@ -512,7 +522,7 @@ describe('the cases a day can receive', () => {
   const NEXT_MONDAY = new Date(2026, 8, 21)
 
   it('keeps today’s case waiting while work is left, and the daily case on its clock', () => {
-    expect(caseSlots([today('pack'), today('post')], [], ACCOUNT, THU_17)).toEqual([
+    expect(caseSlots([today('pack'), today('post')], PLAN, [], ACCOUNT, THU_17)).toEqual([
       { source: 'today', state: 'waiting', at: null, tasksLeft: 2 },
       { source: 'daily', state: 'waiting', at: dailyKeyTime('2026-09-17', ACCOUNT) },
       { source: 'week', state: 'waiting', at: NEXT_MONDAY },
@@ -520,18 +530,18 @@ describe('the cases a day can receive', () => {
   })
 
   it('counts the tasks still to finish before today’s case (CHST-31)', () => {
-    const slots = caseSlots([today('pack', true), today('post')], [], ACCOUNT, THU_17)
+    const slots = caseSlots([today('pack', true), today('post')], PLAN, [], ACCOUNT, THU_17)
     expect(slots.find((slot) => slot.source === 'today')?.tasksLeft).toBe(1)
   })
 
   it('offers today’s case once the day is clear', () => {
-    const slots = caseSlots([today('pack', true)], [], ACCOUNT, THU_17)
+    const slots = caseSlots([today('pack', true)], PLAN, [], ACCOUNT, THU_17)
     expect(slots.find((slot) => slot.source === 'today')).toEqual({ source: 'today', state: 'ready', at: null })
   })
 
   it('offers the daily case once its time has passed, and plans no Today case for an empty day', () => {
     const at = dailyKeyTime('2026-09-17', ACCOUNT)
-    expect(caseSlots([], [], ACCOUNT, new Date(at.getTime() + 60_000))).toEqual([
+    expect(caseSlots([], PLAN, [], ACCOUNT, new Date(at.getTime() + 60_000))).toEqual([
       { source: 'daily', state: 'ready', at: null },
       { source: 'week', state: 'waiting', at: NEXT_MONDAY },
     ])
@@ -539,17 +549,17 @@ describe('the cases a day can receive', () => {
 
   it('keeps an opened case until the day ends, and still has nothing left to open (CHST-28)', () => {
     const entries = [earned(CASE_TODAY_ID, '2026-09-17', 4), earned(CASE_DAILY_ID, '2026-09-17', 1)]
-    expect(caseSlots([today('pack', true)], entries, ACCOUNT, THU_17)).toEqual([
+    expect(caseSlots([today('pack', true)], PLAN, entries, ACCOUNT, THU_17)).toEqual([
       { source: 'today', state: 'opened', at: null },
       { source: 'daily', state: 'opened', at: null },
       { source: 'week', state: 'waiting', at: NEXT_MONDAY },
     ])
-    expect(caseBlock([today('pack', true)], entries, ACCOUNT, THU_17)).toBe('opened')
+    expect(caseBlock([today('pack', true)], PLAN, entries, ACCOUNT, THU_17)).toBe('opened')
   })
 
   it('keeps today’s case opened after the day comes undone again (CHST-5)', () => {
     const entries = [earned(CASE_TODAY_ID, '2026-09-17', 4)]
-    expect(caseSlots([today('pack', true), today('post')], entries, ACCOUNT, THU_17)).toEqual([
+    expect(caseSlots([today('pack', true), today('post')], PLAN, entries, ACCOUNT, THU_17)).toEqual([
       { source: 'today', state: 'opened', at: null },
       { source: 'daily', state: 'waiting', at: dailyKeyTime('2026-09-17', ACCOUNT) },
       { source: 'week', state: 'waiting', at: NEXT_MONDAY },
@@ -557,11 +567,11 @@ describe('the cases a day can receive', () => {
   })
 
   it('offers the Haul on Monday from midnight, and plans it on every other day, until that midnight (CHST-30)', () => {
-    expect(caseSlots([], [], ACCOUNT, MON_14)).toEqual([
+    expect(caseSlots([], PLAN, [], ACCOUNT, MON_14)).toEqual([
       { source: 'daily', state: 'waiting', at: dailyKeyTime('2026-09-14', ACCOUNT) },
       { source: 'week', state: 'ready', at: null },
     ])
-    expect(caseSlots([], [], ACCOUNT, THU_17).find((slot) => slot.source === 'week')).toEqual({
+    expect(caseSlots([], PLAN, [], ACCOUNT, THU_17).find((slot) => slot.source === 'week')).toEqual({
       source: 'week',
       state: 'waiting',
       at: NEXT_MONDAY,
@@ -570,13 +580,13 @@ describe('the cases a day can receive', () => {
 
   it('keeps an opened Haul until Monday ends, then plans it again (CHST-30)', () => {
     const entries = [earned(CASE_WEEK_ID, '2026-09-14', 4)]
-    expect(caseSlots([], entries, ACCOUNT, MON_14).find((slot) => slot.source === 'week')).toEqual({
+    expect(caseSlots([], PLAN, entries, ACCOUNT, MON_14).find((slot) => slot.source === 'week')).toEqual({
       source: 'week',
       state: 'opened',
       at: null,
     })
     const tuesday = new Date(2026, 8, 15, 9, 0)
-    expect(caseSlots([], entries, ACCOUNT, tuesday).find((slot) => slot.source === 'week')).toEqual({
+    expect(caseSlots([], PLAN, entries, ACCOUNT, tuesday).find((slot) => slot.source === 'week')).toEqual({
       source: 'week',
       state: 'waiting',
       at: NEXT_MONDAY,
@@ -591,8 +601,101 @@ describe('the cases a day can receive', () => {
 
   it('forgets an opened case once the day has ended (CHST-28)', () => {
     const entries = [earned(CASE_TODAY_ID, '2026-09-16', 4), earned(CASE_DAILY_ID, '2026-09-16', 1)]
-    const slots = caseSlots([today('pack', true)], entries, ACCOUNT, THU_17)
+    const slots = caseSlots([today('pack', true)], PLAN, entries, ACCOUNT, THU_17)
     expect(slots.find((slot) => slot.source === 'today')).toEqual({ source: 'today', state: 'ready', at: null })
     expect(slots.some((slot) => slot.state === 'opened')).toBe(false)
+  })
+})
+
+describe('the cases for Must do and Nice to do (CHST-34)', () => {
+  /** A task of one priority, which by the starting rules says its block. */
+  function inBlock(priority: Priority, title: string, done = false): Task {
+    const task = setPriority(setDueDate(createTask(title, null, WED_16), '2026-09-17'), priority)
+    return done ? completeTask(task, THU_17) : task
+  }
+  const must = (title: string, done = false) => inBlock('high', title, done)
+  const nice = (title: string, done = false) => inBlock('normal', title, done)
+  const spare = (title: string, done = false) => inBlock('low', title, done)
+  const slot = (tasks: readonly Task[], source: string, entries: readonly RewardEntry[] = [], now = THU_17) =>
+    caseSlots(tasks, PLAN, entries, ACCOUNT, now).find((each) => each.source === source)
+
+  it('readies the Must do case once that block is done, whatever else is open', () => {
+    const tasks = [must('pay rent', true), nice('read'), spare('tidy')]
+
+    expect(slot(tasks, 'must')).toEqual({ source: 'must', state: 'ready', at: null })
+    expect(slot(tasks, 'nice')).toEqual({ source: 'nice', state: 'waiting', at: null, tasksLeft: 1 })
+    expect(slot(tasks, 'today')).toEqual({ source: 'today', state: 'waiting', at: null, tasksLeft: 2 })
+    expect(hasKey(tasks, PLAN, [], ACCOUNT, THU_17)).toBe(true)
+  })
+
+  it('keeps the Nice to do case locked until Must do is done too, counting both', () => {
+    expect(slot([must('pay rent'), nice('read', true)], 'nice')).toEqual({ source: 'nice', state: 'waiting', at: null, tasksLeft: 1 })
+    expect(slot([must('pay rent'), nice('read')], 'nice')?.tasksLeft).toBe(2)
+    expect(slot([must('pay rent', true), nice('read', true)], 'nice')?.state).toBe('ready')
+  })
+
+  it('does not wait for what is left for spare energy, which only Payday asks for', () => {
+    const tasks = [must('pay rent', true), nice('read', true), spare('tidy')]
+
+    expect(slot(tasks, 'nice')?.state).toBe('ready')
+    expect(slot(tasks, 'today')?.state).toBe('waiting')
+  })
+
+  it('plans no case for a block with nothing in it', () => {
+    expect(slot([nice('read')], 'must')).toBeUndefined()
+    expect(slot([nice('read', true)], 'nice')?.state).toBe('ready')
+    expect(slot([must('pay rent', true)], 'nice')).toBeUndefined()
+  })
+
+  it('shows them first, in the order they are earned', () => {
+    const sources = caseSlots([must('pay rent'), nice('read')], PLAN, [], ACCOUNT, THU_17).map(({ source }) => source)
+
+    expect(sources).toEqual(['must', 'nice', 'today', 'daily', 'week'])
+  })
+
+  it('keeps one opened for the day, though a task that must be done turns up after (CHST-5)', () => {
+    const opened = [earned(CASE_MUST_ID, '2026-09-17', 4)]
+
+    expect(slot([must('pay rent', true), must('call the bank')], 'must', opened)?.state).toBe('opened')
+    expect(slot([must('call the bank')], 'must', [earned(CASE_MUST_ID, '2026-09-16', 4)])?.state).toBe('waiting')
+  })
+
+  it('still says the day is unclear when only a block’s case is left to earn', () => {
+    const entries = [earned(CASE_TODAY_ID, '2026-09-17', 4), earned(CASE_DAILY_ID, '2026-09-17', 1)]
+
+    expect(caseBlock([must('call the bank')], PLAN, entries, ACCOUNT, THU_17)).toBe('unclear')
+  })
+
+  it('pays each from its own block’s tasks alone, as Payday does from all of them', () => {
+    const tasks = [must('pay rent', true), must('call the bank', true), nice('read', true), must('stretch', true)]
+    const entries = [
+      earned(tasks[0].id, '2026-09-17', 30),
+      earned(tasks[1].id, '2026-09-17', 10),
+      earned(tasks[2].id, '2026-09-17', 6),
+    ]
+    const span = (source: 'must' | 'nice' | 'today', over: Partial<CaseSettings> = {}) =>
+      caseSpan(source, tasks, PLAN, entries, settings(over), THU_17)
+
+    // Half of 40, and one for the task without points.
+    expect(span('must')).toEqual({ least: 10, most: 21 })
+    expect(span('must', { countUnpaid: false })).toEqual({ least: 10, most: 20 })
+    // One task: exactly its points.
+    expect(span('nice')).toEqual({ least: 6, most: 6 })
+    expect(span('today')).toEqual({ least: 6, most: 24 })
+  })
+
+  it('counts an overdue task finished today in Must do, where it was finished', () => {
+    const late = completeTask(setDueDate(createTask('post', null, WED_16), '2026-09-15'), THU_17)
+
+    expect(slot([late], 'must')?.state).toBe('ready')
+    expect(caseSpan('must', [late], PLAN, [earned(late.id, '2026-09-17', 8)], settings(), THU_17)).toEqual({ least: 8, most: 8 })
+  })
+
+  it('leaves them out of what any case is worked out from (CHST-8)', () => {
+    const task = nice('read', true)
+    const entries = [earned(task.id, '2026-09-17', 10), earned(CASE_MUST_ID, '2026-09-17', 40), earned(CASE_NICE_ID, '2026-09-17', 40)]
+
+    expect(caseSpan('today', [task], PLAN, entries, settings(), THU_17)).toEqual({ least: 10, most: 10 })
+    expect(caseJackpot(entries, THU_17)).toBe(10)
   })
 })
